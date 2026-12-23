@@ -5,13 +5,13 @@ extends Control
 signal escolheu(acao: StringName)
 
 var titulo: Label
+var fundo := ColorRect.new()
 var _aviso: Label
 var _botoes: VBoxContainer
 
 
 func _ready() -> void:
 	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	var fundo := ColorRect.new()
 	fundo.color = Color(Estilo.TINTA, 0.55)
 	fundo.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	add_child(fundo)
@@ -38,6 +38,7 @@ func mostrar_pausa(motivo := "") -> void:
 		[&"continuar", "CONTINUAR"], [&"revanche", "RECOMEÇAR"], [&"trocar", "TROCAR LUTADOR"], [&"inicio", "TELA INICIAL"]])
 	_aviso.text = "Liga o controle de novo ou segue no teclado." if motivo == "controle" else ""
 	_aviso.visible = _aviso.text != ""
+	fundo.color.a = 0.55
 
 
 func mostrar_fim(ganhou: bool) -> void:
@@ -45,6 +46,8 @@ func mostrar_fim(ganhou: bool) -> void:
 		[&"revanche", "REVANCHE"], [&"trocar", "TROCAR LUTADOR"], [&"dificuldade", ""], [&"inicio", "TELA INICIAL"]])
 	_aviso.hide()
 	mudar_dificuldade()
+	# Mais claro, para a pose de quem ganhou aparecer.
+	fundo.color.a = 0.2
 
 
 func mudar_dificuldade() -> void:

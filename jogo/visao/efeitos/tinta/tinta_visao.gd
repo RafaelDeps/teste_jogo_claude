@@ -33,7 +33,8 @@ func acompanhar(l: Lutador, luta: Luta, _tempo: float, delta: float) -> void:
 	var cor := casa.cores[l.indice]
 	var boneco := casa.bonecos[l.indice]
 	var estava := boneco.visible
-	boneco.visible = l.estado != Lutador.Estado.MERGULHADO
+	boneco.visible = l.estado != Lutador.Estado.MERGULHADO and Cenas.aparece(boneco.kit, boneco.cena, boneco.tempo_cena)
+	_encenar(l, boneco, cor, delta)
 	if boneco.visible and not estava:
 		b.estourar(26, l.posicao + Vector3.UP * 0.2, Vector3.UP * 1.6, 0.8, 8.0, cor, cor.darkened(0.45), 0.36, 0.6, 18.0)
 	if l.estado == Lutador.Estado.MERGULHADO and l.passos_no_estado > KitTinta.SUBMERSO - KitTinta.BORBULHA and EfeitosPoder.as_vezes(90.0, delta):
@@ -50,3 +51,20 @@ func acompanhar(l: Lutador, luta: Luta, _tempo: float, delta: float) -> void:
 			if e.tipo == Efeito.Tipo.POCA and e.dono == l.indice and EfeitosPoder.as_vezes(9.0, delta):
 				var a := randf() * TAU
 				b.soltar(e.posicao + Vector3(cos(a), 0.05, sin(a)) * e.raio * randf(), Vector3.UP * 3.5, cor, cor.lightened(0.5), 0.22, 0.05, 0.35, 5.0)
+
+
+func _encenar(l: Lutador, boneco: LutadorVisao, cor: Color, delta: float) -> void:
+	var b := casa.baforadas
+	var claro := cor.lightened(0.45)
+	match boneco.cena:
+		Cenas.ENTRADA:
+			if boneco.tempo_cena > 0.0 and not boneco.visible and EfeitosPoder.as_vezes(110.0, delta):
+				var a := randf() * TAU
+				b.soltar(l.posicao + Vector3(cos(a), 0.05, sin(a)) * randf() * 0.9, Vector3.UP * 3.0, cor, claro, 0.28, 0.05, 0.35, 6.0)
+		Cenas.PROVOCACAO:
+			# Risca a tinta no ar por onde a mao passa.
+			if boneco.tempo_cena > 0.05 and boneco.tempo_cena < 0.62:
+				b.soltar(boneco.mao(true), Vector3.ZERO, cor, cor.darkened(0.3), 0.11, 0.07, 0.6, 0.8)
+		Cenas.VITORIA:
+			if boneco.passou(Cenas.VITORIA, 0.15) or fmod(boneco.tempo_cena, Cenas.VOLTA) < delta:
+				b.estourar(16, boneco.mao(true), Vector3.UP * 1.2, 0.7, 6.0, cor, cor.darkened(0.4), 0.26, 0.7, 12.0)

@@ -5,7 +5,7 @@ extends Node
 const VOZES := 14
 const NOMES := ["impacto_leve", "impacto_pesado", "defesa", "defesa_perfeita", "muro", "dash", "pulo", "vento", "gongo",
 		"fogo", "agua", "terra", "especial", "negado",
-		"spray", "estouro", "mergulho", "tiro", "jato", "engate", "tirinho"]
+		"spray", "estouro", "mergulho", "tiro", "jato", "engate", "tirinho", "carregou"]
 ## Som de cada poder ao sair, ou ao nascer na arena.
 const DO_PODER := { &"fogo": "fogo", &"agua": "agua", &"mergulho": "mergulho", &"marreta": "jato", &"torreta": "engate" }
 const AO_NASCER := { &"terra_subiu": "terra", &"rajada": "spray", &"escopeta": "tiro", &"tiro_torreta": "tirinho", &"borbulha": "mergulho" }
@@ -60,6 +60,10 @@ func reagir(e: Evento, camera: CameraLuta) -> void:
 				camera.tremer(0.6)
 		Evento.Tipo.TROCA_QUENTE:
 			_tocar("engate", 2.0)
+		Evento.Tipo.PROVOCOU:
+			_tocar("carregou", -3.0)
+		Evento.Tipo.PROVOCACAO_FALHOU:
+			_tocar("negado", -6.0)
 		Evento.Tipo.PODER_NEGADO:
 			if e.quem == 0:
 				_tocar("negado", -8.0)
@@ -76,3 +80,13 @@ func _tocar(nome: String, volume: float) -> void:
 	v.volume_db = volume
 	v.pitch_scale = randf_range(0.93, 1.08)
 	v.play()
+
+
+## Barulho da entrada de cada um, no instante em que ele chega.
+func entrar(boneco: LutadorVisao) -> void:
+	if boneco.kit == "tinta":
+		if boneco.passou(Cenas.ENTRADA, Cenas.EMERGE):
+			_tocar("mergulho", 2.0)
+	elif boneco.passou(Cenas.ENTRADA, Cenas.QUEDA):
+		_tocar("terra", 1.0)
+		_tocar("fogo" if boneco.kit == "elementos" else "impacto_pesado", 0.0)

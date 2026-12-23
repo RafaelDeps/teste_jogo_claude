@@ -20,6 +20,11 @@ const COXA := 0.36
 const CANELA := 0.32
 const ESTICA_MAXIMO := 1.6
 
+var kit := ""
+## Entrada, provocacao ou vitoria em andamento, e o momento dela.
+var cena := &""
+var tempo_cena := 0.0
+var _cena_antes := -1.0
 var _partes := {}
 var _fitas: Array[Fita] = []
 var _material: ShaderMaterial
@@ -36,6 +41,7 @@ var _aparando := 0.0
 
 ## `cor` marca o jogador no chao. `giro_cor` diferencia dois lutadores iguais.
 func montar(nome: String, cor: Color, giro_cor := 0.0) -> void:
+	kit = nome
 	var caminho := MODELOS % nome
 	var cena: Node = (load(caminho if ResourceLoader.exists(caminho) else MODELOS % MODELO_PADRAO) as PackedScene).instantiate()
 	_material = Objetos.novo_material()
@@ -59,6 +65,22 @@ func montar(nome: String, cor: Color, giro_cor := 0.0) -> void:
 
 func brilhar(forca := 1.0) -> void:
 	_brilho = maxf(_brilho, forca * 0.85)
+
+
+## Troca a pose da luta pela de uma cena. Vazio volta para a luta.
+func encenar(qual: StringName, momento: float) -> void:
+	_cena_antes = tempo_cena if qual == cena else -1.0
+	cena = qual
+	tempo_cena = momento
+
+
+## Verdadeiro so no quadro em que a cena passa por `momento`.
+func passou(qual: StringName, momento: float) -> bool:
+	return cena == qual and _cena_antes < momento and tempo_cena >= momento
+
+
+func amassar(quanto: float) -> void:
+	_amassa = -quanto
 
 
 ## Gesto de rebater, por cima da pose livre.
@@ -86,7 +108,9 @@ func mostrar(l: Lutador, posicao: Vector3, vencendo: bool, delta: float) -> void
 	var frente := Vector3(l.velocidade.x, 0, l.velocidade.z) if l.estado == E.DASH else l.direcao
 	if frente.length() > 0.1:
 		rotation.y = lerp_angle(rotation.y, atan2(-frente.x, -frente.z), 1.0 - exp(-30.0 * delta))
-	var alvo := _escolher_pose(l, vencendo, delta)
+	var alvo := _escolher_pose(l, vencendo, delta) if cena == &"" else Cenas.pose(kit, cena, tempo_cena)
+	if cena != &"":
+		_pose.corpo = alvo.corpo
 	if _aparando > 0.0 and l.estado == E.LIVRE:
 		alvo = Poses.misturar(alvo, Poses.completa(Poses.APARANDO), _aparando / 0.3)
 	_aparando = maxf(0.0, _aparando - delta)

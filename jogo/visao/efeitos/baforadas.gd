@@ -22,6 +22,10 @@ func _ready() -> void:
 	material_override = _mat
 	custom_aabb = AABB(Vector3(-30, -5, -30), Vector3(60, 40, 60))
 	cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	limpar()
+
+
+func limpar() -> void:
 	for i in QUANTAS:
 		multimesh.set_instance_transform(i, Transform3D(Vector3.ZERO, Vector3(-99, 0.01, 0), Vector3.ZERO, Vector3.ZERO))
 

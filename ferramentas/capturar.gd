@@ -233,3 +233,66 @@ func _esperar_tela(quadros: int) -> void:
 		await physics_frame
 	await process_frame
 	await _guardar()
+
+
+func _conjunto_us5(pasta: String) -> void:
+	for par: Array in [["elementos", "tinta"], ["arsenal", "tinta"]]:
+		LutaVisao.escolhidos.assign(par)
+		_cena.comecar(3)
+		_cena.abertura.comecar()
+		for i in 12:
+			await _tempo_real(0.27)
+			if i in [0, 1, 3, 5, 8, 10]:
+				await _guardar()
+		await _folha(pasta + "/entrada_%s.png" % par[0])
+	for kit: String in Escolha.LUTADORES:
+		LutaVisao.escolhidos.assign([kit, "tinta"])
+		_recomecar(5.0)
+		var perto := Camera3D.new()
+		_cena.add_child(perto)
+		var eu := _cena.luta.lutadores[0].posicao
+		perto.look_at_from_position(eu + Vector3(1.4, 1.3, -3.0), eu + Vector3.UP)
+		perto.fov = 45
+		perto.make_current()
+		var c := Comando.new()
+		c.apertar(A.PROVOCAR)
+		await _passar(1, c)
+		for n: int in [16, 18, 16]:
+			await _passar(n)
+			await _guardar()
+		perto.free()
+	await _folha(pasta + "/provocacoes.png")
+	for kit: String in Escolha.LUTADORES:
+		LutaVisao.escolhidos.assign([kit, "arsenal" if kit != "arsenal" else "elementos"])
+		_recomecar(1.6)
+		_cena.luta.partida.vitorias[0] = 1
+		_cena.luta.lutadores[1].vida = 20.0
+		var c := Comando.new()
+		c.apertar(A.PESADO)
+		await _passar_ate_o_fim(c)
+		_cena.manual = false
+		await _tempo_real(0.5)
+		await _guardar()
+		await _tempo_real(0.8)
+		await _guardar()
+		await _tempo_real(1.9)
+		await _guardar()
+		_cena.manual = true
+		_cena.menu.hide()
+	await _folha(pasta + "/golpe_final.png")
+
+
+func _passar_ate_o_fim(c: Comando) -> void:
+	_cena.passo(c, Comando.new())
+	for i in 60:
+		if _cena.luta.partida.fase == Partida.Fase.FIM_DE_PARTIDA:
+			return
+		_cena.passo(Comando.new(), Comando.new())
+		await process_frame
+	push_error("a partida nao acabou")
+
+
+func _tempo_real(segundos: float) -> void:
+	var fim := Time.get_ticks_msec() + segundos * 1000.0
+	while Time.get_ticks_msec() < fim:
+		await process_frame

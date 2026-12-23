@@ -27,6 +27,12 @@ func montar(em: EfeitosPoder) -> void:
 		_pedras.append(p)
 
 
+func limpar() -> void:
+	for i in 2:
+		_jorros[i].hide()
+		_pedras[i].hide()
+
+
 func reagir(e: Evento, luta: Luta) -> void:
 	var b := casa.baforadas
 	match e.tipo:
@@ -54,6 +60,8 @@ func acompanhar(l: Lutador, luta: Luta, tempo: float, delta: float) -> void:
 		b.soltar(casa.bonecos[l.indice].mao(true), Vector3(randf_range(-1, 1), 1.5, randf_range(-1, 1)), FOGO, BRASA, 0.24, 0.05, 0.3, -5.0)
 	if _usando(l, &"quatro_elementos"):
 		_concentrar(l, tempo)
+	if l.dados.passiva == &"ar":
+		_encenar(l, casa.bonecos[l.indice], tempo, delta)
 	var pedra := _pedras[l.indice]
 	if pedra.visible and not pedra.sair(delta):
 		pedra.hide()
@@ -101,13 +109,37 @@ func _concentrar(l: Lutador, tempo: float) -> void:
 	var p := l.golpe_atual
 	if l.passos_no_estado > p.preparo:
 		return
-	var falta := 1.0 - float(l.passos_no_estado) / p.preparo
+	_girar_elementos(l.posicao, 0.5 + 1.5 * (1.0 - float(l.passos_no_estado) / p.preparo), tempo)
+
+
+func _girar_elementos(centro: Vector3, raio: float, tempo: float) -> void:
 	var cores := [[FOGO, BRASA], [AGUA, FUNDO], [Color(0.85, 0.7, 0.5), Color(0.42, 0.3, 0.2)], [VENTO, CEU]]
 	for i in 4:
 		var a := tempo * 13.0 + i * TAU / 4.0
-		var raio := 0.5 + 1.5 * falta
-		var onde := l.posicao + Vector3(cos(a) * raio, 1.4 + 0.5 * sin(tempo * 9.0 + i), sin(a) * raio)
+		var onde := centro + Vector3(cos(a) * raio, 1.4 + 0.5 * sin(tempo * 9.0 + i), sin(a) * raio)
 		casa.baforadas.soltar(onde, Vector3.ZERO, cores[i][0], cores[i][1], 0.2, 0.03, 0.2)
+
+
+func _encenar(l: Lutador, boneco: LutadorVisao, tempo: float, delta: float) -> void:
+	var b := casa.baforadas
+	match boneco.cena:
+		Cenas.ENTRADA:
+			if boneco.tempo_cena > 0.0 and boneco.tempo_cena < Cenas.QUEDA:
+				for i in 3:
+					b.soltar(boneco.global_position + Vector3(randf_range(-0.4, 0.4), 1.0, randf_range(-0.4, 0.4)), Vector3.UP * 3.0, FOGO, BRASA, 0.4, 0.1, 0.35)
+			if boneco.passou(Cenas.ENTRADA, Cenas.QUEDA):
+				boneco.amassar(0.3)
+				_redemoinho(l.posicao, 1.8)
+				b.estourar(34, l.posicao + Vector3.UP * 0.2, Vector3.UP * 0.5, 1.2, 9.0, FOGO, BRASA, 0.4, 0.55, -3.0)
+			elif boneco.passou(Cenas.ENTRADA, 0.85):
+				b.estourar(12, boneco.mao(true), Vector3.UP, 0.6, 4.0, FOGO, BRASA, 0.26, 0.45, -4.0)
+				b.estourar(12, boneco.mao(false), Vector3.UP, 0.6, 4.0, AGUA, FUNDO, 0.24, 0.5, 9.0)
+		Cenas.PROVOCACAO:
+			if boneco.passou(Cenas.PROVOCACAO, 0.28) or boneco.passou(Cenas.PROVOCACAO, 0.62):
+				b.estourar(8, boneco.mao(true), Vector3.UP, 0.5, 3.0, FOGO, BRASA, 0.24, 0.4, -4.0)
+		Cenas.VITORIA:
+			if EfeitosPoder.as_vezes(50.0, delta):
+				_girar_elementos(l.posicao + Vector3.DOWN * 0.75, 1.1, tempo * 0.45)
 
 
 func _batida(e: Evento, luta: Luta) -> void:

@@ -29,6 +29,7 @@ func _init() -> void:
 	_salvar("jato", 0.45, func(t: float) -> float: return _ruido(t, 3) * 0.4 * minf(1.0, t * 20) + sin(TAU * (90.0 * t + 240.0 * t * t)) * exp(-t * 5.0) * 0.4)
 	_salvar("engate", 0.22, func(t: float) -> float: return _sino(t, 900, 34) * 0.4 + (_sino(t - 0.09, 1300, 30) * 0.45 if t > 0.09 else 0.0) + _ruido(t, 60) * 0.4)
 	_salvar("tirinho", 0.12, func(t: float) -> float: return _ruido(t, 45) * 0.4 + _bumbo(t, 420, 160, 34) * 0.4)
+	_salvar("carregou", 0.45, func(t: float) -> float: return sin(TAU * (380.0 * t + 700.0 * t * t)) * minf(1.0, t * 30) * exp(-t * 4.0) * 0.45 + _sino(t, 1200, 8) * 0.25)
 	print("sons gerados em arte/sons")
 	quit()
 

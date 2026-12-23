@@ -200,17 +200,17 @@ MUST ser visto falhando pelo motivo certo antes da tarefa de código seguinte.
 
 **Independent Test**: jogar uma partida inteira e reconhecer cada lutador pela silhueta e pelo movimento
 
-- [ ] T097 [US5] Teste da provocação: ganho ao completar, nada se for atingido em testes/regras/test_provocacao.gd
-- [ ] T098 [US5] Implementar a provocação em jogo/regras/provocacao.gd
-- [ ] T099 [US5] Teste da intensidade da música, com 30% de vida como limite, em testes/visao/test_intensidade.gd
+- [X] T097 [US5] Teste da provocação: ganho ao completar, nada se for atingido em testes/regras/test_provocacao.gd
+- [X] T098 [US5] Implementar a provocação em jogo/regras/provocacao.gd
+- [X] T099 [US5] Teste da intensidade da música, com 30% de vida como limite, em testes/visao/test_intensidade.gd
 - [ ] T100 [US5] Apresentar ao usuário opções de trilha originais ou licenciadas e registrar a escolhida em arte/sons/musica/ e docs/CREDITOS.md
 - [ ] T101 [US5] Implementar a trilha que reage à luta em jogo/visao/musica.gd
-- [ ] T102 [US5] Criar entrada, provocação e pose de vitória dos três em arte/modelos/animacoes/animacoes.py
-- [ ] T103 [US5] Criar a abertura de até 4 segundos que pode ser pulada em jogo/visao/abertura.gd
-- [ ] T104 [US5] Criar o golpe final com câmera lenta só na imagem, enquadramento e pose em jogo/visao/golpe_final.gd
-- [ ] T105 [P] [US5] Criar onomatopeias e letreiros de round em jogo/visao/letreiros.gd
+- [X] T102 [US5] Criar entrada, provocação e pose de vitória dos três em jogo/visao/cenas.gd
+- [X] T103 [US5] Criar a abertura de até 4 segundos que pode ser pulada em jogo/visao/abertura.gd
+- [X] T104 [US5] Criar o golpe final com câmera lenta só na imagem, enquadramento e pose em jogo/visao/golpe_final.gd
+- [X] T105 [P] [US5] Criar onomatopeias e letreiros de round em jogo/visao/letreiros.gd
 - [ ] T106 [P] [US5] Trocar os sons provisórios pelos finais em arte/sons/ e registrar em docs/CREDITOS.md
-- [ ] T107 [US5] Aplicar o estilo final às telas em jogo/telas/
+- [X] T107 [US5] Aplicar o estilo final às telas em jogo/telas/
 - [ ] T108 [US5] Gerar as silhuetas para o teste com pessoas (SC-007) em docs/capturas/us5/ e anotar o resultado em specs/001-duelo-arena/medicoes.md
 - [ ] T109 [US5] **PORTA**: o usuário joga e aprova o show; anotar em specs/001-duelo-arena/medicoes.md
 

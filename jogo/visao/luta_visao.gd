@@ -27,6 +27,7 @@ var manual := false
 var demonstracao := false
 var _antes: Array[Vector3] = [Vector3.ZERO, Vector3.ZERO]
 var _espera := 0
+var _comemorando := 0.0
 
 @onready var arena: ArenaVisao = $Arena
 @onready var camera: CameraLuta = $Camera
@@ -35,6 +36,9 @@ var _espera := 0
 @onready var som: SomLuta = $Som
 @onready var painel: Painel = $Tela/Painel
 @onready var menu: MenuLuta = $Tela/Menu
+@onready var letreiros: Letreiros = $Tela/Letreiros
+@onready var abertura: Abertura = $Abertura
+@onready var golpe_final: GolpeFinal = $GolpeFinal
 
 
 func _ready() -> void:
@@ -42,15 +46,22 @@ func _ready() -> void:
 	leitor.controle_perdido.connect(func() -> void: pausar(true, "controle"))
 	menu.escolheu.connect(_escolher)
 	painel.leitor = leitor
+	abertura.cena = self
+	golpe_final.cena = self
 	if demonstracao:
 		var parceiro := Bot.new(load("res://dados/bot/medio.tres"), randi())
 		roteiro = func(l: Luta) -> Comando: return parceiro.decidir(l, 0)
 		painel.hide()
 		set_process_input(false)
 	comecar(int(Time.get_unix_time_from_system()))
+	if roteiro.is_null() and not manual:
+		abertura.comecar()
 
 
 func comecar(semente: int) -> void:
+	golpe_final.parar()
+	letreiros.limpar()
+	_comemorando = 0.0
 	var c := ConfigLuta.new()
 	c.gerais = load("res://dados/geral.tres")
 	var nomes := escolhidos
@@ -136,6 +147,11 @@ func _mouse(livre: bool) -> void:
 
 
 func _input(e: InputEvent) -> void:
+	if abertura.ativa:
+		if e.is_pressed() and not e.is_echo() and (e is InputEventKey or e is InputEventMouseButton or e is InputEventJoypadButton):
+			abertura.pular()
+			get_viewport().set_input_as_handled()
+		return
 	if e.is_action_pressed(&"pausar"):
 		pausar(not pausada)
 		get_viewport().set_input_as_handled()
@@ -147,7 +163,7 @@ func _input(e: InputEvent) -> void:
 
 
 func _physics_process(_delta: float) -> void:
-	if manual or pausada:
+	if manual or pausada or abertura.ativa:
 		return
 	var meu: Comando = roteiro.call(luta) if roteiro.is_valid() else leitor.comando(camera.contas.giro)
 	passo(meu, bot.decidir(luta, 1))
@@ -165,7 +181,24 @@ func passo(a: Comando, b: Comando) -> void:
 		_reagir(e)
 
 
+## Provocacao e vitoria saem do estado da luta.
+func _encenar(i: int, venceu: bool, delta: float) -> void:
+	var l := luta.lutadores[i]
+	if l.estado == Lutador.Estado.PROVOCANDO:
+		bonecos[i].encenar(Cenas.PROVOCACAO, l.passos_no_estado / 60.0)
+	elif venceu and l.estado == Lutador.Estado.LIVRE and not l.no_ar():
+		_comemorando += delta
+		bonecos[i].encenar(Cenas.VITORIA, _comemorando)
+	else:
+		if venceu:
+			_comemorando = 0.0
+		bonecos[i].encenar(&"", 0.0)
+
+
 func _process(delta: float) -> void:
+	if abertura.ativa and not pausada:
+		abertura.passar(delta)
+	golpe_final.passar(delta)
 	var parte := 1.0 if manual or pausada else Engine.get_physics_interpolation_fraction()
 	if luta.pausa > 0:
 		parte = 1.0
@@ -173,6 +206,10 @@ func _process(delta: float) -> void:
 	for i in 2:
 		onde.append(_antes[i].lerp(luta.lutadores[i].posicao, parte))
 		var venceu := luta.partida.fase >= Partida.Fase.FIM_DE_ROUND and luta.lutadores[i].vida > luta.lutadores[1 - i].vida
+		if abertura.ativa:
+			onde[i] = abertura.lugar(i)
+		else:
+			_encenar(i, venceu, delta)
 		bonecos[i].mostrar(luta.lutadores[i], onde[i], venceu, 0.0 if pausada else delta)
 	poderes.acompanhar(luta, parte, 0.0 if pausada else delta)
 	arena.alvos = onde
@@ -195,10 +232,20 @@ func _reagir(e: Evento) -> void:
 			bonecos[e.quem].aparar()
 			var cor: Color = Color(0.1, 0.8, 0.75) if e.quem == 0 else Color(0.95, 0.2, 0.42)
 			if not camera.is_position_behind(e.posicao):
-				painel.gritar("PARRY!", cor, camera.unproject_position(e.posicao + Vector3.UP * 1.3))
+				letreiros.gritar("PARRY!", cor, camera.unproject_position(e.posicao + Vector3.UP * 1.3))
 		Evento.Tipo.TROCA_QUENTE:
 			if not camera.is_position_behind(e.posicao):
-				painel.gritar("TROCA!", Color(1.0, 0.55, 0.05), camera.unproject_position(e.posicao + Vector3.UP * 2.0))
+				letreiros.gritar("TROCA!", Color(1.0, 0.55, 0.05), camera.unproject_position(e.posicao + Vector3.UP * 2.0))
+		Evento.Tipo.PROVOCOU:
+			if not camera.is_position_behind(e.posicao):
+				letreiros.gritar("+ESPECIAL", painel.cores[e.quem], camera.unproject_position(e.posicao + Vector3.UP * 2.2), 60)
+		Evento.Tipo.ACERTO, Evento.Tipo.BATEU_NO_MURO:
+			if not camera.is_position_behind(e.posicao) and not demonstracao:
+				letreiros.barulho(e, Estilo.AMARELO, camera.unproject_position(e.posicao))
+		Evento.Tipo.PARTIDA_ACABOU:
+			if roteiro.is_null():
+				golpe_final.comecar(e.quem)
+				letreiros.acabar("K.O.!" if luta.lutadores[1 - e.quem].vida <= 0.0 else "TEMPO!")
 		Evento.Tipo.ESPECIAL_SAIU:
 			camera.destacar(luta.lutadores[e.quem].golpe_atual.preparo / 60.0)
 			painel.anunciar_especial(luta.lutadores[e.quem].dados.especial.titulo, painel.cores[e.quem])

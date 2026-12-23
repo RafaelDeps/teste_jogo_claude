@@ -1,0 +1,108 @@
+class_name Cenas
+extends RefCounted
+## Entrada, provocacao e vitoria de cada lutador: poses por momento, em segundos. O corpo desliza de
+## uma para a outra sozinho.
+
+const ENTRADA := &"entrada"
+const PROVOCACAO := &"provocacao"
+const VITORIA := &"vitoria"
+const FRASES := { "elementos": "Quatro de uma vez", "tinta": "Essa parede é minha", "arsenal": "Trouxe tudo" }
+## De quanto em quanto tempo a vitoria se repete.
+const VOLTA := 1.2
+const QUEDA := 0.36
+const ALTO := 9.0
+## A tinta borbulha antes de ele pular para fora.
+const EMERGE := 0.45
+const SALTO := 0.6
+
+const TABELA := {
+	"elementos": {
+		&"entrada": [
+			[0.0, { "tronco": Vector3(-0.3, 0, 0), "mao_e": Vector3(-0.8, 1.5, 0.2), "mao_d": Vector3(0.8, 1.5, 0.2), "pe_e": Vector3(-0.2, 0.45, -0.2), "pe_d": Vector3(0.2, 0.25, 0.2) }],
+			[0.36, { "quadril": Vector3(0, -0.45, 0), "tronco": Vector3(-0.8, 0.2, 0), "cabeca": Vector3(-0.2, 0, 0), "mao_d": Vector3(0.1, 0.12, -0.5), "mao_e": Vector3(-0.75, 1.0, 0.4), "pe_e": Vector3(-0.35, 0.12, -0.3), "pe_d": Vector3(0.4, 0.12, 0.35), "punho_d": 1.4 }],
+			[0.85, { "tronco": Vector3(0.15, 0, 0), "cabeca": Vector3(0.1, 0, 0), "mao_d": Vector3(0.75, 1.35, -0.15), "mao_e": Vector3(-0.75, 1.35, -0.15), "punho_d": 1.4, "punho_e": 1.4 }],
+			[1.35, {}],
+		],
+		&"provocacao": [
+			[0.0, { "tronco": Vector3(0.1, -0.7, 0), "mao_d": Vector3(0.3, 1.25, -0.75), "mao_e": Vector3(-0.35, 0.95, 0.15), "cabeca": Vector3(0.1, 0.2, 0.15), "punho_d": 1.3 }],
+			[0.28, { "tronco": Vector3(0.1, -0.7, 0), "mao_d": Vector3(0.25, 1.45, -0.45), "mao_e": Vector3(-0.35, 0.95, 0.15), "cabeca": Vector3(0.1, 0.2, -0.1), "punho_d": 1.4 }],
+			[0.45, { "tronco": Vector3(0.1, -0.7, 0), "mao_d": Vector3(0.3, 1.25, -0.75), "mao_e": Vector3(-0.35, 0.95, 0.15), "cabeca": Vector3(0.1, 0.2, 0.15), "punho_d": 1.3 }],
+			[0.62, { "tronco": Vector3(0.1, -0.7, 0), "mao_d": Vector3(0.25, 1.45, -0.45), "mao_e": Vector3(-0.35, 0.95, 0.15), "cabeca": Vector3(0.1, 0.2, -0.1), "punho_d": 1.5 }],
+			[0.85, {}],
+		],
+		&"vitoria": [
+			[0.0, { "quadril": Vector3(0, 0.02, 0), "tronco": Vector3(0.2, 0, 0), "cabeca": Vector3(0.25, 0, 0), "mao_d": Vector3(0.62, 1.75, 0), "mao_e": Vector3(-0.62, 1.75, 0), "punho_d": 1.4, "punho_e": 1.4 }],
+			[0.6, { "quadril": Vector3(0, -0.08, 0), "tronco": Vector3(0.1, 0.25, 0), "cabeca": Vector3(0.2, 0, 0.1), "mao_d": Vector3(0.7, 1.5, 0), "mao_e": Vector3(-0.7, 1.5, 0), "punho_d": 1.4, "punho_e": 1.4 }],
+		],
+	},
+	"tinta": {
+		&"entrada": [
+			[0.0, { "mao_e": Vector3(-0.15, 2.0, 0), "mao_d": Vector3(0.15, 2.0, 0), "pe_e": Vector3(-0.15, 0.4, 0.1), "pe_d": Vector3(0.15, 0.2, 0.1) }],
+			[1.05, { "quadril": Vector3(0, -0.35, 0), "tronco": Vector3(-0.4, 0.3, 0), "mao_d": Vector3(0.6, 0.8, 0.3), "mao_e": Vector3(-0.7, 1.0, -0.2), "pe_e": Vector3(-0.4, 0.12, -0.2), "pe_d": Vector3(0.4, 0.12, 0.25) }],
+			[1.25, { "quadril": Vector3(0.05, -0.08, 0), "tronco": Vector3(0.18, -0.3, 0.12), "cabeca": Vector3(0, 0.1, -0.3), "mao_d": Vector3(0.5, 1.65, -0.3), "mao_e": Vector3(-0.32, 0.8, 0.0), "punho_d": 1.4 }],
+		],
+		&"provocacao": [
+			[0.0, { "tronco": Vector3(0, -0.4, 0), "mao_d": Vector3(-0.35, 1.75, -0.6), "punho_d": 1.3 }],
+			[0.16, { "tronco": Vector3(0, 0.2, 0), "mao_d": Vector3(0.6, 1.75, -0.6), "punho_d": 1.3 }],
+			[0.32, { "tronco": Vector3(0, -0.4, 0), "mao_d": Vector3(-0.35, 1.2, -0.65), "punho_d": 1.3 }],
+			[0.48, { "tronco": Vector3(0, 0.2, 0), "mao_d": Vector3(0.6, 1.2, -0.6), "punho_d": 1.3 }],
+			[0.66, { "tronco": Vector3(0.2, 0, 0.1), "cabeca": Vector3(0.1, 0, 0.35), "mao_d": Vector3(0.62, 1.25, -0.1), "mao_e": Vector3(-0.62, 1.25, -0.1) }],
+		],
+		&"vitoria": [
+			[0.0, { "quadril": Vector3(0.06, -0.06, 0), "tronco": Vector3(0.2, -0.2, 0.15), "cabeca": Vector3(0, 0, -0.3), "mao_d": Vector3(0.45, 1.78, -0.2), "mao_e": Vector3(-0.3, 0.85, 0.05), "punho_d": 1.5 }],
+			[0.6, { "quadril": Vector3(-0.06, -0.12, 0), "tronco": Vector3(0.1, 0.3, -0.15), "cabeca": Vector3(0, 0, 0.3), "mao_d": Vector3(0.2, 1.75, -0.45), "mao_e": Vector3(-0.3, 0.85, 0.05), "punho_d": 1.5 }],
+		],
+	},
+	"arsenal": {
+		&"entrada": [
+			[0.0, { "tronco": Vector3(0.3, 0, 0), "mao_d": Vector3(0.15, 2.0, 0.3), "mao_e": Vector3(-0.1, 1.9, 0.3), "pe_e": Vector3(-0.25, 0.45, -0.1), "pe_d": Vector3(0.25, 0.35, 0.2) }],
+			[0.36, { "quadril": Vector3(0, -0.4, 0), "tronco": Vector3(-0.8, 0, 0), "mao_d": Vector3(0.12, 0.75, -0.75), "mao_e": Vector3(-0.05, 0.8, -0.65), "pe_e": Vector3(-0.42, 0.12, -0.2), "pe_d": Vector3(0.42, 0.12, 0.3) }],
+			[0.95, { "tronco": Vector3(0.15, -0.35, 0), "cabeca": Vector3(0.1, 0.2, 0), "mao_d": Vector3(0.42, 1.5, 0.12), "mao_e": Vector3(-0.38, 0.85, 0.05), "pe_e": Vector3(-0.3, 0.12, -0.2) }],
+		],
+		&"provocacao": [
+			[0.0, { "mao_d": Vector3(0.6, 1.25, -0.4), "mao_e": Vector3(-0.6, 1.25, -0.4), "tronco": Vector3(0.1, 0, 0) }],
+			[0.22, { "mao_d": Vector3(0.12, 1.2, -0.5), "mao_e": Vector3(-0.1, 1.2, -0.5), "tronco": Vector3(-0.15, 0, 0), "punho_d": 1.15 }],
+			[0.36, { "mao_d": Vector3(0.6, 1.25, -0.4), "mao_e": Vector3(-0.6, 1.25, -0.4), "tronco": Vector3(0.1, 0, 0) }],
+			[0.52, { "mao_d": Vector3(0.12, 1.2, -0.5), "mao_e": Vector3(-0.1, 1.2, -0.5), "tronco": Vector3(-0.15, 0, 0), "punho_d": 1.3 }],
+			[0.7, { "tronco": Vector3(0.05, 0.5, 0), "mao_d": Vector3(0.1, 1.4, -0.95), "mao_e": Vector3(-0.35, 0.9, 0.1), "cabeca": Vector3(0.1, 0, 0), "punho_d": 1.3 }],
+		],
+		&"vitoria": [
+			[0.0, { "quadril": Vector3(0, 0.03, 0), "tronco": Vector3(0.2, -0.2, 0), "cabeca": Vector3(0.3, 0, 0), "mao_d": Vector3(0.4, 1.8, 0), "mao_e": Vector3(-0.4, 0.85, 0.05) }],
+			[0.6, { "quadril": Vector3(0, -0.15, 0), "tronco": Vector3(0.1, -0.2, 0), "cabeca": Vector3(0.3, 0, 0), "mao_d": Vector3(0.4, 1.5, 0), "mao_e": Vector3(-0.4, 0.85, 0.05) }],
+		],
+	},
+}
+
+
+static func pose(kit: String, cena: StringName, t: float) -> Dictionary:
+	var quadros: Array = TABELA.get(kit, TABELA["elementos"])[cena]
+	if cena == VITORIA:
+		t = fmod(maxf(t, 0.0), VOLTA)
+	var agora: Dictionary = quadros[0][1]
+	for q: Array in quadros:
+		if t >= q[0]:
+			agora = q[1]
+	var p := Poses.completa(agora)
+	if kit == "tinta" and cena == ENTRADA:
+		# Mortal ao pular para fora da tinta.
+		p.corpo = Vector3(-TAU * clampf((t - EMERGE) / SALTO, 0.0, 1.0), 0, 0)
+	return p
+
+
+## Altura do corpo acima do chao.
+static func altura(kit: String, cena: StringName, t: float) -> float:
+	if cena != ENTRADA:
+		return 0.0
+	if kit == "tinta":
+		var k := clampf((t - EMERGE) / SALTO, 0.0, 1.0)
+		return 4.0 * 0.95 * k * (1.0 - k)
+	return ALTO * maxf(0.0, 1.0 - t / QUEDA)
+
+
+static func aparece(kit: String, cena: StringName, t: float) -> bool:
+	return cena != ENTRADA or (t >= EMERGE if kit == "tinta" else t >= 0.0)
+
+
+## Arma que ele segura na cena, ou vazio.
+static func arma(kit: String, cena: StringName) -> String:
+	return "marreta" if kit == "arsenal" and cena in [ENTRADA, VITORIA] else ""

@@ -9,6 +9,11 @@ func montar(em: EfeitosPoder) -> void:
 	casa = em
 
 
+## Outra luta vai comecar: nada da anterior pode sobrar.
+func limpar() -> void:
+	pass
+
+
 func reagir(_e: Evento, _luta: Luta) -> void:
 	pass
 

@@ -45,6 +45,9 @@ func limpar() -> void:
 	for v in _saindo:
 		_guardar(v)
 	_saindo.clear()
+	baforadas.limpar()
+	for kit: KitVisao in _kits.values():
+		kit.limpar()
 
 
 func reagir(e: Evento, luta: Luta) -> void:

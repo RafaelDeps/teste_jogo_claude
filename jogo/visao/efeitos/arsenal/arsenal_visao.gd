@@ -32,6 +32,14 @@ func montar(em: EfeitosPoder) -> void:
 		_maos.append(m)
 
 
+func limpar() -> void:
+	for m in _maos:
+		m.tamanho = 0.0
+		m.qual = ""
+		for arma: MeshInstance3D in m.armas.values() + m.roda:
+			arma.hide()
+
+
 func reagir(e: Evento, luta: Luta) -> void:
 	var b := casa.baforadas
 	match e.tipo:
@@ -58,7 +66,9 @@ func acompanhar(l: Lutador, luta: Luta, tempo: float, delta: float) -> void:
 		return
 	var m := _maos[l.indice]
 	var golpe := String(l.golpe_atual.nome) if l.golpe_atual else ""
-	var usando := golpe if golpe in m.armas else ""
+	var boneco := casa.bonecos[l.indice]
+	var usando := golpe if golpe in m.armas else Cenas.arma(boneco.kit, boneco.cena)
+	_encenar(l, boneco)
 	if usando != "" and usando != m.qual:
 		m.qual = usando
 		m.tamanho = 0.0
@@ -76,6 +86,17 @@ func acompanhar(l: Lutador, luta: Luta, tempo: float, delta: float) -> void:
 			if EfeitosPoder.as_vezes(80.0, delta):
 				casa.baforadas.soltar(jato.global_transform * Vector3(randf_range(-0.1, 0.1), -1.05, 0.55), -l.direcao * 1.5, CLARO, QUENTE, 0.22, 0.05, 0.2)
 	_girar_roda(l, luta, golpe == "todas_as_armas", tempo, delta)
+
+
+func _encenar(l: Lutador, boneco: LutadorVisao) -> void:
+	var b := casa.baforadas
+	if boneco.passou(Cenas.ENTRADA, Cenas.QUEDA):
+		boneco.amassar(0.3)
+		b.estourar(30, l.posicao + l.direcao * 1.1 + Vector3.UP * 0.1, Vector3.UP * 0.5, 1.3, 8.0, Color(0.95, 0.86, 0.7), Color(0.6, 0.5, 0.4), 0.42, 0.6)
+		b.estourar(14, l.posicao + l.direcao * 1.1 + Vector3.UP * 0.3, Vector3.UP, 0.9, 9.0, CLARO, QUENTE, 0.2, 0.45, 12.0)
+	for quando: float in [0.24, 0.54]:
+		if boneco.passou(Cenas.PROVOCACAO, quando):
+			b.estourar(12, boneco.mao(true), Vector3.UP * 0.5, 1.0, 6.0, CLARO, QUENTE, 0.18, 0.35, 12.0)
 
 
 ## As armas saem do chao, formam um leque atras dele e disparam uma de cada vez.
