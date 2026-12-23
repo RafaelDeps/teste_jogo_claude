@@ -49,6 +49,23 @@ func test_qualquer_botao_pula_a_abertura() -> void:
 		assert_str(String(b.cena)).is_empty()
 
 
+func test_controle_cai_na_abertura_e_o_menu_continua_respondendo() -> void:
+	_cena.abertura.comecar()
+	_cena.leitor.controle_perdido.emit()
+	assert_bool(_cena.menu.visible).is_true()
+	var tempo := _cena.abertura.tempo
+	_cena._process(0.2)
+	assert_float(_cena.abertura.tempo).is_equal(tempo)
+	var tecla := InputEventKey.new()
+	tecla.pressed = true
+	tecla.physical_keycode = KEY_ENTER
+	_cena._input(tecla)
+	assert_bool(_cena.abertura.ativa).is_true()
+	_cena.menu.escolheu.emit(&"continuar")
+	_cena._process(0.2)
+	assert_float(_cena.abertura.tempo).is_greater(tempo)
+
+
 func test_revanche_nao_repete_a_abertura() -> void:
 	_cena.manual = false
 	_cena.comecar(4)

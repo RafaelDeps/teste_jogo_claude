@@ -88,7 +88,7 @@ EM_ESPECIAL, o especial do outro é negado e não é gasto.
 | Câmera | gira no máximo 270 graus por segundo |
 | Pouca vida | 30% ou menos |
 | Levantar | 20 passos, imune |
-| Especial | +12% do dano causado, +8% do recebido, +15 por provocação (60 passos); continua de um round para o outro |
+| Especial | +12% do dano causado, +8% do recebido, +15 por provocação (60 passos, no chão; um golpe no meio perde tudo, dano contínuo não); continua de um round para o outro |
 | Partida | abertura de 60 passos, fim de round de 120; os lutadores começam a 6 m um do outro |
 | Arena | raio 12 m; lutador com raio de 0,5 m |
 

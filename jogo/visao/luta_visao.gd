@@ -61,6 +61,7 @@ func _ready() -> void:
 
 
 func comecar(semente: int) -> void:
+	abertura.pular()
 	golpe_final.parar()
 	letreiros.limpar()
 	_comemorando = 0.0
@@ -149,7 +150,7 @@ func _mouse(livre: bool) -> void:
 
 
 func _input(e: InputEvent) -> void:
-	if abertura.ativa:
+	if abertura.ativa and not pausada:
 		if e.is_pressed() and not e.is_echo() and (e is InputEventKey or e is InputEventMouseButton or e is InputEventJoypadButton):
 			abertura.pular()
 			get_viewport().set_input_as_handled()

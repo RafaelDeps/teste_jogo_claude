@@ -4,6 +4,7 @@ extends SceneTree
 ##   luta: partida normal, sem sincronia vertical
 ##   estresse: o mesmo, com impactos fortes, muro e defesas perfeitas sem parar, e os dois lutadores
 ##     sempre com o especial cheio e sem recarga; com Tinta na luta, o chao fica com 40 pocas
+##   partida: uma partida inteira, com abertura e golpe final
 ##   resposta: aperta golpe, pulo e dash em momentos quaisquer e conta ate a pose nova ser desenhada
 
 const AQUECER := 2.0
@@ -25,6 +26,8 @@ func _initialize() -> void:
 	print("%s, %s | %s | janela %s | tela %.0f Hz" % [modo, " x ".join(LutaVisao.escolhidos), RenderingServer.get_video_adapter_name(), root.size, DisplayServer.screen_get_refresh_rate()])
 	if modo == "resposta":
 		await _resposta()
+	elif modo == "partida":
+		await _partida()
 	else:
 		await _quadros(modo == "estresse")
 	quit()
@@ -52,6 +55,29 @@ func _quadros(estresse: bool) -> void:
 	_resumir("quadro", tempos)
 	var acima := tempos.filter(func(t: float) -> bool: return t > 16.7).size()
 	print("  acima de 16,7 ms: %d de %d quadros" % [acima, tempos.size()])
+
+
+func _partida() -> void:
+	var parceiro := Bot.new(load("res://dados/bot/medio.tres"), 77)
+	_cena.roteiro = func(l: Luta) -> Comando: return parceiro.decidir(l, 0)
+	_cena.abertura.comecar()
+	var tempos: Array[float] = []
+	var antes := Time.get_ticks_usec()
+	var comeco := antes
+	var fim := 0
+	while fim == 0 or antes < fim:
+		await process_frame
+		var agora := Time.get_ticks_usec()
+		tempos.append((agora - antes) / 1000.0)
+		if tempos[-1] > 16.7:
+			print("  %.1f ms no quadro %d, aos %.1f s, fase %d, evento %s" % [tempos[-1], tempos.size(), (agora - comeco) / 1e6, _cena.luta.partida.fase,
+				_cena.luta.eventos.map(func(e: Evento) -> String: return "%s %s" % [Evento.Tipo.keys()[e.tipo], e.nome])])
+		antes = agora
+		if fim == 0 and _cena.luta.partida.fase == Partida.Fase.FIM_DE_PARTIDA:
+			_cena.golpe_final.comecar(_cena.luta.partida.vencedor)
+			fim = agora + 3000000
+	_resumir("quadro", tempos)
+	print("  acima de 16,7 ms: %d de %d quadros" % [tempos.filter(func(t: float) -> bool: return t > 16.7).size(), tempos.size()])
 
 
 func _forcar_efeitos() -> void:

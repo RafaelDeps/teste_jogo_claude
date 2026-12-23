@@ -306,3 +306,39 @@ func _conjunto_inicio(pasta: String) -> void:
 		await _tempo_real(1.6)
 		await _guardar()
 	await _folha(pasta + "/inicio.png")
+
+
+## Corpos todos pretos no branco, para ver se da para reconhecer cada um so pelo contorno (SC-007).
+func _conjunto_silhuetas(pasta: String) -> void:
+	_cena.free()
+	var preto := StandardMaterial3D.new()
+	preto.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	preto.albedo_color = Color.BLACK
+	var mundo := WorldEnvironment.new()
+	mundo.environment = Environment.new()
+	mundo.environment.background_mode = Environment.BG_COLOR
+	mundo.environment.background_color = Color.WHITE
+	root.add_child(mundo)
+	var camera := Camera3D.new()
+	root.add_child(camera)
+	camera.look_at_from_position(Vector3(0, 1.0, 5.4), Vector3(0, 1.0, 0))
+	camera.fov = 32
+	camera.make_current()
+	for cena: Array in [[&"", 0.0], [Cenas.ENTRADA, 1.5], [Cenas.PROVOCACAO, 0.7]]:
+		for kit: String in Escolha.LUTADORES:
+			var b := LutadorVisao.new()
+			root.add_child(b)
+			b.montar(kit, Color.WHITE)
+			for m: MeshInstance3D in b.find_children("*", "MeshInstance3D", true, false):
+				m.material_override = preto
+			b._aro.hide()
+			var l := Lutador.new()
+			l.dados = load(LutaVisao.LUTADORES % kit)
+			l.direcao = Vector3(0.5, 0, 1).normalized()
+			b.encenar(cena[0], cena[1])
+			for i in 40:
+				b.mostrar(l, Vector3.ZERO, false, 0.05)
+			await process_frame
+			await _guardar()
+			b.free()
+	await _folha(pasta + "/silhuetas.png")

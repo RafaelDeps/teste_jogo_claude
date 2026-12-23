@@ -232,8 +232,8 @@ func _nome_do_round(p: Partida) -> String:
 
 func _dicas() -> String:
 	if leitor and leitor.usando_controle:
-		return "A pula   B dash   X leve   Y pesado   LT defende (na hora certa: parry)   Start pausa"
-	return "WASD anda   Espaço pula   Shift dash   Mouse bate   Ctrl defende (na hora certa: parry)   Esc pausa"
+		return "A pula   B dash   X leve   Y pesado   LT defende (na hora certa: parry)   Cima provoca   Start pausa"
+	return "WASD anda   Espaço pula   Shift dash   Mouse bate   Ctrl defende (na hora certa: parry)   T provoca   Esc pausa"
 
 
 func _fim_do_round() -> String:

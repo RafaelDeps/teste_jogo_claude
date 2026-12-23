@@ -71,3 +71,24 @@ All within the goals (at most 60%, 30 to 75 s). Arsenal started at 70% and was t
 turret and special damage, hammer cooldown. Dive damage went up. These numbers come from bots, not people.
 
 Captures: docs/capturas/us3, us4 and telas. T086 and T096 (user plays and approves) are **pending**.
+
+## Story 5 and full matches (2026-12-22)
+
+One whole match per matchup with entrance and final blow, fullscreen 1920x1080, vsync off:
+
+| Matchup | Median | 99% | Over 16.7 ms |
+|---|---|---|---|
+| Elementos x Tinta | 3.79 ms | 6.03 ms | 3 of 35920 |
+| Elementos x Arsenal | 3.74 ms | 5.78 ms | 3 of 35331 |
+| Tinta x Arsenal | 3.77 ms | 5.80 ms | 2 of 33434 |
+
+The slow frames were timed only in the last match: 123 ms on the first frame and 18 ms on the 8th, both while the
+scene loads, before the entrance starts moving. The first two matches had similar worst frames (113 and 118 ms).
+
+Bot tournament again after bots learned to taunt (300 fights per matchup, ±6 points): Elementos 48% x 52% Tinta,
+Elementos 43% x 57% Arsenal, Tinta 48% x 52% Arsenal; mean rounds of 34.7, 36.2 and 37.8 s. Goals still met.
+
+Every edge case in spec.md has a test. New one found: controller lost during the entrance (test_show.gd).
+
+**Pending, needs people**: silhouettes shown to outsiders (SC-007, image in docs/capturas/us5/silhuetas.png),
+first-time player (SC-004), sound and music by ear, physical controller, and gates T057, T074, T086, T096, T109.
