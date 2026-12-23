@@ -1,0 +1,18 @@
+[gd_resource type="Resource" script_class="DadosPoder" format=3]
+
+[ext_resource type="Script" path="res://jogo/regras/dados/dados_poder.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+nome = &"explosao_sombra"
+titulo = "EXPLOSÃO DE SOMBRA"
+preparo = 36
+ativo = 1
+recuperacao = 1
+dano = 110.0
+arremesso = Vector2(9, 9)
+pausa_impacto = 7
+aparavel = false
+altura = 2.5
+raio = 1.8
+bot_ate = 1.0

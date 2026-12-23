@@ -52,3 +52,42 @@ func test_confirmar_depois_de_pronta_nao_muda_nada() -> void:
 	_tela.confirmar("arsenal")
 	_tela.confirmar("elementos")
 	assert_array(LutaVisao.escolhidos).is_equal(["tinta", "arsenal"])
+
+
+func test_apostador_aparece_para_os_dois_lados() -> void:
+	assert_bool("apostador" in Escolha.LUTADORES).is_true()
+	_tela.confirmar("apostador")
+	_tela.confirmar("apostador")
+	assert_array(LutaVisao.escolhidos).is_equal(["apostador", "apostador"])
+
+
+func test_etiqueta_de_teste_so_em_quem_esta_em_teste() -> void:
+	for nome in Escolha.LUTADORES:
+		var d: DadosLutador = load(LutaVisao.LUTADORES % nome)
+		assert_bool((_tela._cartoes[nome] as Button).has_node("Teste")).is_equal(d.em_teste)
+	assert_bool((load(LutaVisao.LUTADORES % "apostador") as DadosLutador).em_teste).is_true()
+	assert_bool((load(LutaVisao.LUTADORES % "tinta") as DadosLutador).em_teste).is_false()
+
+
+func test_tirar_a_etiqueta_nao_muda_a_luta() -> void:
+	var saidas := []
+	for em_teste: bool in [true, false]:
+		var c := ConfigLuta.new()
+		c.gerais = load("res://dados/geral.tres")
+		var d: DadosLutador = load(LutaVisao.LUTADORES % "apostador").duplicate()
+		d.em_teste = em_teste
+		c.lutadores = [d, load(LutaVisao.LUTADORES % "tinta")]
+		var l := Luta.new(c, 3)
+		var x := Bot.new(load("res://dados/bot/medio.tres"), 1)
+		var y := Bot.new(load("res://dados/bot/medio.tres"), 2)
+		for i in 1500:
+			l.avancar(x.decidir(l, 0), y.decidir(l, 1))
+		saidas.append(l.resumo())
+	assert_int(saidas[0]).is_equal(saidas[1])
+
+
+func test_todos_os_cartoes_cabem_em_1080p() -> void:
+	var largura := 0.0
+	for b: Button in _tela._cartoes.values():
+		largura += b.get_combined_minimum_size().x
+	assert_float(largura + 34.0 * (_tela._cartoes.size() - 1)).is_less_equal(1920.0 - 2 * 40.0)

@@ -2,7 +2,7 @@ class_name Bot
 extends RefCounted
 ## Decide comandos como um jogador: ve o inimigo com atraso e as vezes erra. Nunca altera a luta.
 
-enum Plano { ESPERAR, APROXIMAR, RODEAR, RECUAR, ATACAR, PESADO, SALTAR, INVESTIR, GUARDAR, APARAR, DERRUBAR }
+enum Plano { ESPERAR, APROXIMAR, RODEAR, RECUAR, ATACAR, PESADO, SALTAR, INVESTIR, GUARDAR, APARAR, DERRUBAR, ENGANCHAR }
 
 const PERTO := 2.3
 const MEDIO := 6.0
@@ -19,6 +19,11 @@ const LONGE_PARA_PROVOCAR := 8.0
 const CAIDO_PARA_PROVOCAR := 5.5
 ## Quanto a mais ele aposta em emendar outra arma quando a troca esta quente.
 const OUSADIA_QUENTE := 0.3
+## Vontade de chegar pela corrente, so de longe (de perto ela o deixa aberto), e quando pular de novo.
+const PESO_CORRENTE := 16
+const SUBIDA_ACABANDO := 4.0
+## Parte da vontade de usar poder que vai para um dado no meio do golpe.
+const CHANCE_DO_DADO := 0.3
 
 
 class Vista:
@@ -44,8 +49,11 @@ var _tentando_parry := false
 var _lado := 1.0
 var _ataque_respondido := -1
 var _golpe_emendado := -1
+var _golpe_com_dado := -1
 var _sinal_lido := -1
 var _perigo_lido := -1
+var _area_lida := -1
+var _area_ignorada := false
 
 
 func _init(d: DadosBot, semente: int) -> void:
@@ -76,6 +84,8 @@ func _escolher(luta: Luta, eu: Lutador) -> Comando:
 	var rumo := Vector2(alvo.posicao.x - eu.posicao.x, alvo.posicao.z - eu.posicao.z)
 	if eu.estado == Lutador.Estado.ATACANDO:
 		_emendar(luta, eu, rumo, c)
+		if c.acao == Comando.Acao.NENHUMA:
+			_jogar_junto(luta, eu, c)
 		return c
 	if _fugir_de_efeito(luta, eu, c):
 		return c
@@ -117,7 +127,8 @@ func _fotografar(inimigo: Lutador, passo: int) -> void:
 		var poder := inimigo.golpe_atual as DadosPoder
 		v.preparo = inimigo.golpe_atual.preparo
 		v.aparavel = inimigo.golpe_atual.aparavel
-		v.alcance = maxf(ALCANCE_COMUM, poder.distancia if poder else 0.0)
+		# O dado em si nao fere ninguem.
+		v.alcance = 0.0 if poder is DadosDado else maxf(ALCANCE_COMUM, poder.distancia if poder else 0.0)
 	v.inicio = passo - inimigo.passos_no_estado
 	_fotos.append(v)
 	while _fotos.size() > dados.atraso + 1:
@@ -128,6 +139,8 @@ func _fotografar(inimigo: Lutador, passo: int) -> void:
 func _fugir_de_efeito(luta: Luta, eu: Lutador, c: Comando) -> bool:
 	if eu.estado != Lutador.Estado.LIVRE:
 		return false
+	if _sair_da_area(luta, eu, c):
+		return true
 	var pedra := BotPoderes.pedra_embaixo(luta, eu, dados.atraso)
 	if pedra:
 		var nasceu := luta.passo - pedra.idade
@@ -156,6 +169,24 @@ func _fugir_de_efeito(luta: Luta, eu: Lutador, c: Comando) -> bool:
 	return true
 
 
+## Anda para fora de uma explosao ou de um buraco; se nao der tempo, usa o dash.
+func _sair_da_area(luta: Luta, eu: Lutador, c: Comando) -> bool:
+	var area := BotPoderes.area_perigosa(luta, eu, dados.atraso)
+	if area == null:
+		return false
+	var nasceu := luta.passo - area.idade
+	if nasceu != _area_lida:
+		_area_lida = nasceu
+		_area_ignorada = _sorte(dados.erro)
+	if _area_ignorada:
+		return false
+	var fora := Vector2(eu.posicao.x - area.posicao.x, eu.posicao.z - area.posicao.z)
+	c.mover = fora.normalized() if fora.length() > 0.1 else Vector2(_lado, 0)
+	if eu.cargas_dash > 0 and BotPoderes.pede_dash(luta, eu, area):
+		c.apertar(Comando.Acao.DASH)
+	return true
+
+
 func _provocar(eu: Lutador, alvo: Vista, distancia: float, c: Comando) -> bool:
 	var caido := alvo.estado in [Lutador.Estado.ARREMESSADO, Lutador.Estado.LEVANTANDO]
 	if not Provocacao.pode(eu) or eu.especial >= Especial.CHEIO:
@@ -179,6 +210,16 @@ func _usar_poder(luta: Luta, eu: Lutador, alvo: Vista, distancia: float, c: Coma
 		return false
 	_apertar_e_replanejar(c, acao)
 	return true
+
+
+## Uma chance por golpe de jogar um dado junto. So quem tem dado sorteia.
+func _jogar_junto(luta: Luta, eu: Lutador, c: Comando) -> void:
+	var acao := BotPoderes.dado_junto(luta, eu)
+	if acao == Comando.Acao.NENHUMA or _golpe_com_dado == eu.acao:
+		return
+	_golpe_com_dado = eu.acao
+	if _sorte(dados.poder * CHANCE_DO_DADO):
+		c.apertar(acao)
 
 
 ## Decide uma vez por golpe que acertou se continua a sequencia.
@@ -274,10 +315,14 @@ func _planejar(luta: Luta, eu: Lutador, alvo: Vista, distancia: float) -> void:
 		pesos = { Plano.ATACAR: 38, Plano.INVESTIR: 26, Plano.SALTAR: 16, Plano.RODEAR: 14, Plano.PESADO: 6 }
 	else:
 		pesos = { Plano.APROXIMAR: 55, Plano.INVESTIR: 30, Plano.SALTAR: 15 }
+	if eu.dados.corrente and distancia >= MEDIO:
+		pesos[Plano.ENGANCHAR] = PESO_CORRENTE
 	var escolhido := _pesar(pesos)
 	var passos := dados.ritmo + _rng.randi_range(0, dados.ritmo)
 	if escolhido == Plano.APARAR:
 		passos = PASSOS_PARRY
+	if escolhido == Plano.ENGANCHAR:
+		passos = 70
 	_mudar_plano(escolhido, 40 if escolhido in [Plano.ATACAR, Plano.PESADO, Plano.SALTAR] else passos)
 
 
@@ -326,8 +371,27 @@ func _seguir_plano(luta: Luta, eu: Lutador, rumo: Vector2, c: Comando) -> void:
 			c.mover = ate.normalized()
 			if ate.length() < PERTO - 0.5:
 				c.apertar(Comando.Acao.LEVE)
+		Plano.ENGANCHAR:
+			_enganchar(eu, frente, c)
 		Plano.GUARDAR, Plano.APARAR:
 			c.defender = true
+
+
+## Dois pulos, um dash para cima dele e a corrente atras. Sem dash, ela puxa para cima e ele cai batendo.
+func _enganchar(eu: Lutador, frente: Vector2, c: Comando) -> void:
+	c.mover = frente
+	if not eu.no_ar():
+		c.apertar(Comando.Acao.PULO)
+	elif eu.pulos_restantes > 0:
+		if eu.velocidade.y < SUBIDA_ACABANDO:
+			c.apertar(Comando.Acao.PULO)
+	elif Corrente.pode(eu) and eu.janela_corrente == 0 and eu.cargas_dash > 0:
+		if eu.velocidade.y < SUBIDA_ACABANDO:
+			c.apertar(Comando.Acao.DASH)
+	elif Corrente.pode(eu):
+		c.apertar(Comando.Acao.PULO)
+	else:
+		_mudar_plano(Plano.ATACAR, 40)
 
 
 func _apertar_e_replanejar(c: Comando, acao: Comando.Acao) -> void:

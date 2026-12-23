@@ -22,3 +22,16 @@ func test_cabeca_atras_da_camera_nao_ganha_seta_mesmo_com_os_pes_na_frente() -> 
 
 func test_cabeca_quase_no_plano_da_camera_nao_vira_posicao_absurda() -> void:
 	assert_bool(_marcar(Vector3(3, -2.3001, 0), -PI / 2)._longe).is_false()
+
+
+func test_poder_guardado_fica_aceso_enquanto_sobrar_um() -> void:
+	var l := AjudaLuta.luta_com("apostador")
+	var eu := l.lutadores[0]
+	for sobra: int in [3, 2, 1, 0]:
+		eu.guardados[0] = sobra
+		eu.recargas[0] = 0 if sobra == 3 else 200
+		assert_bool(Painel.tem_poder(eu, 0)).is_equal(sobra > 0)
+	eu.recargas[1] = 10
+	assert_bool(Painel.tem_poder(eu, 1)).is_false()
+	eu.recargas[1] = 0
+	assert_bool(Painel.tem_poder(eu, 1)).is_true()

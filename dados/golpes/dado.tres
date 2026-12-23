@@ -1,0 +1,37 @@
+[gd_resource type="Resource" script_class="DadosDado" format=3]
+
+[ext_resource type="Script" path="res://jogo/regras/dados/dados_dado.gd" id="1"]
+[ext_resource type="Resource" path="res://dados/golpes/leque_dado.tres" id="2"]
+[ext_resource type="Resource" path="res://dados/golpes/explosao_sombra.tres" id="3"]
+[ext_resource type="Resource" path="res://dados/golpes/buraco_negro.tres" id="4"]
+
+[resource]
+script = ExtResource("1")
+nome = &"dado"
+titulo = "DADO"
+preparo = 8
+ativo = 1
+recuperacao = 6
+alcance = 0.5
+altura = 1.3
+raio = 0.22
+aparavel = false
+recarga = 480
+cargas = 3
+distancia = 8.0
+velocidade_tiro = 13.0
+bot_de = 2.0
+bot_ate = 9.0
+quique = 0.4
+atrito = 0.7
+passos_rolando = 45
+passos_mostrando = 30
+azar_recuo = 4.0
+azar_salto = 5.0
+azar_passos = 36
+pressa_fator = 1.35
+pressa_passos = 240
+cura = 60.0
+leque = ExtResource("2")
+explosao = ExtResource("3")
+buraco = ExtResource("4")

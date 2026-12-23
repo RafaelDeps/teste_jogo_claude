@@ -14,6 +14,8 @@ static func mover(luta: Luta, l: Lutador, c: Comando) -> void:
 		Lutador.Estado.LIVRE:
 			var passos := g.passos_aceleracao_ar if l.no_ar() else g.passos_aceleracao
 			var alvo := Vector3(c.mover.x, 0, c.mover.y) * g.velocidade * KitTinta.ritmo(luta, l)
+			if l.pressa > 0:
+				alvo *= l.pressa_fator
 			plano = plano.move_toward(alvo, g.velocidade / passos)
 		Lutador.Estado.ATACANDO:
 			if not l.no_ar():
@@ -25,7 +27,7 @@ static func mover(luta: Luta, l: Lutador, c: Comando) -> void:
 			l.velocidade.y = 0.0
 		Lutador.Estado.DEFENDENDO when l.no_ar():
 			pass
-		Lutador.Estado.ARREMESSADO:
+		Lutador.Estado.ARREMESSADO, Lutador.Estado.PUXADO:
 			pass
 		Lutador.Estado.DERROTADO:
 			if not l.no_ar():
@@ -39,6 +41,8 @@ static func mover(luta: Luta, l: Lutador, c: Comando) -> void:
 	l.velocidade.z = plano.z
 	_cair(g, l)
 	l.posicao += l.velocidade / PASSOS_POR_SEGUNDO
+	if not luta.efeitos.is_empty():
+		l.posicao += KitApostador.puxao(luta, l) / PASSOS_POR_SEGUNDO
 
 
 ## Avanco de uma arma durante o golpe, ou coice depois do tiro.
@@ -63,13 +67,23 @@ static func pular(luta: Luta, l: Lutador) -> void:
 
 static func dash(luta: Luta, l: Lutador, c: Comando) -> void:
 	var g := luta.gerais
+	gastar_dash(g, l)
+	l.mudar(Lutador.Estado.DASH, g.dash_passos)
+	l.velocidade = rumo_do_dash(l, c) * g.dash_velocidade
+	Corrente.mirar(l)
+	luta.avisar(Evento.Tipo.DASH, l.indice, l.posicao)
+
+
+static func gastar_dash(g: DadosGerais, l: Lutador) -> void:
 	l.cargas_dash -= 1
 	if l.recarga_dash == 0:
 		l.recarga_dash = g.dash_recarga
-	l.mudar(Lutador.Estado.DASH, g.dash_passos)
+
+
+## Sem direcao apertada, o dash vai para a frente.
+static func rumo_do_dash(l: Lutador, c: Comando) -> Vector3:
 	var rumo := Vector3(c.mover.x, 0, c.mover.y)
-	l.velocidade = (rumo.normalized() if rumo.length() > 0.1 else l.direcao) * g.dash_velocidade
-	luta.avisar(Evento.Tipo.DASH, l.indice, l.posicao)
+	return rumo.normalized() if rumo.length() > 0.1 else l.direcao
 
 
 static func olhar_para(l: Lutador, alvo: Vector3) -> void:
@@ -79,7 +93,7 @@ static func olhar_para(l: Lutador, alvo: Vector3) -> void:
 
 
 static func _cair(g: DadosGerais, l: Lutador) -> void:
-	if l.estado == Lutador.Estado.DASH:
+	if l.estado in [Lutador.Estado.DASH, Lutador.Estado.PUXADO]:
 		return
 	var parado := not l.no_ar() and l.velocidade.y <= 0.0
 	if parado and l.estado != Lutador.Estado.ARREMESSADO:

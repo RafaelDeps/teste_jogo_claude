@@ -58,3 +58,16 @@ func test_lembra_o_ultimo_aparelho_e_avisa_se_o_controle_cair() -> void:
 	assert_bool(leitor.usando_controle).is_true()
 	leitor.controle_mudou(0, false)
 	assert_int(avisos[0]).is_equal(1)
+
+
+func test_pulo_e_dash_juntos_nao_se_perdem() -> void:
+	for ordem: Array in [[KEY_SPACE, KEY_SHIFT], [KEY_SHIFT, KEY_SPACE]]:
+		var leitor := Leitor.new()
+		for k: Key in ordem:
+			var tecla := InputEventKey.new()
+			tecla.physical_keycode = k
+			tecla.pressed = true
+			leitor.receber(tecla)
+		assert_int(leitor.comando(0.0).acao).is_equal(A.DASH)
+		assert_int(leitor.comando(0.0).acao).is_equal(A.PULO)
+		assert_int(leitor.comando(0.0).acao).is_equal(A.NENHUMA)

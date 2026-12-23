@@ -5,17 +5,25 @@ extends Node
 const VOZES := 24
 const NOMES := ["impacto_leve", "impacto_pesado", "defesa", "defesa_perfeita", "muro", "dash", "pulo", "vento", "gongo",
 		"fogo", "agua", "terra", "especial", "negado",
-		"spray", "estouro", "mergulho", "tiro", "jato", "engate", "tirinho", "carregou"]
+		"spray", "estouro", "mergulho", "tiro", "jato", "engate", "tirinho", "carregou", "corrente",
+		"carta", "sombra", "corte", "rola", "parou", "azar", "pressa", "cura", "buraco", "roubo"]
 ## Quantas gravacoes cada som repetido tem; o resto tem uma.
-const VERSOES := { "impacto_leve": 4, "impacto_pesado": 3, "vento": 3, "defesa": 3, "spray": 3, "tirinho": 3, "dash": 2, "pulo": 2 }
+const VERSOES := { "impacto_leve": 4, "impacto_pesado": 3, "vento": 3, "defesa": 3, "spray": 3, "tirinho": 3, "dash": 2, "pulo": 2, "carta": 3 }
 ## Som de cada poder ao sair, ou ao nascer na arena.
 const DO_PODER := { &"fogo": "fogo", &"agua": "agua", &"mergulho": "mergulho", &"marreta": "jato", &"torreta": "engate" }
-const AO_NASCER := { &"terra_subiu": "terra", &"rajada": "spray", &"escopeta": "tiro", &"tiro_torreta": "tirinho", &"borbulha": "mergulho" }
+const AO_NASCER := { &"terra_subiu": "terra", &"rajada": "spray", &"escopeta": "tiro", &"tiro_torreta": "tirinho", &"borbulha": "mergulho", &"cartas": "carta", &"corte": "corte",
+		&"dado": "rola", &"buraco_negro": "buraco" }
+## Som extra quando o poder toca alguem.
+const NO_CONTATO := { &"cartas": "sombra", &"corte": "sombra", &"leque_dado": "sombra", &"buraco_negro": "sombra" }
+## O que se ouve quando o numero age. O 6 tem o som do buraco nascendo, e o 5 o da explosao.
+const DO_NUMERO := { 1: "azar", 2: "pressa", 3: "cura", 4: "carta" }
 
 var _sons := {}
 var _ultima := {}
 var _vozes: Array[AudioStreamPlayer] = []
 var _vez := 0
+## Quadro em que cada som saiu: varios iguais juntos, como seis dados caindo, valem por um.
+var _quadro := {}
 
 
 func _ready() -> void:
@@ -36,6 +44,8 @@ func reagir(e: Evento, camera: CameraLuta) -> void:
 			var forte := e.forca >= 50.0
 			_tocar("impacto_pesado" if forte else "impacto_leve", 0.0 if forte else -4.0)
 			camera.tremer(clampf(0.25 + e.forca / 160.0, 0.0, 0.95))
+			if NO_CONTATO.has(e.nome):
+				_tocar(NO_CONTATO[e.nome], -5.0)
 		Evento.Tipo.DEFENDIDO:
 			_tocar("defesa", -5.0)
 			camera.tremer(0.2)
@@ -48,6 +58,8 @@ func reagir(e: Evento, camera: CameraLuta) -> void:
 			camera.tremer(1.0)
 		Evento.Tipo.DASH:
 			_tocar("dash", -6.0)
+		Evento.Tipo.CORRENTE:
+			_tocar("corrente", -3.0)
 		Evento.Tipo.PULO:
 			_tocar("pulo", -10.0)
 		Evento.Tipo.GOLPE_INICIOU:
@@ -57,13 +69,18 @@ func reagir(e: Evento, camera: CameraLuta) -> void:
 				_tocar(DO_PODER[e.nome], -3.0)
 		Evento.Tipo.EFEITO_NASCEU:
 			if AO_NASCER.has(e.nome):
-				_tocar(AO_NASCER[e.nome], -10.0 if e.nome in [&"tiro_torreta", &"rajada"] else 0.0)
+				_tocar(AO_NASCER[e.nome], -10.0 if e.nome in [&"tiro_torreta", &"rajada"] else (-6.0 if e.nome == &"cartas" else 0.0))
 			if e.nome in [&"terra_subiu", &"escopeta"]:
 				camera.tremer(0.5)
 		Evento.Tipo.EFEITO_ACABOU:
-			if e.nome in [&"lata", &"torreta"] or (e.nome == &"explosao_tinta" and randf() < 0.3):
+			if e.nome in [&"lata", &"torreta", &"explosao_sombra"] or (e.nome == &"explosao_tinta" and randf() < 0.3):
 				_tocar("estouro", 0.0)
 				camera.tremer(0.6)
+		Evento.Tipo.DADO_PAROU:
+			_tocar("parou", -4.0)
+		Evento.Tipo.DADO_RESOLVEU:
+			if DO_NUMERO.has(int(e.forca)):
+				_tocar(DO_NUMERO[int(e.forca)], -2.0)
 		Evento.Tipo.TROCA_QUENTE:
 			_tocar("engate", 2.0)
 		Evento.Tipo.PROVOCOU:
@@ -74,7 +91,7 @@ func reagir(e: Evento, camera: CameraLuta) -> void:
 			if e.quem == 0:
 				_tocar("negado", -8.0)
 		Evento.Tipo.ESPECIAL_SAIU:
-			_tocar("especial", 1.0)
+			_tocar("roubo" if e.nome == &"roubo" else "especial", 1.0)
 		Evento.Tipo.ROUND_COMECOU, Evento.Tipo.ROUND_ACABOU:
 			_tocar("gongo", -2.0)
 
@@ -92,6 +109,9 @@ func sortear(nome: String) -> AudioStreamWAV:
 
 
 func _tocar(nome: String, volume: float) -> void:
+	if _quadro.get(nome, -1) == Engine.get_process_frames():
+		return
+	_quadro[nome] = Engine.get_process_frames()
 	var v := _vozes[_vez]
 	_vez = (_vez + 1) % VOZES
 	v.stream = sortear(nome)
@@ -105,6 +125,14 @@ func entrar(boneco: LutadorVisao) -> void:
 	if boneco.kit == "tinta":
 		if boneco.passou(Cenas.ENTRADA, Cenas.EMERGE):
 			_tocar("mergulho", 2.0)
+	elif boneco.kit == "apostador":
+		if boneco.passou(Cenas.ENTRADA, 0.0):
+			_tocar("corrente", 1.0)
+		elif boneco.passou(Cenas.ENTRADA, Cenas.QUEDA):
+			_tocar("sombra", 1.0)
+			_tocar("impacto_pesado", -4.0)
+		elif boneco.passou(Cenas.ENTRADA, 1.35):
+			_tocar("parou", -2.0)
 	elif boneco.passou(Cenas.ENTRADA, Cenas.QUEDA):
 		_tocar("terra", 1.0)
 		_tocar("fogo" if boneco.kit == "elementos" else "impacto_pesado", 0.0)

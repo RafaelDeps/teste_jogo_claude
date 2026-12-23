@@ -9,14 +9,60 @@ static func espaco(acao: Comando.Acao) -> int:
 
 static func pode(luta: Luta, l: Lutador, acao: Comando.Acao) -> bool:
 	var i := espaco(acao)
-	return i < l.dados.poderes.size() and l.recargas[i] == 0 and _condicao(luta, l, l.dados.poderes[i])
+	if i >= l.dados.poderes.size():
+		return false
+	var p := l.dados.poderes[i]
+	var tem := l.guardados[i] > 0 if p.cargas > 1 else l.recargas[i] == 0
+	return tem and _condicao(luta, l, p)
+
+
+## Poder guardado aceita outro aperto assim que o anterior saiu da mao.
+static func repete(l: Lutador, acao: Comando.Acao) -> bool:
+	var p := l.golpe_atual as DadosPoder
+	if p == null or p.cargas <= 1 or acao < Comando.Acao.PODER_1 or acao > Comando.Acao.PODER_3:
+		return false
+	return l.dados.poderes[espaco(acao)] == p and l.passos_no_estado > p.preparo + 1
+
+
+## Dado no meio de outro golpe, poder ou especial: sai junto, sem parar o que ele faz.
+static func em_paralelo(l: Lutador, acao: Comando.Acao) -> bool:
+	if acao < Comando.Acao.PODER_1 or acao > Comando.Acao.PODER_3 or not l.estado in [Lutador.Estado.ATACANDO, Lutador.Estado.EM_ESPECIAL]:
+		return false
+	var i := espaco(acao)
+	return i < l.dados.poderes.size() and l.dados.poderes[i] is DadosDado and l.golpe_atual != l.dados.poderes[i]
+
+
+static func jogar_junto(luta: Luta, l: Lutador, acao: Comando.Acao) -> void:
+	var p: DadosDado = l.dados.poderes[espaco(acao)]
+	_gastar(l, espaco(acao), p)
+	luta.avisar(Evento.Tipo.PODER_SAIU, l.indice, l.posicao, p.dano, p.nome)
+	KitApostador.lancar_dado(luta, l, p)
+
+
+static func _gastar(l: Lutador, i: int, p: DadosPoder) -> void:
+	if p.cargas > 1:
+		l.guardados[i] -= 1
+	if p.cargas <= 1 or l.recargas[i] == 0:
+		l.recargas[i] = p.recarga
+
+
+static func recarregar(l: Lutador) -> void:
+	for i in l.recargas.size():
+		if l.recargas[i] == 0:
+			continue
+		l.recargas[i] -= 1
+		if l.recargas[i] > 0 or i >= l.dados.poderes.size() or l.dados.poderes[i].cargas <= 1:
+			continue
+		l.guardados[i] += 1
+		if l.guardados[i] < l.dados.poderes[i].cargas:
+			l.recargas[i] = l.dados.poderes[i].recarga
 
 
 static func usar(luta: Luta, l: Lutador, acao: Comando.Acao) -> void:
 	var i := espaco(acao)
 	var p := KitArsenal.escolher(luta, l, l.dados.poderes[i])
 	Combate.golpear(luta, l, p)
-	l.recargas[i] = p.recarga
+	_gastar(l, i, p)
 	luta.avisar(Evento.Tipo.PODER_SAIU, l.indice, l.posicao, p.dano, p.nome)
 	match p.nome:
 		&"terra":
@@ -46,6 +92,12 @@ static func agir(luta: Luta, l: Lutador) -> void:
 			KitArsenal.escopeta(luta, l, p)
 		&"torreta":
 			KitArsenal.plantar(luta, l, p)
+		&"dado":
+			KitApostador.dado(luta, l, p)
+		&"cartas":
+			KitApostador.cartas(luta, l, p)
+		&"corte":
+			KitApostador.corte(luta, l, p)
 
 
 ## Primeiro passo depois do preparo.

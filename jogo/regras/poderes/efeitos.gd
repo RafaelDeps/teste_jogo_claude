@@ -7,6 +7,8 @@ const POCAS_MAXIMO := 40
 const VOO_DA_LATA := 22.0
 ## A que distancia uma torreta chama o golpe para ela.
 const ALCANCE_DA_TORRETA := 2.4
+## Cartas do mesmo leque tao perto assim de quem aparou voltam junto.
+const PARRY_DO_LEQUE := 2.0
 
 
 static func criar(luta: Luta, e: Efeito) -> void:
@@ -14,8 +16,26 @@ static func criar(luta: Luta, e: Efeito) -> void:
 	luta.avisar(Evento.Tipo.EFEITO_NASCEU, e.dono, e.posicao, e.raio, e.golpe.nome)
 
 
+## Vira para o alvo e aponta a mira para o corpo dele, na altura em que estiver.
+static func mirar(l: Lutador, alvo: Vector3) -> void:
+	Movimento.olhar_para(l, alvo)
+	var ate := alvo - l.posicao
+	l.mira = ate.normalized() if ate.length() > 0.1 else l.direcao
+
+
+## Metros do cano ate o corpo do alvo, ao longo da mira. O segundo numero e quanto a mira passa longe dele.
+static func na_mira(g: DadosGerais, l: Lutador, alvo: Lutador, p: DadosPoder) -> Vector2:
+	var cano := l.posicao + Vector3.UP * p.altura
+	var longe := (alvo.posicao + Vector3.UP * p.altura - cano).dot(l.mira)
+	var ponto := cano + l.mira * maxf(0.0, longe)
+	var baixo := alvo.posicao.y + g.raio_corpo
+	var alto := alvo.posicao.y + g.altura_corpo - g.raio_corpo
+	return Vector2(longe, ponto.distance_to(Vector3(alvo.posicao.x, clampf(ponto.y, baixo, alto), alvo.posicao.z)))
+
+
 ## Tiro mirado no corpo do inimigo.
 static func atirar(luta: Luta, l: Lutador, p: DadosPoder, tipo: Efeito.Tipo) -> Efeito:
+	Movimento.olhar_para(l, luta.inimigo_de(l).posicao)
 	var boca := l.posicao + l.direcao * p.alcance + Vector3.UP * p.altura
 	var mira := luta.inimigo_de(l).posicao + Vector3.UP * p.altura - boca
 	return disparar(luta, l.indice, p, tipo, boca, mira if mira.length() > 0.1 else l.direcao)
@@ -83,6 +103,12 @@ static func avancar(luta: Luta) -> void:
 			Efeito.Tipo.TORRETA:
 				KitArsenal.torreta(luta, e)
 				continua = e.vida > 0.0
+			Efeito.Tipo.DADO:
+				continua = KitApostador.rolando(luta, e)
+			Efeito.Tipo.EXPLOSAO:
+				continua = KitApostador.explosao(luta, e)
+			Efeito.Tipo.BURACO:
+				continua = KitApostador.buraco(luta, e)
 		if not continua or e.passos_restantes <= 0:
 			luta.efeitos.erase(e)
 			luta.avisar(Evento.Tipo.EFEITO_ACABOU, e.dono, e.posicao, e.raio, &"poca" if e.tipo == Efeito.Tipo.POCA else e.golpe.nome)
@@ -105,22 +131,33 @@ static func _tiro(luta: Luta, e: Efeito) -> bool:
 	var dono := luta.lutadores[e.dono]
 	var alvo := luta.inimigo_de(dono)
 	for t in luta.efeitos:
-		if t.tipo == Efeito.Tipo.TORRETA and t.dono != e.dono and t.posicao.distance_to(e.posicao - Vector3.UP * 0.7) < t.raio + e.raio:
+		if t.tipo == Efeito.Tipo.TORRETA and t.dono != e.dono and t.posicao.distance_to(_ponto_do_tiro(e, t.posicao) - Vector3.UP * 0.7) < t.raio + e.raio:
 			t.vida -= e.golpe.dano / e.golpe.batidas
 			luta.avisar(Evento.Tipo.ACERTO, e.dono, e.posicao, e.golpe.dano / e.golpe.batidas, &"na_torreta")
 			return false
-	if not alvo.vulneravel(g) or not toca(g, e.posicao, e.raio, alvo):
+	var ponto := _ponto_do_tiro(e, alvo.posicao)
+	if not alvo.vulneravel(g) or not toca(g, ponto, e.raio, alvo):
+		return true
+	if e.golpe.limite > 0 and e.salva.size() > e.golpe.limite:
 		return true
 	if e.golpe.continuo and alvo.estado != Lutador.Estado.DEFENDENDO:
 		Combate.dano_continuo(luta, dono, alvo, e.golpe.dano, e.golpe.nome)
 		return false
 	var rumo := Vector3(e.velocidade.x, 0, e.velocidade.z).normalized()
-	match Combate.atingir(luta, dono, alvo, e.golpe, e.posicao, rumo, e.golpe.dano / e.golpe.batidas, not e.salva[0]):
+	match Combate.atingir(luta, dono, alvo, e.golpe, ponto, rumo, e.golpe.dano / e.golpe.batidas, not e.salva[0]):
 		Combate.Resultado.APARADO:
+			# As cartas que chegam juntas voltam num parry so, e continuam sendo um acerto.
+			var salva := e.salva
 			_devolver(luta, e, alvo, dono)
+			for x in luta.efeitos:
+				if x.leque and is_same(x.salva, salva) and x.posicao.distance_to(ponto) < PARRY_DO_LEQUE:
+					_devolver(luta, x, alvo, dono)
+					x.salva = e.salva
 			return true
 		Combate.Resultado.ACERTOU:
 			e.salva[0] = true
+			if e.golpe.limite > 0:
+				e.salva.append(true)
 			if dono.golpe_atual == e.golpe:
 				dono.conectou = true
 			alvo.queima_vezes = maxi(alvo.queima_vezes, e.golpe.queima_vezes)
@@ -129,6 +166,14 @@ static func _tiro(luta: Luta, e: Efeito) -> bool:
 				alvo.queima_intervalo = e.golpe.queima_intervalo
 				alvo.queima_falta = e.golpe.queima_intervalo
 	return false
+
+
+## Um tiro largo pega em qualquer ponto da lamina: o mais perto do alvo.
+static func _ponto_do_tiro(e: Efeito, alvo: Vector3) -> Vector3:
+	if e.golpe.meia_largura <= 0.0:
+		return e.posicao
+	var lado := Vector3(-e.velocidade.z, 0, e.velocidade.x).normalized()
+	return e.posicao + lado * clampf((alvo - e.posicao).dot(lado), -e.golpe.meia_largura, e.golpe.meia_largura)
 
 
 ## O tiro aparado troca de dono e volta com alcance para chegar.

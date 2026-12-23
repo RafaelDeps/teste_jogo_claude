@@ -40,7 +40,12 @@ func _initialize() -> void:
 	await _tecla(KEY_SPACE)
 	_diz("Espaco pula", eu.posicao.y > 0.05)
 	await _espere(1.0)
-	await _tecla(KEY_SHIFT)
+	# O bot pode acertar bem nessa hora, e preso ninguem da dash: so conta apertar livre.
+	for i in 5:
+		await _ate(func() -> bool: return eu.estado == Lutador.Estado.LIVRE, 3.0)
+		await _tecla(KEY_SHIFT)
+		if eu.cargas_dash < cena.luta.gerais.dash_cargas:
+			break
 	_diz("Shift da dash e gasta uma carga", eu.cargas_dash < cena.luta.gerais.dash_cargas)
 	await _espere(0.6)
 	await _tecla(KEY_ESCAPE)

@@ -62,10 +62,11 @@ func test_agua_puxa_para_perto() -> void:
 	assert_float(l.lutadores[1].vida).is_equal(1000.0 - l.lutadores[0].dados.poderes[1].dano)
 
 
-func test_agua_erra_quem_sai_da_linha_ou_esta_no_alto() -> void:
+func test_agua_erra_quem_da_dash_de_lado_na_hora() -> void:
 	var l := AjudaLuta.luta_com("elementos", 8.0)
 	l.avancar(AjudaLuta.pedir(A.PODER_2), AjudaLuta.pedir())
-	AjudaLuta.passar(l, 34, null, AjudaLuta.pedir(A.NENHUMA, Vector2(1, 0)))
+	AjudaLuta.passar(l, 9)
+	AjudaLuta.passar(l, 30, null, AjudaLuta.pedir(A.DASH, Vector2(1, 0)))
 	assert_float(l.lutadores[1].vida).is_equal(1000.0)
 
 

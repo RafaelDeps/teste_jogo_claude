@@ -176,6 +176,172 @@ func _conjunto_us4(pasta: String) -> void:
 	await _folha(pasta + "/arsenal_especial.png")
 
 
+## Cartas em cima, corte embaixo: aviso, voo e contato. Depois os dois aparados.
+func _conjunto_cartas(pasta: String) -> void:
+	LutaVisao.escolhidos = ["apostador", "elementos"]
+	await _poder(A.PODER_2, 6.0, [9, 6, 7])
+	await _poder(A.PODER_3, 9.0, [13, 6, 9])
+	await _folha(pasta + "/cartas_e_corte.png")
+	for acao: Comando.Acao in [A.PODER_2, A.PODER_3]:
+		_recomecar(6.0)
+		var c := Comando.new()
+		c.apertar(acao)
+		var guarda := Comando.new()
+		guarda.defender = true
+		await _passar(1, c)
+		var l := _cena.luta
+		while l.efeitos.is_empty() or l.efeitos[0].posicao.z > -1.2:
+			await _passar(1)
+		for n: int in [4, 5, 9]:
+			await _passar(n, null, guarda)
+			await _guardar()
+	await _folha(pasta + "/cartas_e_corte_parry.png")
+
+
+## Corte, agua e escopeta contra quem esta no ar, e um dado saindo no meio do pesado.
+func _conjunto_mira(pasta: String) -> void:
+	for caso: Array in [["apostador", A.PODER_3, 6.0, [18, 5]], ["elementos", A.PODER_2, 5.0, [15, 3]], ["arsenal", A.PODER_1, 2.4, [12, 3]], ["apostador", A.PESADO, 3.0, [8, 8]]]:
+		LutaVisao.escolhidos = [caso[0], "tinta"]
+		_recomecar(caso[2])
+		var c := Comando.new()
+		c.apertar(caso[1])
+		_no_alto(caso[1] != A.PESADO)
+		await _passar(1, c)
+		for i in caso[3].size():
+			if caso[1] == A.PESADO and i == 0:
+				await _passar(3)
+				var d := Comando.new()
+				d.apertar(A.PODER_1)
+				await _passar(1, d)
+			for n in caso[3][i]:
+				_no_alto(caso[1] != A.PESADO)
+				await _passar(1)
+			await _guardar()
+	await _folha(pasta + "/mira.png")
+
+
+func _no_alto(sim: bool) -> void:
+	if sim:
+		_cena.luta.lutadores[1].posicao.y = 2.6
+		_cena.luta.lutadores[1].velocidade = Vector3.ZERO
+
+
+## Corpo de perto, entrada, provocacao, vitoria e a tela de escolha com ele dos dois lados.
+func _conjunto_visual(pasta: String) -> void:
+	LutaVisao.escolhidos = ["apostador", "tinta"]
+	await _modelo(pasta + "/modelo.png")
+	_cena.comecar(3)
+	_cena.abertura.comecar()
+	for quadros: int in [4, 11, 8, 30, 14, 20]:
+		for i in quadros:
+			await process_frame
+		await _guardar()
+	_cena.abertura.pular()
+	_recomecar(5.0)
+	var perto := Camera3D.new()
+	_cena.add_child(perto)
+	var eu := _cena.luta.lutadores[0].posicao
+	perto.look_at_from_position(eu + Vector3(1.4, 1.3, -3.0), eu + Vector3.UP)
+	perto.fov = 45
+	perto.make_current()
+	var c := Comando.new()
+	c.apertar(A.PROVOCAR)
+	await _passar(1, c)
+	for n: int in [10, 14, 18]:
+		await _passar(n)
+		await _guardar()
+	_recomecar(5.0)
+	perto.make_current()
+	_cena.luta.lutadores[1].vida = 0.0
+	for n: int in [30, 30, 40]:
+		await _passar(n)
+		await _guardar()
+	await _folha(pasta + "/cenas.png")
+	_cena.free()
+	var tela: Escolha = (load("res://jogo/telas/escolha.tscn") as PackedScene).instantiate()
+	tela.manual = true
+	root.add_child(tela)
+	await _esperar_tela(20)
+	tela.confirmar("apostador")
+	await _esperar_tela(25)
+	tela.olhar("apostador")
+	await _esperar_tela(25)
+	await _folha(pasta + "/escolha.png")
+
+
+## O gesto, o especial roubado de cada um, e os seis dados contra outro igual.
+func _conjunto_roubo(pasta: String) -> void:
+	for nome: String in ["elementos", "tinta", "arsenal", "apostador"]:
+		LutaVisao.escolhidos = ["apostador", nome]
+		_recomecar(5.0)
+		var l := _cena.luta
+		l.lutadores[0].especial = 100.0
+		l.lutadores[1].especial = 100.0
+		if nome == "tinta":
+			Efeitos.pintar(l, 1, l.lutadores[1].dados.poderes[1], l.lutadores[1].posicao, 2.2)
+			Efeitos.pintar(l, 0, l.lutadores[1].dados.poderes[1], Vector3(3, 0, 0), 1.6)
+		var c := Comando.new()
+		c.apertar(A.ESPECIAL)
+		await _passar(1, c)
+		for espera: int in ([18, 22, 60] if nome == "apostador" else [18, 20, 18]):
+			await _passar(espera)
+			await _guardar()
+	await _folha(pasta + "/roubo.png")
+
+
+## Uma linha por numero: o dado parado com o numero, o comeco do efeito e o auge dele.
+func _conjunto_dados(pasta: String) -> void:
+	LutaVisao.escolhidos = ["apostador", "elementos"]
+	await _poder(A.PODER_1, 6.0, [7, 14, 60])
+	await _folha(pasta + "/dado_arremesso.png")
+	for metade: Array in [[1, 2, 3], [4, 5, 6]]:
+		for n: int in metade:
+			_recomecar(6.0)
+			var l := _cena.luta
+			l.lutadores[0].vida *= 0.6
+			var anda := Comando.new()
+			anda.mover = Vector2(1, 0)
+			KitApostador.rolar(l, 0, l.lutadores[0].dados.poderes[0], Vector3(1.2, 1.0, -0.6), Vector3(0, 2, -1), n)
+			while not l.efeitos[0].parado:
+				await _passar(1)
+			await _passar(14)
+			await _guardar()
+			await _passar(21)
+			await _guardar()
+			await _passar({ 1: 8, 2: 14, 3: 12, 4: 6, 5: 37, 6: 30 }[n], anda if n == 2 else null)
+			await _guardar()
+		await _folha(pasta + "/dados_%d_a_%d.png" % [metade[0], metade[2]])
+
+
+## A corrente para cima em cima, e para o lado do dash embaixo.
+func _conjunto_corrente(pasta: String) -> void:
+	LutaVisao.escolhidos = ["apostador", "elementos"]
+	for de_lado: bool in [false, true]:
+		_recomecar(8.0)
+		await _pular_duas_vezes()
+		if de_lado:
+			var c := Comando.new()
+			c.mover = Vector2(1, 0)
+			c.apertar(A.DASH)
+			await _passar(1, c)
+			await _passar(5)
+		var p := Comando.new()
+		p.apertar(A.PULO)
+		await _passar(1, p)
+		for n: int in [3, 5, 9]:
+			await _passar(n)
+			await _guardar()
+	await _folha(pasta + "/corrente.png")
+
+
+func _pular_duas_vezes() -> void:
+	for i in 2:
+		var p := Comando.new()
+		p.apertar(A.PULO)
+		await _passar(1, p)
+		await _passar(16)
+
+
 func _modelo(arquivo: String) -> void:
 	for lado: float in [-1.0, 1.0, 0.0]:
 		_recomecar(3.0)

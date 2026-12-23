@@ -27,6 +27,8 @@ func reagir(e: Evento, luta: Luta) -> void:
 
 
 func acompanhar(l: Lutador, luta: Luta, _tempo: float, delta: float) -> void:
+	if l.golpe_atual and l.golpe_atual.nome == &"explosao_tinta" and l.passos_no_estado <= l.golpe_atual.preparo:
+		_ferver(l, luta, delta)
 	if l.dados.passiva != &"tinta_fresca":
 		return
 	var b := casa.baforadas
@@ -45,12 +47,16 @@ func acompanhar(l: Lutador, luta: Luta, _tempo: float, delta: float) -> void:
 			b.soltar(boneco.mao(true), Vector3.ZERO, cor, cor.darkened(0.3), 0.09, 0.05, 0.6, 12.0)
 		if l.velocidade.length() > 2.0 and KitTinta.sobre(luta, l.indice, l.posicao) and not l.no_ar() and EfeitosPoder.as_vezes(25.0, delta):
 			b.soltar(l.posicao + Vector3.UP * 0.1, -l.velocidade * 0.25 + Vector3.UP * 3.0, cor, cor.darkened(0.4), 0.18, 0.05, 0.4, 14.0)
-		return
-	if l.golpe_atual.nome == &"explosao_tinta" and l.passos_no_estado <= l.golpe_atual.preparo:
-		for e in luta.efeitos:
-			if e.tipo == Efeito.Tipo.POCA and e.dono == l.indice and EfeitosPoder.as_vezes(9.0, delta):
-				var a := randf() * TAU
-				b.soltar(e.posicao + Vector3(cos(a), 0.05, sin(a)) * e.raio * randf(), Vector3.UP * 3.5, cor, cor.lightened(0.5), 0.22, 0.05, 0.35, 5.0)
+
+
+## Toda tinta que vai explodir borbulha antes. Num especial roubado, a de todo mundo.
+func _ferver(l: Lutador, luta: Luta, delta: float) -> void:
+	var roubado := l.golpe_atual != l.dados.especial
+	for e in luta.efeitos:
+		if e.tipo == Efeito.Tipo.POCA and (roubado or e.dono == l.indice) and EfeitosPoder.as_vezes(9.0, delta):
+			var cor := casa.cores[e.dono]
+			var a := randf() * TAU
+			casa.baforadas.soltar(e.posicao + Vector3(cos(a), 0.05, sin(a)) * e.raio * randf(), Vector3.UP * 3.5, cor, cor.lightened(0.5), 0.22, 0.05, 0.35, 5.0)
 
 
 func _encenar(l: Lutador, boneco: LutadorVisao, cor: Color, delta: float) -> void:

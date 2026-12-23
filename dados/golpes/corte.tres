@@ -1,0 +1,27 @@
+[gd_resource type="Resource" script_class="DadosPoder" format=3]
+
+[ext_resource type="Script" path="res://jogo/regras/dados/dados_poder.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+nome = &"corte"
+titulo = "CORTE DE SOMBRA"
+preparo = 14
+ativo = 2
+recuperacao = 16
+dano = 68.0
+atordoamento = 22
+empurrao = 1.0
+levanta = 4.0
+pausa_impacto = 6
+alcance = 0.8
+altura = 1.1
+raio = 0.35
+meia_largura = 1.2
+recarga = 330
+distancia = 12.0
+velocidade_tiro = 34.0
+cancela_em = 268
+bot_de = 3.0
+bot_ate = 11.0
+bot_combo = true

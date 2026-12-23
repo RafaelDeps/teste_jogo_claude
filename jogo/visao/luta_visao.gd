@@ -232,6 +232,9 @@ func _reagir(e: Evento) -> void:
 	if not demonstracao:
 		som.reagir(e, camera)
 	match e.tipo:
+		Evento.Tipo.PODER_SAIU:
+			if e.nome == &"dado" and not luta.lutadores[e.quem].golpe_atual is DadosDado:
+				bonecos[e.quem].jogar_de_esquerda()
 		Evento.Tipo.DEFESA_PERFEITA:
 			bonecos[e.quem].aparar()
 			var cor: Color = Color(0.1, 0.8, 0.75) if e.quem == 0 else Color(0.95, 0.2, 0.42)
@@ -249,7 +252,7 @@ func _reagir(e: Evento) -> void:
 				letreiros.acabar("K.O.!" if luta.lutadores[1 - e.quem].vida <= 0.0 else "TEMPO!")
 		Evento.Tipo.ESPECIAL_SAIU:
 			camera.destacar(luta.lutadores[e.quem].golpe_atual.preparo / 60.0)
-			painel.anunciar_especial(luta.lutadores[e.quem].dados.especial.titulo, painel.cores[e.quem])
+			painel.anunciar_especial(luta.lutadores[e.quem].golpe_atual.titulo, painel.cores[e.quem])
 	match e.tipo:
 		Evento.Tipo.ACERTO:
 			bonecos[1 - e.quem].brilhar(1.0)

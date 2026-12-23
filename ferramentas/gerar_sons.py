@@ -220,6 +220,74 @@ def carregou(_):
     return sala(junta(0.6, *notas, (varre_chiado(0.3, 900, 5000) * onda(0.3, 0.7), 0.25)), 0.15, 0.4)
 
 
+def corrente(_):
+    """Elos correndo pela mao, o puxao e um rastro grave de sombra."""
+    elos = [(metal(0.07, sorte.uniform(1500, 2900), 55), sorte.uniform(0.35, 0.8), i * 0.017 + sorte.uniform(0, 0.006)) for i in range(13)]
+    return sala(junta(0.5, *elos, (varre_chiado(0.3, 700, 3000) * onda(0.3, 0.35), 0.5), (metal(0.25, 610, 16), 0.7, 0.2),
+                      (desce(0.35, 150, 52) * cai(0.35, 9), 0.6, 0.18)), 0.14, 0.4)
+
+
+def carta(v):
+    """Papel duro estalando no dedo e cortando o ar."""
+    k = 1 + (v - 1) * 0.14
+    return junta(0.24, (chiado(0.02, 1800 * k, 8000) * cai(0.02, 190), 1.0), (metal(0.05, 760 * k, 90), 0.35),
+                 (varre_chiado(0.2, 1300 * k, 3800 * k) * onda(0.2, 0.3), 0.6, 0.01))
+
+
+def sombra(_):
+    """Estouro abafado que puxa o ar para dentro antes de bater."""
+    return sala(junta(0.55, (varre_chiado(0.09, 300, 1800) * onda(0.09, 0.9), 0.45), (desce(0.45, 210, 44, 16) * cai(0.45, 9), 1.0, 0.07),
+                      (np.tanh(2.5 * chiado(0.3, 120, 900) * cai(0.3, 14)), 0.6, 0.07), (sobe(0.3, 190, 120) * onda(0.3, 0.2), 0.25, 0.1)), 0.2, 0.5)
+
+
+def corte(_):
+    """Lamina larga: um assobio que desce e um fio de metal."""
+    return sala(junta(0.5, (varre_chiado(0.38, 4200, 600, 0.6) * onda(0.38, 0.2), 1.0), (metal(0.3, 1250, 15), 0.28, 0.01),
+                      (desce(0.35, 260, 62, 14) * cai(0.35, 9, 0.01), 0.7)), 0.16, 0.45)
+
+
+def rola(_):
+    """Osso quicando na pedra, cada vez mais perto do chao."""
+    tempos = [0.0, 0.4, 0.62, 0.73, 0.79, 0.83]
+    toque = lambda k: junta(0.07, (metal(0.06, 1500 * k, 85, (1, 1.7, 2.9)), 0.8), (chiado(0.03, 900, 5000) * cai(0.03, 150), 0.7))
+    return sala(junta(0.95, *[(toque(sorte.uniform(0.85, 1.2)), 1.0 / (1 + i * 0.35), t) for i, t in enumerate(tempos)]), 0.12, 0.3)
+
+
+def parou(_):
+    """O numero aparece: um toque seco e uma nota grave."""
+    return sala(junta(0.4, (metal(0.3, 392, 12, (1, 2, 3.01)), 0.7), (desce(0.12, 420, 130) * cai(0.12, 30), 0.9)), 0.16, 0.4)
+
+
+def azar(_):
+    """Tres notas tortas caindo."""
+    notas = [(desce(0.2, f, f * 0.8, 9) * cai(0.2, 9, 0.004), 0.8, i * 0.12) for i, f in enumerate((330, 277, 208))]
+    return sala(junta(0.7, *notas, (np.tanh(2 * chiado(0.25, 90, 600) * cai(0.25, 14)), 0.7)), 0.15, 0.4)
+
+
+def pressa(_):
+    return sala(junta(0.5, (sobe(0.32, 180, 760) * onda(0.32, 0.7), 0.6), (varre_chiado(0.4, 600, 4200) * onda(0.4, 0.55), 0.8)), 0.12, 0.35)
+
+
+def cura(_):
+    notas = [(metal(0.6, f, 5.5, (1, 2, 3)), 0.5, i * 0.08) for i, f in enumerate((294, 440, 587))]
+    return sala(junta(0.9, *notas, (varre_chiado(0.5, 1500, 3500) * onda(0.5, 0.5), 0.15)), 0.25, 0.6)
+
+
+def buraco(_):
+    """Ronco que respira e puxa o ar enquanto o buraco esta aberto."""
+    t = tempo(2.2)
+    ronco = np.sin(TAU * 46 * t + 2.2 * np.sin(TAU * 3.1 * t)) * onda(2.2, 0.25)
+    vento = varre_chiado(2.2, 240, 900, 0.7) * onda(2.2, 0.3) * (0.7 + 0.3 * np.sin(TAU * 3.1 * t))
+    return sala(junta(2.3, (ronco, 0.9), (vento, 0.7), (desce(0.4, 300, 48, 9) * cai(0.4, 7, 0.01), 0.7)), 0.14, 0.5)
+
+
+def roubo(_):
+    """Tudo ao contrario: o ar corre para dentro e fecha num estalo."""
+    puxa = (varre_chiado(0.42, 300, 5200) * np.linspace(0, 1, len(tempo(0.42))) ** 2.2)
+    fundo = sobe(0.42, 55, 260) * np.linspace(0, 1, len(tempo(0.42))) ** 1.5
+    return sala(junta(0.95, (puxa, 0.8), (fundo, 0.8), (desce(0.35, 260, 42, 10) * cai(0.35, 10), 1.0, 0.41), (metal(0.3, 700, 14, (1, 1.51, 2.4)), 0.5, 0.41)), 0.2, 0.5)
+
+
 # som: (receita, versoes, forca em dB dos 50 ms mais altos, para o volume de cada um na luta continuar o mesmo)
 SONS = {
     "impacto_leve": (leve, 4, -9.0),
@@ -244,6 +312,17 @@ SONS = {
     "engate": (engate, 1, -13.5),
     "tirinho": (tirinho, 3, -13.0),
     "carregou": (carregou, 1, -11.0),
+    "corrente": (corrente, 1, -11.0),
+    "carta": (carta, 3, -15.0),
+    "sombra": (sombra, 1, -8.0),
+    "corte": (corte, 1, -8.5),
+    "rola": (rola, 1, -13.0),
+    "parou": (parou, 1, -11.0),
+    "azar": (azar, 1, -9.5),
+    "pressa": (pressa, 1, -11.0),
+    "cura": (cura, 1, -12.0),
+    "buraco": (buraco, 1, -10.0),
+    "roubo": (roubo, 1, -8.0),
 }
 
 

@@ -20,6 +20,7 @@ static func escolher(luta: Luta, l: Lutador, p: DadosPoder) -> DadosPoder:
 static func escopeta(luta: Luta, l: Lutador, p: DadosPoder) -> void:
 	if not Poder.na_hora(l, p):
 		return
+	Efeitos.mirar(l, Efeitos.alvo_mais_perto(luta, l))
 	l.recuo = l.direcao * p.impulso
 	l.passos_recuo = Movimento.PASSOS_RECUO
 	luta.avisar(Evento.Tipo.EFEITO_NASCEU, l.indice, l.posicao + l.direcao * 0.9 + Vector3.UP * p.altura, p.distancia, p.nome)
@@ -27,14 +28,13 @@ static func escopeta(luta: Luta, l: Lutador, p: DadosPoder) -> void:
 	Efeitos.ferir_torretas(luta, l, l.posicao + l.direcao * p.distancia / 2.0, p.distancia / 2.0, p.dano)
 	var alvo := luta.inimigo_de(l)
 	var ate := alvo.posicao - l.posicao
-	var plano := Vector3(ate.x, 0, ate.z)
-	var longe := plano.length()
-	if longe > p.distancia or absf(ate.y) > luta.gerais.altura_corpo or not alvo.vulneravel(luta.gerais):
+	var longe := ate.length()
+	if longe > p.distancia or not alvo.vulneravel(luta.gerais):
 		return
-	if longe > luta.gerais.raio_corpo * 2.0 and plano.angle_to(l.direcao) > ABERTURA:
+	if longe > luta.gerais.raio_corpo * 2.0 and ate.angle_to(l.mira) > ABERTURA:
 		return
 	var dano := remap(clampf(longe, p.alcance, p.distancia), p.alcance, p.distancia, p.dano, p.dano_minimo)
-	match Combate.atingir(luta, l, alvo, p, cano + plano, l.direcao, dano):
+	match Combate.atingir(luta, l, alvo, p, cano + ate, l.direcao, dano):
 		Combate.Resultado.ACERTOU:
 			l.conectou = true
 			Combate.marcar_arma(l, p)

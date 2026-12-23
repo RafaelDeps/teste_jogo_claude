@@ -2,7 +2,7 @@ class_name Efeito
 extends RefCounted
 ## Algo que um poder deixou na arena: tiro, pedra, poca, lata ou torreta.
 
-enum Tipo { POCA, LATA, RAJADA, PEDRA, TORRETA }
+enum Tipo { POCA, LATA, RAJADA, PEDRA, TORRETA, DADO, EXPLOSAO, BURACO }
 
 var tipo: Tipo
 var dono: int
@@ -14,9 +14,16 @@ var passos_restantes := 0
 var idade := 0
 ## Dividida entre os tiros da mesma acao: vira verdadeira quando um acerta, e so esse conta no combo.
 var salva: Array[bool] = [false]
+## Saiu junto com os outros da mesma salva: um parry vale para todos.
+var leque := false
 ## Voltou num parry: e de quem aparou.
 var devolvido := false
 var acertou := false
+## So no dado: de 1 a 6, se ja parou, e quantos passos a mais mostra antes de agir.
+var numero := 0
+var parado := false
+var tocou := false
+var espera := 0
 ## So na torreta.
 var vida := 0.0
 ## Ultima acao que feriu a torreta.
@@ -33,4 +40,4 @@ func _init(t: Tipo, de: int, g: DadosPoder, onde: Vector3, r: float, passos: int
 
 
 func resumo() -> int:
-	return hash([tipo, dono, posicao, velocidade, raio, passos_restantes, salva, devolvido, acertou, vida])
+	return hash([tipo, dono, posicao, velocidade, raio, passos_restantes, salva, devolvido, acertou, vida, numero, parado, tocou, espera])

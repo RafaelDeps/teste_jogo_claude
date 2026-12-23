@@ -1,0 +1,42 @@
+[gd_resource type="Resource" script_class="DadosLutador" format=3]
+
+[ext_resource type="Script" path="res://jogo/regras/dados/dados_lutador.gd" id="1"]
+[ext_resource type="Script" path="res://jogo/regras/dados/dados_golpe.gd" id="2"]
+[ext_resource type="Resource" path="res://dados/golpes/leve_1.tres" id="3"]
+[ext_resource type="Resource" path="res://dados/golpes/leve_2.tres" id="4"]
+[ext_resource type="Resource" path="res://dados/golpes/leve_3.tres" id="5"]
+[ext_resource type="Resource" path="res://dados/golpes/leve_4.tres" id="6"]
+[ext_resource type="Resource" path="res://dados/golpes/pesado.tres" id="7"]
+[ext_resource type="Resource" path="res://dados/golpes/aereo.tres" id="8"]
+[ext_resource type="Script" path="res://jogo/regras/dados/dados_corrente.gd" id="9"]
+
+[ext_resource type="Script" path="res://jogo/regras/dados/dados_poder.gd" id="10"]
+[ext_resource type="Resource" path="res://dados/golpes/cartas.tres" id="11"]
+[ext_resource type="Resource" path="res://dados/golpes/corte.tres" id="12"]
+[ext_resource type="Resource" path="res://dados/golpes/dado.tres" id="13"]
+[ext_resource type="Resource" path="res://dados/golpes/roubo.tres" id="14"]
+
+[sub_resource type="Resource" id="corrente"]
+script = ExtResource("9")
+passos_cima = 12
+velocidade_cima = 16.0
+saida_cima = 5.0
+passos_lado = 16
+velocidade_lado = 26.0
+janela = 15
+troca = 6
+
+[resource]
+script = ExtResource("1")
+nome = "Apostador"
+em_teste = true
+cor = Color(0.5, 0.26, 0.95, 1)
+cor_alternativa = Color(0.86, 0.9, 0.98, 1)
+pulos = 2
+leves = Array[ExtResource("2")]([ExtResource("3"), ExtResource("4"), ExtResource("5"), ExtResource("6")])
+pesado = ExtResource("7")
+aereo = ExtResource("8")
+poderes = Array[ExtResource("10")]([ExtResource("13"), ExtResource("11"), ExtResource("12")])
+passiva = &"corrente"
+corrente = SubResource("corrente")
+especial = ExtResource("14")

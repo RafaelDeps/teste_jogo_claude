@@ -6,7 +6,7 @@ extends RefCounted
 const ENTRADA := &"entrada"
 const PROVOCACAO := &"provocacao"
 const VITORIA := &"vitoria"
-const FRASES := { "elementos": "Quatro de uma vez", "tinta": "Essa parede é minha", "arsenal": "Trouxe tudo" }
+const FRASES := { "elementos": "Quatro de uma vez", "tinta": "Essa parede é minha", "arsenal": "Trouxe tudo", "apostador": "A casa sempre perde" }
 ## De quanto em quanto tempo a vitoria se repete.
 const VOLTA := 1.2
 const QUEDA := 0.36
@@ -69,6 +69,27 @@ const TABELA := {
 		&"vitoria": [
 			[0.0, { "quadril": Vector3(0, 0.03, 0), "tronco": Vector3(0.2, -0.2, 0), "cabeca": Vector3(0.3, 0, 0), "mao_d": Vector3(0.4, 1.8, 0), "mao_e": Vector3(-0.4, 0.85, 0.05) }],
 			[0.6, { "quadril": Vector3(0, -0.15, 0), "tronco": Vector3(0.1, -0.2, 0), "cabeca": Vector3(0.3, 0, 0), "mao_d": Vector3(0.4, 1.5, 0), "mao_e": Vector3(-0.4, 0.85, 0.05) }],
+		],
+	},
+	"apostador": {
+		# Desce pendurado na corrente, solta e joga o dado para o alto.
+		&"entrada": [
+			[0.0, { "tronco": Vector3(0.12, 0.2, 0.1), "cabeca": Vector3(-0.35, 0, 0), "mao_d": Vector3(0.16, 2.3, -0.05), "mao_e": Vector3(-0.55, 1.0, 0.1), "pe_e": Vector3(-0.1, 0.35, -0.12), "pe_d": Vector3(0.12, 0.1, 0.08) }],
+			[0.36, { "quadril": Vector3(0, -0.4, 0), "tronco": Vector3(-0.55, 0.35, 0), "cabeca": Vector3(-0.25, 0, 0), "mao_d": Vector3(0.6, 1.35, 0.35), "mao_e": Vector3(-0.45, 0.25, -0.35), "pe_e": Vector3(-0.3, 0.12, -0.4), "pe_d": Vector3(0.35, 0.12, 0.4) }],
+			[0.8, { "tronco": Vector3(0.05, -0.35, 0), "cabeca": Vector3(0.05, 0.25, 0.12), "mao_d": Vector3(0.38, 1.2, -0.5), "mao_e": Vector3(-0.3, 0.8, 0.12), "pe_e": Vector3(-0.2, 0.12, -0.15) }],
+			[1.3, { "tronco": Vector3(0.05, -0.35, 0), "cabeca": Vector3(0.05, 0.25, -0.12), "mao_d": Vector3(0.32, 1.35, -0.55), "mao_e": Vector3(-0.3, 0.8, 0.12), "pe_e": Vector3(-0.2, 0.12, -0.15), "punho_d": 1.2 }],
+		],
+		# Joga o dado para cima, sem olhar, e pega.
+		&"provocacao": [
+			[0.0, { "quadril": Vector3(0.05, -0.03, 0), "tronco": Vector3(0.08, -0.45, 0.08), "cabeca": Vector3(0.05, 0.35, 0.2), "mao_d": Vector3(0.4, 1.05, -0.45), "mao_e": Vector3(-0.28, 0.82, 0.18) }],
+			[0.14, { "quadril": Vector3(0.05, 0.02, 0), "tronco": Vector3(0.12, -0.45, 0.08), "cabeca": Vector3(0.05, 0.35, 0.2), "mao_d": Vector3(0.4, 1.45, -0.5), "mao_e": Vector3(-0.28, 0.82, 0.18) }],
+			[0.62, { "quadril": Vector3(0.05, -0.05, 0), "tronco": Vector3(0.05, -0.3, 0.05), "cabeca": Vector3(0.05, 0.3, -0.2), "mao_d": Vector3(0.36, 1.25, -0.5), "mao_e": Vector3(-0.28, 0.82, 0.18), "punho_d": 1.35 }],
+			[0.85, {}],
+		],
+		# Leque aberto na frente da mascara e uma mesura.
+		&"vitoria": [
+			[0.0, { "quadril": Vector3(0, 0.02, 0), "tronco": Vector3(0.1, -0.4, 0), "cabeca": Vector3(0.1, 0.3, 0.15), "mao_d": Vector3(0.42, 1.2, -0.45), "mao_e": Vector3(-0.3, 0.9, 0.25), "punho_d": 1.2 }],
+			[0.6, { "quadril": Vector3(0, -0.1, 0.05), "tronco": Vector3(-0.5, 0.15, 0), "cabeca": Vector3(-0.2, 0, 0), "mao_d": Vector3(0.75, 1.3, -0.25), "mao_e": Vector3(-0.1, 0.95, -0.35), "pe_e": Vector3(-0.15, 0.12, 0.25), "punho_d": 1.2 }],
 		],
 	},
 }

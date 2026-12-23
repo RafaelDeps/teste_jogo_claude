@@ -25,6 +25,7 @@ static func _chao(luta: Luta, l: Lutador) -> void:
 	if not caiu:
 		return
 	l.pulos_restantes = l.dados.pulos
+	Corrente.renovar(l)
 	luta.avisar(Evento.Tipo.ATERRISSOU, l.indice, l.posicao)
 	if l.estado == Lutador.Estado.ARREMESSADO:
 		l.velocidade = Vector3.ZERO
@@ -63,7 +64,7 @@ static func _separar(luta: Luta) -> void:
 	var a := luta.lutadores[0]
 	var b := luta.lutadores[1]
 	for l: Lutador in [a, b]:
-		if l.estado in [Lutador.Estado.DASH, Lutador.Estado.DERROTADO, Lutador.Estado.MERGULHADO]:
+		if l.estado in [Lutador.Estado.DASH, Lutador.Estado.DERROTADO, Lutador.Estado.MERGULHADO, Lutador.Estado.PUXADO]:
 			return
 	if absf(a.posicao.y - b.posicao.y) >= g.altura_corpo:
 		return

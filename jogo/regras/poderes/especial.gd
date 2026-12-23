@@ -18,16 +18,22 @@ static func por_dano(de: Lutador, em: Lutador, dano: float) -> void:
 
 
 static func pode(luta: Luta, l: Lutador) -> bool:
-	return l.dados.especial != null and l.especial >= CHEIO \
-		and luta.inimigo_de(l).estado != Lutador.Estado.EM_ESPECIAL
+	var ele := luta.inimigo_de(l)
+	if l.dados.especial == null or l.especial < CHEIO or ele.estado == Lutador.Estado.EM_ESPECIAL:
+		return false
+	return l.dados.especial.nome != &"roubo" or ele.dados.especial != null
 
 
 static func usar(luta: Luta, l: Lutador) -> void:
-	var p := l.dados.especial
+	l.especial = 0.0
+	comecar(luta, l, l.dados.especial)
+
+
+## Entra no especial `p`, que pode ser o do outro.
+static func comecar(luta: Luta, l: Lutador, p: DadosPoder) -> void:
 	Movimento.olhar_para(l, luta.inimigo_de(l).posicao)
 	l.mudar(Lutador.Estado.EM_ESPECIAL, p.duracao())
 	l.golpe_atual = p
-	l.especial = 0.0
 	l.prendeu = false
 	luta.avisar(Evento.Tipo.ESPECIAL_SAIU, l.indice, l.posicao, p.dano, p.nome)
 
@@ -40,9 +46,13 @@ static func agir(luta: Luta, l: Lutador) -> void:
 	var batida := n / maxi(1, p.intervalo)
 	if batida >= p.batidas:
 		return
-	if p.nome == &"explosao_tinta":
-		KitTinta.explodir(luta, l, p)
-		return
+	match p.nome:
+		&"explosao_tinta":
+			KitTinta.explodir(luta, l, p)
+			return
+		&"roubo":
+			KitApostador.roubar(luta, l)
+			return
 	var alvo := luta.inimigo_de(l)
 	if batida == 0:
 		# Quem escapa da primeira batida escapa de todas.

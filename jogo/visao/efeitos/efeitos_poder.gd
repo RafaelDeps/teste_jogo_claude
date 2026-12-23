@@ -10,10 +10,17 @@ const DESENHOS := {
 	&"lata": preload("res://jogo/visao/efeitos/tinta/lata.gd"),
 	&"torreta": preload("res://jogo/visao/efeitos/arsenal/torreta.gd"),
 	&"tiro_torreta": preload("res://jogo/visao/efeitos/arsenal/bala.gd"),
+	&"cartas": preload("res://jogo/visao/efeitos/apostador/carta.gd"),
+	&"corte": preload("res://jogo/visao/efeitos/apostador/corte.gd"),
+	&"dado": preload("res://jogo/visao/efeitos/apostador/dado.gd"),
+	&"leque_dado": preload("res://jogo/visao/efeitos/apostador/carta.gd"),
+	&"explosao_sombra": preload("res://jogo/visao/efeitos/apostador/explosao_sombra.gd"),
+	&"buraco_negro": preload("res://jogo/visao/efeitos/apostador/buraco_negro.gd"),
 }
 ## Quantos de cada ja nascem prontos, para nada travar no meio da luta.
 const PRONTOS := 2
-const PRONTOS_DE_TIRO := 12
+## Dos dados, o bastante para seis deles darem o mesmo resultado.
+const PRONTOS_DE := { &"rajada": 12, &"tiro_torreta": 12, &"cartas": 12, &"dado": 9, &"leque_dado": 72, &"explosao_sombra": 6, &"buraco_negro": 6 }
 
 var baforadas := Baforadas.new()
 var tinta := TintaNoChao.new()
@@ -22,7 +29,7 @@ var cores: Array[Color] = []
 var _livres := {}
 var _ativos := {}
 var _saindo: Array[EfeitoVisao] = []
-var _kits := { &"elementos": ElementosVisao.new(), &"tinta": TintaVisao.new(), &"arsenal": ArsenalVisao.new() }
+var _kits := { &"elementos": ElementosVisao.new(), &"tinta": TintaVisao.new(), &"arsenal": ArsenalVisao.new(), &"apostador": ApostadorVisao.new() }
 var _tempo := 0.0
 
 
@@ -31,7 +38,7 @@ func _ready() -> void:
 	add_child(tinta)
 	for nome: StringName in DESENHOS:
 		_livres[nome] = []
-		for i in PRONTOS_DE_TIRO if nome in [&"rajada", &"tiro_torreta"] else PRONTOS:
+		for i: int in PRONTOS_DE.get(nome, PRONTOS):
 			_livres[nome].append(_fabricar(nome))
 	for kit: KitVisao in _kits.values():
 		kit.montar(self)

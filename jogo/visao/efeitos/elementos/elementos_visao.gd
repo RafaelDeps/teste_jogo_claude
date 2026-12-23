@@ -89,7 +89,7 @@ func _agua(l: Lutador, luta: Luta) -> void:
 		jorro.hide()
 		return
 	var estica := clampf((n + 3) / 4.0, 0.0, 1.0)
-	var longe := l.posicao + l.direcao * p.distancia + Vector3.UP * p.altura
+	var longe := l.posicao + l.mira * p.distancia + Vector3.UP * p.altura
 	var ponta := alvo if l.conectou else mao.lerp(longe, estica)
 	var some := 1.0 - smoothstep(p.ativo + 4.0, p.ativo + 12.0, n)
 	if some <= 0.02:

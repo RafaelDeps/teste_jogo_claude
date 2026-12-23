@@ -35,7 +35,7 @@ func _process(delta: float) -> void:
 		_rastro[i] = v if v > _rastro[i] else move_toward(_rastro[i], v, delta * 0.35)
 	_especial_idade += delta
 	for i in 3:
-		var falta := luta.lutadores[0].recargas[i] > 0
+		var falta := i < luta.lutadores[0].dados.poderes.size() and not tem_poder(luta.lutadores[0], i)
 		_pronto[i] = 1.0 if falta else maxf(0.0, _pronto[i] - delta * 3.0)
 	queue_redraw()
 
@@ -120,7 +120,8 @@ func _poderes() -> void:
 	for i in l.dados.poderes.size():
 		var p := l.dados.poderes[i]
 		var c := Vector2(110 + i * 122, size.y - 104)
-		var pronto := l.recargas[i] == 0
+		var guarda := p.cargas > 1
+		var pronto := tem_poder(l, i)
 		var raio := 46.0 + 14.0 * _pronto[i] * float(pronto)
 		draw_circle(c, raio + 7, Color.WHITE if pronto else ESCURO)
 		draw_circle(c, raio, ESCURO)
@@ -128,9 +129,26 @@ func _poderes() -> void:
 		if not pronto:
 			_pizza(c, raio - 4, 1.0 - float(l.recargas[i]) / maxf(1.0, p.recarga), Icones.cor(p.nome).darkened(0.25))
 		Icones.desenhar(self, p.nome, c, raio * 0.62, Color.WHITE if pronto else Color(1, 1, 1, 0.45))
+		if guarda:
+			_guardados(c, raio, l.guardados[i], p.cargas, 1.0 - float(l.recargas[i]) / maxf(1.0, p.recarga))
 		if not pronto:
 			_no_meio(str(ceili(l.recargas[i] / 60.0)), c + Vector2(0, 15), 44, Color.WHITE)
 		_no_meio(tecla(ACOES[i]), c + Vector2(0, raio + 34), 26, Color(1, 1, 1, 0.9))
+
+
+static func tem_poder(l: Lutador, i: int) -> bool:
+	return l.guardados[i] > 0 if l.dados.poderes[i].cargas > 1 else l.recargas[i] == 0
+
+
+## Uma conta por uso guardado, em arco por cima da medalha. A proxima vai enchendo.
+func _guardados(c: Vector2, raio: float, tem: int, cabem: int, parte: float) -> void:
+	for j in cabem:
+		var onde := c + Vector2.from_angle(-PI / 2 + (j - (cabem - 1) / 2.0) * 0.5) * (raio + 24)
+		draw_circle(onde, 13, ESCURO)
+		if j < tem:
+			draw_circle(onde, 9, Color.WHITE)
+		elif j == tem:
+			_pizza(onde, 9, parte, Color(0.75, 0.55, 1.0))
 
 
 func _pizza(c: Vector2, raio: float, parte: float, cor: Color) -> void:

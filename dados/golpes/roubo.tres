@@ -1,0 +1,18 @@
+[gd_resource type="Resource" script_class="DadosPoder" format=3]
+
+[ext_resource type="Script" path="res://jogo/regras/dados/dados_poder.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+nome = &"roubo"
+titulo = "ROUBO!"
+preparo = 24
+ativo = 1
+recuperacao = 10
+aparavel = false
+altura = 1.1
+raio = 0.5
+distancia = 10.0
+cancela_em = 0
+bot_de = 0.0
+bot_ate = 8.0

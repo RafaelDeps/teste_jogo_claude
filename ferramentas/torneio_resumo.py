@@ -8,7 +8,7 @@ pasta, lutas, so = pathlib.Path(sys.argv[1]), int(sys.argv[2]), sys.argv[3]
 ruim = False
 dano = collections.Counter()
 rounds_de = collections.Counter()
-for par in ("elementos-tinta", "elementos-arsenal", "tinta-arsenal"):
+for par in ("elementos-tinta", "elementos-arsenal", "tinta-arsenal", "elementos-apostador", "tinta-apostador", "arsenal-apostador"):
     if so not in par:
         continue
     a, b = par.split("-")
@@ -39,7 +39,7 @@ for par in ("elementos-tinta", "elementos-arsenal", "tinta-arsenal"):
     bom = max(taxa, 100 - taxa) <= 60 and 30 <= media <= 75
     ruim |= not bom
     print(f"{a} {taxa:.0f}% x {100 - taxa:.0f}% {b} (±{erro:.0f}) em {n} | round medio {media:.1f} s | {'ok' if bom else 'FORA DA META'}")
-for quem in ("elementos", "tinta", "arsenal"):
+for quem in ("elementos", "tinta", "arsenal", "apostador"):
     itens = sorted(((v / max(1, rounds_de[quem]), k.split(":")[1]) for k, v in dano.items() if k.startswith(quem + ":")), reverse=True)
     print(f"{quem}: {sum(v for v, _ in itens):.0f} por round | " + ", ".join(f"{k} {v:.0f}" for v, k in itens))
 sys.exit(ruim)

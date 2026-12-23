@@ -14,7 +14,12 @@ const DESVIO_LONGE := deg_to_rad(7.0)
 ## Parte da tela em que os dois precisam caber.
 const FOLGA := 0.8
 ## Na altura sobra mais espaco, por causa do painel no topo e da cabeca acima do peito.
-const FOLGA_ALTURA := 0.58
+const FOLGA_ALTURA := 0.54
+## Quanto a camera pode ficar para tras de quem sobe ou cai, em metros.
+const ATRASO_ALTURA := 0.1
+## Ela abre depressa, para ninguem sair da tela, e fecha devagar.
+const ABRE := 16.0
+const FECHA := 6.0
 
 ## Rumo do jogador ao inimigo. E o que os controles usam; a camera soma o desvio.
 var giro := 0.0
@@ -46,9 +51,12 @@ func atualizar(jogador: Vector3, inimigo: Vector3, delta: float, aspecto: float)
 	var segue := 1.0 - exp(-20.0 * delta)
 	_jogador = _jogador.lerp(jogador, segue)
 	_inimigo = _inimigo.lerp(inimigo, segue)
+	_jogador.y = clampf(_jogador.y, jogador.y - ATRASO_ALTURA, jogador.y + ATRASO_ALTURA)
+	_inimigo.y = clampf(_inimigo.y, inimigo.y - ATRASO_ALTURA, inimigo.y + ATRASO_ALTURA)
 	var falta := angle_difference(giro, _giro_para(jogador, inimigo, giro))
 	giro = wrapf(giro + clampf(falta * 12.0, -GIRO_MAXIMO, GIRO_MAXIMO) * delta, -PI, PI)
-	_afastamento = lerpf(_afastamento, _afastamento_ideal(aspecto), 1.0 - exp(-6.0 * delta))
+	var ideal := _afastamento_ideal(aspecto)
+	_afastamento = lerpf(_afastamento, ideal, 1.0 - exp(-(ABRE if ideal > _afastamento else FECHA) * delta))
 	_montar(_afastamento)
 
 
@@ -65,6 +73,16 @@ func _afastamento_ideal(aspecto: float) -> float:
 	var a := AFASTAMENTO
 	while a < AFASTAMENTO_MAXIMO and not _cabem(a, aspecto):
 		a *= 1.08
+	if a == AFASTAMENTO:
+		return a
+	# Entre o ultimo que nao cabia e este: sem degraus, a camera abre sem tranco.
+	var perto := a / 1.08
+	for i in 5:
+		var meio := (perto + a) / 2.0
+		if _cabem(meio, aspecto):
+			a = meio
+		else:
+			perto = meio
 	return a
 
 

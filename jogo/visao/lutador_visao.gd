@@ -19,6 +19,9 @@ const ANTEBRACO := 0.25
 const COXA := 0.36
 const CANELA := 0.32
 const ESTICA_MAXIMO := 1.6
+## Da cintura ate quase o chao.
+const GOMOS_DA_ABA := 5
+const DURA_O_PETELECO := 0.24
 
 var kit := ""
 ## Entrada, provocacao ou vitoria em andamento, e o momento dela.
@@ -27,6 +30,8 @@ var tempo_cena := 0.0
 var _cena_antes := -1.0
 var _partes := {}
 var _fitas: Array[Fita] = []
+## Abas de casaco: como as fitas, mas presas na cintura.
+var _abas: Array[Fita] = []
 var _material: ShaderMaterial
 var _aro: MeshInstance3D
 var _pose := Poses.DESCANSO.duplicate()
@@ -37,6 +42,8 @@ var _amassa := 0.0
 var _no_ar := false
 ## Tempo que falta do gesto de parry.
 var _aparando := 0.0
+## Tempo que falta do peteleco de esquerda que joga um dado no meio de outro golpe.
+var _jogando := 0.0
 
 
 ## `cor` marca o jogador no chao. `giro_cor` diferencia dois lutadores iguais.
@@ -53,6 +60,10 @@ func montar(nome: String, cor: Color, giro_cor := 0.0) -> void:
 		if parte.name == &"fita":
 			for lado: float in [-1.0, 1.0]:
 				_fitas.append(Fita.new(self, parte.mesh, _material, lado))
+			continue
+		if parte.name == &"aba":
+			for lado: float in [-1.0, 1.0]:
+				_abas.append(Fita.new(self, parte.mesh, _material, lado, GOMOS_DA_ABA))
 			continue
 		var m := MeshInstance3D.new()
 		m.mesh = parte.mesh
@@ -88,6 +99,11 @@ func aparar() -> void:
 	_aparando = 0.3
 
 
+## So a mao esquerda: o golpe da direita continua.
+func jogar_de_esquerda() -> void:
+	_jogando = DURA_O_PETELECO
+
+
 ## Onde esta uma mao no mundo, para os efeitos sairem dela.
 func mao(direita: bool) -> Vector3:
 	return (_partes["mao_d" if direita else "mao_e"] as Node3D).global_position
@@ -105,7 +121,7 @@ func arma_na_mao(gira: bool) -> Transform3D:
 func mostrar(l: Lutador, posicao: Vector3, vencendo: bool, delta: float) -> void:
 	_tempo += delta
 	position = posicao
-	var frente := Vector3(l.velocidade.x, 0, l.velocidade.z) if l.estado == E.DASH else l.direcao
+	var frente := Vector3(l.velocidade.x, 0, l.velocidade.z) if l.estado == E.DASH or _puxado_de_lado(l) else l.direcao
 	if frente.length() > 0.1:
 		rotation.y = lerp_angle(rotation.y, atan2(-frente.x, -frente.z), 1.0 - exp(-30.0 * delta))
 	var alvo := _escolher_pose(l, vencendo, delta) if cena == &"" else Cenas.pose(kit, cena, tempo_cena)
@@ -114,6 +130,10 @@ func mostrar(l: Lutador, posicao: Vector3, vencendo: bool, delta: float) -> void
 	if _aparando > 0.0 and l.estado == E.LIVRE:
 		alvo = Poses.misturar(alvo, Poses.completa(Poses.APARANDO), _aparando / 0.3)
 	_aparando = maxf(0.0, _aparando - delta)
+	if _jogando > 0.0 and l.golpe_atual != null:
+		var solta := 1.0 - _jogando / DURA_O_PETELECO
+		alvo.mao_e = Vector3(-0.35, 1.55, -0.1).lerp(Vector3(-0.2, 1.2, -1.0), minf(1.0, solta * 2.5))
+	_jogando = maxf(0.0, _jogando - delta)
 	var batendo := l.golpe_atual != null and l.passos_no_estado > l.golpe_atual.preparo
 	var k := 1.0 - exp(-(PRESSA_GOLPE if batendo else PRESSA) * delta)
 	for chave: String in _pose:
@@ -123,6 +143,8 @@ func mostrar(l: Lutador, posicao: Vector3, vencendo: bool, delta: float) -> void
 	_pintar(l, delta)
 	for f in _fitas:
 		f.balancar(global_transform * _tronco().translated_local(Vector3(0.05 * f.lado, 0.5, 0.17)), _tempo, delta)
+	for f in _abas:
+		f.balancar(global_transform * _tronco().translated_local(Vector3(0.115 * f.lado, 0.05, 0.17)), _tempo, delta)
 	_aro.global_position = Vector3(global_position.x, 0.03, global_position.z)
 
 
@@ -134,6 +156,10 @@ func _escolher_pose(l: Lutador, vencendo: bool, delta: float) -> Dictionary:
 			return Poses.golpe(l)
 		E.DASH:
 			return Poses.completa(Poses.DASH)
+		E.PUXADO:
+			# Vindo de um mortal, chega pelo caminho curto.
+			_pose.corpo.x = wrapf(_pose.corpo.x, -PI, PI)
+			return Poses.completa(Poses.PUXADO_DE_LADO if _puxado_de_lado(l) else Poses.PUXADO)
 		E.DEFENDENDO:
 			return Poses.completa(Poses.GUARDA)
 		E.ATORDOADO:
@@ -166,11 +192,15 @@ func _escolher_pose(l: Lutador, vencendo: bool, delta: float) -> Dictionary:
 	return Poses.DESCANSO.duplicate()
 
 
+static func _puxado_de_lado(l: Lutador) -> bool:
+	return l.estado == E.PUXADO and absf(l.velocidade.y) < 0.1
+
+
 func _livre(l: Lutador, vencendo: bool, delta: float) -> Dictionary:
 	var local := l.velocidade.rotated(Vector3.UP, -rotation.y)
 	if l.no_ar():
 		var ar := Poses.completa(Poses.SUBINDO if l.velocidade.y > 0.0 else Poses.DESCENDO)
-		if l.pulos_restantes < l.dados.pulos - 1 and l.velocidade.y > 0.0:
+		if l.pulos_restantes < l.dados.pulos - 1 and l.velocidade.y > 0.0 and not l.corrente_usada:
 			# Do segundo pulo em diante ele da um mortal.
 			ar.corpo = Vector3(-TAU * (1.0 - clampf(l.velocidade.y / 11.0, 0.0, 1.0)), 0, 0)
 			_pose.corpo = ar.corpo

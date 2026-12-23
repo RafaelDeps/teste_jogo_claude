@@ -3,15 +3,19 @@ extends SceneTree
 ## Uso: godot --path . --disable-vsync --fullscreen --resolution 1920x1080 -s ferramentas/medir_quadros.gd -- MODO [LUTADOR_A LUTADOR_B]
 ##   luta: partida normal, sem sincronia vertical
 ##   estresse: o mesmo, com impactos fortes, muro e defesas perfeitas sem parar, e os dois lutadores
-##     sempre com o especial cheio e sem recarga; com Tinta na luta, o chao fica com 40 pocas
+##     sempre com o especial cheio e sem recarga; com Tinta na luta, o chao fica com 40 pocas;
+##     com o Apostador caem seis dados de cada vez, uma vez so com 4 e outra so com 6
 ##   partida: uma partida inteira, com abertura e golpe final
 ##   resposta: aperta golpe, pulo e dash em momentos quaisquer e conta ate a pose nova ser desenhada
 
 const AQUECER := 2.0
 const DURAR := 15.0
 const REPETICOES := 24
+## Numeros que mais enchem a tela: 12 cartas cada, ou um buraco cada.
+const PIORES := [4, 6]
 
 var _cena: LutaVisao
+var _rodada := 0
 
 
 func _initialize() -> void:
@@ -87,10 +91,25 @@ func _forcar_efeitos() -> void:
 		if l.dados.passiva == &"tinta_fresca":
 			while _cena.luta.efeitos.filter(func(e: Efeito) -> bool: return e.tipo == Efeito.Tipo.POCA).size() < Efeitos.POCAS_MAXIMO:
 				Efeitos.pintar(_cena.luta, l.indice, l.dados.poderes[1], Vector3(randf_range(-7, 7), 0, randf_range(-7, 7)), 1.6)
+	_forcar_dados()
 	for tipo: Evento.Tipo in [Evento.Tipo.ACERTO, Evento.Tipo.BATEU_NO_MURO, Evento.Tipo.DEFESA_PERFEITA]:
 		for i in 2:
 			var e := Evento.new(tipo, i, _cena.luta.lutadores[i].posicao + Vector3.UP, 110.0)
 			_cena._reagir(e)
+
+
+func _forcar_dados() -> void:
+	var luta := _cena.luta
+	for l in luta.lutadores:
+		if not l.dados.poderes[0] is DadosDado or luta.partida.fase != Partida.Fase.LUTANDO:
+			continue
+		l.guardados.fill(l.dados.poderes[0].cargas)
+		if luta.efeitos.any(func(e: Efeito) -> bool: return e.dono == l.indice and e.tipo in [Efeito.Tipo.DADO, Efeito.Tipo.BURACO]):
+			continue
+		_rodada += 1
+		for i in 6:
+			var onde := Vector3.FORWARD.rotated(Vector3.UP, TAU * i / 6.0) * 5.5 + Vector3.UP * 6.0
+			KitApostador.rolar(luta, l.indice, l.dados.poderes[0], onde, Vector3.ZERO, PIORES[_rodada % 2])
 
 
 func _resposta() -> void:

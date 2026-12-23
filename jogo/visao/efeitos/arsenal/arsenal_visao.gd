@@ -48,7 +48,7 @@ func reagir(e: Evento, luta: Luta) -> void:
 			b.estourar(14, casa.bonecos[e.quem].mao(true), Vector3.UP * 0.5, 1.0, 6.0, CLARO, QUENTE, 0.24, 0.35, -3.0)
 		Evento.Tipo.EFEITO_NASCEU:
 			if e.nome == &"escopeta":
-				var frente := luta.lutadores[e.quem].direcao
+				var frente := luta.lutadores[e.quem].mira
 				b.estourar(26, e.posicao + frente * 0.7, frente * 1.5, 0.55, 15.0, CLARO, QUENTE, 0.36, 0.28)
 				b.estourar(8, e.posicao + frente * 0.6, Vector3.UP * 0.7 + frente * 0.4, 0.7, 3.0, FUMACA, CINZA, 0.4, 0.7, -1.0)
 		Evento.Tipo.ACERTO:
@@ -62,10 +62,12 @@ func reagir(e: Evento, luta: Luta) -> void:
 
 
 func acompanhar(l: Lutador, luta: Luta, tempo: float, delta: float) -> void:
+	var golpe := String(l.golpe_atual.nome) if l.golpe_atual else ""
+	# A roda e do especial, que pode ter sido roubado; o resto e do corpo dele.
+	_girar_roda(l, luta, golpe == "todas_as_armas", tempo, delta)
 	if l.dados.passiva != &"troca_quente":
 		return
 	var m := _maos[l.indice]
-	var golpe := String(l.golpe_atual.nome) if l.golpe_atual else ""
 	var boneco := casa.bonecos[l.indice]
 	var usando := golpe if golpe in m.armas else Cenas.arma(boneco.kit, boneco.cena)
 	_encenar(l, boneco)
@@ -85,7 +87,6 @@ func acompanhar(l: Lutador, luta: Luta, tempo: float, delta: float) -> void:
 		for i in 2:
 			if EfeitosPoder.as_vezes(80.0, delta):
 				casa.baforadas.soltar(jato.global_transform * Vector3(randf_range(-0.1, 0.1), -1.05, 0.55), -l.direcao * 1.5, CLARO, QUENTE, 0.22, 0.05, 0.2)
-	_girar_roda(l, luta, golpe == "todas_as_armas", tempo, delta)
 
 
 func _encenar(l: Lutador, boneco: LutadorVisao) -> void:

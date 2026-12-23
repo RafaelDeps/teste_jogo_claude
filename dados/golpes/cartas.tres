@@ -1,0 +1,28 @@
+[gd_resource type="Resource" script_class="DadosPoder" format=3]
+
+[ext_resource type="Script" path="res://jogo/regras/dados/dados_poder.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+nome = &"cartas"
+titulo = "CARTAS"
+preparo = 10
+ativo = 2
+recuperacao = 12
+dano = 76.0
+atordoamento = 18
+empurrao = 0.3
+levanta = 3.0
+pausa_impacto = 2
+alcance = 0.8
+altura = 1.2
+raio = 0.35
+recarga = 240
+distancia = 8.0
+velocidade_tiro = 24.0
+batidas = 3
+intervalo = 1
+cancela_em = 268
+bot_de = 1.0
+bot_ate = 7.0
+bot_combo = true

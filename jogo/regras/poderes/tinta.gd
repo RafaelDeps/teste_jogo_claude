@@ -10,6 +10,8 @@ const BORBULHA := 12
 ## Quem esta acima disso nao leva tinta do chao.
 const ALTURA := 2.0
 const RAIO_AMOSTRA := 0.9
+## No lugar do dono, quando a tinta de qualquer um serve.
+const QUALQUER := -1
 
 
 ## Quanto a tinta sob os pes muda a velocidade de quem anda.
@@ -25,7 +27,7 @@ static func ritmo(luta: Luta, l: Lutador) -> float:
 
 static func sobre(luta: Luta, dono: int, onde: Vector3) -> bool:
 	for e in luta.efeitos:
-		if e.tipo == Efeito.Tipo.POCA and e.dono == dono and _plano(e.posicao, onde) <= e.raio:
+		if e.tipo == Efeito.Tipo.POCA and dono in [e.dono, QUALQUER] and _plano(e.posicao, onde) <= e.raio:
 			return true
 	return false
 
@@ -46,7 +48,6 @@ static func rajada(luta: Luta, l: Lutador, p: DadosPoder) -> void:
 		return
 	if n == 0:
 		l.salva = [false]
-	Movimento.olhar_para(l, luta.inimigo_de(l).posicao)
 	Efeitos.atirar(luta, l, p, Efeito.Tipo.RAJADA).salva = l.salva
 
 
@@ -90,12 +91,14 @@ static func mergulhar(luta: Luta, l: Lutador, p: DadosPoder) -> void:
 ## Estoura toda a tinta. O dano depende de quanta tinta ha sob o inimigo.
 static func explodir(luta: Luta, l: Lutador, p: DadosPoder) -> void:
 	var alvo := luta.inimigo_de(l)
-	var coberto := cobertura(luta, l.indice, alvo.posicao)
+	# Roubada, ela usa a tinta que houver, de quem for.
+	var dono := l.indice if p == l.dados.especial else QUALQUER
+	var coberto := cobertura(luta, dono, alvo.posicao)
 	var pega := alvo.posicao.y <= ALTURA and (coberto > 0.0 or _plano(l.posicao, alvo.posicao) <= p.distancia)
 	for e: Efeito in luta.efeitos.duplicate():
-		if e.tipo == Efeito.Tipo.POCA and e.dono == l.indice:
+		if e.tipo == Efeito.Tipo.POCA and dono in [e.dono, QUALQUER]:
 			luta.efeitos.erase(e)
-			luta.avisar(Evento.Tipo.EFEITO_ACABOU, l.indice, e.posicao, e.raio, p.nome)
+			luta.avisar(Evento.Tipo.EFEITO_ACABOU, e.dono, e.posicao, e.raio, p.nome)
 	if pega and alvo.vulneravel(luta.gerais):
 		var fora := Vector3(alvo.posicao.x - l.posicao.x, 0, alvo.posicao.z - l.posicao.z)
 		var rumo := fora.normalized() if fora.length() > 0.05 else l.direcao

@@ -102,3 +102,46 @@ func _na_tela(c: CameraContas, ponto: Vector3) -> bool:
 	var meia := tan(deg_to_rad(CameraContas.CAMPO) / 2.0)
 	return absf(p.y / p.z) <= meia * 0.97 and absf(p.x / p.z) <= meia * ASPECTO * 0.97
 
+
+
+func test_quem_sobe_na_corrente_nao_sai_por_cima_da_tela() -> void:
+	var corrente: DadosCorrente = (load("res://dados/lutadores/apostador.tres") as DadosLutador).corrente
+	var pior := {}
+	for distancia: float in [3.0, 8.0, 16.0]:
+		var inimigo := Vector3(0, 0, -distancia / 2.0)
+		var eu := Vector3(0, 0, distancia / 2.0)
+		var c := _assentada(eu, inimigo)
+		var subida := 11.5
+		var topo := tan(deg_to_rad(CameraContas.CAMPO) / 2.0)
+		pior[distancia] = 0.0
+		for passo in 90:
+			if passo == 20:
+				subida = 11.5
+			elif passo >= 40 and passo < 40 + corrente.passos_cima:
+				subida = corrente.velocidade_cima
+			elif passo == 40 + corrente.passos_cima:
+				subida = corrente.saida_cima
+			else:
+				subida -= 32.0 * DT
+			eu.y = clampf(eu.y + subida * DT, 0.0, 8.0)
+			c.atualizar(eu, inimigo, DT, ASPECTO)
+			pior[distancia] = maxf(pior[distancia], _na_lente(c, eu + Vector3.UP * 1.8).y / topo)
+	for distancia: float in pior:
+		assert_float(pior[distancia]).override_failure_message("cabeca em %s da tela" % pior).is_less(0.95)
+
+
+func test_camera_abre_sem_tranco_quando_alguem_sobe() -> void:
+	var eu := Vector3(0, 0, 1)
+	var c := _assentada(eu, Vector3(0, 0, -1))
+	var antes := c._afastamento
+	var ritmo := 0.0
+	var tranco := 0.0
+	for i in 80:
+		c.atualizar(eu, Vector3(0, minf(8.0, i * 0.1), -1), DT, ASPECTO)
+		var agora := c._afastamento - antes
+		tranco = maxf(tranco, absf(agora - ritmo))
+		ritmo = agora
+		antes = c._afastamento
+	assert_float(antes).is_greater(CameraContas.AFASTAMENTO + 2.0)
+	# De um quadro para o outro a velocidade dela muda no maximo 2,4 m/s.
+	assert_float(tranco * 60.0).is_less(2.4)

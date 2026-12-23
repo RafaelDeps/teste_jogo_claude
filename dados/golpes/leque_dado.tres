@@ -1,0 +1,24 @@
+[gd_resource type="Resource" script_class="DadosPoder" format=3]
+
+[ext_resource type="Script" path="res://jogo/regras/dados/dados_poder.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+nome = &"leque_dado"
+titulo = "LEQUE"
+preparo = 8
+ativo = 1
+recuperacao = 1
+dano = 360.0
+atordoamento = 18
+empurrao = 0.4
+levanta = 3.0
+pausa_impacto = 2
+altura = 1.1
+raio = 0.35
+batidas = 12
+intervalo = 1
+limite = 3
+distancia = 7.0
+velocidade_tiro = 20.0
+bot_ate = 7.0

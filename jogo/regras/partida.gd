@@ -28,9 +28,14 @@ func preparar_round(luta: Luta) -> void:
 		l.velocidade = Vector3.ZERO
 		l.vida = g.vida_desempate if empates_seguidos >= EMPATES_PARA_DECIDIR else g.vida
 		l.pulos_restantes = l.dados.pulos
+		Corrente.renovar(l)
 		l.cargas_dash = g.dash_cargas
 		l.recarga_dash = 0
 		l.recargas.fill(0)
+		for i in l.dados.poderes.size():
+			l.guardados[i] = l.dados.poderes[i].cargas
+		l.pressa = 0
+		l.vida_maxima = l.vida
 		l.comando_guardado = Comando.Acao.NENHUMA
 		l.passos_sem_defender = NUNCA_DEFENDEU
 		l.janela_parry = 0
@@ -86,6 +91,7 @@ func _conferir(luta: Luta) -> void:
 		l.comando_guardado = Comando.Acao.NENHUMA
 	passos_na_fase = 0
 	fase = Fase.FIM_DE_ROUND
+	KitApostador.recolher(luta)
 	luta.avisar(Evento.Tipo.ROUND_ACABOU, ganhou)
 	if ganhou < 0:
 		empates_seguidos += 1

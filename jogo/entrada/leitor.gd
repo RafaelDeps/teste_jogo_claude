@@ -14,6 +14,8 @@ const ACOES := {
 var usando_controle := false
 var _aparelho := 0
 var _pendente := Comando.new()
+## Pulo e dash no mesmo passo: o dash sai agora e o pulo no passo seguinte.
+var _pulo_depois := false
 var _gatilhos := {}
 
 
@@ -41,6 +43,8 @@ func receber(e: InputEvent) -> void:
 		if eixo:
 			_gatilhos[nome] = apertado
 		if novo:
+			var par := [_pendente.acao, ACOES[nome]]
+			_pulo_depois = _pulo_depois or (Comando.Acao.PULO in par and Comando.Acao.DASH in par)
 			_pendente.apertar(ACOES[nome])
 
 
@@ -48,6 +52,9 @@ func receber(e: InputEvent) -> void:
 func comando(giro: float) -> Comando:
 	var c := _pendente
 	_pendente = Comando.new()
+	if _pulo_depois:
+		_pendente.apertar(Comando.Acao.PULO)
+		_pulo_depois = false
 	c.mover = para_arena(Input.get_vector(&"mover_esquerda", &"mover_direita", &"mover_frente", &"mover_tras"), giro)
 	c.defender = Input.is_action_pressed(&"defesa")
 	return c

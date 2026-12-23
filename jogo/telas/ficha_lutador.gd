@@ -24,7 +24,11 @@ func _draw() -> void:
 	var x := 70.0 if lado == 0 else size.x - LARGURA - 70.0
 	_faixa(Rect2(x - 20, TOPO - 74, LARGURA + 40, 108), cor)
 	_texto("TU" if lado == 0 else "BOT", Vector2(x + 6, TOPO - 84), 32, Estilo.CLARO)
-	_texto(dados.nome.to_upper(), Vector2(x + 6, TOPO + 10), 80, Estilo.CLARO)
+	var nome := dados.nome.to_upper()
+	var cabe := LARGURA / Estilo.fonte().get_string_size(nome, HORIZONTAL_ALIGNMENT_LEFT, -1, 80).x
+	_texto(nome, Vector2(x + 6, TOPO + 10), mini(80, int(80 * cabe)), Estilo.CLARO)
+	if dados.em_teste:
+		_texto("TESTE", Vector2(x + LARGURA - 104, TOPO - 84), 32, Estilo.AMARELO)
 	var passiva: Array = Escolha.PASSIVAS.get(dados.passiva, ["", ""])
 	var y := TOPO + 84.0
 	_faixa(Rect2(x - 20, y - 36, LARGURA + 40, 470), Color(Estilo.TINTA, 0.82))

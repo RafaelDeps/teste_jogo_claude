@@ -3,11 +3,12 @@ extends Control
 ## Tela de escolha: primeiro o lutador do jogador, depois o do bot. Passar por um cartao ja mostra o
 ## lutador se mexendo; confirmar escolhe.
 
-const LUTADORES: Array[String] = ["elementos", "tinta", "arsenal"]
+const LUTADORES: Array[String] = ["elementos", "tinta", "arsenal", "apostador"]
 const SURPRESA := "surpresa"
 const PASSIVAS := {
 	&"ar": ["PÉ DE VENTO", "Tem um terceiro pulo."],
 	&"tinta_fresca": ["TINTA FRESCA", "Corre mais na própria tinta.\nO inimigo afunda nela."],
+	&"corrente": ["CORRENTE", "Terceiro pulo puxa pra cima.\nJunto do dash, puxa pro lado."],
 	&"troca_quente": ["TROCA QUENTE", "Acertou? Emenda outra arma:\nsai mais rápida e mais forte."],
 }
 const LUGARES: Array[Vector3] = [Vector3(-1.25, 0, 0), Vector3(1.25, 0, 0)]
@@ -169,8 +170,20 @@ func _montar_tela() -> void:
 	tudo.add_child(fila)
 	for nome: String in LUTADORES + [SURPRESA]:
 		var b := Estilo.botao(nome.to_upper())
-		b.custom_minimum_size = Vector2(330, 86)
+		b.custom_minimum_size = Vector2(320, 86)
 		b.focus_entered.connect(olhar.bind(nome))
 		b.pressed.connect(confirmar.bind(nome))
 		fila.add_child(b)
 		_cartoes[nome] = b
+		if nome != SURPRESA and (load(LutaVisao.LUTADORES % nome) as DadosLutador).em_teste:
+			_etiquetar(b)
+
+
+## Selo torto no canto do cartao.
+func _etiquetar(b: Button) -> void:
+	var selo := Estilo.letreiro("TESTE", 26, Estilo.ROSA)
+	selo.name = "Teste"
+	selo.rotation = 0.12
+	selo.position = Vector2(b.custom_minimum_size.x - 78, -20)
+	selo.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	b.add_child(selo)

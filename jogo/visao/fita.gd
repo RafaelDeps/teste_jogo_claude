@@ -8,15 +8,17 @@ const PASSO := 0.135
 const TIQUE := 1.0 / 60.0
 
 var lado: float
+var gomos := GOMOS
 var _nos: Array[MeshInstance3D] = []
 var _pontos := PackedVector3Array()
 var _antes := PackedVector3Array()
 var _sobra := 0.0
 
 
-func _init(dono: Node3D, malha: Mesh, material: Material, de_que_lado: float) -> void:
+func _init(dono: Node3D, malha: Mesh, material: Material, de_que_lado: float, quantos := GOMOS) -> void:
 	lado = de_que_lado
-	for i in GOMOS:
+	gomos = quantos
+	for i in gomos:
 		var m := MeshInstance3D.new()
 		m.mesh = malha
 		m.material_override = material
@@ -30,8 +32,8 @@ func balancar(preso: Transform3D, tempo: float, delta: float) -> void:
 	var raiz := preso.origin
 	var tras := preso.basis.z.normalized()
 	if _pontos.is_empty() or _pontos[0].distance_to(raiz) > 2.0:
-		_pontos.resize(GOMOS + 1)
-		for i in GOMOS + 1:
+		_pontos.resize(gomos + 1)
+		for i in gomos + 1:
 			_pontos[i] = raiz + (tras * 0.6 + Vector3.DOWN).normalized() * PASSO * i
 		_antes = _pontos.duplicate()
 	_sobra = minf(_sobra + delta, TIQUE * 4.0)
@@ -39,7 +41,7 @@ func balancar(preso: Transform3D, tempo: float, delta: float) -> void:
 		_sobra -= TIQUE
 		_mover(raiz, tras, preso.basis.x.normalized(), tempo)
 	_pontos[0] = raiz
-	for i in GOMOS:
+	for i in gomos:
 		var rumo := _pontos[i + 1] - _pontos[i]
 		if rumo.length() < 0.001:
 			continue
@@ -51,15 +53,15 @@ func balancar(preso: Transform3D, tempo: float, delta: float) -> void:
 
 
 func _mover(raiz: Vector3, tras: Vector3, direita: Vector3, tempo: float) -> void:
-	for i in range(1, GOMOS + 1):
+	for i in range(1, gomos + 1):
 		var v := (_pontos[i] - _antes[i]) * 0.9
 		_antes[i] = _pontos[i]
 		var onda := sin(tempo * 7.0 + i * 0.9 + lado) * 0.0024
 		_pontos[i] += v + Vector3.DOWN * 0.0021 + tras * 0.0009 + direita * (onda + lado * 0.0006)
 	_pontos[0] = raiz
 	for volta in 3:
-		for i in GOMOS:
+		for i in gomos:
 			var d := _pontos[i + 1] - _pontos[i]
 			_pontos[i + 1] = _pontos[i] + d.normalized() * PASSO
-	for i in range(1, GOMOS + 1):
+	for i in range(1, gomos + 1):
 		_pontos[i].y = maxf(_pontos[i].y, 0.05)

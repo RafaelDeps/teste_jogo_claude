@@ -7,7 +7,10 @@ enum Resultado { ACERTOU, DEFENDIDO, APARADO }
 
 
 static func guardar(luta: Luta, l: Lutador, c: Comando) -> void:
-	if c.acao != Comando.Acao.NENHUMA:
+	if Poder.em_paralelo(l, c.acao):
+		l.dado_guardado = c.acao
+		l.passos_dado = luta.gerais.guarda_comando
+	elif c.acao != Comando.Acao.NENHUMA:
 		l.comando_guardado = c.acao
 		l.passos_guardado = luta.gerais.guarda_comando
 
@@ -22,8 +25,8 @@ static func contar(luta: Luta, l: Lutador) -> void:
 		if l.recarga_dash <= 0:
 			l.cargas_dash += 1
 			l.recarga_dash = g.dash_recarga if l.cargas_dash < g.dash_cargas else 0
-	for i in l.recargas.size():
-		l.recargas[i] = maxi(0, l.recargas[i] - 1)
+	Poder.recarregar(l)
+	l.pressa = maxi(0, l.pressa - 1)
 	l.preso_na_defesa = maxi(0, l.preso_na_defesa - 1)
 	l.passos_arma = maxi(0, l.passos_arma - 1)
 	l.janela_parry = maxi(0, l.janela_parry - 1)
@@ -31,6 +34,7 @@ static func contar(luta: Luta, l: Lutador) -> void:
 	if l.acertos_recebidos > 0:
 		l.passos_preso += 1
 	_escapar_no_limite(luta, l)
+	Corrente.contar(luta, l)
 	if l.duracao > 0 and l.passos_no_estado > l.duracao:
 		if l.estado == Lutador.Estado.ATACANDO and _e_leve(l) and l.indice_leve < l.dados.leves.size() - 1:
 			l.proximo_leve = l.indice_leve + 1
@@ -45,6 +49,8 @@ static func decidir(luta: Luta, l: Lutador, c: Comando) -> void:
 	_ler_defesa(luta.gerais, l, c)
 	if l.estado in [Lutador.Estado.LIVRE, Lutador.Estado.DEFENDENDO]:
 		Movimento.olhar_para(l, luta.inimigo_de(l).posicao)
+	if l.dado_guardado != Comando.Acao.NENHUMA:
+		_soltar_dado(luta, l)
 	if l.comando_guardado != Comando.Acao.NENHUMA:
 		if _pode(luta, l, l.comando_guardado):
 			var acao := l.comando_guardado
@@ -61,6 +67,23 @@ static func decidir(luta: Luta, l: Lutador, c: Comando) -> void:
 		l.mudar(Lutador.Estado.DEFENDENDO, l.janela_parry if l.no_ar() else 0)
 	elif l.estado == Lutador.Estado.DEFENDENDO and not c.defender and l.preso_na_defesa == 0:
 		l.mudar(Lutador.Estado.LIVRE)
+
+
+## O dado sai sem mexer no golpe em andamento. Se o golpe acabou antes, vira um pedido comum.
+static func _soltar_dado(luta: Luta, l: Lutador) -> void:
+	var acao := l.dado_guardado
+	l.passos_dado -= 1
+	if not Poder.em_paralelo(l, acao):
+		l.dado_guardado = Comando.Acao.NENHUMA
+		if l.estado == Lutador.Estado.LIVRE and l.comando_guardado == Comando.Acao.NENHUMA:
+			l.comando_guardado = acao
+			l.passos_guardado = luta.gerais.guarda_comando
+	elif Poder.pode(luta, l, acao):
+		l.dado_guardado = Comando.Acao.NENHUMA
+		Poder.jogar_junto(luta, l, acao)
+	elif l.passos_dado <= 0:
+		l.dado_guardado = Comando.Acao.NENHUMA
+		luta.avisar(Evento.Tipo.PODER_NEGADO, l.indice, l.posicao)
 
 
 ## A janela do parry conta do aperto: segurar o botao nunca da um parry de graca.
@@ -157,7 +180,7 @@ static func _pode(luta: Luta, l: Lutador, acao: Comando.Acao) -> bool:
 			return false
 	elif acao >= Comando.Acao.PODER_1 and not Poder.pode(luta, l, acao):
 		return false
-	if acao == Comando.Acao.PULO and l.pulos_restantes <= 0:
+	if acao == Comando.Acao.PULO and l.pulos_restantes <= 0 and not Corrente.pode(l):
 		return false
 	if acao == Comando.Acao.DASH and l.cargas_dash <= 0:
 		return false
@@ -165,13 +188,19 @@ static func _pode(luta: Luta, l: Lutador, acao: Comando.Acao) -> bool:
 		Lutador.Estado.LIVRE:
 			return true
 		Lutador.Estado.ATACANDO:
+			if Poder.repete(l, acao):
+				return true
 			if not l.conectou or not (l.golpe_atual.cancela_em & Comando.bit(acao)):
 				return false
 			return acao != Comando.Acao.LEVE or (_e_leve(l) and l.indice_leve < l.dados.leves.size() - 1)
 		Lutador.Estado.DASH:
+			if acao == Comando.Acao.PULO:
+				return Corrente.pode(l)
 			return not acao in [Comando.Acao.PULO, Comando.Acao.DASH] and l.passos_no_estado >= luta.gerais.dash_cancela
 		Lutador.Estado.DEFENDENDO:
 			return acao == Comando.Acao.DASH and l.preso_na_defesa == 0
+		Lutador.Estado.PUXADO:
+			return acao == Comando.Acao.DASH and Corrente.pode_virar(l)
 	return false
 
 
@@ -184,9 +213,15 @@ static func _executar(luta: Luta, l: Lutador, acao: Comando.Acao, c: Comando) ->
 		Comando.Acao.PROVOCAR:
 			Provocacao.comecar(luta, l)
 		Comando.Acao.PULO:
-			Movimento.pular(luta, l)
+			if l.pulos_restantes > 0:
+				Movimento.pular(luta, l)
+			else:
+				Corrente.puxar(luta, l)
 		Comando.Acao.DASH:
-			Movimento.dash(luta, l, c)
+			if l.estado == Lutador.Estado.PUXADO:
+				Corrente.virar(luta, l, c)
+			else:
+				Movimento.dash(luta, l, c)
 		Comando.Acao.PESADO:
 			golpear(luta, l, l.dados.pesado)
 		Comando.Acao.LEVE:
@@ -203,6 +238,7 @@ static func golpear(luta: Luta, l: Lutador, golpe: DadosGolpe) -> void:
 	l.mudar(Lutador.Estado.ATACANDO, golpe.duracao())
 	l.passos_recuo = 0
 	l.emergiu = false
+	l.mira = l.direcao
 	l.golpe_atual = golpe
 	l.ja_acertou = false
 	l.conectou = false

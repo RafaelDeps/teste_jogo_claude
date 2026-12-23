@@ -8,12 +8,18 @@ const AVISO_MINIMO := 8
 ## Nome que aparece na tela.
 @export var titulo := ""
 @export var recarga := 0
+## Acima de 1 o poder fica guardado, e a recarga e o tempo de cada um.
+@export var cargas := 1
 @export var efeito: StringName
 ## Acerta pela area de acerto comum, como um golpe normal.
 @export var corpo_a_corpo := false
 ## Alcance maximo, em metros.
 @export var distancia := 0.0
 @export var velocidade_tiro := 0.0
+## Quanto o tiro pega para cada lado do caminho dele, em metros. Zero e um tiro redondo.
+@export var meia_largura := 0.0
+## Quantos tiros da mesma salva podem ferir. Zero e todos.
+@export var limite := 0
 @export var batidas := 1
 ## Passos entre batidas.
 @export var intervalo := 0
@@ -63,6 +69,10 @@ func validar() -> PackedStringArray:
 		p.append("aviso menor que %d passos" % AVISO_MINIMO)
 	if batidas < 1 or (batidas > 1 and intervalo < 1):
 		p.append("varias batidas precisam de intervalo")
+	if meia_largura < 0.0 or limite < 0:
+		p.append("meia_largura ou limite negativo")
+	if cargas < 1:
+		p.append("cargas deve ser pelo menos 1")
 	if bot_ate <= bot_de:
 		p.append("faixa de uso do bot vazia")
 	return p

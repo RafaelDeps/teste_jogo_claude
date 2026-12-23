@@ -4,6 +4,9 @@ extends RefCounted
 
 const FOLGA := 0.25
 const PERTO_DA_TINTA := 5.0
+## Parte do alcance do buraco em que vale fugir; mais para fora ele quase nao puxa.
+const BEIRA_DO_BURACO := 0.8
+const PERTO_DO_BURACO := 2.8
 
 
 ## Poder pronto que serve para essa distancia, ou NENHUMA. Se houver varios, sorteia.
@@ -20,11 +23,28 @@ static func servir(luta: Luta, eu: Lutador, distancia: float, em_combo: bool, rn
 	return opcoes[rng.randi_range(0, opcoes.size() - 1)] as Comando.Acao
 
 
+## Dado que da para jogar no meio do golpe de agora, ou NENHUMA.
+static func dado_junto(luta: Luta, eu: Lutador) -> Comando.Acao:
+	for i in eu.dados.poderes.size():
+		var acao := (Comando.Acao.PODER_1 + i) as Comando.Acao
+		if Poder.em_paralelo(eu, acao) and Poder.pode(luta, eu, acao):
+			return acao
+	return Comando.Acao.NENHUMA
+
+
 static func especial_serve(luta: Luta, eu: Lutador, distancia: float) -> bool:
 	if not Especial.pode(luta, eu):
 		return false
-	var na_tinta := eu.dados.especial.nome == &"explosao_tinta" and KitTinta.cobertura(luta, eu.indice, luta.inimigo_de(eu).posicao) > 0.4
-	return na_tinta or _na_faixa(eu.dados.especial, distancia)
+	var p := especial_que_sai(luta, eu)
+	var dono := eu.indice if p == eu.dados.especial else KitTinta.QUALQUER
+	var na_tinta := p.nome == &"explosao_tinta" and KitTinta.cobertura(luta, dono, luta.inimigo_de(eu).posicao) > 0.4
+	return na_tinta or _na_faixa(p, distancia)
+
+
+## O dele, ou o do outro se for roubo: e do alcance desse que o bot precisa saber.
+static func especial_que_sai(luta: Luta, eu: Lutador) -> DadosPoder:
+	var meu := eu.dados.especial
+	return luta.inimigo_de(eu).dados.especial if meu.nome == &"roubo" else meu
 
 
 ## Sem atacar: para onde a tinta no chao manda ir. Zero se tanto faz.
@@ -60,6 +80,28 @@ static func pedra_embaixo(luta: Luta, eu: Lutador, atraso: int) -> Efeito:
 	return null
 
 
+## Explosao que vai sair debaixo dele, ou buraco que ja o puxa, visto ha tempo de reagir.
+static func area_perigosa(luta: Luta, eu: Lutador, atraso: int) -> Efeito:
+	for e in luta.efeitos:
+		if e.dono == eu.indice or e.idade < atraso:
+			continue
+		var longe := _plano(eu.posicao - e.posicao).length()
+		if e.tipo == Efeito.Tipo.EXPLOSAO and longe < e.raio + luta.gerais.raio_corpo + FOLGA:
+			return e
+		if e.tipo == Efeito.Tipo.BURACO and longe < e.golpe.distancia * BEIRA_DO_BURACO:
+			return e
+	return null
+
+
+## Da para sair dela andando, ou so com um dash?
+static func pede_dash(luta: Luta, eu: Lutador, area: Efeito) -> bool:
+	var longe := _plano(eu.posicao - area.posicao).length()
+	if area.tipo == Efeito.Tipo.BURACO:
+		return longe < PERTO_DO_BURACO
+	var falta := area.raio + luta.gerais.raio_corpo + FOLGA - longe
+	return falta > (area.golpe.preparo - area.idade) * luta.gerais.velocidade / Movimento.PASSOS_POR_SEGUNDO
+
+
 ## Passos ate um tiro inimigo ja visto chegar, ou -1.
 static func tiro_chega_em(luta: Luta, eu: Lutador, atraso: int) -> int:
 	var menor := -1
@@ -71,7 +113,8 @@ static func tiro_chega_em(luta: Luta, eu: Lutador, atraso: int) -> int:
 		var por_passo := rumo.length() / Movimento.PASSOS_POR_SEGUNDO
 		var frente := ate.dot(rumo.normalized())
 		var toque := e.raio + luta.gerais.raio_corpo
-		if por_passo <= 0.0 or frente < 0.0 or absf(ate.cross(rumo.normalized()).y) > toque:
+		var largura := maxf(e.raio, e.golpe.meia_largura) + luta.gerais.raio_corpo
+		if por_passo <= 0.0 or frente < 0.0 or absf(ate.cross(rumo.normalized()).y) > largura:
 			continue
 		var falta := maxi(0, int((frente - toque) / por_passo))
 		if menor < 0 or falta < menor:

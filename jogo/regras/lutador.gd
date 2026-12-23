@@ -4,7 +4,7 @@ extends RefCounted
 
 enum Estado {
 	LIVRE, ATACANDO, DASH, DEFENDENDO, ATORDOADO, ARREMESSADO, LEVANTANDO, EXPOSTO, PROVOCANDO,
-	MERGULHADO, EM_ESPECIAL, DERROTADO,
+	MERGULHADO, EM_ESPECIAL, DERROTADO, PUXADO,
 }
 
 var indice: int
@@ -47,10 +47,24 @@ var acao := 0
 var pulos_restantes := 0
 var cargas_dash := 0
 var recarga_dash := 0
+## Corrente: uma por tempo no ar. A janela diz por quantos passos ela ainda segue o rumo do dash.
+var corrente_usada := false
+var rumo_corrente := Vector3.ZERO
+var janela_corrente := 0
 var recargas := PackedInt32Array([0, 0, 0])
+## Quantos usos de cada poder estao guardados.
+var guardados := PackedInt32Array([1, 1, 1])
+## Velocidade extra por um tempo.
+var pressa := 0
+var pressa_fator := 1.0
+## Vida com que comecou o round: nenhuma cura passa disso.
+var vida_maxima := 0.0
 
 var comando_guardado := Comando.Acao.NENHUMA
 var passos_guardado := 0
+## Dado pedido no meio de um golpe: espera a parte, para nao apagar o proximo golpe.
+var dado_guardado := Comando.Acao.NENHUMA
+var passos_dado := 0
 
 ## Passos desde que soltou a defesa. Comeca alto para o primeiro aperto do round valer.
 var passos_sem_defender := 1000
@@ -60,6 +74,8 @@ var segurava_defesa := false
 ## Acabou de aparar: o proximo aperto nao espera.
 var parry_livre := false
 var preso_na_defesa := 0
+## Para onde vai o golpe lancado, com altura e tudo.
+var mira := Vector3.ZERO
 var recuo := Vector3.ZERO
 var passos_recuo := 0
 
@@ -114,5 +130,6 @@ func golpe_ativo() -> bool:
 func resumo() -> int:
 	return hash([posicao, velocidade, direcao, vida, especial, estado, passos_no_estado, duracao,
 			indice_leve, proximo_leve, ja_acertou, conectou, prendeu, pulos_restantes, cargas_dash, recarga_dash, recargas,
-			comando_guardado, passos_guardado, passos_sem_defender, janela_parry, segurava_defesa, parry_livre, preso_na_defesa,
-			recuo, passos_recuo, destino, emergiu, ultima_arma, passos_arma, queima_vezes, queima_falta, acertos_recebidos, passos_preso, bateu_no_muro, imune])
+			comando_guardado, passos_guardado, dado_guardado, passos_dado, mira, passos_sem_defender, janela_parry, segurava_defesa, parry_livre, preso_na_defesa,
+			recuo, passos_recuo, destino, emergiu, ultima_arma, passos_arma, queima_vezes, queima_falta, acertos_recebidos, passos_preso, bateu_no_muro, imune,
+			corrente_usada, rumo_corrente, janela_corrente, guardados, pressa, pressa_fator, vida_maxima])
