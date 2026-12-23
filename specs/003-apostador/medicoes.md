@@ -29,7 +29,7 @@ Elementos 48 x 52 Tinta, Elementos 43 x 57 Arsenal, Tinta 48 x 52 Arsenal.
   [cartas_e_corte_parry.png](../../docs/capturas/apostador/cartas_e_corte_parry.png).
 - Keys for now are Q (cards) and E (slash). They move to E and R when the dice take Q in stage 3.
 - Three new sounds generated and checked for level and clicks; nobody has listened to them yet.
-- **GATE T028**: pending.
+- **GATE T028**: approved by the user on 2026-12-23 ("aprovado"), after playing the finished fighter with the changes.
 
 ## Stage 3: dice (T048), 2026-12-23
 
@@ -38,13 +38,13 @@ Elementos 48 x 52 Tinta, Elementos 43 x 57 Arsenal, Tinta 48 x 52 Arsenal.
   [dados_1_a_3.png](../../docs/capturas/apostador/dados_1_a_3.png),
   [dados_4_a_6.png](../../docs/capturas/apostador/dados_4_a_6.png). Number and warning readable at 960x540.
 - Six new sounds checked for level and clicks; nobody has listened to them yet.
-- **GATE T049**: pending. The user asked on 2026-12-23 to finish everything and judge it all at once.
+- **GATE T049**: approved by the user on 2026-12-23 ("aprovado"), after playing the finished fighter with the changes.
 
 ## Stage 4: steal (T057), 2026-12-23
 
 - Suite: 302 of 302. Tournament of the old pairs: identical to the base.
 - Capture against the four specials: [roubo.png](../../docs/capturas/apostador/roubo.png).
-- **GATE T058**: pending, same reason.
+- **GATE T058**: approved by the user on 2026-12-23 ("aprovado"), after playing the finished fighter with the changes.
 
 ## Stage 5: presence (T065), 2026-12-23
 
@@ -72,8 +72,9 @@ Elementos 48 x 52 Tinta, Elementos 43 x 57 Arsenal, Tinta 48 x 52 Arsenal.
 - **Quickstart**: automatic parts covered by the suite and by ferramentas/percorrer.gd. That walk failed at times on
   "Shift dashes" because the hard bot had just hit the player; the same happens on the commit before him. The walk now
   waits until the fighter is free.
-- **Not checked by a person**: feel, sounds, and the four pending gates.
-- **GATE T072**: pending.
+- **Not checked by a person**: feel, sounds, and the four gates pending at that point.
+- **GATE T072**: fighter approved by the user on 2026-12-23. Still open: the sounds, since the user played without
+  headphones, and SC-007 (saying what each number does without looking).
 
 ## Changes after the user's first fights (T073 to T078), 2026-12-23
 
@@ -91,5 +92,4 @@ any direction (his slash and the other fighters' similar ones), and a human meta
   1 frame over 16.7 ms in each. The new mask took the model from about 18 to 39 thousand vertices.
 - **Walk through the whole game**: right 3 times out of 3. It fails with `--fixed-fps`, which it was not made for.
 - **Captures**: [mira.png](../../docs/capturas/apostador/mira.png), [modelo.png](../../docs/capturas/apostador/modelo.png).
-- **Not checked by a person**: these changes, and the sounds. spec.md still says the slash travels straight ahead
-  (US2 scenario 2, FR-006); the user edits the spec.
+- **Approved by the user** on 2026-12-23, except the sounds, not heard yet. spec.md updated at the user's request.

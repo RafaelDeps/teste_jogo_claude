@@ -88,7 +88,7 @@
 - [X] T025 [US2] Register both, with enough ready copies, in jogo/visao/efeitos/efeitos_poder.gd; add icons in jogo/visao/icones.gd and throw poses with a readable warning in jogo/visao/poses.gd (FR-010)
 - [X] T026 [P] [US2] Generate card, burst and slash sounds in ferramentas/gerar_sons.py and play them in jogo/visao/som_luta.gd
 - [X] T027 [US2] Run the full suite, compare the tournament with specs/003-apostador/base/torneio.txt, capture both powers and their parries in docs/capturas/apostador/
-- [ ] T028 [US2] **GATE**: the user plays quickstart stage 2 and approves; note it in specs/003-apostador/medicoes.md
+- [X] T028 [US2] **GATE**: the user plays quickstart stage 2 and approves; note it in specs/003-apostador/medicoes.md
 
 **Checkpoint**: reliable kit working without any luck
 
@@ -125,7 +125,7 @@
 - [X] T046 [US3] Failing test for the count of stored dice in testes/visao/test_painel.gd, then show it with the time of the next one in jogo/visao/painel.gd and the icon in jogo/visao/icones.gd
 - [X] T047 [P] [US3] Generate roll, stop, black hole and result sounds in ferramentas/gerar_sons.py and play them in jogo/visao/som_luta.gd
 - [X] T048 [US3] Run the full suite, compare the tournament with specs/003-apostador/base/torneio.txt, capture the six results in docs/capturas/apostador/ and check every number and warning reads against the arena (FR-022)
-- [ ] T049 [US3] **GATE**: the user plays quickstart stage 3 and approves; note it in specs/003-apostador/medicoes.md
+- [X] T049 [US3] **GATE**: the user plays quickstart stage 3 and approves; note it in specs/003-apostador/medicoes.md
 
 **Checkpoint**: the gambler gambles
 
@@ -150,7 +150,7 @@
 - [X] T055 [US4] Make the visuals of each special follow the special in use, not the fighter's passive: weapon wheel in jogo/visao/efeitos/arsenal/arsenal_visao.gd, paint in jogo/visao/efeitos/tinta/tinta_visao.gd, title in jogo/visao/luta_visao.gd
 - [X] T056 [P] [US4] Generate the stealing sound in ferramentas/gerar_sons.py and play it in jogo/visao/som_luta.gd
 - [X] T057 [US4] Run the full suite, compare the tournament with specs/003-apostador/base/torneio.txt, capture the steal against the three fighters and the mirror match in docs/capturas/apostador/
-- [ ] T058 [US4] **GATE**: the user plays quickstart stage 4 and approves; note it in specs/003-apostador/medicoes.md
+- [X] T058 [US4] **GATE**: the user plays quickstart stage 4 and approves; note it in specs/003-apostador/medicoes.md
 
 **Checkpoint**: complete kit
 

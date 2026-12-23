@@ -30,6 +30,13 @@ Cards, Shadow Slash), 1 passive (Chain) and 1 special (Steal). Parry rules come 
 - Q: What does his special do against another O Apostador? → A: takes half of the charge and throws six dice at once,
   each with its own random result.
 
+### Changes after the first fights, 2026-12-23
+
+- Dice can be thrown while he is attacking or using another power.
+- His slash, and similar powers of the other fighters, go towards the opponent in any direction, diagonals and height
+  included, which makes dodging matter more.
+- The mask is a human face of engraved metal, not an animal.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - Move with the chain (Priority: P1)
@@ -56,7 +63,8 @@ air: upwards on its own, or along the dash when he is dashing.
 
 ### User Story 2 - Fight at range with cards and shadow (Priority: P2)
 
-The player pressures from a distance with charged shadow cards that explode on contact and a shadow slash fired forward.
+The player pressures from a distance with charged shadow cards that explode on contact and a shadow slash fired at the
+opponent.
 
 **Why this priority**: these are the reliable tools; the gamble only works on top of something dependable.
 
@@ -66,11 +74,13 @@ The player pressures from a distance with charged shadow cards that explode on c
 
 1. **Given** Cards ready, **When** used, **Then** he throws a fan of 3 cards wrapped in shadow, and each one explodes
    in shadow when it touches the opponent.
-2. **Given** Shadow Slash ready, **When** used, **Then** a wide blade of shadow leaves his hand and travels straight
-   ahead, faster than the cards, hitting once.
+2. **Given** Shadow Slash ready, **When** used, **Then** a wide blade of shadow leaves his hand towards where the
+   opponent is at that moment, at any side or height, faster than the cards, hitting once.
 3. **Given** a card or the slash about to land, **When** the opponent parries, **Then** it returns to O Apostador as
    any parried projectile.
 4. **Given** a basic hit that landed, **When** cards or slash are used, **Then** they chain from it as other powers do.
+5. **Given** the slash already in the air, **When** the opponent moves out of its path, **Then** it keeps its direction
+   and misses.
 
 ---
 
@@ -101,6 +111,8 @@ up to 3 dice stored, the player chooses between one careful roll and three in a 
 10. **Given** many rolls, **When** they are counted, **Then** every number comes out with the same chance.
 11. **Given** the same match with the same inputs and the same seed, **When** it is replayed, **Then** the rolls are
     identical.
+12. **Given** he is in the middle of a basic hit, a power or a special, **When** Dice is pressed with a stored die,
+    **Then** the die goes out right away and the action continues as if nothing had been pressed.
 
 ---
 
@@ -129,8 +141,8 @@ With the special bar full, O Apostador takes the opponent's special and uses it 
 
 ### User Story 5 - Recognise him (Priority: P3)
 
-Hood, white mask and a long black overcoat make him readable at a glance, with an entrance, taunt and victory pose of
-his own.
+Hood, a pale human mask of engraved metal and a long black overcoat make him readable at a glance,
+with an entrance, taunt and victory pose of his own.
 
 **Why this priority**: identity matters, but the final look waits for the art style the user is still choosing.
 
@@ -159,6 +171,8 @@ his own.
 - Several dice showing the same number: speed only renews its time; two black holes do not add their pull, the nearest
   one acts; heals, card rings and explosions each happen on their own.
 - He is hit after the die left his hand: the die keeps rolling and resolves normally.
+- Dice pressed while he is stunned, thrown, getting up or being pulled by the chain: no die goes out in that state.
+- The opponent changes place after a power was aimed: the power does not follow them.
 - A die thrown at the wall: bounces back and stops inside the arena.
 - A **1** rolled while he is attacking, dashing or being pulled by the chain: he is thrown anyway and that action ends.
 - A **1** rolled while he is already stunned or thrown: it has no extra effect.
@@ -183,7 +197,8 @@ his own.
 
 - **FR-005**: Cards MUST throw 3 projectiles in a fan that explode on contact, each one parryable. Together they count
   as one hit in a combo.
-- **FR-006**: Shadow Slash MUST fire one wide projectile straight ahead, parryable, that hits at most once per use.
+- **FR-006**: Shadow Slash MUST fire one wide projectile, parryable, that hits at most once per use. It is aimed as
+  in FR-025.
 - **FR-007**: Each die MUST produce a number from 1 to 6 with equal chance, drawn from the match's own randomness so
   that a replay gives the same result.
 - **FR-008**: Each number MUST always have the same effect: **1** throws him away from the opponent and leaves him open;
@@ -194,9 +209,14 @@ his own.
   hits or projectiles.
 - **FR-019**: He MUST store up to 3 dice, start each round with 3 and recover them one at a time. Each press MUST throw
   exactly one, with no recharge wait between stored dice.
+- **FR-024**: Dice MUST be usable during his basic hits, powers and specials, stolen ones included, without interrupting,
+  delaying or changing them.
 - **FR-020**: Cards from a **4** MUST be parryable like his other cards. The explosion of a **5** and the black hole of a
   **6** are area attacks and MUST NOT be parryable; both MUST be avoidable by moving after their warning.
 - **FR-021**: The black hole MUST NOT pull O Apostador, and the opponent MUST be able to escape it with a dash.
+- **FR-025**: Aimed powers of every fighter MUST go towards where the opponent is when they are fired, at any side and
+  height, and MUST NOT follow the opponent after that. Water aims a moment before it leaves, so it can be dodged. Powers
+  that are not aimed shots (rock, paint can, turret and hammer) are not affected.
 - **FR-010**: Every power MUST show a warning before hitting, as in 001 FR-015.
 
 **Special**
@@ -215,11 +235,12 @@ his own.
   with a visible "TESTE" label. The label MUST be removable without changing his rules.
 - **FR-015**: The bot MUST be able to play as him, using the chain, the three powers and the special under the same
   rules as a player.
-- **FR-016**: He MUST wear a white mask, a hood and a black overcoat. The mask MUST be an original design; the cited
-  works are only references for mood.
+- **FR-016**: He MUST wear a pale mask, a hood and a black overcoat. The mask MUST be a human face of engraved metal, with
+  no animal features, and an original design; the cited works are only references for mood.
 - **FR-022**: Cards, dice, explosions, black hole, slash, chain and the stealing gesture MUST share one shadow theme,
   while the die number and every warning stay readable against the arena.
-- **FR-017**: The three existing fighters MUST keep their current behaviour and balance.
+- **FR-017**: The three existing fighters MUST keep their current behaviour, except for the aim of FR-025. Their numbers
+  may change only to keep every matchup between 40% and 60% after it.
 
 ### Key Entities
 
@@ -254,5 +275,6 @@ his own.
 - The chain is movement only, as described; it does not grab or hurt the opponent.
 - He is built with a provisional look. The final model waits for the art style approved by the user.
 - Basic hits (light, heavy, aerial) reuse the shared set of the other fighters, with his own poses.
-- Out of scope: other test characters, new modes, online and changes to the other fighters' kits.
+- Out of scope: other test characters, new modes, online and changes to the other fighters' kits beyond
+  FR-017 and FR-025.
 - The approvals still open in 001 and 002 remain open; starting this feature does not close them.
