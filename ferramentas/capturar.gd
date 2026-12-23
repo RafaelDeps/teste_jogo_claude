@@ -296,3 +296,13 @@ func _tempo_real(segundos: float) -> void:
 	var fim := Time.get_ticks_msec() + segundos * 1000.0
 	while Time.get_ticks_msec() < fim:
 		await process_frame
+
+
+func _conjunto_inicio(pasta: String) -> void:
+	_cena.free()
+	var tela: Control = load("res://jogo/telas/inicio.tscn").instantiate()
+	root.add_child(tela)
+	for i in 3:
+		await _tempo_real(1.6)
+		await _guardar()
+	await _folha(pasta + "/inicio.png")

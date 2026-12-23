@@ -41,6 +41,9 @@ func _ready() -> void:
 	add_child(camera)
 	camera.look_at_from_position(Vector3(0, 1.25, 6.6), Vector3(0, 0.72, 0))
 	camera.make_current()
+	var musica := Musica.new()
+	add_child(musica)
+	musica.tocar()
 	_montar_tela()
 	_modelos.assign([null, null])
 	for lado in 2:

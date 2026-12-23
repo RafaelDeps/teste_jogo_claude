@@ -12,6 +12,7 @@
 [ext_resource type="Script" path="res://jogo/visao/abertura.gd" id="9"]
 [ext_resource type="Script" path="res://jogo/visao/golpe_final.gd" id="10"]
 [ext_resource type="Script" path="res://jogo/visao/letreiros.gd" id="11"]
+[ext_resource type="Script" path="res://jogo/visao/musica.gd" id="12"]
 
 [node name="Luta" type="Node3D"]
 script = ExtResource("1")
@@ -35,6 +36,9 @@ script = ExtResource("9")
 
 [node name="GolpeFinal" type="Node3D" parent="."]
 script = ExtResource("10")
+
+[node name="Musica" type="AudioStreamPlayer" parent="."]
+script = ExtResource("12")
 
 [node name="Tela" type="CanvasLayer" parent="."]
 

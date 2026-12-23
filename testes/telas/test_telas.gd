@@ -67,7 +67,7 @@ func test_inicio_tem_jogar_dificuldade_e_sair_com_foco_no_jogar() -> void:
 	add_child(inicio)
 	await get_tree().process_frame
 	var textos: Array = inicio.find_children("*", "Button", true, false).map(func(b: Button) -> String: return b.text)
-	assert_array(textos).contains(["JOGAR", "BOT: MÉDIO", "SAIR"])
+	assert_array(textos).contains(["JOGAR", "BOT: MÉDIO", "MÚSICA: NENHUMA", "SAIR"])
 	assert_str((get_viewport().gui_get_focus_owner() as Button).text).is_equal("JOGAR")
 
 

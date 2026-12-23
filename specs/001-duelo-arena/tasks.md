@@ -204,7 +204,7 @@ MUST ser visto falhando pelo motivo certo antes da tarefa de código seguinte.
 - [X] T098 [US5] Implementar a provocação em jogo/regras/provocacao.gd
 - [X] T099 [US5] Teste da intensidade da música, com 30% de vida como limite, em testes/visao/test_intensidade.gd
 - [ ] T100 [US5] Apresentar ao usuário opções de trilha originais ou licenciadas e registrar a escolhida em arte/sons/musica/ e docs/CREDITOS.md
-- [ ] T101 [US5] Implementar a trilha que reage à luta em jogo/visao/musica.gd
+- [X] T101 [US5] Implementar a trilha que reage à luta em jogo/visao/musica.gd
 - [X] T102 [US5] Criar entrada, provocação e pose de vitória dos três em jogo/visao/cenas.gd
 - [X] T103 [US5] Criar a abertura de até 4 segundos que pode ser pulada em jogo/visao/abertura.gd
 - [X] T104 [US5] Criar o golpe final com câmera lenta só na imagem, enquadramento e pose em jogo/visao/golpe_final.gd

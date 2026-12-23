@@ -4,6 +4,7 @@ extends Control
 var _luta: LutaVisao
 var _camera: Camera3D
 var _dificuldade: Button
+var _musica: Button
 var _tempo := 0.0
 
 
@@ -56,8 +57,10 @@ func _montar() -> void:
 	coluna.add_child(folga)
 	var jogar := _botao(coluna, "JOGAR", _jogar)
 	_dificuldade = _botao(coluna, "", _trocar_dificuldade)
+	_musica = _botao(coluna, "", _trocar_musica)
 	_botao(coluna, "SAIR", func() -> void: get_tree().quit())
 	_escrever_dificuldade()
+	_escrever_musica()
 	jogar.grab_focus()
 
 
@@ -80,3 +83,13 @@ func _trocar_dificuldade() -> void:
 
 func _escrever_dificuldade() -> void:
 	_dificuldade.text = "BOT: %s" % Estilo.ROTULOS[LutaVisao.dificuldade]
+
+
+func _trocar_musica() -> void:
+	Musica.proxima()
+	_luta.musica.tocar()
+	_escrever_musica()
+
+
+func _escrever_musica() -> void:
+	_musica.text = "MÚSICA: %s" % Musica.escolhida.to_upper()

@@ -9,6 +9,7 @@ Lutadores, armas, arena, efeitos dos poderes, telas e golpes marcantes são feit
 | Conceito da arena | `docs/conceito/arena_01.png` | Gerado por IA no Antigravity em 2026-12-22 | Referência interna; conferir os termos do serviço antes de publicar |
 | Rascunho da arena | `prototipos/arena` | Feito neste projeto pelo script `arena.py` | Próprio |
 | Sons provisórios da luta | `arte/sons/*.wav` | Gerados neste projeto por `ferramentas/gerar_sons.gd` | Próprio |
+| Opções de trilha (veludo, soda, beco) | `arte/sons/musica/*.wav` | Compostas neste projeto por `ferramentas/gerar_musica.py`; o usuário ainda não escolheu | Próprio |
 | Arena | `arte/modelos/arena/arena.glb` | Feita neste projeto por `arena.py` | Próprio |
 | Conceitos dos lutadores | `docs/conceito/{elementos,tinta,arsenal}_01.png` | Gerados por IA no Antigravity em 2026-12-22 | Referência interna; conferir os termos do serviço antes de publicar |
 | Lutadores e objetos dos poderes | `arte/modelos/lutadores/*.glb`, `arte/modelos/efeitos/efeitos.glb` | Feitos neste projeto por `corpo.py` e os scripts ao lado | Próprio |

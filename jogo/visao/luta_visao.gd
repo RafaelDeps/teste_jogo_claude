@@ -35,6 +35,7 @@ var _comemorando := 0.0
 @onready var poderes: EfeitosPoder = $Poderes
 @onready var som: SomLuta = $Som
 @onready var painel: Painel = $Tela/Painel
+@onready var musica: Musica = $Musica
 @onready var menu: MenuLuta = $Tela/Menu
 @onready var letreiros: Letreiros = $Tela/Letreiros
 @onready var abertura: Abertura = $Abertura
@@ -54,6 +55,7 @@ func _ready() -> void:
 		painel.hide()
 		set_process_input(false)
 	comecar(int(Time.get_unix_time_from_system()))
+	musica.tocar()
 	if roteiro.is_null() and not manual:
 		abertura.comecar()
 
@@ -199,6 +201,7 @@ func _process(delta: float) -> void:
 	if abertura.ativa and not pausada:
 		abertura.passar(delta)
 	golpe_final.passar(delta)
+	musica.seguir(0.0 if demonstracao else Intensidade.da_luta(luta), delta / Engine.time_scale)
 	var parte := 1.0 if manual or pausada else Engine.get_physics_interpolation_fraction()
 	if luta.pausa > 0:
 		parte = 1.0
