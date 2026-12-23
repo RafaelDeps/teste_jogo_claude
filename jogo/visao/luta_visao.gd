@@ -235,14 +235,11 @@ func _reagir(e: Evento) -> void:
 		Evento.Tipo.DEFESA_PERFEITA:
 			bonecos[e.quem].aparar()
 			var cor: Color = Color(0.1, 0.8, 0.75) if e.quem == 0 else Color(0.95, 0.2, 0.42)
-			if not camera.is_position_behind(e.posicao):
-				letreiros.gritar("PARRY!", cor, camera.unproject_position(e.posicao + Vector3.UP * 1.3))
+			_gritar("PARRY!", cor, e.posicao + Vector3.UP * 1.3)
 		Evento.Tipo.TROCA_QUENTE:
-			if not camera.is_position_behind(e.posicao):
-				letreiros.gritar("TROCA!", Color(1.0, 0.55, 0.05), camera.unproject_position(e.posicao + Vector3.UP * 2.0))
+			_gritar("TROCA!", Color(1.0, 0.55, 0.05), e.posicao + Vector3.UP * 2.0)
 		Evento.Tipo.PROVOCOU:
-			if not camera.is_position_behind(e.posicao):
-				letreiros.gritar("+ESPECIAL", painel.cores[e.quem], camera.unproject_position(e.posicao + Vector3.UP * 2.2), 60)
+			_gritar("+ESPECIAL", painel.cores[e.quem], e.posicao + Vector3.UP * 2.2, 60)
 		Evento.Tipo.ACERTO, Evento.Tipo.BATEU_NO_MURO:
 			if not camera.is_position_behind(e.posicao) and not demonstracao:
 				letreiros.barulho(e, Estilo.AMARELO, camera.unproject_position(e.posicao))
@@ -258,3 +255,9 @@ func _reagir(e: Evento) -> void:
 			bonecos[1 - e.quem].brilhar(1.0)
 		Evento.Tipo.BATEU_NO_MURO, Evento.Tipo.DEFESA_PERFEITA:
 			bonecos[e.quem].brilhar(1.0)
+
+
+## Letreiro preso a um ponto da arena, se esse ponto estiver na frente da camera.
+func _gritar(texto: String, cor: Color, onde: Vector3, tamanho := 110) -> void:
+	if not camera.is_position_behind(onde):
+		letreiros.gritar(texto, cor, camera.unproject_position(onde), tamanho)

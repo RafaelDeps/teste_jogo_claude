@@ -49,9 +49,11 @@ func anunciar_especial(texto: String, cor: Color) -> void:
 
 ## Seta sobre o inimigo quando ele esta longe e pequeno na tela.
 func marcar_inimigo(camera: Camera3D, onde: Vector3, distancia: float) -> void:
-	_longe = distancia > 7.0 and not camera.is_position_behind(onde)
-	if _longe:
-		_inimigo = camera.unproject_position(onde + Vector3.UP * 2.3)
+	var cabeca := onde + Vector3.UP * 2.3
+	_longe = false
+	if distancia > 7.0 and not camera.is_position_behind(cabeca):
+		_inimigo = camera.unproject_position(cabeca)
+		_longe = camera.get_viewport().get_visible_rect().has_point(_inimigo)
 
 
 func _draw() -> void:

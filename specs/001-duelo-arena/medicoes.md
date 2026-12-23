@@ -96,3 +96,7 @@ first-time player (SC-004), sound and music by ear, physical controller, and gat
 Quickstart walked with simulated keys and mouse by `ferramentas/percorrer.gd` (19 checks, 22 s): title, difficulty,
 music, both picks, entrance and skip, jump, dash, pause, two rounds, slow motion, end menu, rematch in 1.1 s. All ok.
 The parts about feel, sound and outsiders still need people.
+
+Back-to-back matches in the full scene (`ferramentas/maratona.gd`, 6 matchups, 28 matches): node count identical after
+every match, 0 orphans, no errors. The first run exposed a rare "Invalid polygon data": the far-enemy arrow was drawn
+at a point behind the camera. Fixed, with tests in testes/visao/test_painel.gd.
