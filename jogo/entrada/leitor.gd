@@ -1,0 +1,59 @@
+class_name Leitor
+extends RefCounted
+## Transforma teclado, mouse e controle em comandos. As acoes chegam por evento, para nenhum toque
+## rapido se perder entre dois passos.
+
+signal controle_perdido
+
+const ACOES := {
+	&"pulo": Comando.Acao.PULO, &"dash": Comando.Acao.DASH, &"leve": Comando.Acao.LEVE,
+	&"pesado": Comando.Acao.PESADO, &"poder_1": Comando.Acao.PODER_1, &"poder_2": Comando.Acao.PODER_2,
+	&"poder_3": Comando.Acao.PODER_3, &"especial": Comando.Acao.ESPECIAL, &"provocar": Comando.Acao.PROVOCAR,
+}
+
+var usando_controle := false
+var _aparelho := 0
+var _pendente := Comando.new()
+var _gatilhos := {}
+
+
+## Eixo do controle (x direita, y para tras) para o plano da arena, dado o giro da camera.
+static func para_arena(eixo: Vector2, giro: float) -> Vector2:
+	var v := Vector3(eixo.x, 0, eixo.y).rotated(Vector3.UP, giro)
+	return Vector2(v.x, v.z)
+
+
+func receber(e: InputEvent) -> void:
+	if e is InputEventMouseMotion:
+		return
+	var eixo := e as InputEventJoypadMotion
+	if e is InputEventJoypadButton or (eixo and absf(eixo.axis_value) > 0.3):
+		usando_controle = true
+		_aparelho = e.device
+	elif e is InputEventKey or e is InputEventMouseButton:
+		usando_controle = false
+	for nome: StringName in ACOES:
+		if not e.is_action(nome):
+			continue
+		var apertado := e.is_action_pressed(nome)
+		# Gatilhos mandam varios eventos enquanto descem: vale so o primeiro.
+		var novo: bool = apertado and not (eixo and _gatilhos.get(nome, false))
+		if eixo:
+			_gatilhos[nome] = apertado
+		if novo:
+			_pendente.apertar(ACOES[nome])
+
+
+## O comando deste passo. Limpa as acoes apertadas.
+func comando(giro: float) -> Comando:
+	var c := _pendente
+	_pendente = Comando.new()
+	c.mover = para_arena(Input.get_vector(&"mover_esquerda", &"mover_direita", &"mover_frente", &"mover_tras"), giro)
+	c.defender = Input.is_action_pressed(&"defesa")
+	return c
+
+
+func controle_mudou(aparelho: int, ligado: bool) -> void:
+	if not ligado and usando_controle and aparelho == _aparelho:
+		usando_controle = false
+		controle_perdido.emit()

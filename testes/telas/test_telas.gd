@@ -1,0 +1,75 @@
+extends GdUnitTestSuite
+## Fluxo das telas: pausa, fim e revanche. Roda a cena de verdade, sem janela.
+
+var _cena: LutaVisao
+
+
+func before_test() -> void:
+	LutaVisao.dificuldade = "medio"
+	_cena = auto_free((load("res://jogo/telas/luta.tscn") as PackedScene).instantiate())
+	_cena.manual = true
+	add_child(_cena)
+
+
+func test_pausar_mostra_o_menu_e_continuar_esconde() -> void:
+	_cena.pausar(true)
+	assert_bool(_cena.menu.visible).is_true()
+	assert_bool(_cena.pausada).is_true()
+	_cena.menu.escolheu.emit(&"continuar")
+	assert_bool(_cena.menu.visible).is_false()
+	assert_bool(_cena.pausada).is_false()
+
+
+func test_controle_desconectado_pausa_e_diz_o_motivo() -> void:
+	_cena.leitor.controle_perdido.emit()
+	assert_bool(_cena.pausada).is_true()
+	assert_str(_cena.menu.titulo.text).contains("CONTROLE")
+
+
+func test_fim_de_partida_mostra_revanche_depois_de_um_instante() -> void:
+	_acabar()
+	assert_bool(_cena.menu.visible).is_false()
+	for i in LutaVisao.ESPERA_DO_FIM:
+		_cena.avancar_tela()
+	assert_bool(_cena.menu.visible).is_true()
+	# SC-008: do fim ate a revanche passam no maximo 5 segundos.
+	assert_int(LutaVisao.ESPERA_DO_FIM).is_less(120)
+
+
+func test_revanche_comeca_outra_luta_com_vida_cheia() -> void:
+	_acabar()
+	for i in LutaVisao.ESPERA_DO_FIM:
+		_cena.avancar_tela()
+	var velha := _cena.luta
+	_cena.menu.escolheu.emit(&"revanche")
+	assert_object(_cena.luta).is_not_same(velha)
+	assert_int(_cena.luta.partida.fase).is_equal(Partida.Fase.ABERTURA)
+	assert_bool(_cena.menu.visible).is_false()
+
+
+func test_trocar_dificuldade_vale_na_proxima_luta() -> void:
+	_acabar()
+	_cena.menu.escolheu.emit(&"dificuldade")
+	assert_str(LutaVisao.dificuldade).is_equal("dificil")
+	_cena.menu.escolheu.emit(&"revanche")
+	assert_int(_cena.bot.dados.atraso).is_equal((load("res://dados/bot/dificil.tres") as DadosBot).atraso)
+
+
+func test_nao_pausa_depois_do_fim() -> void:
+	_acabar()
+	_cena.pausar(true)
+	assert_bool(_cena.pausada).is_false()
+
+
+func test_inicio_tem_jogar_dificuldade_e_sair_com_foco_no_jogar() -> void:
+	var inicio: Control = auto_free((load("res://jogo/telas/inicio.tscn") as PackedScene).instantiate())
+	add_child(inicio)
+	await get_tree().process_frame
+	var textos: Array = inicio.find_children("*", "Button", true, false).map(func(b: Button) -> String: return b.text)
+	assert_array(textos).contains(["JOGAR", "BOT: MÉDIO", "SAIR"])
+	assert_str((get_viewport().gui_get_focus_owner() as Button).text).is_equal("JOGAR")
+
+
+func _acabar() -> void:
+	_cena.luta.partida.fase = Partida.Fase.FIM_DE_PARTIDA
+	_cena.luta.partida.vencedor = 0

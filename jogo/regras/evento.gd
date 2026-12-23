@@ -1,0 +1,22 @@
+class_name Evento
+extends RefCounted
+## Algo que aconteceu em um passo. A camada visual le e reage.
+
+enum Tipo {
+	PULO, DASH, ATERRISSOU, GOLPE_INICIOU, ACERTO, DEFENDIDO, DEFESA_PERFEITA, DANO_CONTINUO,
+	BATEU_NO_MURO, ESCAPOU_DO_COMBO, PODER_SAIU, PODER_NEGADO, ESPECIAL_SAIU, EFEITO_NASCEU,
+	EFEITO_ACABOU, PROVOCOU, PROVOCACAO_FALHOU, ROUND_COMECOU, ROUND_ACABOU, PARTIDA_ACABOU,
+}
+
+var tipo: Tipo
+## Indice de quem causou. -1 quando nao e de ninguem, como num empate.
+var quem: int
+var posicao: Vector3
+var forca: float
+
+
+func _init(t: Tipo, q: int, p := Vector3.ZERO, f := 0.0) -> void:
+	tipo = t
+	quem = q
+	posicao = p
+	forca = f

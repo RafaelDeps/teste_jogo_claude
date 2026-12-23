@@ -1,7 +1,35 @@
 #!/usr/bin/env bash
-# Roda os testes do jogo sem abrir janela. Uso: ./testar.sh [pasta ou arquivo de teste]
-set -euo pipefail
+# Roda os testes do jogo sem abrir janela, um processo por arquivo, em paralelo.
+# Uso: ./testar.sh [pasta ou arquivo de teste]
+set -uo pipefail
 cd "$(dirname "$0")"
-godot --headless --path . --import >/dev/null 2>&1 || true
-exec godot --headless --path . -s -d --remote-debug tcp://127.0.0.1:0 \
-	res://addons/gdUnit4/bin/GdUnitCmdTool.gd --ignoreHeadlessMode -a "res://${1:-testes}"
+alvo="${1:-testes}"
+saida="$(mktemp -d)"
+trap 'rm -rf "$saida"' EXIT
+godot --headless --path . --import >"$saida/import.txt" 2>&1
+export saida
+rodar() {
+	nome="$(basename "$1" .gd)"
+	godot --headless --path . -s -d --remote-debug tcp://127.0.0.1:0 \
+		res://addons/gdUnit4/bin/GdUnitCmdTool.gd --ignoreHeadlessMode -c -rd "res://reports/$nome" -rc 1 \
+		-a "res://$1" >"$saida/$nome.txt" 2>&1
+	echo $? >"$saida/$nome.codigo"
+}
+export -f rodar
+find "$alvo" -name 'test_*.gd' | sort | xargs -P 6 -I{} bash -c 'rodar {}'
+ruim=0
+for codigo in "$saida"/*.codigo; do
+	nome="$(basename "$codigo" .codigo)"
+	if [ "$(cat "$codigo")" != 0 ]; then
+		ruim=1
+		echo "== $nome"
+		sed 's/\x1b\[[0-9;]*m//g' "$saida/$nome.txt" | grep -aE 'FAILED +|Expecting|but was|SCRIPT ERROR|DURACAO|at .*test_|^ *[-0-9'"'"'(\[]' | grep -av Statistics | head -50
+	fi
+done
+grep -ah DURACAO "$saida"/test_*.txt
+total=$(sed 's/\x1b\[[0-9;]*m//g' "$saida"/test_*.txt | grep -a 'Overall Summary' | grep -oE '[0-9]+ test cases' | awk '{s+=$1} END {print s+0}')
+escritos=$(find "$alvo" -name 'test_*.gd' -exec grep -h '^func test_' {} + | wc -l)
+echo "Total: $total testes rodados de $escritos escritos"
+[ "$total" = "$escritos" ] || { echo "FALTOU RODAR TESTE"; ruim=1; }
+[ $ruim = 0 ] && echo "TUDO PASSOU" || echo "HOUVE FALHA"
+exit $ruim

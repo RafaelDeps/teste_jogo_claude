@@ -1,0 +1,108 @@
+extends SceneTree
+## Mede o tempo de quadro de uma luta entre bots, ou o tempo entre apertar e o lutador reagir.
+## Uso: godot --path . --disable-vsync --fullscreen --resolution 1920x1080 -s ferramentas/medir_quadros.gd -- MODO
+##   luta: partida normal, sem sincronia vertical
+##   estresse: o mesmo, com impactos fortes, muro e defesas perfeitas sem parar. Quando existirem os
+##     especiais (historia 2), este modo passa a forcar os dois juntos.
+##   resposta: aperta golpe, pulo e dash em momentos quaisquer e conta ate a pose nova ser desenhada
+
+const AQUECER := 2.0
+const DURAR := 15.0
+const REPETICOES := 24
+
+var _cena: LutaVisao
+
+
+func _initialize() -> void:
+	var argumentos := OS.get_cmdline_user_args()
+	var modo := argumentos[0] if not argumentos.is_empty() else "luta"
+	_cena = load("res://jogo/telas/luta.tscn").instantiate()
+	_cena.roteiro = func(_l: Luta) -> Comando: return Comando.new()
+	root.add_child(_cena)
+	await process_frame
+	print("%s | %s | janela %s | tela %.0f Hz" % [modo, RenderingServer.get_video_adapter_name(), root.size, DisplayServer.screen_get_refresh_rate()])
+	if modo == "resposta":
+		await _resposta()
+	else:
+		await _quadros(modo == "estresse")
+	quit()
+
+
+func _quadros(estresse: bool) -> void:
+	DisplayServer.window_set_vsync_mode(DisplayServer.VSYNC_DISABLED)
+	var parceiro := Bot.new(load("res://dados/bot/medio.tres"), 77)
+	_cena.roteiro = func(l: Luta) -> Comando: return parceiro.decidir(l, 0)
+	var tempos: Array[float] = []
+	var inicio := Time.get_ticks_usec()
+	var antes := inicio
+	var n := 0
+	while antes - inicio < (AQUECER + DURAR) * 1e6:
+		await process_frame
+		var agora := Time.get_ticks_usec()
+		if agora - inicio > AQUECER * 1e6:
+			tempos.append((agora - antes) / 1000.0)
+		antes = agora
+		n += 1
+		if _cena.luta.partida.fase == Partida.Fase.FIM_DE_PARTIDA:
+			_cena.comecar(n)
+		if estresse and n % 12 == 0:
+			_forcar_efeitos()
+	_resumir("quadro", tempos)
+	var acima := tempos.filter(func(t: float) -> bool: return t > 16.7).size()
+	print("  acima de 16,7 ms: %d de %d quadros" % [acima, tempos.size()])
+
+
+func _forcar_efeitos() -> void:
+	for tipo: Evento.Tipo in [Evento.Tipo.ACERTO, Evento.Tipo.BATEU_NO_MURO, Evento.Tipo.DEFESA_PERFEITA]:
+		for i in 2:
+			var e := Evento.new(tipo, i, _cena.luta.lutadores[i].posicao + Vector3.UP, 110.0)
+			_cena._reagir(e)
+
+
+func _resposta() -> void:
+	var parado := DadosBot.new()
+	parado.erro = 1.0
+	_cena.roteiro = Callable()
+	_cena.comecar(1)
+	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
+	while _cena.luta.partida.fase != Partida.Fase.LUTANDO:
+		await process_frame
+	var sorteio := RandomNumberGenerator.new()
+	sorteio.seed = 5
+	var tempos := { "golpe": [] as Array[float], "pulo": [] as Array[float], "dash": [] as Array[float] }
+	var nomes: Array = tempos.keys()
+	var acoes := [&"leve", &"pulo", &"dash"]
+	for i in REPETICOES:
+		_cena.bot = Bot.new(parado, i)
+		await create_timer(0.75 + sorteio.randf() * 0.05).timeout
+		OS.delay_usec(sorteio.randi_range(0, 9000))
+		var eu := _cena.luta.lutadores[0]
+		if eu.estado != Lutador.Estado.LIVRE or eu.no_ar():
+			continue
+		var mao: Node3D = _cena.bonecos[0]._partes["mao_d"]
+		var de := mao.position
+		var aperto := Time.get_ticks_usec()
+		_apertar(acoes[i % 3], true)
+		while mao.position.distance_to(de) < 0.06 and Time.get_ticks_usec() - aperto < 300000:
+			await process_frame
+			# process_frame vem antes do _process das cenas: espera o desenho deste quadro.
+			await RenderingServer.frame_post_draw
+		(tempos[nomes[i % 3]] as Array).append((Time.get_ticks_usec() - aperto) / 1000.0)
+		_apertar(acoes[i % 3], false)
+	for nome: String in tempos:
+		_resumir(nome, tempos[nome])
+
+
+func _apertar(acao: StringName, sim: bool) -> void:
+	var e := InputMap.action_get_events(acao)[0].duplicate()
+	e.pressed = sim
+	Input.parse_input_event(e)
+
+
+func _resumir(nome: String, tempos: Array) -> void:
+	tempos.sort()
+	var n := tempos.size()
+	if n == 0:
+		print("%s: nenhuma medida" % nome)
+		return
+	print("%s: mediana %.2f ms, 99%% %.2f ms, pior %.2f ms (%d medidas)" % [nome, tempos[n / 2], tempos[mini(n - 1, int(n * 0.99))], tempos[-1], n])

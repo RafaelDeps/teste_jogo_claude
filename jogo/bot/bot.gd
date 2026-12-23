@@ -1,0 +1,210 @@
+class_name Bot
+extends RefCounted
+## Decide comandos como um jogador: ve o inimigo com atraso e as vezes erra. Nunca altera a luta.
+
+enum Plano { ESPERAR, APROXIMAR, RODEAR, RECUAR, ATACAR, PESADO, SALTAR, INVESTIR, GUARDAR }
+
+const PERTO := 2.3
+const MEDIO := 6.0
+const PASSOS_GUARDA := 16
+
+
+class Vista:
+	extends RefCounted
+	var posicao := Vector3.ZERO
+	var estado := Lutador.Estado.LIVRE
+	var passos := 0
+	var preparo := 0
+	## Passo da luta em que o estado comecou: diferencia um golpe do outro.
+	var inicio := -1
+
+
+var dados: DadosBot
+var _rng := RandomNumberGenerator.new()
+var _fotos: Array[Vista] = []
+var _plano := Plano.ESPERAR
+var _passos_plano := 0
+var _guardando := 0
+var _lado := 1.0
+var _ataque_respondido := -1
+var _golpe_emendado := -1
+
+
+func _init(d: DadosBot, semente: int) -> void:
+	dados = d
+	_rng.seed = semente
+
+
+## O inimigo como o bot o enxerga agora, ou seja, no passado.
+func visto() -> Vista:
+	return _fotos[0] if not _fotos.is_empty() else Vista.new()
+
+
+func decidir(luta: Luta, i: int) -> Comando:
+	var eu := luta.lutadores[i]
+	_fotografar(luta.inimigo_de(eu), luta.passo)
+	var c := Comando.new()
+	if luta.partida.fase != Partida.Fase.LUTANDO or luta.pausa > 0:
+		return c
+	var alvo := visto()
+	var rumo := Vector2(alvo.posicao.x - eu.posicao.x, alvo.posicao.z - eu.posicao.z)
+	if eu.estado == Lutador.Estado.ATACANDO:
+		_emendar(luta, eu, rumo, c)
+		return c
+	if _guardando > 0:
+		_guardando -= 1
+		c.defender = true
+		return c
+	if _responder_ataque(eu, alvo, rumo, c):
+		return c
+	_passos_plano -= 1
+	if _passos_plano <= 0:
+		_planejar(eu, alvo, rumo.length())
+	_seguir_plano(eu, rumo, c)
+	return c
+
+
+func _fotografar(inimigo: Lutador, passo: int) -> void:
+	var v := Vista.new()
+	v.posicao = inimigo.posicao
+	v.estado = inimigo.estado
+	v.passos = inimigo.passos_no_estado
+	v.preparo = inimigo.golpe_atual.preparo if inimigo.golpe_atual else 0
+	v.inicio = passo - inimigo.passos_no_estado
+	_fotos.append(v)
+	while _fotos.size() > dados.atraso + 1:
+		_fotos.pop_front()
+
+
+## Decide uma vez por golpe que acertou se continua a sequencia.
+func _emendar(luta: Luta, eu: Lutador, rumo: Vector2, c: Comando) -> void:
+	var golpe := luta.passo - eu.passos_no_estado
+	if not eu.conectou or golpe == _golpe_emendado:
+		return
+	_golpe_emendado = golpe
+	if _sorte(dados.erro):
+		return
+	if eu.golpe_atual.arremessa():
+		if eu.cargas_dash > 0 and _sorte(0.45):
+			c.mover = rumo.normalized()
+			c.apertar(Comando.Acao.DASH)
+			_mudar_plano(Plano.ATACAR, 30)
+		return
+	if eu.no_ar():
+		return
+	if eu.indice_leve + 1 < dados.combo:
+		c.apertar(Comando.Acao.PESADO if _sorte(0.15) else Comando.Acao.LEVE)
+	elif _sorte(0.3):
+		c.apertar(Comando.Acao.PESADO)
+
+
+func _responder_ataque(eu: Lutador, alvo: Vista, rumo: Vector2, c: Comando) -> bool:
+	if alvo.estado != Lutador.Estado.ATACANDO or alvo.inicio == _ataque_respondido:
+		return false
+	if rumo.length() > 3.6 or eu.estado != Lutador.Estado.LIVRE:
+		return false
+	_ataque_respondido = alvo.inicio
+	if _sorte(dados.erro):
+		return false
+	var falta := alvo.preparo + 1 - alvo.passos - dados.atraso
+	if falta > 0 and not eu.no_ar() and _sorte(dados.defesa_perfeita):
+		_guardando = falta + 3
+		c.defender = true
+		return true
+	if eu.cargas_dash > 0 and _sorte(0.35):
+		c.mover = rumo.orthogonal().normalized() * _lado
+		c.apertar(Comando.Acao.DASH)
+		_mudar_plano(Plano.ATACAR, 25)
+		return true
+	if not eu.no_ar() and _sorte(0.6):
+		_guardando = PASSOS_GUARDA
+		c.defender = true
+		return true
+	return false
+
+
+func _planejar(eu: Lutador, alvo: Vista, distancia: float) -> void:
+	_lado = 1.0 if _sorte(0.5) else -1.0
+	if _sorte(dados.erro):
+		_mudar_plano(Plano.RODEAR if _sorte(0.5) else Plano.ESPERAR, dados.ritmo)
+		return
+	if alvo.estado in [Lutador.Estado.LEVANTANDO, Lutador.Estado.DERROTADO]:
+		_mudar_plano(Plano.RODEAR, dados.ritmo)
+		return
+	if alvo.estado == Lutador.Estado.EXPOSTO:
+		_mudar_plano(Plano.PESADO if distancia < 3.0 else Plano.INVESTIR, 25)
+		return
+	if alvo.posicao.y > 1.5 and distancia < 3.0 and eu.pulos_restantes > 0:
+		_mudar_plano(Plano.SALTAR, 35)
+		return
+	var pesos: Dictionary
+	if distancia < PERTO:
+		pesos = { Plano.ATACAR: 55, Plano.PESADO: 14, Plano.GUARDAR: 13, Plano.RECUAR: 6, Plano.SALTAR: 7, Plano.RODEAR: 5 }
+	elif distancia < MEDIO:
+		pesos = { Plano.ATACAR: 38, Plano.INVESTIR: 26, Plano.SALTAR: 16, Plano.RODEAR: 14, Plano.PESADO: 6 }
+	else:
+		pesos = { Plano.APROXIMAR: 55, Plano.INVESTIR: 30, Plano.SALTAR: 15 }
+	var escolhido := _pesar(pesos)
+	var passos := dados.ritmo + _rng.randi_range(0, dados.ritmo)
+	_mudar_plano(escolhido, 40 if escolhido in [Plano.ATACAR, Plano.PESADO, Plano.SALTAR] else passos)
+
+
+func _seguir_plano(eu: Lutador, rumo: Vector2, c: Comando) -> void:
+	var frente := rumo.normalized()
+	var distancia := rumo.length()
+	match _plano:
+		Plano.APROXIMAR:
+			c.mover = frente
+			if distancia < PERTO:
+				_passos_plano = 0
+		Plano.RODEAR:
+			c.mover = frente.orthogonal() * _lado + frente * (0.3 if distancia > 3.0 else 0.0)
+		Plano.RECUAR:
+			c.mover = -frente
+		Plano.ATACAR:
+			c.mover = frente
+			if distancia < PERTO:
+				_apertar_e_replanejar(c, Comando.Acao.LEVE)
+		Plano.PESADO:
+			c.mover = frente
+			if distancia < PERTO + 0.3:
+				_apertar_e_replanejar(c, Comando.Acao.PESADO)
+		Plano.SALTAR:
+			c.mover = frente
+			if not eu.no_ar():
+				c.apertar(Comando.Acao.PULO)
+			elif distancia < PERTO:
+				_apertar_e_replanejar(c, Comando.Acao.LEVE)
+		Plano.INVESTIR:
+			c.mover = frente
+			if eu.cargas_dash > 0 and distancia > PERTO:
+				c.apertar(Comando.Acao.DASH)
+			_mudar_plano(Plano.ATACAR, 30)
+		Plano.GUARDAR:
+			c.defender = true
+
+
+func _apertar_e_replanejar(c: Comando, acao: Comando.Acao) -> void:
+	c.apertar(acao)
+	_mudar_plano(Plano.RODEAR, dados.ritmo)
+
+
+func _mudar_plano(novo: Plano, passos: int) -> void:
+	_plano = novo
+	_passos_plano = passos
+
+
+func _sorte(chance: float) -> bool:
+	return _rng.randf() < chance
+
+
+func _pesar(pesos: Dictionary) -> Plano:
+	var soma := 0
+	for p: int in pesos.values():
+		soma += p
+	var n := _rng.randi_range(1, soma)
+	for plano: int in pesos:
+		n -= pesos[plano]
+		if n <= 0:
+			return plano as Plano
+	return Plano.ATACAR

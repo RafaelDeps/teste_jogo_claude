@@ -1,0 +1,21 @@
+[gd_resource type="Resource" script_class="DadosGolpe" format=3]
+
+[ext_resource type="Script" path="res://jogo/regras/dados/dados_golpe.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+nome = &"leve_2"
+preparo = 5
+ativo = 3
+recuperacao = 10
+dano = 30.0
+atordoamento = 20
+arremesso = Vector2(0, 0)
+empurrao = 0.5
+levanta = 2.0
+pausa_impacto = 3
+alcance = 1.2
+altura = 1.1
+raio = 0.9
+avanco = 0.8
+cancela_em = 495

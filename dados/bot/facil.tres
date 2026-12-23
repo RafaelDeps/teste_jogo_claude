@@ -1,0 +1,11 @@
+[gd_resource type="Resource" script_class="DadosBot" format=3]
+
+[ext_resource type="Script" path="res://jogo/bot/dados_bot.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+atraso = 28
+erro = 0.35
+defesa_perfeita = 0.0
+combo = 2
+ritmo = 20

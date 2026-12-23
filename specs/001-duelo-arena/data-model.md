@@ -9,7 +9,7 @@ em `dados/` e serão ajustados jogando.
 |---|---|---|
 | `posicao`, `velocidade` | onde está e para onde vai | sempre a até 11,5 m do centro; altura ≥ 0 |
 | `direcao` | para onde olha | vira para o inimigo quando livre |
-| `vida` | 0 a 1000 | nunca passa dos limites |
+| `vida` | 0 a 1800 | nunca passa dos limites |
 | `especial` | 0 a 100 | só é gasto quando o especial sai |
 | `estado`, `passos_no_estado` | ver transições | um estado por vez |
 | `golpe_atual`, `ja_acertou` | golpe em andamento | um golpe acerta o mesmo alvo uma vez por batida |
@@ -64,17 +64,20 @@ EM_ESPECIAL, o especial do outro é negado e não é gasto.
 
 - **Cancelamentos**: Leve 1 a 3 aceitam o próximo leve, pesado, dash, pulo, poder e especial. Leve 4,
   Pesado e Aéreo aceitam dash, pulo, poder e especial. Valem do acerto até o fim da recuperação.
-- **Aéreo** num alvo que está no ar o levanta a 4 m/s, para continuar o combo.
+- **Aéreo** num alvo que está no ar o levanta a 4 m/s, e os leves 1 a 3 a 2 m/s, para continuar o combo.
+- A sequência de leves também segue no fim de um golpe que errou.
+- `Comando.mover` é no plano do mundo; quem lê o controle converte pelo giro da câmera.
 - O combo de 4 leves MUST encaixar inteiro a partir de um acerto no primeiro passo ativo.
 
 ## Valores gerais
 
 | Valor | Início |
 |---|---|
-| Corrida | 8 m/s, chega ao máximo em 6 passos |
-| Gravidade / força do pulo | 32 m/s² / 11,5 m/s (cerca de 2 m de altura) |
+| Vida | 1800. Com 1000 o round entre bots médios durava 21 s; o SC-005 pede de 30 a 75. Rever quando os poderes entrarem |
+| Corrida | 8 m/s, chega ao máximo em 6 passos (12 no ar) |
+| Gravidade / força do pulo | 32 m/s² / 11,5 m/s (cerca de 2 m de altura). Golpeando ou atordoado no ar, a gravidade cai a 40% |
 | Dash | 14 passos a 20 m/s (cerca de 4,7 m), imune nos passos 1 a 6; aceita golpe a partir do passo 8 |
-| Defesa | reduz 80% do dano; perfeita nos 6 primeiros passos |
+| Defesa | reduz 80% do dano; perfeita nos 6 primeiros passos. Só no chão. Soltar e apertar de novo em menos de 20 passos não dá defesa perfeita; a perfeita libera contra-ataque na hora |
 | Exposto após defesa perfeita | 30 passos |
 | Muro | 40 de dano, 1 vez por combo; volta com 40% da velocidade e 7 m/s para cima |
 | Altura máxima | 8 m; acima disso a velocidade para cima é zerada |
@@ -85,6 +88,7 @@ EM_ESPECIAL, o especial do outro é negado e não é gasto.
 | Pouca vida | 30% ou menos |
 | Levantar | 20 passos, imune |
 | Especial | +12% do dano causado, +8% do recebido, +15 por provocação (60 passos); continua de um round para o outro |
+| Partida | abertura de 60 passos, fim de round de 120; os lutadores começam a 6 m um do outro |
 | Arena | raio 12 m; lutador com raio de 0,5 m |
 
 ## Poder

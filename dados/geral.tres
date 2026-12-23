@@ -1,0 +1,44 @@
+[gd_resource type="Resource" script_class="DadosGerais" format=3]
+
+[ext_resource type="Script" path="res://jogo/regras/dados/dados_gerais.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+vida = 1800.0
+velocidade = 8.0
+passos_aceleracao = 6
+passos_aceleracao_ar = 12
+gravidade = 32.0
+gravidade_golpeando = 0.4
+forca_pulo = 11.5
+altura_maxima = 8.0
+dash_passos = 14
+dash_velocidade = 20.0
+dash_imune = 6
+dash_cargas = 2
+dash_recarga = 45
+dash_cancela = 8
+guarda_comando = 8
+defesa_reducao = 0.8
+defesa_perfeita = 6
+defesa_espera = 20
+defesa_presa = 8
+exposto = 30
+levantar = 20
+muro_dano = 40.0
+muro_volta = 0.4
+muro_subida = 7.0
+combo_livre = 2
+combo_queda = 0.1
+combo_minimo = 0.3
+combo_max_acertos = 15
+combo_max_passos = 150
+raio_arena = 12.0
+raio_corpo = 0.5
+altura_corpo = 1.8
+distancia_inicial = 6.0
+passos_round = 5400
+passos_abertura = 60
+passos_fim_round = 120
+rounds_para_vencer = 2
+vida_desempate = 200.0

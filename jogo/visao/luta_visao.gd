@@ -1,0 +1,176 @@
+class_name LutaVisao
+extends Node3D
+## Liga a simulacao a tela: anda um passo por passo fisico, reage aos eventos e desenha a mistura
+## entre o passo anterior e o atual.
+
+const TELEPORTE := 3.0
+const LUTADOR := "res://dados/lutadores/boneco.tres"
+## Passos entre o fim e o menu, para um golpe apertado no susto nao escolher nada.
+const ESPERA_DO_FIM := 75
+
+## Escolhida nas telas; vale para a proxima luta.
+static var dificuldade := "medio"
+
+var luta: Luta
+var leitor := Leitor.new()
+var bot: Bot
+var bonecos: Array[Boneco] = []
+var pausada := false
+## Ferramentas trocam quem decide pelo jogador: func(luta: Luta) -> Comando.
+var roteiro := Callable()
+## Ligado, so `passo` avanca a luta.
+var manual := false
+## Luta sem fim entre bots, sem painel nem som, para o fundo da tela inicial.
+var demonstracao := false
+var _antes: Array[Vector3] = [Vector3.ZERO, Vector3.ZERO]
+var _espera := 0
+
+@onready var arena: ArenaVisao = $Arena
+@onready var camera: CameraLuta = $Camera
+@onready var efeitos: EfeitosImpacto = $Efeitos
+@onready var som: SomLuta = $Som
+@onready var painel: Painel = $Tela/Painel
+@onready var menu: MenuLuta = $Tela/Menu
+
+
+func _ready() -> void:
+	Input.joy_connection_changed.connect(leitor.controle_mudou)
+	leitor.controle_perdido.connect(func() -> void: pausar(true, "controle"))
+	menu.escolheu.connect(_escolher)
+	painel.leitor = leitor
+	if demonstracao:
+		var parceiro := Bot.new(load("res://dados/bot/medio.tres"), randi())
+		roteiro = func(l: Luta) -> Comando: return parceiro.decidir(l, 0)
+		painel.hide()
+		set_process_input(false)
+	comecar(int(Time.get_unix_time_from_system()))
+
+
+func comecar(semente: int) -> void:
+	var c := ConfigLuta.new()
+	c.gerais = load("res://dados/geral.tres")
+	c.lutadores = [load(LUTADOR), load(LUTADOR)]
+	luta = Luta.new(c, semente)
+	bot = Bot.new(load("res://dados/bot/%s.tres" % dificuldade), semente)
+	for b in bonecos:
+		b.queue_free()
+	bonecos.clear()
+	for i in 2:
+		var b := Boneco.new()
+		add_child(b)
+		b.montar(c.lutadores[i].cor if i == 0 else c.lutadores[i].cor_alternativa)
+		bonecos.append(b)
+		_antes[i] = luta.lutadores[i].posicao
+	arena.alvos = _antes.duplicate()
+	painel.luta = luta
+	painel.cores = [c.lutadores[0].cor, c.lutadores[1].cor_alternativa]
+	camera.encaixar(luta.lutadores[0].posicao, luta.lutadores[1].posicao)
+	_espera = 0
+	pausada = false
+	menu.hide()
+	_mouse(false)
+
+
+func pausar(sim: bool, motivo := "") -> void:
+	if luta.partida.fase == Partida.Fase.FIM_DE_PARTIDA:
+		return
+	pausada = sim
+	if sim:
+		menu.mostrar_pausa(motivo)
+	else:
+		menu.hide()
+	_mouse(sim)
+
+
+## O que a tela faz depois do fim, um passo por vez.
+func avancar_tela() -> void:
+	if luta.partida.fase != Partida.Fase.FIM_DE_PARTIDA or _espera > ESPERA_DO_FIM:
+		return
+	_espera += 1
+	if _espera < ESPERA_DO_FIM:
+		return
+	_espera += 1
+	if demonstracao:
+		comecar(luta.passo)
+	elif roteiro.is_null():
+		menu.mostrar_fim(luta.partida.vencedor == 0)
+		_mouse(true)
+
+
+func _escolher(acao: StringName) -> void:
+	match acao:
+		&"continuar":
+			pausar(false)
+		&"revanche":
+			comecar(luta.passo + 1)
+		&"dificuldade":
+			dificuldade = Estilo.proxima_dificuldade(dificuldade)
+			menu.mudar_dificuldade()
+		&"inicio":
+			_mouse(true)
+			get_tree().change_scene_to_file("res://jogo/telas/inicio.tscn")
+
+
+func _mouse(livre: bool) -> void:
+	if roteiro.is_null() and not manual:
+		Input.mouse_mode = Input.MOUSE_MODE_VISIBLE if livre else Input.MOUSE_MODE_CAPTURED
+
+
+func _input(e: InputEvent) -> void:
+	if e.is_action_pressed(&"pausar"):
+		pausar(not pausada)
+		get_viewport().set_input_as_handled()
+	elif menu.visible and e.is_action_pressed(&"revanche") and e is InputEventJoypadButton and not pausada:
+		comecar(luta.passo + 1)
+		get_viewport().set_input_as_handled()
+	elif not menu.visible:
+		leitor.receber(e)
+
+
+func _physics_process(_delta: float) -> void:
+	if manual or pausada:
+		return
+	var meu: Comando = roteiro.call(luta) if roteiro.is_valid() else leitor.comando(camera.contas.giro)
+	passo(meu, bot.decidir(luta, 1))
+	avancar_tela()
+
+
+func passo(a: Comando, b: Comando) -> void:
+	for i in 2:
+		_antes[i] = luta.lutadores[i].posicao
+	luta.avancar(a, b)
+	for i in 2:
+		if _antes[i].distance_to(luta.lutadores[i].posicao) > TELEPORTE:
+			_antes[i] = luta.lutadores[i].posicao
+	for e in luta.eventos:
+		_reagir(e)
+
+
+func _process(delta: float) -> void:
+	var parte := 1.0 if manual or pausada else Engine.get_physics_interpolation_fraction()
+	if luta.pausa > 0:
+		parte = 1.0
+	var onde: Array[Vector3] = []
+	for i in 2:
+		onde.append(_antes[i].lerp(luta.lutadores[i].posicao, parte))
+		var venceu := luta.partida.fase >= Partida.Fase.FIM_DE_ROUND and luta.lutadores[i].vida > luta.lutadores[1 - i].vida
+		bonecos[i].mostrar(luta.lutadores[i], onde[i], venceu, 0.0 if pausada else delta)
+	arena.alvos = onde
+	if not pausada:
+		camera.seguir(onde[0], onde[1], delta)
+	painel.calado = menu.visible
+	painel.marcar_inimigo(camera, onde[1], onde[0].distance_to(onde[1]))
+
+
+func _reagir(e: Evento) -> void:
+	var rumo := luta.lutadores[e.quem].direcao if e.quem >= 0 else Vector3.UP
+	if e.tipo in [Evento.Tipo.DEFENDIDO, Evento.Tipo.DEFESA_PERFEITA]:
+		rumo = -rumo
+	efeitos.reagir(e, rumo)
+	if not demonstracao:
+		som.reagir(e, camera)
+	match e.tipo:
+		Evento.Tipo.ACERTO:
+			bonecos[1 - e.quem].brilhar(1.0)
+		Evento.Tipo.BATEU_NO_MURO, Evento.Tipo.DEFESA_PERFEITA:
+			bonecos[e.quem].brilhar(1.0)

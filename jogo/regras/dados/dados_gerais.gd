@@ -1,0 +1,63 @@
+class_name DadosGerais
+extends Resource
+## Valores que valem para todos. Os numeros moram em dados/geral.tres.
+
+@export var vida := 0.0
+@export_group("Movimento")
+@export var velocidade := 0.0
+@export var passos_aceleracao := 0
+@export var passos_aceleracao_ar := 0
+@export var gravidade := 0.0
+## Parte da gravidade que vale para quem golpeia no ar.
+@export var gravidade_golpeando := 0.0
+@export var forca_pulo := 0.0
+@export var altura_maxima := 0.0
+@export_group("Dash")
+@export var dash_passos := 0
+@export var dash_velocidade := 0.0
+@export var dash_imune := 0
+@export var dash_cargas := 0
+@export var dash_recarga := 0
+## Passo do dash a partir do qual ele aceita golpe.
+@export var dash_cancela := 0
+@export_group("Combate")
+@export var guarda_comando := 0
+@export var defesa_reducao := 0.0
+@export var defesa_perfeita := 0
+## Passos sem defender ate a defesa perfeita valer de novo.
+@export var defesa_espera := 0
+@export var defesa_presa := 0
+@export var exposto := 0
+@export var levantar := 0
+@export_group("Muro")
+@export var muro_dano := 0.0
+@export var muro_volta := 0.0
+@export var muro_subida := 0.0
+@export_group("Combo")
+## Acertos com dano cheio antes de a queda comecar.
+@export var combo_livre := 0
+@export var combo_queda := 0.0
+@export var combo_minimo := 0.0
+@export var combo_max_acertos := 0
+@export var combo_max_passos := 0
+@export_group("Arena")
+@export var raio_arena := 0.0
+@export var raio_corpo := 0.0
+@export var altura_corpo := 0.0
+@export var distancia_inicial := 0.0
+@export_group("Partida")
+@export var passos_round := 0
+@export var passos_abertura := 0
+@export var passos_fim_round := 0
+@export var rounds_para_vencer := 0
+@export var vida_desempate := 0.0
+
+
+func validar() -> PackedStringArray:
+	var p := PackedStringArray()
+	for campo: StringName in [&"vida", &"velocidade", &"gravidade", &"forca_pulo", &"dash_passos",
+			&"dash_cargas", &"raio_arena", &"raio_corpo", &"altura_corpo", &"passos_round",
+			&"rounds_para_vencer", &"vida_desempate", &"passos_aceleracao", &"passos_aceleracao_ar"]:
+		if get(campo) <= 0:
+			p.append("%s deve ser maior que zero" % campo)
+	return p

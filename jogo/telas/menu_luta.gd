@@ -1,0 +1,68 @@
+class_name MenuLuta
+extends Control
+## Menu por cima da luta: pausa e fim de partida. So avisa o que foi escolhido.
+
+signal escolheu(acao: StringName)
+
+var titulo: Label
+var _aviso: Label
+var _botoes: VBoxContainer
+
+
+func _ready() -> void:
+	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	var fundo := ColorRect.new()
+	fundo.color = Color(Estilo.TINTA, 0.55)
+	fundo.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	add_child(fundo)
+	var centro := CenterContainer.new()
+	centro.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	add_child(centro)
+	var coluna := VBoxContainer.new()
+	coluna.add_theme_constant_override("separation", 14)
+	centro.add_child(coluna)
+	titulo = Estilo.letreiro("", 130, Estilo.AMARELO)
+	_aviso = Estilo.letreiro("", 30, Estilo.CLARO)
+	for l: Label in [titulo, _aviso]:
+		l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		coluna.add_child(l)
+	_botoes = VBoxContainer.new()
+	_botoes.add_theme_constant_override("separation", 20)
+	_botoes.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+	coluna.add_child(_botoes)
+	hide()
+
+
+func mostrar_pausa(motivo := "") -> void:
+	_montar("CONTROLE CAIU" if motivo == "controle" else "PAUSA", Estilo.AMARELO, [
+		[&"continuar", "CONTINUAR"], [&"revanche", "RECOMEÇAR"], [&"inicio", "TELA INICIAL"]])
+	_aviso.text = "Liga o controle de novo ou segue no teclado." if motivo == "controle" else ""
+	_aviso.visible = _aviso.text != ""
+
+
+func mostrar_fim(ganhou: bool) -> void:
+	_montar("GANHASTE!" if ganhou else "PERDESTE!", Estilo.AMARELO if ganhou else Estilo.ROSA, [
+		[&"revanche", "REVANCHE"], [&"dificuldade", ""], [&"inicio", "TELA INICIAL"]])
+	_aviso.hide()
+	mudar_dificuldade()
+
+
+func mudar_dificuldade() -> void:
+	for b: Button in _botoes.get_children():
+		if b.name == &"dificuldade":
+			b.text = "BOT: %s" % Estilo.ROTULOS[LutaVisao.dificuldade]
+
+
+func _montar(texto: String, cor: Color, opcoes: Array) -> void:
+	titulo.text = texto
+	titulo.add_theme_color_override("font_color", cor)
+	for b in _botoes.get_children():
+		_botoes.remove_child(b)
+		b.queue_free()
+	for o: Array in opcoes:
+		var b := Estilo.botao(o[1])
+		b.name = o[0]
+		b.pressed.connect(func() -> void: escolheu.emit(o[0]))
+		_botoes.add_child(b)
+	show()
+	(_botoes.get_child(0) as Button).grab_focus()

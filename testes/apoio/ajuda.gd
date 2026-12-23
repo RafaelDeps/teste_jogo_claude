@@ -1,0 +1,127 @@
+class_name AjudaLuta
+extends RefCounted
+## Monta lutas para os testes com valores proprios, para que ajustar dados/ nao quebre regra.
+
+
+static func gerais() -> DadosGerais:
+	var g := DadosGerais.new()
+	g.vida = 1000.0
+	g.velocidade = 8.0
+	g.passos_aceleracao = 6
+	g.passos_aceleracao_ar = 12
+	g.gravidade = 32.0
+	g.gravidade_golpeando = 0.4
+	g.forca_pulo = 11.5
+	g.dash_passos = 14
+	g.dash_velocidade = 20.0
+	g.dash_imune = 6
+	g.dash_cargas = 2
+	g.dash_recarga = 45
+	g.dash_cancela = 8
+	g.guarda_comando = 8
+	g.defesa_reducao = 0.8
+	g.defesa_perfeita = 6
+	g.defesa_espera = 20
+	g.defesa_presa = 8
+	g.exposto = 30
+	g.muro_dano = 40.0
+	g.muro_volta = 0.4
+	g.muro_subida = 7.0
+	g.altura_maxima = 8.0
+	g.combo_livre = 2
+	g.combo_queda = 0.1
+	g.combo_minimo = 0.3
+	g.combo_max_acertos = 15
+	g.combo_max_passos = 150
+	g.levantar = 20
+	g.raio_arena = 12.0
+	g.raio_corpo = 0.5
+	g.altura_corpo = 1.8
+	g.passos_round = 5400
+	g.passos_abertura = 0
+	g.passos_fim_round = 10
+	g.rounds_para_vencer = 2
+	g.vida_desempate = 200.0
+	g.distancia_inicial = 6.0
+	return g
+
+
+static func golpe(nome: StringName, p: int, a: int, r: int, dano: float, preso: int) -> DadosGolpe:
+	var g := DadosGolpe.new()
+	g.nome = nome
+	g.preparo = p
+	g.ativo = a
+	g.recuperacao = r
+	g.dano = dano
+	g.atordoamento = preso
+	g.alcance = 1.2
+	g.altura = 1.1
+	g.raio = 0.9
+	g.avanco = 0.0
+	return g
+
+
+static func lutador() -> DadosLutador:
+	var tudo := _flags([Comando.Acao.LEVE, Comando.Acao.PESADO, Comando.Acao.DASH, Comando.Acao.PULO])
+	var saida := _flags([Comando.Acao.DASH, Comando.Acao.PULO])
+	var l := DadosLutador.new()
+	l.nome = "teste"
+	l.treino = true
+	l.pulos = 2
+	for i in 3:
+		var g := golpe("leve_%d" % (i + 1), 5, 3, 10, 30.0, 20)
+		g.cancela_em = tudo
+		l.leves.append(g)
+	var fim := golpe("leve_4", 9, 4, 20, 70.0, 0)
+	fim.arremesso = Vector2(14, 7)
+	fim.cancela_em = saida
+	l.leves.append(fim)
+	l.pesado = golpe("pesado", 14, 4, 22, 110.0, 0)
+	l.pesado.arremesso = Vector2(18, 8)
+	l.pesado.cancela_em = saida
+	l.aereo = golpe("aereo", 6, 4, 12, 45.0, 24)
+	l.aereo.levanta = 4.0
+	l.aereo.cancela_em = saida
+	return l
+
+
+static func luta(distancia := 6.0, semente := 1) -> Luta:
+	var c := ConfigLuta.new()
+	c.gerais = gerais()
+	c.gerais.distancia_inicial = distancia
+	c.lutadores = [lutador(), lutador()]
+	return Luta.new(c, semente)
+
+
+static func pedir(acao := Comando.Acao.NENHUMA, mover := Vector2.ZERO, defender := false) -> Comando:
+	var c := Comando.new()
+	c.mover = mover
+	c.defender = defender
+	c.apertar(acao)
+	return c
+
+
+## Avanca n passos com os dois parados (ou repetindo os comandos dados, sem reapertar acoes).
+static func passar(l: Luta, n: int, a: Comando = null, b: Comando = null) -> void:
+	for i in n:
+		l.avancar(a if a else Comando.new(), b if b else Comando.new())
+
+
+## Avanca ate a condicao valer. Devolve quantos passos levou, ou -1.
+static func ate(l: Luta, limite: int, condicao: Callable, a: Comando = null, b: Comando = null) -> int:
+	for i in limite:
+		if condicao.call():
+			return i
+		passar(l, 1, a, b)
+	return limite if condicao.call() else -1
+
+
+static func teve(l: Luta, tipo: Evento.Tipo) -> bool:
+	return l.eventos.any(func(e: Evento) -> bool: return e.tipo == tipo)
+
+
+static func _flags(acoes: Array) -> int:
+	var f := 0
+	for a: int in acoes:
+		f |= Comando.bit(a)
+	return f

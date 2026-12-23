@@ -1,0 +1,120 @@
+extends SceneTree
+## Fotografa estados e casos dificeis da camera e junta tudo em folhas.
+## Uso: godot --path . --disable-vsync --windowed --resolution 960x540 -s ferramentas/capturar.gd -- docs/capturas/us1
+## Sem --disable-vsync ela trava quando a tela do computador esta apagada ou bloqueada.
+
+const A := Comando.Acao
+const E := Lutador.Estado
+const COLUNAS := 3
+
+var _cena: LutaVisao
+var _fotos: Array[Image] = []
+
+
+func _initialize() -> void:
+	var pasta := OS.get_cmdline_user_args()[0] if not OS.get_cmdline_user_args().is_empty() else "docs/capturas"
+	DirAccess.make_dir_recursive_absolute("res://" + pasta)
+	_cena = load("res://jogo/telas/luta.tscn").instantiate()
+	_cena.manual = true
+	root.add_child(_cena)
+	await process_frame
+
+	await _foto([], 90)
+	await _foto([[A.NENHUMA, Vector2(1, -0.4)]], 24)
+	await _foto([[A.DASH, Vector2(0, -1)]], 5)
+	await _foto([[A.PULO, Vector2.ZERO], 14, [A.PULO, Vector2.ZERO]], 9)
+	await _foto([[A.LEVE, Vector2.ZERO]], 9, 1.7)
+	await _foto([[A.PESADO, Vector2.ZERO]], 10, 1.9)
+	await _foto([[A.PESADO, Vector2.ZERO]], 16, 1.9)
+	await _foto([[A.LEVE, Vector2.ZERO], 9, [A.LEVE, Vector2.ZERO], 9, [A.LEVE, Vector2.ZERO], 11, [A.LEVE, Vector2.ZERO]], 17, 1.7)
+	await _foto([[A.PULO, Vector2.ZERO], 10, [A.LEVE, Vector2.ZERO]], 8, 1.7)
+	await _folha(pasta + "/golpes.png")
+
+	await _estado(E.DEFENDENDO, 1.7)
+	await _estado(E.ATORDOADO, 1.7)
+	await _estado(E.EXPOSTO, 1.7)
+	await _estado(E.ARREMESSADO, 3.0, 1.6)
+	await _estado(E.LEVANTANDO, 2.5)
+	await _estado(E.DERROTADO, 2.5)
+	await _lugares(Vector3(0, 0, 11.5), Vector3(0, 0, 10.4))
+	await _lugares(Vector3(0, 0, 11.5), Vector3(0, 0, -11.5))
+	await _lugares(Vector3(0, 0, 1.0), Vector3(0, 7.5, -0.5))
+	await _folha(pasta + "/estados_e_camera.png")
+	print("capturas em ", pasta)
+	quit()
+
+
+## Roda a lista de comandos (ou esperas) e fotografa apos `depois` passos.
+func _foto(lista: Array, depois: int, distancia := 6.0) -> void:
+	_recomecar(distancia)
+	for item: Variant in lista:
+		if item is int:
+			await _passar(item)
+			continue
+		var c := Comando.new()
+		c.mover = item[1]
+		c.apertar(item[0])
+		await _passar(1, c)
+		if item[1] != Vector2.ZERO and item[0] == A.NENHUMA:
+			await _passar(depois, c)
+			await _guardar()
+			return
+	await _passar(depois)
+	await _guardar()
+
+
+func _estado(estado: Lutador.Estado, distancia: float, altura := 0.0) -> void:
+	_recomecar(distancia)
+	var ele := _cena.luta.lutadores[1]
+	ele.mudar(estado, 60)
+	ele.posicao.y = altura
+	var c := Comando.new()
+	c.defender = true
+	await _passar(5, Comando.new(), c if estado == E.DEFENDENDO else null)
+	await _guardar()
+
+
+func _lugares(jogador: Vector3, inimigo: Vector3) -> void:
+	_recomecar(6.0)
+	_cena.luta.lutadores[0].posicao = jogador
+	_cena.luta.lutadores[1].posicao = inimigo
+	_cena.camera.encaixar(jogador, inimigo)
+	await _passar(3)
+	await _guardar()
+
+
+func _recomecar(distancia: float) -> void:
+	_cena.comecar(1)
+	var l := _cena.luta
+	for i in l.gerais.passos_abertura + 1:
+		l.avancar(Comando.new(), Comando.new())
+	l.partida.passos_na_fase = 60
+	l.lutadores[0].posicao = Vector3(0, 0, distancia / 2)
+	l.lutadores[1].posicao = Vector3(0, 0, -distancia / 2)
+	_cena.camera.encaixar(l.lutadores[0].posicao, l.lutadores[1].posicao)
+
+
+func _passar(n: int, a: Comando = null, b: Comando = null) -> void:
+	for i in n:
+		_cena.passo(a if a else Comando.new(), b if b else Comando.new())
+		await process_frame
+
+
+func _guardar() -> void:
+	await RenderingServer.frame_post_draw
+	_fotos.append(root.get_texture().get_image())
+
+
+func _folha(caminho: String) -> void:
+	await process_frame
+	await process_frame
+	var t := _fotos[0].get_size() * 640 / _fotos[0].get_width()
+	var linhas := ceili(float(_fotos.size()) / COLUNAS)
+	var folha := Image.create(t.x * COLUNAS, t.y * linhas, false, Image.FORMAT_RGB8)
+	for i in _fotos.size():
+		var f := _fotos[i]
+		f.convert(Image.FORMAT_RGB8)
+		f.resize(t.x, t.y, Image.INTERPOLATE_LANCZOS)
+		folha.blit_rect(f, Rect2i(Vector2i.ZERO, t), Vector2i((i % COLUNAS) * t.x, (i / COLUNAS) * t.y))
+	folha.save_png("res://" + caminho)
+	_fotos.clear()

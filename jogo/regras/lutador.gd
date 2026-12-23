@@ -1,0 +1,92 @@
+class_name Lutador
+extends RefCounted
+## Estado de um lutador. So a simulacao muda estes valores.
+
+enum Estado {
+	LIVRE, ATACANDO, DASH, DEFENDENDO, ATORDOADO, ARREMESSADO, LEVANTANDO, EXPOSTO, PROVOCANDO,
+	MERGULHADO, EM_ESPECIAL, DERROTADO,
+}
+
+var indice: int
+var dados: DadosLutador
+
+var posicao := Vector3.ZERO
+var velocidade := Vector3.ZERO
+var direcao := Vector3.FORWARD
+var vida := 0.0
+var especial := 0.0
+
+var estado := Estado.LIVRE
+## 1 no passo em que o estado comeca.
+var passos_no_estado := 0
+## Duracao dos estados de tempo variavel, como ATORDOADO.
+var duracao := 0
+
+var golpe_atual: DadosGolpe
+var indice_leve := 0
+## Continuacao da sequencia de leves quando o golpe anterior terminou no vazio.
+var proximo_leve := 0
+var ja_acertou := false
+## Acertou sem ser defendido: libera os cancelamentos.
+var conectou := false
+
+var pulos_restantes := 0
+var cargas_dash := 0
+var recarga_dash := 0
+var recargas := PackedInt32Array([0, 0, 0])
+
+var comando_guardado := Comando.Acao.NENHUMA
+var passos_guardado := 0
+
+var passos_sem_defender := 0
+var defesa_afiada := true
+var preso_na_defesa := 0
+var recuo := Vector3.ZERO
+var passos_recuo := 0
+
+var acertos_recebidos := 0
+var passos_preso := 0
+var bateu_no_muro := false
+## Escapou do combo: ninguem acerta ate voltar a ficar livre.
+var imune := false
+
+
+func no_ar() -> bool:
+	return posicao.y > 0.0
+
+
+func mudar(novo: Estado, passos := 0) -> void:
+	estado = novo
+	passos_no_estado = 1
+	duracao = passos
+	if novo != Estado.ATACANDO:
+		golpe_atual = null
+		conectou = false
+	if novo == Estado.LIVRE:
+		acertos_recebidos = 0
+		passos_preso = 0
+		bateu_no_muro = false
+		imune = false
+
+
+func vulneravel(g: DadosGerais) -> bool:
+	if imune:
+		return false
+	match estado:
+		Estado.DASH:
+			return passos_no_estado > g.dash_imune
+		Estado.LEVANTANDO, Estado.MERGULHADO, Estado.EM_ESPECIAL, Estado.DERROTADO:
+			return false
+	return true
+
+
+func golpe_ativo() -> bool:
+	return (estado == Estado.ATACANDO and passos_no_estado > golpe_atual.preparo
+			and passos_no_estado <= golpe_atual.preparo + golpe_atual.ativo)
+
+
+func resumo() -> int:
+	return hash([posicao, velocidade, direcao, vida, especial, estado, passos_no_estado, duracao,
+			indice_leve, proximo_leve, ja_acertou, conectou, pulos_restantes, cargas_dash, recarga_dash, recargas,
+			comando_guardado, passos_guardado, passos_sem_defender, defesa_afiada, preso_na_defesa,
+			recuo, passos_recuo, acertos_recebidos, passos_preso, bateu_no_muro, imune])

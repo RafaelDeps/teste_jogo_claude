@@ -21,10 +21,10 @@ MUST ser visto falhando pelo motivo certo antes da tarefa de código seguinte.
 
 **Purpose**: pastas, configuração e ferramentas de conferência
 
-- [ ] T001 Criar as pastas do plan.md (`jogo/`, `dados/`, `arte/`, `ferramentas/`, `testes/`) e configurar janela 1080p, interpolação da engine desligada e cena principal em project.godot
-- [ ] T002 Registrar no project.godot todas as ações de teclado, mouse e controle de contracts/controles.md
-- [ ] T003 [P] Criar ferramenta que abre uma cena, envia comandos roteirizados e salva capturas em ferramentas/capturar.gd
-- [ ] T004 [P] Criar ferramenta que mede o tempo de quadro de uma partida e informa mediana, 99% e pior caso, com modo de estresse que força os efeitos dos dois especiais na imagem, em ferramentas/medir_quadros.gd
+- [X] T001 Criar as pastas do plan.md (`jogo/`, `dados/`, `arte/`, `ferramentas/`, `testes/`) e configurar janela 1080p, interpolação da engine desligada e cena principal em project.godot
+- [X] T002 Registrar no project.godot todas as ações de teclado, mouse e controle de contracts/controles.md
+- [X] T003 [P] Criar ferramenta que abre uma cena, envia comandos roteirizados e salva capturas em ferramentas/capturar.gd
+- [X] T004 [P] Criar ferramenta que mede o tempo de quadro de uma partida e informa mediana, 99% e pior caso, com modo de estresse que força os efeitos dos dois especiais na imagem, em ferramentas/medir_quadros.gd
 
 ---
 
@@ -34,15 +34,15 @@ MUST ser visto falhando pelo motivo certo antes da tarefa de código seguinte.
 
 **⚠️ CRITICAL**: nenhuma história começa antes desta fase
 
-- [ ] T005 [P] Teste que falha se `jogo/regras` ou `jogo/bot` usar nó, tela, som, controle, relógio ou sorteio global em testes/regras/test_pureza.gd
-- [ ] T006 [P] Teste do comando: tamanho de data-model.md `Comando.mover`, defesa segurada e ações apertadas em testes/regras/test_comando.gd
-- [ ] T007 Implementar o comando com data-model.md `Comando.mover` em jogo/regras/comando.gd
-- [ ] T008 [P] Teste de validação dos arquivos de equilíbrio conforme contracts/dados.md, incluindo o encaixe do combo de 4 e a exceção do lutador de treino, em testes/regras/test_dados.gd
-- [ ] T009 Criar os tipos `DadosGerais`, `DadosGolpe` (data-model.md `Golpe.preparo`, `Golpe.ativo`, `Golpe.recuperacao`, `Golpe.dano`, `Golpe.atordoamento`, `Golpe.arremesso`, `Golpe.empurrao`, `Golpe.raio`, `Golpe.avanco`), `DadosPoder` e `DadosLutador` (data-model.md "Dados do lutador") em jogo/regras/dados/
-- [ ] T010 Criar dados/geral.tres com a tabela "Valores gerais" de data-model.md
-- [ ] T011 Teste do contrato da luta: um passo por chamada, eventos trocados a cada passo, mesma semente com mesmo resumo em testes/regras/test_luta_contrato.gd
-- [ ] T012 Implementar o estado do lutador com data-model.md `Lutador.posicao`, `Lutador.vida`, `Lutador.especial`, `Lutador.estado` e `Lutador.recargas` em jogo/regras/lutador.gd
-- [ ] T013 Implementar `avancar`, `eventos` e `resumo` na ordem de passo de contracts/regras.md em jogo/regras/luta.gd e jogo/regras/evento.gd
+- [X] T005 [P] Teste que falha se `jogo/regras` ou `jogo/bot` usar nó, tela, som, controle, relógio ou sorteio global em testes/regras/test_pureza.gd
+- [X] T006 [P] Teste do comando: tamanho de data-model.md `Comando.mover`, defesa segurada e ações apertadas em testes/regras/test_comando.gd
+- [X] T007 Implementar o comando com data-model.md `Comando.mover` em jogo/regras/comando.gd
+- [X] T008 [P] Teste de validação dos arquivos de equilíbrio conforme contracts/dados.md, incluindo o encaixe do combo de 4 e a exceção do lutador de treino, em testes/regras/test_dados.gd
+- [X] T009 Criar os tipos `DadosGerais`, `DadosGolpe` (data-model.md `Golpe.preparo`, `Golpe.ativo`, `Golpe.recuperacao`, `Golpe.dano`, `Golpe.atordoamento`, `Golpe.arremesso`, `Golpe.empurrao`, `Golpe.raio`, `Golpe.avanco`), `DadosPoder` e `DadosLutador` (data-model.md "Dados do lutador") em jogo/regras/dados/
+- [X] T010 Criar dados/geral.tres com a tabela "Valores gerais" de data-model.md
+- [X] T011 Teste do contrato da luta: um passo por chamada, eventos trocados a cada passo, mesma semente com mesmo resumo em testes/regras/test_luta_contrato.gd
+- [X] T012 Implementar o estado do lutador com data-model.md `Lutador.posicao`, `Lutador.vida`, `Lutador.especial`, `Lutador.estado` e `Lutador.recargas` em jogo/regras/lutador.gd
+- [X] T013 Implementar `avancar`, `eventos` e `resumo` na ordem de passo de contracts/regras.md em jogo/regras/luta.gd e jogo/regras/evento.gd
 
 **Checkpoint**: a simulação avança vazia, repete igual e passa no teste de pureza
 
@@ -56,66 +56,66 @@ MUST ser visto falhando pelo motivo certo antes da tarefa de código seguinte.
 
 ### Regras: movimento
 
-- [ ] T014 [US1] Teste de corrida, aceleração, gravidade, pulo duplo e recuperação no chão em testes/regras/test_movimento.gd
-- [ ] T015 [US1] Implementar movimento e pulos com data-model.md `Lutador.pulos_restantes`, `Lutador.velocidade` e `Lutador.direcao` em jogo/regras/movimento.gd
-- [ ] T016 [US1] Teste do dash no chão e no ar, imunidade, cargas e recuperação em testes/regras/test_dash.gd
-- [ ] T017 [US1] Implementar o dash com data-model.md `Lutador.cargas_dash` em jogo/regras/movimento.gd
-- [ ] T018 [US1] Teste de limite da arena, separação dos corpos e retorno de quem é lançado alto demais em testes/regras/test_arena.gd
-- [ ] T019 [US1] Implementar muro, chão e separação com data-model.md `Lutador.posicao` em jogo/regras/arena.gd
+- [X] T014 [US1] Teste de corrida, aceleração, gravidade, pulo duplo e recuperação no chão em testes/regras/test_movimento.gd
+- [X] T015 [US1] Implementar movimento e pulos com data-model.md `Lutador.pulos_restantes`, `Lutador.velocidade` e `Lutador.direcao` em jogo/regras/movimento.gd
+- [X] T016 [US1] Teste do dash no chão e no ar, imunidade, cargas e recuperação em testes/regras/test_dash.gd
+- [X] T017 [US1] Implementar o dash com data-model.md `Lutador.cargas_dash` em jogo/regras/movimento.gd
+- [X] T018 [US1] Teste de limite da arena, separação dos corpos e retorno de quem é lançado alto demais em testes/regras/test_arena.gd
+- [X] T019 [US1] Implementar muro, chão e separação com data-model.md `Lutador.posicao` em jogo/regras/arena.gd
 
 ### Regras: golpes
 
-- [ ] T020 [US1] Teste das fases do golpe, área de acerto, um acerto por batida e golpes simultâneos em testes/regras/test_golpes.gd
-- [ ] T021 [US1] Implementar execução e acerto com data-model.md `Lutador.golpe_atual`, `Lutador.ja_acertou` e `Golpe.alcance` em jogo/regras/combate.gd
-- [ ] T022 [P] [US1] Criar os seis golpes comuns da tabela de data-model.md em dados/golpes/ e o boneco com `treino` ligado em dados/lutadores/boneco.tres
-- [ ] T023 [US1] Teste do combo leve de 4, cancelamentos após acerto e comando guardado em testes/regras/test_combo.gd
-- [ ] T024 [US1] Implementar combo, data-model.md `Golpe.cancela_em` e `Lutador.comando_guardado` em jogo/regras/combate.gd
-- [ ] T025 [US1] Teste da pausa de impacto: tudo congela, relógio parado, comando guardado em testes/regras/test_pausa_impacto.gd
-- [ ] T026 [US1] Implementar data-model.md `Golpe.pausa_impacto` em jogo/regras/luta.gd
-- [ ] T027 [US1] Teste da defesa, da defesa perfeita e do atacante exposto em testes/regras/test_defesa.gd
-- [ ] T028 [US1] Implementar a defesa em jogo/regras/combate.gd
-- [ ] T029 [US1] Teste de arremesso, batida no muro uma vez por combo, quique e levantar imune em testes/regras/test_arremesso.gd
-- [ ] T030 [US1] Implementar o arremesso em jogo/regras/combate.gd e jogo/regras/arena.gd
-- [ ] T031 [US1] Teste da queda de dano por ação, e não por batida, e do limite de combo conferido entre ações em testes/regras/test_limite_combo.gd
-- [ ] T032 [US1] Implementar os limites com data-model.md `Lutador.combo_recebido` em jogo/regras/combate.gd
+- [X] T020 [US1] Teste das fases do golpe, área de acerto, um acerto por batida e golpes simultâneos em testes/regras/test_golpes.gd
+- [X] T021 [US1] Implementar execução e acerto com data-model.md `Lutador.golpe_atual`, `Lutador.ja_acertou` e `Golpe.alcance` em jogo/regras/combate.gd
+- [X] T022 [P] [US1] Criar os seis golpes comuns da tabela de data-model.md em dados/golpes/ e o boneco com `treino` ligado em dados/lutadores/boneco.tres
+- [X] T023 [US1] Teste do combo leve de 4, cancelamentos após acerto e comando guardado em testes/regras/test_combo.gd
+- [X] T024 [US1] Implementar combo, data-model.md `Golpe.cancela_em` e `Lutador.comando_guardado` em jogo/regras/combate.gd
+- [X] T025 [US1] Teste da pausa de impacto: tudo congela, relógio parado, comando guardado em testes/regras/test_pausa_impacto.gd
+- [X] T026 [US1] Implementar data-model.md `Golpe.pausa_impacto` em jogo/regras/luta.gd
+- [X] T027 [US1] Teste da defesa, da defesa perfeita e do atacante exposto em testes/regras/test_defesa.gd
+- [X] T028 [US1] Implementar a defesa em jogo/regras/combate.gd
+- [X] T029 [US1] Teste de arremesso, batida no muro uma vez por combo, quique e levantar imune em testes/regras/test_arremesso.gd
+- [X] T030 [US1] Implementar o arremesso em jogo/regras/combate.gd e jogo/regras/arena.gd
+- [X] T031 [US1] Teste da queda de dano por ação, e não por batida, e do limite de combo conferido entre ações em testes/regras/test_limite_combo.gd
+- [X] T032 [US1] Implementar os limites com data-model.md `Lutador.combo_recebido` em jogo/regras/combate.gd
 
 ### Regras: partida e bot
 
-- [ ] T033 [US1] Teste de round, relógio, melhor de 3, empate, dois empates seguidos e revanche em testes/regras/test_partida.gd
-- [ ] T034 [US1] Implementar a partida conforme data-model.md "Round e Partida" em jogo/regras/partida.gd
-- [ ] T035 [P] [US1] Teste do bot: vê com atraso, respeita as regras, difere por dificuldade sem mudar vida ou dano em testes/bot/test_bot.gd
-- [ ] T036 [US1] Implementar o bot e as três dificuldades em jogo/bot/bot.gd, jogo/bot/dados_bot.gd e dados/bot/
+- [X] T033 [US1] Teste de round, relógio, melhor de 3, empate, dois empates seguidos e revanche em testes/regras/test_partida.gd
+- [X] T034 [US1] Implementar a partida conforme data-model.md "Round e Partida" em jogo/regras/partida.gd
+- [X] T035 [P] [US1] Teste do bot: vê com atraso, respeita as regras, difere por dificuldade sem mudar vida ou dano em testes/bot/test_bot.gd
+- [X] T036 [US1] Implementar o bot e as três dificuldades em jogo/bot/bot.gd, jogo/bot/dados_bot.gd e dados/bot/
 
 ### Entrada e câmera
 
-- [ ] T037 [P] [US1] Teste da conversão de teclado e controle em comando, relativa à câmera em testes/entrada/test_leitor.gd
-- [ ] T038 [US1] Implementar o leitor e o aviso de controle desconectado em jogo/entrada/leitor.gd
-- [ ] T039 [P] [US1] Teste das contas da câmera: os dois na tela, dentro do muro, giro máximo de 270 graus por segundo quando o inimigo passa por cima em testes/visao/test_camera.gd
-- [ ] T040 [US1] Implementar as contas em jogo/visao/camera_contas.gd e a câmera em jogo/visao/camera_luta.gd
+- [X] T037 [P] [US1] Teste da conversão de teclado e controle em comando, relativa à câmera em testes/entrada/test_leitor.gd
+- [X] T038 [US1] Implementar o leitor e o aviso de controle desconectado em jogo/entrada/leitor.gd
+- [X] T039 [P] [US1] Teste das contas da câmera: os dois na tela, dentro do muro, giro máximo de 270 graus por segundo quando o inimigo passa por cima em testes/visao/test_camera.gd
+- [X] T040 [US1] Implementar as contas em jogo/visao/camera_contas.gd e a câmera em jogo/visao/camera_luta.gd
 
 ### Luta crua na tela
 
-- [ ] T041 [US1] Criar a cena de luta crua, com chão e muro lisos, luz simples e reinício por tecla, direto contra o bot médio em jogo/telas/luta.tscn
-- [ ] T042 [US1] Criar o boneco simples, de cor chapada e um tom por lutador, e poses por código para cada estado e golpe, mudando já no primeiro passo, em jogo/visao/boneco.gd
-- [ ] T043 [US1] Ligar a simulação à imagem, com mistura entre passos e teleporte sem rastro em jogo/visao/luta_visao.gd
-- [ ] T044 [P] [US1] Criar efeitos de impacto, defesa, dash e muro conforme a força do evento em jogo/visao/efeitos/impacto.gd
-- [ ] T045 [P] [US1] Gerar por script os sons de impacto, dash, defesa e muro em ferramentas/gerar_sons.gd e arte/sons/
-- [ ] T046 [US1] Tocar sons e tremor de câmera pelos eventos em jogo/visao/som_luta.gd
-- [ ] T047 [P] [US1] Criar o painel com vida, cargas de dash, tempo e rounds em jogo/visao/painel.gd
-- [ ] T048 [US1] Teste que joga 50 partidas inteiras entre bots sem erro e com estado sempre válido, e informa a duração média do round com bot médio (SC-005), em testes/bot/test_partidas_inteiras.gd
-- [ ] T049 [US1] Capturar cada estado do boneco e a câmera nos casos difíceis com ferramentas/capturar.gd, corrigir o que estiver ruim e guardar em docs/capturas/us1/
-- [ ] T050 [US1] Medir quadros a 1080p e o tempo entre comando e reação e anotar em specs/001-duelo-arena/medicoes.md
-- [ ] T051 [US1] **PORTA DA SENSAÇÃO**: o usuário joga 5 partidas (SC-001); ajustar valores em dados/ até a aprovação e anotar em specs/001-duelo-arena/medicoes.md
+- [X] T041 [US1] Criar a cena de luta crua, com chão e muro lisos, luz simples e reinício por tecla, direto contra o bot médio em jogo/telas/luta.tscn
+- [X] T042 [US1] Criar o boneco simples, de cor chapada e um tom por lutador, e poses por código para cada estado e golpe, mudando já no primeiro passo, em jogo/visao/boneco.gd
+- [X] T043 [US1] Ligar a simulação à imagem, com mistura entre passos e teleporte sem rastro em jogo/visao/luta_visao.gd
+- [X] T044 [P] [US1] Criar efeitos de impacto, defesa, dash e muro conforme a força do evento em jogo/visao/efeitos/impacto.gd
+- [X] T045 [P] [US1] Gerar por script os sons de impacto, dash, defesa e muro em ferramentas/gerar_sons.gd e arte/sons/
+- [X] T046 [US1] Tocar sons e tremor de câmera pelos eventos em jogo/visao/som_luta.gd
+- [X] T047 [P] [US1] Criar o painel com vida, cargas de dash, tempo e rounds em jogo/visao/painel.gd
+- [X] T048 [US1] Teste que joga 50 partidas inteiras entre bots sem erro e com estado sempre válido, e informa a duração média do round com bot médio (SC-005), em testes/bot/test_partidas_inteiras.gd e testes/bot/test_duracao_round.gd
+- [X] T049 [US1] Capturar cada estado do boneco e a câmera nos casos difíceis com ferramentas/capturar.gd, corrigir o que estiver ruim e guardar em docs/capturas/us1/
+- [X] T050 [US1] Medir quadros a 1080p e o tempo entre comando e reação e anotar em specs/001-duelo-arena/medicoes.md
+- [X] T051 [US1] **PORTA DA SENSAÇÃO**: o usuário joga 5 partidas (SC-001); ajustar valores em dados/ até a aprovação e anotar em specs/001-duelo-arena/medicoes.md
 
 **⚠️ Nada de arte nem telas antes desta aprovação (Princípio I).**
 
 ### Acabamento da história
 
-- [ ] T052 [P] [US1] Levar o protótipo para arte/modelos/arena/arena.py e gerar arena.glb, com os anéis do chão como pintura e não relevo
-- [ ] T053 [P] [US1] Criar o shader cartoon e os contornos de cenário e de lutador em jogo/visao/shaders/ a partir de prototipos/arena/shot.gd
-- [ ] T054 [US1] Montar a arena com luz e sombra e trocar a crua por ela em jogo/visao/arena.tscn
-- [ ] T055 [US1] Criar as telas de início com dificuldade, luta com pausa e fim com revanche em jogo/telas/
-- [ ] T056 [US1] Capturar arena e telas em docs/capturas/us1/, medir quadros de novo e anotar em specs/001-duelo-arena/medicoes.md
+- [X] T052 [P] [US1] Levar o protótipo para arte/modelos/arena/arena.py e gerar arena.glb, com os anéis do chão como pintura e não relevo
+- [X] T053 [P] [US1] Criar o shader cartoon e os contornos de cenário e de lutador em jogo/visao/shaders/ a partir de prototipos/arena/shot.gd
+- [X] T054 [US1] Montar a arena com luz e sombra e trocar a crua por ela em jogo/visao/arena.tscn
+- [X] T055 [US1] Criar as telas de início com dificuldade, luta com pausa e fim com revanche em jogo/telas/
+- [X] T056 [US1] Capturar arena e telas em docs/capturas/us1/, medir quadros de novo e anotar em specs/001-duelo-arena/medicoes.md
 - [ ] T057 [US1] **PORTA**: o usuário confirma a história inteira; anotar em specs/001-duelo-arena/medicoes.md
 
 **Checkpoint**: luta completa e aprovada. Não seguir sem a aprovação.
