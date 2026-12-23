@@ -28,6 +28,8 @@ var kit := ""
 var cena := &""
 var tempo_cena := 0.0
 var _cena_antes := -1.0
+## Corpo de malha unica com esqueleto; vazio nos lutadores de partes soltas.
+var corpo: CorpoOssos
 var _partes := {}
 var _fitas: Array[Fita] = []
 ## Abas de casaco: como as fitas, mas presas na cintura.
@@ -51,8 +53,11 @@ func montar(nome: String, cor: Color, giro_cor := 0.0) -> void:
 	kit = nome
 	var caminho := MODELOS % nome
 	var cena: Node = (load(caminho if ResourceLoader.exists(caminho) else MODELOS % MODELO_PADRAO) as PackedScene).instantiate()
-	_material = Objetos.novo_material()
+	var inteiro := CorpoOssos.tem_esqueleto(cena)
+	_material = Objetos.novo_material("heroi" if inteiro else "lutador")
 	_material.set_shader_parameter("giro_cor", giro_cor)
+	if inteiro:
+		corpo = CorpoOssos.new(self, cena, nome, _material)
 	for no in cena.get_children():
 		var parte := no as MeshInstance3D
 		if parte == null:
@@ -106,16 +111,20 @@ func jogar_de_esquerda() -> void:
 
 ## Onde esta uma mao no mundo, para os efeitos sairem dela.
 func mao(direita: bool) -> Vector3:
-	return (_partes["mao_d" if direita else "mao_e"] as Node3D).global_position
+	return _onde("mao_d" if direita else "mao_e").origin
 
 
 ## Onde a arma encaixa. A marreta gira com o golpe; as outras apontam para a frente.
 func arma_na_mao(gira: bool) -> Transform3D:
-	var m := (_partes["mao_d"] as Node3D).global_transform.orthonormalized()
+	var m := _onde("mao_d").orthonormalized()
 	m.origin += m.basis * Vector3(0, -0.12, 0)
 	if gira:
 		return m
 	return Transform3D(global_transform.basis.orthonormalized() * Basis(Vector3.RIGHT, PI / 2), m.origin)
+
+
+func _onde(parte: String) -> Transform3D:
+	return corpo.junta_no_mundo(parte) if corpo else (_partes[parte] as Node3D).global_transform
 
 
 func mostrar(l: Lutador, posicao: Vector3, vencendo: bool, delta: float) -> void:
@@ -139,7 +148,11 @@ func mostrar(l: Lutador, posicao: Vector3, vencendo: bool, delta: float) -> void
 	for chave: String in _pose:
 		_pose[chave] = lerp(_pose[chave], alvo[chave], k)
 	_amassar(l, delta)
-	_posar(l)
+	if corpo:
+		corpo.posar(_pose, l.estado in [E.LEVANTANDO, E.DERROTADO, E.ARREMESSADO])
+		corpo.balancar(_tempo, delta)
+	else:
+		_posar(l)
 	_pintar(l, delta)
 	for f in _fitas:
 		f.balancar(global_transform * _tronco().translated_local(Vector3(0.05 * f.lado, 0.5, 0.17)), _tempo, delta)

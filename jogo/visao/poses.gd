@@ -5,11 +5,13 @@ extends RefCounted
 ##
 ## quadril: deslocamento do quadril. corpo: giro do corpo inteiro. tronco: inclina e torce so o tronco.
 ## cabeca: para onde olha. mao_*, pe_*: alvo de punho e tornozelo. punho_*: tamanho do punho.
+## dedos_*: 0 aberta, 1 fechada; punho grande fecha a mao, e valor negativo a mantem aberta.
 
 const DESCANSO := {
 	"quadril": Vector3(0, -0.07, 0), "corpo": Vector3.ZERO, "tronco": Vector3(-0.14, -0.4, 0), "cabeca": Vector3(-0.05, 0, 0),
 	"mao_e": Vector3(-0.27, 1.17, -0.4), "mao_d": Vector3(0.3, 1.05, -0.2),
 	"pe_e": Vector3(-0.2, 0.12, -0.24), "pe_d": Vector3(0.24, 0.12, 0.24), "punho_e": 1.0, "punho_d": 1.0,
+	"dedos_e": 0.35, "dedos_d": 0.35,
 }
 
 ## Por golpe: `preparo`, uma pose por batida em `acerto`, e `volta` se a recuperacao tiver gesto proprio.
@@ -116,7 +118,7 @@ const GOLPES := {
 	# Mao aberta para o outro; no fim arranca para tras com o corpo todo.
 	&"roubo": {
 		"preparo": { "quadril": Vector3(0, -0.12, -0.12), "tronco": Vector3(-0.2, 0.75, 0), "cabeca": Vector3(0.1, -0.35, 0), "mao_d": Vector3(0.1, 1.5, -1.1),
-			"mao_e": Vector3(-0.5, 0.95, 0.35), "pe_e": Vector3(-0.22, 0.12, -0.4), "pe_d": Vector3(0.25, 0.12, 0.4), "punho_d": 1.7 },
+			"mao_e": Vector3(-0.5, 0.95, 0.35), "pe_e": Vector3(-0.22, 0.12, -0.4), "pe_d": Vector3(0.25, 0.12, 0.4), "punho_d": 1.7, "dedos_d": -1.0 },
 		"acerto": [{ "quadril": Vector3(0, -0.05, 0.15), "tronco": Vector3(0.25, -0.9, 0), "cabeca": Vector3(0, 0.5, 0), "mao_d": Vector3(0.55, 1.75, 0.35),
 			"mao_e": Vector3(-0.4, 1.3, -0.6), "pe_e": Vector3(-0.22, 0.12, -0.35), "pe_d": Vector3(0.25, 0.12, 0.35), "punho_d": 1.9 }],
 	},

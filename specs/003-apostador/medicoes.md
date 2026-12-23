@@ -93,3 +93,17 @@ any direction (his slash and the other fighters' similar ones), and a human meta
 - **Walk through the whole game**: right 3 times out of 3. It fails with `--fixed-fps`, which it was not made for.
 - **Captures**: [mira.png](../../docs/capturas/apostador/mira.png), [modelo.png](../../docs/capturas/apostador/modelo.png).
 - **Approved by the user** on 2026-12-23, except the sounds, not heard yet. spec.md updated at the user's request.
+
+## New 3D model in the game (T079 to T084), 2026-12-23
+
+Same rules, powers and hit areas; only the body changed. Hero proportions, one mesh, 65 bones, baked textures (2048), about
+61 thousand triangles. The first model is kept in arte/modelos/lutadores/guardados/.
+
+- **Suite**: 336 of 336, 13 of them new, for the body (testes/visao/test_corpo_ossos.gd). Two of the new ones
+  were seen failing before their fix: pieces that followed the wrong bone, and a leg passing through the coat.
+- **Frames at 1920x1080, RTX 3050 Laptop**, stress: 99% within 13.1 ms against himself, none over 16.7 ms; 99% within
+  10.6 ms against Elementos, 1 of 2196 over. The first model took 13.9 and 11.6 ms.
+- **Walk through the whole game**: right, once.
+- **Captures**: all in docs/capturas/apostador/ taken again; poses.png is new.
+- **Approved by the user** on 2026-12-23: the still model's style, then the model moving in a fight.
+- **Known**: from very close, small dark dashes from the outline show on the mask's brow; not seen at game distance.

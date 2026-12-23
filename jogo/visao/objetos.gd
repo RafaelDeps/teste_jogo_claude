@@ -16,9 +16,9 @@ static func malha(nome: String) -> Mesh:
 	return _malhas[nome]
 
 
-static func novo_material() -> ShaderMaterial:
+static func novo_material(desenho := "lutador") -> ShaderMaterial:
 	var m := ShaderMaterial.new()
-	m.shader = load("res://jogo/visao/shaders/lutador.gdshader")
+	m.shader = load("res://jogo/visao/shaders/%s.gdshader" % desenho)
 	var casca := ShaderMaterial.new()
 	casca.shader = load("res://jogo/visao/shaders/casca.gdshader")
 	m.next_pass = casca

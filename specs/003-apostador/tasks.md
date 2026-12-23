@@ -205,6 +205,20 @@ ahead (US2 scenario 2, FR-006); spec.md is the user's to edit.
 
 ---
 
+## Phase 10: New 3D model (asked by the user on 2026-12-23)
+
+Real hero proportions and shapes, in the spirit of Overwatch, LoL and Deadlock; not rounded and not based on the current
+model. The other fighters follow later in this style. The user approves the still model before any rig or animation.
+
+- [X] T079 Keep the current model in arte/modelos/lutadores/guardados/
+- [X] T080 Body, clothes, hood, mask, gloves and boots in arte/modelos/lutadores/apostador_v2/, pictures in docs/conceito/apostador_3d/
+- [X] T081 **GATE**: the user approves the still model
+- [X] T082 Low-poly version with baked textures, for the game's camera and frame budget (SC-006)
+- [X] T083 Skeleton, poses and coat motion in jogo/visao/, keeping rules and hit areas unchanged
+- [X] T084 Suite, frames, captures of every pose and power; note in specs/003-apostador/medicoes.md
+
+---
+
 ## Dependencies & Execution Order
 
 - Setup → Foundational → US1 → US2 → US3 → US4 → US5 → Polish. Each arrow is a user gate.
