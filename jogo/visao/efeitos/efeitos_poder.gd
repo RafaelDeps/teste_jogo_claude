@@ -6,30 +6,39 @@ extends Node3D
 const DESENHOS := {
 	&"fogo": preload("res://jogo/visao/efeitos/elementos/tiro_fogo.gd"),
 	&"terra": preload("res://jogo/visao/efeitos/elementos/pedra_subindo.gd"),
+	&"rajada": preload("res://jogo/visao/efeitos/tinta/tiro_tinta.gd"),
+	&"lata": preload("res://jogo/visao/efeitos/tinta/lata.gd"),
+	&"torreta": preload("res://jogo/visao/efeitos/arsenal/torreta.gd"),
+	&"tiro_torreta": preload("res://jogo/visao/efeitos/arsenal/bala.gd"),
 }
+## Quantos de cada ja nascem prontos, para nada travar no meio da luta.
 const PRONTOS := 2
+const PRONTOS_DE_TIRO := 12
 
 var baforadas := Baforadas.new()
+var tinta := TintaNoChao.new()
 var bonecos: Array[LutadorVisao] = []
 var cores: Array[Color] = []
 var _livres := {}
 var _ativos := {}
 var _saindo: Array[EfeitoVisao] = []
-var _kits := { &"elementos": ElementosVisao.new() }
+var _kits := { &"elementos": ElementosVisao.new(), &"tinta": TintaVisao.new(), &"arsenal": ArsenalVisao.new() }
 var _tempo := 0.0
 
 
 func _ready() -> void:
 	add_child(baforadas)
+	add_child(tinta)
 	for nome: StringName in DESENHOS:
 		_livres[nome] = []
-		for i in PRONTOS:
+		for i in PRONTOS_DE_TIRO if nome in [&"rajada", &"tiro_torreta"] else PRONTOS:
 			_livres[nome].append(_fabricar(nome))
 	for kit: KitVisao in _kits.values():
 		kit.montar(self)
 
 
 func limpar() -> void:
+	tinta.limpar()
 	for e: Efeito in _ativos.keys():
 		_guardar(_ativos[e])
 	_ativos.clear()
@@ -47,8 +56,9 @@ func reagir(e: Evento, luta: Luta) -> void:
 func acompanhar(luta: Luta, parte: float, delta: float) -> void:
 	_tempo += delta
 	baforadas.passar(delta)
+	tinta.acompanhar(luta, cores, delta)
 	for e in luta.efeitos:
-		if not _ativos.has(e) and DESENHOS.has(e.golpe.nome):
+		if e.tipo != Efeito.Tipo.POCA and not _ativos.has(e) and DESENHOS.has(e.golpe.nome):
 			_ativos[e] = _pegar(e.golpe.nome)
 			_ativos[e].show()
 			_ativos[e].nascer(e, cores[e.dono])

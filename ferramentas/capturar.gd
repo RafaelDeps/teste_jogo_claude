@@ -143,8 +143,40 @@ func _folha(caminho: String) -> void:
 	_fotos.clear()
 
 
-## Lutador de perto, de frente e de costas, e cada poder.
 func _conjunto_us2(pasta: String) -> void:
+	await _modelo(pasta + "/elementos_modelo.png")
+	await _poder(A.PODER_1, 5.0, [10, 9, 14])
+	await _poder(A.PODER_2, 7.0, [12, 5, 8])
+	await _poder(A.PODER_3, 5.0, [12, 9, 8])
+	await _folha(pasta + "/elementos_poderes.png")
+	await _poder(A.ESPECIAL, 4.0, [16, 14, 26, 26, 26, 22])
+	await _folha(pasta + "/elementos_especial.png")
+
+
+func _conjunto_us3(pasta: String) -> void:
+	LutaVisao.escolhidos = ["tinta", "elementos"]
+	await _modelo(pasta + "/tinta_modelo.png")
+	await _poder(A.PODER_1, 5.0, [14, 12, 26])
+	await _poder(A.PODER_2, 5.0, [20, 24, 10])
+	await _folha(pasta + "/tinta_poderes.png")
+	await _poder(A.PODER_3, 9.0, [7, 5, 14, 5, 4, 20], [Vector3(0.5, 0, 3.5), Vector3(-0.6, 0, -3.4)])
+	await _folha(pasta + "/tinta_mergulho.png")
+	await _poder(A.ESPECIAL, 5.0, [14, 12, 3, 10, 14, 20], [Vector3(0, 0, -2.6), Vector3(3, 0, 0), Vector3(-3, 0, 1), Vector3(-2, 0, -4)])
+	await _folha(pasta + "/tinta_especial.png")
+
+
+func _conjunto_us4(pasta: String) -> void:
+	LutaVisao.escolhidos = ["arsenal", "tinta"]
+	await _modelo(pasta + "/arsenal_modelo.png")
+	await _poder(A.PODER_1, 2.4, [9, 4, 14])
+	await _poder(A.PODER_2, 6.0, [14, 8, 14])
+	await _poder(A.PODER_3, 6.0, [12, 8, 55])
+	await _folha(pasta + "/arsenal_poderes.png")
+	await _poder(A.ESPECIAL, 5.0, [12, 14, 10, 20, 30, 40])
+	await _folha(pasta + "/arsenal_especial.png")
+
+
+func _modelo(arquivo: String) -> void:
 	for lado: float in [-1.0, 1.0, 0.0]:
 		_recomecar(3.0)
 		await _passar(20)
@@ -158,22 +190,46 @@ func _conjunto_us2(pasta: String) -> void:
 		await _guardar()
 		perto.free()
 		_cena.camera.make_current()
-	await _folha(pasta + "/elementos_modelo.png")
-	for item: Array in [[A.PODER_1, 5.0, [10, 9, 14]], [A.PODER_2, 7.0, [12, 5, 8]], [A.PODER_3, 5.0, [12, 9, 8]]]:
-		_recomecar(item[1])
-		var c := Comando.new()
-		c.apertar(item[0])
-		await _passar(1, c)
-		for n: int in item[2]:
-			await _passar(n)
-			await _guardar()
-	await _folha(pasta + "/elementos_poderes.png")
-	_recomecar(4.0)
+	await _folha(arquivo)
+
+
+## Usa um poder e fotografa depois de cada espera. `pocas` ja comecam no chao.
+func _poder(acao: Comando.Acao, distancia: float, esperas: Array, pocas: Array = []) -> void:
+	_recomecar(distancia)
 	_cena.luta.lutadores[0].especial = 100.0
-	var e := Comando.new()
-	e.apertar(A.ESPECIAL)
-	await _passar(1, e)
-	for n: int in [16, 14, 26, 26, 26, 22]:
+	for onde: Vector3 in pocas:
+		Efeitos.pintar(_cena.luta, 0, _cena.luta.lutadores[0].dados.poderes[1], onde, 1.6)
+	if not pocas.is_empty():
+		await _passar(20)
+	var c := Comando.new()
+	c.apertar(acao)
+	await _passar(1, c)
+	for n: int in esperas:
 		await _passar(n)
 		await _guardar()
-	await _folha(pasta + "/elementos_especial.png")
+
+
+func _conjunto_telas(pasta: String) -> void:
+	LutaVisao.escolhidos = ["elementos", "tinta"]
+	_cena.free()
+	var tela: Escolha = (load("res://jogo/telas/escolha.tscn") as PackedScene).instantiate()
+	tela.manual = true
+	root.add_child(tela)
+	await _esperar_tela(40)
+	tela.olhar("tinta")
+	await _esperar_tela(14)
+	tela.confirmar("tinta")
+	await _esperar_tela(20)
+	tela.olhar("arsenal")
+	await _esperar_tela(40)
+	tela.confirmar("tinta")
+	await _esperar_tela(40)
+	tela.confirmar("arsenal")
+	await _folha(pasta + "/escolha.png")
+
+
+func _esperar_tela(quadros: int) -> void:
+	for i in quadros:
+		await physics_frame
+	await process_frame
+	await _guardar()

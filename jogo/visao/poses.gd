@@ -87,6 +87,55 @@ const GOLPES := {
 				"punho_e": 1.9, "punho_d": 1.9 },
 		],
 	},
+	&"rajada": {
+		"preparo": { "tronco": Vector3(0.05, -0.8, 0), "mao_d": Vector3(0.45, 1.35, 0.25), "mao_e": Vector3(-0.2, 1.25, -0.45), "punho_d": 1.3 },
+		"acerto": [
+			{ "quadril": Vector3(0, -0.12, 0.05), "tronco": Vector3(0.05, 0.6, 0), "mao_d": Vector3(-0.15, 1.3, -1.0), "mao_e": Vector3(-0.4, 1.1, 0.1), "punho_d": 1.4 },
+			{ "quadril": Vector3(0, -0.12, 0.05), "tronco": Vector3(0.05, 0.4, 0), "mao_d": Vector3(0.05, 1.4, -1.05), "mao_e": Vector3(-0.4, 1.1, 0.1), "punho_d": 1.5 },
+			{ "quadril": Vector3(0, -0.12, 0.05), "tronco": Vector3(0.05, 0.2, 0), "mao_d": Vector3(0.22, 1.3, -1.0), "mao_e": Vector3(-0.4, 1.1, 0.1), "punho_d": 1.4 },
+		],
+	},
+	&"lata": {
+		"preparo": { "quadril": Vector3(0, -0.05, 0.12), "tronco": Vector3(0.45, -0.9, 0), "mao_d": Vector3(0.4, 1.8, 0.5),
+			"mao_e": Vector3(-0.25, 1.45, -0.6), "pe_e": Vector3(-0.2, 0.45, -0.4), "punho_d": 1.2 },
+		"acerto": [{ "quadril": Vector3(0, -0.2, -0.2), "tronco": Vector3(-0.5, 0.8, 0), "mao_d": Vector3(0.0, 1.0, -1.05),
+			"mao_e": Vector3(-0.5, 1.0, 0.4), "pe_e": Vector3(-0.22, 0.12, -0.5), "pe_d": Vector3(0.25, 0.3, 0.45) }],
+	},
+	&"mergulho": {
+		"preparo": { "quadril": Vector3(0, 0.25, 0), "corpo": Vector3(-1.4, 0, 0), "mao_e": Vector3(-0.12, 2.0, 0), "mao_d": Vector3(0.12, 2.0, 0),
+			"pe_e": Vector3(-0.15, 0.3, 0.1), "pe_d": Vector3(0.15, 0.15, 0.1) },
+		"acerto": [{ "quadril": Vector3(0, 0.25, -0.1), "tronco": Vector3(0.35, 0.8, 0), "cabeca": Vector3(0.4, 0, 0), "mao_d": Vector3(0.05, 2.2, -0.4),
+			"mao_e": Vector3(-0.5, 0.9, 0.3), "pe_e": Vector3(-0.18, 0.55, -0.2), "pe_d": Vector3(0.15, 0.25, 0.15), "punho_d": 1.9 }],
+	},
+	&"explosao_tinta": {
+		"preparo": { "quadril": Vector3(0, 0.3, 0), "tronco": Vector3(0.4, 0, 0), "cabeca": Vector3(0.4, 0, 0), "mao_e": Vector3(-0.35, 2.15, 0.15),
+			"mao_d": Vector3(0.35, 2.15, 0.15), "pe_e": Vector3(-0.18, 0.45, 0.1), "pe_d": Vector3(0.18, 0.6, 0.0), "punho_e": 1.6, "punho_d": 1.6 },
+		"acerto": [{ "quadril": Vector3(0, -0.42, 0), "tronco": Vector3(-0.9, 0, 0), "cabeca": Vector3(0.3, 0, 0), "mao_e": Vector3(-0.3, 0.25, -0.65),
+			"mao_d": Vector3(0.3, 0.25, -0.65), "pe_e": Vector3(-0.4, 0.12, 0.05), "pe_d": Vector3(0.4, 0.12, 0.15), "punho_e": 1.8, "punho_d": 1.8 }],
+	},
+	&"escopeta": {
+		"preparo": { "quadril": Vector3(0, -0.12, 0.05), "tronco": Vector3(-0.1, -0.35, 0), "mao_d": Vector3(0.22, 1.12, -0.3), "mao_e": Vector3(0.12, 1.1, -0.75) },
+		"acerto": [{ "quadril": Vector3(0, -0.1, 0.25), "tronco": Vector3(0.45, -0.3, 0), "mao_d": Vector3(0.25, 1.4, 0.0), "mao_e": Vector3(0.1, 1.45, -0.4),
+			"pe_e": Vector3(-0.22, 0.25, -0.35), "pe_d": Vector3(0.25, 0.12, 0.45) }],
+	},
+	&"marreta": {
+		"preparo": { "quadril": Vector3(0, -0.15, 0.2), "tronco": Vector3(0.2, -1.1, 0), "mao_d": Vector3(0.5, 1.5, 0.55), "mao_e": Vector3(0.3, 1.35, 0.3) },
+		"acerto": [{ "quadril": Vector3(0, -0.25, -0.25), "tronco": Vector3(-0.5, 0.9, 0), "mao_d": Vector3(-0.05, 1.05, -0.9), "mao_e": Vector3(-0.2, 1.1, -0.75),
+			"pe_e": Vector3(-0.25, 0.12, -0.6), "pe_d": Vector3(0.25, 0.25, 0.55) }],
+	},
+	&"torreta": {
+		"preparo": { "quadril": Vector3(0, 0.05, 0), "tronco": Vector3(0.3, -0.4, 0), "mao_d": Vector3(0.3, 1.95, 0.1), "mao_e": Vector3(-0.3, 1.3, -0.4), "punho_d": 1.3 },
+		"acerto": [{ "quadril": Vector3(0, -0.4, -0.05), "tronco": Vector3(-0.75, 0.3, 0), "mao_d": Vector3(0.1, 0.35, -0.75), "mao_e": Vector3(-0.35, 0.8, 0.1),
+			"pe_e": Vector3(-0.25, 0.12, -0.4), "pe_d": Vector3(0.25, 0.15, 0.45), "punho_d": 1.4 }],
+	},
+	&"todas_as_armas": {
+		"preparo": { "quadril": Vector3(0, 0.02, 0), "tronco": Vector3(0.15, 0, 0), "cabeca": Vector3(0.1, 0, 0), "mao_e": Vector3(0.12, 1.2, -0.32),
+			"mao_d": Vector3(-0.12, 1.26, -0.36) },
+		"acerto": [
+			{ "quadril": Vector3(0, -0.15, 0), "tronco": Vector3(-0.2, 0.7, 0), "mao_d": Vector3(0.05, 1.4, -1.0), "mao_e": Vector3(-0.45, 1.0, 0.15), "punho_d": 1.5 },
+			{ "quadril": Vector3(0, -0.12, 0.04), "tronco": Vector3(-0.12, 0.6, 0), "mao_d": Vector3(0.05, 1.5, -0.95), "mao_e": Vector3(-0.45, 1.05, 0.15), "punho_d": 1.4 },
+		],
+	},
 }
 
 const DASH := { "quadril": Vector3(0, -0.2, 0), "corpo": Vector3(-0.75, 0, 0), "tronco": Vector3(-0.2, 0, 0), "cabeca": Vector3(-0.2, 0, 0),
@@ -124,7 +173,9 @@ static func golpe(l: Lutador) -> Dictionary:
 	var p := g as DadosPoder
 	var i := 0
 	if p and p.intervalo > 0:
-		i = mini((n - g.preparo - 1) / p.intervalo, batidas.size() - 1)
+		i = (n - g.preparo - 1) / p.intervalo
+		# Quando ha menos poses do que batidas, elas se alternam.
+		i = i % batidas.size() if p.batidas > batidas.size() else mini(i, batidas.size() - 1)
 	var acerto := completa(batidas[i])
 	var volta := clampf(float(n - g.preparo - g.ativo) / g.recuperacao, 0.0, 1.0)
 	if volta <= 0.0:

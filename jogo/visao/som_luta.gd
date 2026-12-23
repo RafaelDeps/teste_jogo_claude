@@ -4,9 +4,11 @@ extends Node
 
 const VOZES := 14
 const NOMES := ["impacto_leve", "impacto_pesado", "defesa", "defesa_perfeita", "muro", "dash", "pulo", "vento", "gongo",
-		"fogo", "agua", "terra", "especial", "negado"]
+		"fogo", "agua", "terra", "especial", "negado",
+		"spray", "estouro", "mergulho", "tiro", "jato", "engate", "tirinho"]
 ## Som de cada poder ao sair, ou ao nascer na arena.
-const DO_PODER := { &"fogo": "fogo", &"agua": "agua" }
+const DO_PODER := { &"fogo": "fogo", &"agua": "agua", &"mergulho": "mergulho", &"marreta": "jato", &"torreta": "engate" }
+const AO_NASCER := { &"terra_subiu": "terra", &"rajada": "spray", &"escopeta": "tiro", &"tiro_torreta": "tirinho", &"borbulha": "mergulho" }
 
 var _sons := {}
 var _vozes: Array[AudioStreamPlayer] = []
@@ -48,9 +50,16 @@ func reagir(e: Evento, camera: CameraLuta) -> void:
 			if DO_PODER.has(e.nome):
 				_tocar(DO_PODER[e.nome], -3.0)
 		Evento.Tipo.EFEITO_NASCEU:
-			if e.nome == &"terra_subiu":
-				_tocar("terra", 0.0)
+			if AO_NASCER.has(e.nome):
+				_tocar(AO_NASCER[e.nome], -10.0 if e.nome in [&"tiro_torreta", &"rajada"] else 0.0)
+			if e.nome in [&"terra_subiu", &"escopeta"]:
 				camera.tremer(0.5)
+		Evento.Tipo.EFEITO_ACABOU:
+			if e.nome in [&"lata", &"torreta"] or (e.nome == &"explosao_tinta" and randf() < 0.3):
+				_tocar("estouro", 0.0)
+				camera.tremer(0.6)
+		Evento.Tipo.TROCA_QUENTE:
+			_tocar("engate", 2.0)
 		Evento.Tipo.PODER_NEGADO:
 			if e.quem == 0:
 				_tocar("negado", -8.0)

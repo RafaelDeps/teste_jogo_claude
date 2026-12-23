@@ -70,7 +70,7 @@ func _botao(onde: Control, texto: String, acao: Callable) -> Button:
 
 
 func _jogar() -> void:
-	get_tree().change_scene_to_file("res://jogo/telas/luta.tscn")
+	get_tree().change_scene_to_file("res://jogo/telas/escolha.tscn")
 
 
 func _trocar_dificuldade() -> void:

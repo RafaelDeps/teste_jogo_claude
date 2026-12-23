@@ -1,9 +1,9 @@
 extends SceneTree
 ## Mede o tempo de quadro de uma luta entre bots, ou o tempo entre apertar e o lutador reagir.
-## Uso: godot --path . --disable-vsync --fullscreen --resolution 1920x1080 -s ferramentas/medir_quadros.gd -- MODO
+## Uso: godot --path . --disable-vsync --fullscreen --resolution 1920x1080 -s ferramentas/medir_quadros.gd -- MODO [LUTADOR_A LUTADOR_B]
 ##   luta: partida normal, sem sincronia vertical
 ##   estresse: o mesmo, com impactos fortes, muro e defesas perfeitas sem parar, e os dois lutadores
-##     sempre com o especial cheio e sem recarga
+##     sempre com o especial cheio e sem recarga; com Tinta na luta, o chao fica com 40 pocas
 ##   resposta: aperta golpe, pulo e dash em momentos quaisquer e conta ate a pose nova ser desenhada
 
 const AQUECER := 2.0
@@ -16,11 +16,13 @@ var _cena: LutaVisao
 func _initialize() -> void:
 	var argumentos := OS.get_cmdline_user_args()
 	var modo := argumentos[0] if not argumentos.is_empty() else "luta"
+	if argumentos.size() > 2:
+		LutaVisao.escolhidos = [argumentos[1], argumentos[2]]
 	_cena = load("res://jogo/telas/luta.tscn").instantiate()
 	_cena.roteiro = func(_l: Luta) -> Comando: return Comando.new()
 	root.add_child(_cena)
 	await process_frame
-	print("%s | %s | janela %s | tela %.0f Hz" % [modo, RenderingServer.get_video_adapter_name(), root.size, DisplayServer.screen_get_refresh_rate()])
+	print("%s, %s | %s | janela %s | tela %.0f Hz" % [modo, " x ".join(LutaVisao.escolhidos), RenderingServer.get_video_adapter_name(), root.size, DisplayServer.screen_get_refresh_rate()])
 	if modo == "resposta":
 		await _resposta()
 	else:
@@ -56,6 +58,9 @@ func _forcar_efeitos() -> void:
 	for l in _cena.luta.lutadores:
 		l.especial = 100.0
 		l.recargas.fill(0)
+		if l.dados.passiva == &"tinta_fresca":
+			while _cena.luta.efeitos.filter(func(e: Efeito) -> bool: return e.tipo == Efeito.Tipo.POCA).size() < Efeitos.POCAS_MAXIMO:
+				Efeitos.pintar(_cena.luta, l.indice, l.dados.poderes[1], Vector3(randf_range(-7, 7), 0, randf_range(-7, 7)), 1.6)
 	for tipo: Evento.Tipo in [Evento.Tipo.ACERTO, Evento.Tipo.BATEU_NO_MURO, Evento.Tipo.DEFESA_PERFEITA]:
 		for i in 2:
 			var e := Evento.new(tipo, i, _cena.luta.lutadores[i].posicao + Vector3.UP, 110.0)

@@ -162,11 +162,11 @@ MUST ser visto falhando pelo motivo certo antes da tarefa de código seguinte.
 - [X] T078 [US3] Implementar o kit em jogo/regras/poderes/tinta.gd e criar seus dados em dados/golpes/ e dados/lutadores/tinta.tres
 - [X] T079 [US3] Teste, visto falhando, e depois implementação do bot que busca a própria tinta e evita a do inimigo em testes/bot/test_bot_tinta.gd e jogo/bot/bot.gd
 - [X] T080 [P] [US3] Gerar o conceito original, obter o ok do usuário e guardar em docs/conceito/tinta_01.png e docs/CREDITOS.md
-- [ ] T081 [US3] Modelar o lutador em arte/modelos/tinta/tinta.py e ajustar suas animações em arte/modelos/animacoes/animacoes.py
-- [ ] T082 [P] [US3] Desenhar as poças no chão, com cor que mostra o dono, em jogo/visao/tinta_no_chao.gd
-- [ ] T083 [US3] Criar os efeitos dos poderes de tinta em jogo/visao/efeitos/tinta/
-- [ ] T084 [US3] Criar a tela de escolha do lutador do jogador e do bot, inclusive iguais com a cor alternativa no segundo, e a opção de trocar de lutador no fim da partida em jogo/telas/escolha.tscn e jogo/telas/fim.tscn
-- [ ] T085 [US3] Capturar cada poder em docs/capturas/us3/, medir quadros com 40 poças e anotar em specs/001-duelo-arena/medicoes.md
+- [X] T081 [US3] Modelar o lutador em arte/modelos/lutadores/tinta.py e criar suas poses em jogo/visao/poses.gd
+- [X] T082 [P] [US3] Desenhar as poças no chão, com cor que mostra o dono, em jogo/visao/tinta_no_chao.gd
+- [X] T083 [US3] Criar os efeitos dos poderes de tinta em jogo/visao/efeitos/tinta/
+- [X] T084 [US3] Criar a tela de escolha do lutador do jogador e do bot, inclusive iguais com a cor alternativa no segundo, e a opção de trocar de lutador no fim da partida em jogo/telas/escolha.tscn e jogo/telas/menu_luta.gd
+- [X] T085 [US3] Capturar cada poder em docs/capturas/us3/, medir quadros com 40 poças e anotar em specs/001-duelo-arena/medicoes.md
 - [ ] T086 [US3] **PORTA**: o usuário joga com Tinta e aprova; anotar em specs/001-duelo-arena/medicoes.md
 
 **Checkpoint**: dois lutadores bem diferentes e aprovados
@@ -183,11 +183,11 @@ MUST ser visto falhando pelo motivo certo antes da tarefa de código seguinte.
 - [X] T088 [US4] Implementar o kit, com a torreta usando data-model.md `Efeito na arena.vida`, em jogo/regras/poderes/arsenal.gd e criar seus dados em dados/golpes/ e dados/lutadores/arsenal.tres
 - [X] T089 [US4] Teste, visto falhando, e depois implementação do bot que troca de arma e ataca torretas em testes/bot/test_bot_arsenal.gd e jogo/bot/bot.gd
 - [X] T090 [P] [US4] Gerar o conceito original, obter o ok do usuário e guardar em docs/conceito/arsenal_01.png e docs/CREDITOS.md
-- [ ] T091 [US4] Modelar o lutador e as armas em arte/modelos/arsenal/arsenal.py e ajustar suas animações em arte/modelos/animacoes/animacoes.py
-- [ ] T092 [US4] Criar os efeitos das armas e do especial em jogo/visao/efeitos/arsenal/
+- [X] T091 [US4] Modelar o lutador e as armas em arte/modelos/lutadores/arsenal.py e arte/modelos/efeitos/efeitos.py e criar suas poses em jogo/visao/poses.gd
+- [X] T092 [US4] Criar os efeitos das armas e do especial em jogo/visao/efeitos/arsenal/
 - [X] T093 [P] [US4] Criar o torneio de bots com 300 lutas por confronto, lados trocados e processos paralelos em ferramentas/torneio.gd e ferramentas/torneio.sh
-- [ ] T094 [US4] Rodar o torneio, ajustar dados/ até nenhum confronto passar de 60% e o round médio ficar entre 30 e 75 segundos, e anotar em specs/001-duelo-arena/medicoes.md
-- [ ] T095 [US4] Capturar cada arma em docs/capturas/us4/, medir quadros e anotar em specs/001-duelo-arena/medicoes.md
+- [X] T094 [US4] Rodar o torneio, ajustar dados/ até nenhum confronto passar de 60% e o round médio ficar entre 30 e 75 segundos, e anotar em specs/001-duelo-arena/medicoes.md
+- [X] T095 [US4] Capturar cada arma em docs/capturas/us4/, medir quadros e anotar em specs/001-duelo-arena/medicoes.md
 - [ ] T096 [US4] **PORTA**: o usuário joga com Arsenal e aprova o equilíbrio do trio; anotar em specs/001-duelo-arena/medicoes.md
 
 **Checkpoint**: três lutadores aprovados e equilibrados

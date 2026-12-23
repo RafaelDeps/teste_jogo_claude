@@ -4,12 +4,13 @@ import math
 import pathlib
 import sys
 
-pasta, lutas = pathlib.Path(sys.argv[1]), int(sys.argv[2])
+pasta, lutas, so = pathlib.Path(sys.argv[1]), int(sys.argv[2]), sys.argv[3]
 ruim = False
-geral = []
 dano = collections.Counter()
 rounds_de = collections.Counter()
 for par in ("elementos-tinta", "elementos-arsenal", "tinta-arsenal"):
+    if so not in par:
+        continue
     a, b = par.split("-")
     ganhou, rounds = collections.Counter(), []
     for arq in sorted(pasta.glob(par + "-*.txt")):
@@ -33,7 +34,6 @@ for par in ("elementos-tinta", "elementos-arsenal", "tinta-arsenal"):
     taxa = 100 * ganhou[a] / n
     erro = 196 * math.sqrt(0.25 / n)
     media = sum(rounds) / len(rounds)
-    geral += rounds
     rounds_de[a] += len(rounds)
     rounds_de[b] += len(rounds)
     bom = max(taxa, 100 - taxa) <= 60 and 30 <= media <= 75

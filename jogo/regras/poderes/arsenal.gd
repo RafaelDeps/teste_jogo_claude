@@ -3,6 +3,7 @@ extends RefCounted
 ## Escopeta, marreta a jato, torreta e a troca quente entre elas.
 
 ## Passos depois de acertar em que a proxima arma sai quente.
+const LADO_DA_TORRETA := 1.2
 const QUENTE := 30
 const ABERTURA := deg_to_rad(32.0)
 
@@ -44,7 +45,8 @@ static func escopeta(luta: Luta, l: Lutador, p: DadosPoder) -> void:
 static func plantar(luta: Luta, l: Lutador, p: DadosPoder) -> void:
 	if not Poder.na_hora(l, p):
 		return
-	var onde := l.posicao + l.direcao * p.alcance
+	# De lado, para o corpo dele nao esconder a torreta de quem joga.
+	var onde := l.posicao + l.direcao * p.alcance + l.direcao.cross(Vector3.UP) * LADO_DA_TORRETA
 	onde.y = 0.0
 	var e := Efeito.new(Efeito.Tipo.TORRETA, l.indice, p, Efeitos.dentro(luta.gerais, onde), p.efeito_raio, p.efeito_passos)
 	e.vida = p.efeito_vida

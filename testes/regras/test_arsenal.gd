@@ -6,8 +6,9 @@ const E := Lutador.Estado
 
 
 func test_escopeta_de_perto_machuca_mais_do_que_de_longe() -> void:
-	assert_float(_tiro(1.4)).is_equal_approx(120.0, 0.01)
-	assert_float(_tiro(3.9)).is_between(40.0, 60.0)
+	var e := (load("res://dados/lutadores/arsenal.tres") as DadosLutador).poderes[0]
+	assert_float(_tiro(1.4)).is_equal_approx(e.dano, 0.01)
+	assert_float(_tiro(3.9)).is_between(e.dano_minimo, e.dano_minimo + 20.0)
 	assert_float(_tiro(6.0)).is_equal(0.0)
 
 
@@ -47,8 +48,19 @@ func test_torreta_atira_sem_prender_e_acaba() -> void:
 		AjudaLuta.passar(l, 1)
 		preso += 1 if l.lutadores[1].estado != E.LIVRE else 0
 	assert_int(preso).is_equal(0)
-	assert_float(1000.0 - l.lutadores[1].vida).is_between(100.0, 130.0)
+	var tiro := l.lutadores[0].dados.poderes[2].filho.dano
+	assert_float(1000.0 - l.lutadores[1].vida).is_between(tiro * 10, tiro * 13)
 	assert_int(l.efeitos.size()).is_equal(0)
+
+
+func test_torreta_nasce_ao_lado_para_nao_sumir_atras_do_corpo() -> void:
+	var l := AjudaLuta.luta_com("arsenal", 9.0)
+	var eu := l.lutadores[0]
+	l.avancar(AjudaLuta.pedir(A.PODER_3), AjudaLuta.pedir())
+	AjudaLuta.passar(l, 26)
+	var ate := l.efeitos[0].posicao - eu.posicao
+	assert_float(absf(ate.dot(eu.direcao.cross(Vector3.UP)))).is_greater_equal(1.0)
+	assert_float(ate.dot(eu.direcao)).is_greater(0.5)
 
 
 func test_torreta_pode_ser_destruida_no_soco() -> void:
@@ -101,7 +113,7 @@ func test_todas_as_armas_batem_8_vezes() -> void:
 		for e in l.eventos:
 			batidas += 1 if e.tipo == Evento.Tipo.ACERTO and e.nome == &"todas_as_armas" else 0
 	assert_int(batidas).is_equal(8)
-	assert_float(1000.0 - l.lutadores[1].vida).is_greater_equal(279.9)
+	assert_float(1000.0 - l.lutadores[1].vida).is_greater_equal(l.lutadores[0].dados.especial.dano - 0.1)
 
 
 func _tiro(distancia: float) -> float:

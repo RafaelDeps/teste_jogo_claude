@@ -6,6 +6,7 @@ var _cena: LutaVisao
 
 func before_test() -> void:
 	LutaVisao.dificuldade = "medio"
+	LutaVisao.escolhidos = ["elementos", "tinta"]
 	_cena = auto_free((load("res://jogo/telas/luta.tscn") as PackedScene).instantiate())
 	_cena.manual = true
 	add_child(_cena)
@@ -68,6 +69,31 @@ func test_inicio_tem_jogar_dificuldade_e_sair_com_foco_no_jogar() -> void:
 	var textos: Array = inicio.find_children("*", "Button", true, false).map(func(b: Button) -> String: return b.text)
 	assert_array(textos).contains(["JOGAR", "BOT: MÉDIO", "SAIR"])
 	assert_str((get_viewport().gui_get_focus_owner() as Button).text).is_equal("JOGAR")
+
+
+func test_fim_oferece_trocar_de_lutador() -> void:
+	_acabar()
+	for i in LutaVisao.ESPERA_DO_FIM:
+		_cena.avancar_tela()
+	var nomes: Array = _cena.menu.find_children("*", "Button", true, false).map(func(b: Button) -> String: return b.name)
+	assert_array(nomes).contains(["revanche", "trocar", "dificuldade", "inicio"])
+
+
+func test_iguais_ganham_cores_diferentes() -> void:
+	LutaVisao.escolhidos = ["arsenal", "arsenal"]
+	_cena.comecar(1)
+	assert_bool(_cena.painel.cores[0] == _cena.painel.cores[1]).is_false()
+
+
+func test_todo_par_de_lutadores_luta_sem_quebrar() -> void:
+	for a: String in Escolha.LUTADORES:
+		for b: String in Escolha.LUTADORES:
+			LutaVisao.escolhidos = [a, b]
+			_cena.comecar(3)
+			for i in 30:
+				_cena.passo(Comando.new(), Comando.new())
+			assert_str(_cena.luta.lutadores[0].dados.nome.to_lower()).is_equal(a)
+			assert_str(_cena.luta.lutadores[1].dados.nome.to_lower()).is_equal(b)
 
 
 func _acabar() -> void:

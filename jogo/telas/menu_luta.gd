@@ -35,14 +35,14 @@ func _ready() -> void:
 
 func mostrar_pausa(motivo := "") -> void:
 	_montar("CONTROLE CAIU" if motivo == "controle" else "PAUSA", Estilo.AMARELO, [
-		[&"continuar", "CONTINUAR"], [&"revanche", "RECOMEÇAR"], [&"inicio", "TELA INICIAL"]])
+		[&"continuar", "CONTINUAR"], [&"revanche", "RECOMEÇAR"], [&"trocar", "TROCAR LUTADOR"], [&"inicio", "TELA INICIAL"]])
 	_aviso.text = "Liga o controle de novo ou segue no teclado." if motivo == "controle" else ""
 	_aviso.visible = _aviso.text != ""
 
 
 func mostrar_fim(ganhou: bool) -> void:
 	_montar("GANHASTE!" if ganhou else "PERDESTE!", Estilo.AMARELO if ganhou else Estilo.ROSA, [
-		[&"revanche", "REVANCHE"], [&"dificuldade", ""], [&"inicio", "TELA INICIAL"]])
+		[&"revanche", "REVANCHE"], [&"trocar", "TROCAR LUTADOR"], [&"dificuldade", ""], [&"inicio", "TELA INICIAL"]])
 	_aviso.hide()
 	mudar_dificuldade()
 

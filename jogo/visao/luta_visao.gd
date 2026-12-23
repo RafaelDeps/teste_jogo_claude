@@ -12,7 +12,7 @@ const ESPERA_DO_FIM := 75
 
 ## Escolhida nas telas; vale para a proxima luta.
 static var dificuldade := "medio"
-static var escolhidos: Array[String] = ["elementos", "elementos"]
+static var escolhidos: Array[String] = ["elementos", "tinta"]
 
 var luta: Luta
 var leitor := Leitor.new()
@@ -53,20 +53,25 @@ func _ready() -> void:
 func comecar(semente: int) -> void:
 	var c := ConfigLuta.new()
 	c.gerais = load("res://dados/geral.tres")
-	c.lutadores = [load(LUTADORES % escolhidos[0]), load(LUTADORES % escolhidos[1])]
+	var nomes := escolhidos
+	if demonstracao:
+		# O fundo da tela inicial mostra um par diferente a cada luta.
+		nomes = Escolha.LUTADORES.duplicate()
+		nomes.shuffle()
+	c.lutadores = [load(LUTADORES % nomes[0]), load(LUTADORES % nomes[1])]
 	luta = Luta.new(c, semente)
 	bot = Bot.new(load("res://dados/bot/%s.tres" % dificuldade), semente)
 	for b in bonecos:
 		b.queue_free()
 	bonecos.clear()
 	var cores: Array[Color] = [c.lutadores[0].cor, c.lutadores[1].cor]
-	if escolhidos[0] == escolhidos[1]:
+	var iguais := nomes[0] == nomes[1]
+	if iguais:
 		cores[1] = c.lutadores[1].cor_alternativa
 	for i in 2:
 		var b := LutadorVisao.new()
 		add_child(b)
-		var iguais := escolhidos[0] == escolhidos[1]
-		b.montar(escolhidos[i], cores[i], GIRO_DO_IGUAL if iguais and i == 1 else 0.0)
+		b.montar(nomes[i], cores[i], GIRO_DO_IGUAL if iguais and i == 1 else 0.0)
 		bonecos.append(b)
 		_antes[i] = luta.lutadores[i].posicao
 	arena.alvos = _antes.duplicate()
@@ -117,6 +122,9 @@ func _escolher(acao: StringName) -> void:
 		&"dificuldade":
 			dificuldade = Estilo.proxima_dificuldade(dificuldade)
 			menu.mudar_dificuldade()
+		&"trocar":
+			_mouse(true)
+			get_tree().change_scene_to_file("res://jogo/telas/escolha.tscn")
 		&"inicio":
 			_mouse(true)
 			get_tree().change_scene_to_file("res://jogo/telas/inicio.tscn")
@@ -188,6 +196,9 @@ func _reagir(e: Evento) -> void:
 			var cor: Color = Color(0.1, 0.8, 0.75) if e.quem == 0 else Color(0.95, 0.2, 0.42)
 			if not camera.is_position_behind(e.posicao):
 				painel.gritar("PARRY!", cor, camera.unproject_position(e.posicao + Vector3.UP * 1.3))
+		Evento.Tipo.TROCA_QUENTE:
+			if not camera.is_position_behind(e.posicao):
+				painel.gritar("TROCA!", Color(1.0, 0.55, 0.05), camera.unproject_position(e.posicao + Vector3.UP * 2.0))
 		Evento.Tipo.ESPECIAL_SAIU:
 			camera.destacar(luta.lutadores[e.quem].golpe_atual.preparo / 60.0)
 			painel.anunciar_especial(luta.lutadores[e.quem].dados.especial.titulo, painel.cores[e.quem])

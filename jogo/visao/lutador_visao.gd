@@ -71,6 +71,15 @@ func mao(direita: bool) -> Vector3:
 	return (_partes["mao_d" if direita else "mao_e"] as Node3D).global_position
 
 
+## Onde a arma encaixa. A marreta gira com o golpe; as outras apontam para a frente.
+func arma_na_mao(gira: bool) -> Transform3D:
+	var m := (_partes["mao_d"] as Node3D).global_transform.orthonormalized()
+	m.origin += m.basis * Vector3(0, -0.12, 0)
+	if gira:
+		return m
+	return Transform3D(global_transform.basis.orthonormalized() * Basis(Vector3.RIGHT, PI / 2), m.origin)
+
+
 func mostrar(l: Lutador, posicao: Vector3, vencendo: bool, delta: float) -> void:
 	_tempo += delta
 	position = posicao

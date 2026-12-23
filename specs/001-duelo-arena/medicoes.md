@@ -46,3 +46,28 @@ Janela de 1920x1080, sem sincronia, depois de 2 s de aquecimento.
 | Estresse, os dois com especial cheio e sem recarga | 4,50 ms | 7,79 ms | 10,54 ms | 0 de 3143 |
 
 Capturas em docs/capturas/us2. T074 (o usuário jogar e aprovar) está pendente.
+
+## Stories 3 and 4: Tinta and Arsenal (2026-12-22)
+
+Fullscreen 1920x1080, vsync off, 15 s after a 2 s warm-up.
+
+| Mode | Median | 99% | Worst | Over 16.7 ms |
+|---|---|---|---|---|
+| Fight, Tinta x Arsenal | 3.76 ms | 6.33 ms | 12.93 ms | 0 of 3774 |
+| Stress, Tinta x Tinta, floor kept at 40 puddles | 4.59 ms | 7.62 ms | 9.82 ms | 0 of 3132 |
+| Stress, Arsenal x Tinta | 4.38 ms | 7.61 ms | 11.31 ms | 0 of 3215 |
+
+Input to new pose: attack 16.9 ms worst, jump 21.7 ms, dash 19.7 ms (8 samples each, goal 50 ms).
+
+Bot tournament, `ferramentas/torneio.sh 300`, medium bots, 300 fights per matchup (±6 points):
+
+| Matchup | Wins | Mean round |
+|---|---|---|
+| Elementos x Tinta | 51% x 49% | 34.6 s |
+| Elementos x Arsenal | 47% x 53% | 35.7 s |
+| Tinta x Arsenal | 42% x 58% | 37.8 s |
+
+All within the goals (at most 60%, 30 to 75 s). Arsenal started at 70% and was toned down: shotgun, hammer,
+turret and special damage, hammer cooldown. Dive damage went up. These numbers come from bots, not people.
+
+Captures: docs/capturas/us3, us4 and telas. T086 and T096 (user plays and approves) are **pending**.

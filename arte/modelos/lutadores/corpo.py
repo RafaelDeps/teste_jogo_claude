@@ -42,12 +42,14 @@ class Parte:
         """Superelipsoide: canto 1 e bola, 0.2 e caixa de quina arredondada. `afina` estreita o topo."""
         def p(v):
             return math.copysign(abs(v) ** canto, v)
+        # Peca pequena nao precisa de tanto detalhe.
+        voltas, fatias = (VOLTA, FATIAS) if max(tam) > 0.09 else (10, 6)
         g = Euler([math.radians(a) for a in giro], "YXZ")
         verts = [Vector((0, -tam[1] / 2, 0))]
-        for i in range(1, FATIAS):
-            lat = -math.pi / 2 + math.pi * i / FATIAS
-            for j in range(VOLTA):
-                lon = math.tau * j / VOLTA
+        for i in range(1, fatias):
+            lat = -math.pi / 2 + math.pi * i / fatias
+            for j in range(voltas):
+                lon = math.tau * j / voltas
                 y = p(math.sin(lat))
                 k = 1.0 - afina * (y + 1) / 2
                 verts.append(Vector((tam[0] / 2 * p(math.cos(lat)) * p(math.cos(lon)) * k, tam[1] / 2 * y,
@@ -56,7 +58,7 @@ class Parte:
         for v in verts:
             v.rotate(g)
             v += Vector(centro)
-        return self._juntar(verts, _grade(FATIAS - 1), cor, brilho)
+        return self._juntar(verts, _grade(fatias - 1, voltas), cor, brilho)
 
     def bola(self, centro, raio, cor, brilho=0.0):
         r = raio if isinstance(raio, tuple) else (raio,) * 3
@@ -131,16 +133,16 @@ class Parte:
         return self._juntar(verts, _grade(len(perfil)), cor, brilho)
 
 
-def _grade(aneis):
+def _grade(aneis, voltas=VOLTA):
     """Faces de um solido feito de aneis entre dois polos."""
-    fim = aneis * VOLTA + 1
+    fim = aneis * voltas + 1
     faces = []
-    for j in range(VOLTA):
-        k = (j + 1) % VOLTA
+    for j in range(voltas):
+        k = (j + 1) % voltas
         faces.append((0, 1 + j, 1 + k))
-        faces.append((fim, fim - VOLTA + k, fim - VOLTA + j))
+        faces.append((fim, fim - voltas + k, fim - voltas + j))
         for i in range(aneis - 1):
-            a, b = 1 + i * VOLTA, 1 + (i + 1) * VOLTA
+            a, b = 1 + i * voltas, 1 + (i + 1) * voltas
             faces.append((a + j, b + j, b + k, a + k))
     return faces
 

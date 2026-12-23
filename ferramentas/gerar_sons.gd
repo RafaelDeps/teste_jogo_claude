@@ -22,6 +22,13 @@ func _init() -> void:
 	_salvar("terra", 0.7, func(t: float) -> float: return _bumbo(t, 90, 28, 5) * 0.95 + _ruido(t, 7) * 0.5 * (0.6 + 0.4 * sin(TAU * 27 * t)))
 	_salvar("especial", 1.0, func(t: float) -> float: return sin(TAU * (110.0 * t + 260.0 * t * t)) * t * 0.35 + _sino(t, 660, 4) * 0.4 + _ruido(t, 0) * t * 0.12)
 	_salvar("negado", 0.12, func(t: float) -> float: return signf(sin(TAU * 130 * t)) * exp(-t * 22.0) * 0.22)
+	_salvar("spray", 0.16, func(t: float) -> float: return _ruido(t, 14) * 0.4 + sin(TAU * (700.0 * t - 1500.0 * t * t)) * exp(-t * 26.0) * 0.25)
+	_salvar("estouro", 0.6, func(t: float) -> float: return _bumbo(t, 170, 45, 8) * 0.9 + _ruido(t, 12) * 0.5 + sin(TAU * 16 * t) * _ruido(t, 7) * 0.25)
+	_salvar("mergulho", 0.4, func(t: float) -> float: return sin(TAU * (520.0 * t - 520.0 * t * t)) * sin(TAU * 17 * t) * exp(-t * 7.0) * 0.5 + _ruido(t, 14) * 0.25)
+	_salvar("tiro", 0.5, func(t: float) -> float: return _ruido(t, 13) * 0.85 + _bumbo(t, 200, 40, 11) * 0.8)
+	_salvar("jato", 0.45, func(t: float) -> float: return _ruido(t, 3) * 0.4 * minf(1.0, t * 20) + sin(TAU * (90.0 * t + 240.0 * t * t)) * exp(-t * 5.0) * 0.4)
+	_salvar("engate", 0.22, func(t: float) -> float: return _sino(t, 900, 34) * 0.4 + (_sino(t - 0.09, 1300, 30) * 0.45 if t > 0.09 else 0.0) + _ruido(t, 60) * 0.4)
+	_salvar("tirinho", 0.12, func(t: float) -> float: return _ruido(t, 45) * 0.4 + _bumbo(t, 420, 160, 34) * 0.4)
 	print("sons gerados em arte/sons")
 	quit()
 
