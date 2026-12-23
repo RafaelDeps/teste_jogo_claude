@@ -17,6 +17,11 @@ func _init() -> void:
 	_salvar("pulo", 0.14, func(t: float) -> float: return sin(TAU * (260.0 * t + 900.0 * t * t)) * exp(-t * 18.0) * 0.35)
 	_salvar("vento", 0.13, func(t: float) -> float: return _ruido(t, 0) * pow(sin(PI * t / 0.13), 2.0) * 0.2)
 	_salvar("gongo", 1.1, func(t: float) -> float: return _sino(t, 196, 3) * 0.6 + _sino(t, 294, 4) * 0.4 + _bumbo(t, 120, 40, 10) * 0.6)
+	_salvar("fogo", 0.5, func(t: float) -> float: return _ruido(t, 7) * (0.45 + 0.2 * sin(TAU * 38 * t)) + _bumbo(t, 220, 60, 9) * 0.6)
+	_salvar("agua", 0.45, func(t: float) -> float: return _ruido(t, 0) * sin(PI * t / 0.45) * 0.22 + sin(TAU * (420.0 * t - 380.0 * t * t)) * sin(TAU * 11 * t) * exp(-t * 6.0) * 0.4)
+	_salvar("terra", 0.7, func(t: float) -> float: return _bumbo(t, 90, 28, 5) * 0.95 + _ruido(t, 7) * 0.5 * (0.6 + 0.4 * sin(TAU * 27 * t)))
+	_salvar("especial", 1.0, func(t: float) -> float: return sin(TAU * (110.0 * t + 260.0 * t * t)) * t * 0.35 + _sino(t, 660, 4) * 0.4 + _ruido(t, 0) * t * 0.12)
+	_salvar("negado", 0.12, func(t: float) -> float: return signf(sin(TAU * 130 * t)) * exp(-t * 22.0) * 0.22)
 	print("sons gerados em arte/sons")
 	quit()
 

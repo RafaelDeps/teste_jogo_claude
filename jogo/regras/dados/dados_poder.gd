@@ -5,6 +5,8 @@ extends DadosGolpe
 const AVISO_MINIMO := 8
 
 @export_group("Poder")
+## Nome que aparece na tela.
+@export var titulo := ""
 @export var recarga := 0
 @export var efeito: StringName
 ## Acerta pela area de acerto comum, como um golpe normal.

@@ -15,6 +15,7 @@ pausa_impacto = 8
 alcance = 1.0
 altura = 1.1
 raio = 1.0
+titulo = "QUATRO ELEMENTOS!"
 aparavel = false
 distancia = 10.0
 batidas = 4

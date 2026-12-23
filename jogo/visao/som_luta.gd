@@ -3,7 +3,10 @@ extends Node
 ## Sons e tremor de camera a partir dos eventos.
 
 const VOZES := 14
-const NOMES := ["impacto_leve", "impacto_pesado", "defesa", "defesa_perfeita", "muro", "dash", "pulo", "vento", "gongo"]
+const NOMES := ["impacto_leve", "impacto_pesado", "defesa", "defesa_perfeita", "muro", "dash", "pulo", "vento", "gongo",
+		"fogo", "agua", "terra", "especial", "negado"]
+## Som de cada poder ao sair, ou ao nascer na arena.
+const DO_PODER := { &"fogo": "fogo", &"agua": "agua" }
 
 var _sons := {}
 var _vozes: Array[AudioStreamPlayer] = []
@@ -41,6 +44,18 @@ func reagir(e: Evento, camera: CameraLuta) -> void:
 			_tocar("pulo", -10.0)
 		Evento.Tipo.GOLPE_INICIOU:
 			_tocar("vento", -9.0)
+		Evento.Tipo.PODER_SAIU:
+			if DO_PODER.has(e.nome):
+				_tocar(DO_PODER[e.nome], -3.0)
+		Evento.Tipo.EFEITO_NASCEU:
+			if e.nome == &"terra_subiu":
+				_tocar("terra", 0.0)
+				camera.tremer(0.5)
+		Evento.Tipo.PODER_NEGADO:
+			if e.quem == 0:
+				_tocar("negado", -8.0)
+		Evento.Tipo.ESPECIAL_SAIU:
+			_tocar("especial", 1.0)
 		Evento.Tipo.ROUND_COMECOU, Evento.Tipo.ROUND_ACABOU:
 			_tocar("gongo", -2.0)
 

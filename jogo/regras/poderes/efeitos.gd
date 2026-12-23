@@ -81,6 +81,8 @@ static func _pedra(luta: Luta, e: Efeito) -> bool:
 	if e.idade <= e.golpe.preparo:
 		# Quem leva um golpe durante o aviso perde a pedra.
 		return dono.golpe_atual == e.golpe
+	if e.idade == e.golpe.preparo + 1:
+		luta.avisar(Evento.Tipo.EFEITO_NASCEU, e.dono, e.posicao, e.raio, &"terra_subiu")
 	if e.acertou:
 		return true
 	var g := luta.gerais

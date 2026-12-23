@@ -15,6 +15,7 @@ pausa_impacto = 5
 alcance = 0.8
 altura = 1.1
 raio = 0.8
+titulo = "FOGO"
 recarga = 300
 distancia = 8.0
 velocidade_tiro = 24.0

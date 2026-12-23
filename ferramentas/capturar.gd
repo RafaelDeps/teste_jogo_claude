@@ -141,3 +141,39 @@ func _folha(caminho: String) -> void:
 		folha.blit_rect(f, Rect2i(Vector2i.ZERO, t), Vector2i((i % COLUNAS) * t.x, (i / COLUNAS) * t.y))
 	folha.save_png("res://" + caminho)
 	_fotos.clear()
+
+
+## Lutador de perto, de frente e de costas, e cada poder.
+func _conjunto_us2(pasta: String) -> void:
+	for lado: float in [-1.0, 1.0, 0.0]:
+		_recomecar(3.0)
+		await _passar(20)
+		var perto := Camera3D.new()
+		_cena.add_child(perto)
+		var eu := _cena.luta.lutadores[0].posicao
+		var de := Vector3(1.0, 1.4, 2.6 * lado) if lado != 0.0 else Vector3(3.0, 1.3, 0)
+		perto.look_at_from_position(eu + de, eu + Vector3.UP * 0.95)
+		perto.fov = 40
+		perto.make_current()
+		await _guardar()
+		perto.free()
+		_cena.camera.make_current()
+	await _folha(pasta + "/elementos_modelo.png")
+	for item: Array in [[A.PODER_1, 5.0, [10, 9, 14]], [A.PODER_2, 7.0, [12, 5, 8]], [A.PODER_3, 5.0, [12, 9, 8]]]:
+		_recomecar(item[1])
+		var c := Comando.new()
+		c.apertar(item[0])
+		await _passar(1, c)
+		for n: int in item[2]:
+			await _passar(n)
+			await _guardar()
+	await _folha(pasta + "/elementos_poderes.png")
+	_recomecar(4.0)
+	_cena.luta.lutadores[0].especial = 100.0
+	var e := Comando.new()
+	e.apertar(A.ESPECIAL)
+	await _passar(1, e)
+	for n: int in [16, 14, 26, 26, 26, 22]:
+		await _passar(n)
+		await _guardar()
+	await _folha(pasta + "/elementos_especial.png")

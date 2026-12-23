@@ -135,15 +135,15 @@ MUST ser visto falhando pelo motivo certo antes da tarefa de código seguinte.
 - [X] T062 [US2] Teste de Ar, Fogo, Água, Terra, Quatro elementos e dano contínuo (FR-026) em testes/regras/test_elementos.gd
 - [X] T063 [US2] Implementar o kit em jogo/regras/poderes/elementos.gd e criar seus dados em dados/golpes/ e dados/lutadores/elementos.tres
 - [X] T064 [US2] Teste, visto falhando, e depois implementação do bot usando poderes e especial conforme a situação em testes/bot/test_bot_poderes.gd e jogo/bot/bot.gd
-- [ ] T065 [P] [US2] Gerar no Antigravity o conceito original do lutador, obter o ok do usuário e guardar em docs/conceito/elementos_01.png e docs/CREDITOS.md
-- [ ] T066 [US2] Pedir ok para baixar as animações CC0, conferir a lista real de golpes e registrar a escolha em specs/001-duelo-arena/research.md e docs/CREDITOS.md
-- [ ] T067 [US2] Modelar o lutador com esqueleto comum por script em arte/modelos/elementos/elementos.py
-- [ ] T068 [US2] Ajustar as animações com exagero e tempos iguais aos das regras em arte/modelos/animacoes/animacoes.py
-- [ ] T069 [US2] Trocar o boneco pelo modelo animado, mantendo a mesma ligação com as regras em jogo/visao/lutador_visao.gd
-- [ ] T070 [P] [US2] Criar os efeitos de fogo, água, terra, ar e especial, com aviso visível, em jogo/visao/efeitos/elementos/
+- [X] T065 [P] [US2] Gerar no Antigravity o conceito original do lutador, obter o ok do usuário e guardar em docs/conceito/elementos_01.png e docs/CREDITOS.md (conceito provisório: a aprovação fica na porta T074)
+- [X] T066 [US2] Trocar as animações prontas por poses próprias e registrar a escolha (pedido do usuário em 2026-12-22) em specs/001-duelo-arena/research.md e docs/CREDITOS.md
+- [X] T067 [US2] Modelar o lutador em partes com juntas comuns por script em arte/modelos/lutadores/elementos.py
+- [X] T068 [US2] Criar as poses com exagero e tempos iguais aos das regras em jogo/visao/poses.gd
+- [X] T069 [US2] Trocar o boneco pelo modelo animado, mantendo a mesma ligação com as regras em jogo/visao/lutador_visao.gd
+- [X] T070 [P] [US2] Criar os efeitos de fogo, água, terra, ar e especial, com aviso visível, em jogo/visao/efeitos/elementos/
 - [ ] T071 [P] [US2] Gerar no Antigravity as texturas de pedra e grafite e aplicá-las na arena em arte/texturas/arena/
-- [ ] T072 [US2] Mostrar recargas e especial no painel em jogo/visao/painel.gd
-- [ ] T073 [US2] Capturar cada poder em docs/capturas/us2/, medir quadros em partida e na cena de estresse com dois especiais e anotar em specs/001-duelo-arena/medicoes.md
+- [X] T072 [US2] Mostrar recargas e especial no painel em jogo/visao/painel.gd
+- [X] T073 [US2] Capturar cada poder em docs/capturas/us2/, medir quadros em partida e na cena de estresse com dois especiais e anotar em specs/001-duelo-arena/medicoes.md
 - [ ] T074 [US2] **PORTA**: o usuário joga com Elementos e aprova; anotar em specs/001-duelo-arena/medicoes.md
 
 **Checkpoint**: um lutador completo e aprovado, com o caminho de arte provado

@@ -14,6 +14,7 @@ pausa_impacto = 4
 alcance = 1.5
 altura = 1.1
 raio = 0.8
+titulo = "ÁGUA"
 recarga = 420
 distancia = 9.0
 bot_de = 3.5

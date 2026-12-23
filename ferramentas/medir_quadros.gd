@@ -2,8 +2,8 @@ extends SceneTree
 ## Mede o tempo de quadro de uma luta entre bots, ou o tempo entre apertar e o lutador reagir.
 ## Uso: godot --path . --disable-vsync --fullscreen --resolution 1920x1080 -s ferramentas/medir_quadros.gd -- MODO
 ##   luta: partida normal, sem sincronia vertical
-##   estresse: o mesmo, com impactos fortes, muro e defesas perfeitas sem parar. Quando existirem os
-##     especiais (historia 2), este modo passa a forcar os dois juntos.
+##   estresse: o mesmo, com impactos fortes, muro e defesas perfeitas sem parar, e os dois lutadores
+##     sempre com o especial cheio e sem recarga
 ##   resposta: aperta golpe, pulo e dash em momentos quaisquer e conta ate a pose nova ser desenhada
 
 const AQUECER := 2.0
@@ -53,6 +53,9 @@ func _quadros(estresse: bool) -> void:
 
 
 func _forcar_efeitos() -> void:
+	for l in _cena.luta.lutadores:
+		l.especial = 100.0
+		l.recargas.fill(0)
 	for tipo: Evento.Tipo in [Evento.Tipo.ACERTO, Evento.Tipo.BATEU_NO_MURO, Evento.Tipo.DEFESA_PERFEITA]:
 		for i in 2:
 			var e := Evento.new(tipo, i, _cena.luta.lutadores[i].posicao + Vector3.UP, 110.0)

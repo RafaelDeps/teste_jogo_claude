@@ -1,0 +1,17 @@
+class_name KitVisao
+extends RefCounted
+## Efeitos que saem do corpo de um lutador, sem existir na arena.
+
+var casa: EfeitosPoder
+
+
+func montar(em: EfeitosPoder) -> void:
+	casa = em
+
+
+func reagir(_e: Evento, _luta: Luta) -> void:
+	pass
+
+
+func acompanhar(_l: Lutador, _luta: Luta, _tempo: float, _delta: float) -> void:
+	pass

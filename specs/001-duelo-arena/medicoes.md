@@ -35,3 +35,14 @@ Fullscreen 1080p, vsync off, screen locked, new arena with outline, shadows and 
 | Frame, stress (15 s) | 3.8 ms | 7.2 ms | 11.4 ms | 0 of 3708 |
 
 T057 (user confirms the whole story): **pending**, work continues with the user's permission for this night only.
+
+## História 2: Elementos (2026-12-22)
+
+Janela de 1920x1080, sem sincronia, depois de 2 s de aquecimento.
+
+| Modo | Mediana | 99% | Pior | Acima de 16,7 ms |
+|---|---|---|---|---|
+| Luta entre bots | 3,81 ms | 6,69 ms | 8,22 ms | 0 de 3759 |
+| Estresse, os dois com especial cheio e sem recarga | 4,50 ms | 7,79 ms | 10,54 ms | 0 de 3143 |
+
+Capturas em docs/capturas/us2. T074 (o usuário jogar e aprovar) está pendente.

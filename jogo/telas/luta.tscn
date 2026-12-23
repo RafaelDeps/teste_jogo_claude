@@ -8,6 +8,7 @@
 [ext_resource type="Script" path="res://jogo/visao/painel.gd" id="6"]
 
 [ext_resource type="Script" path="res://jogo/telas/menu_luta.gd" id="7"]
+[ext_resource type="Script" path="res://jogo/visao/efeitos/efeitos_poder.gd" id="8"]
 
 [node name="Luta" type="Node3D"]
 script = ExtResource("1")
@@ -19,6 +20,9 @@ script = ExtResource("3")
 
 [node name="Efeitos" type="Node3D" parent="."]
 script = ExtResource("4")
+
+[node name="Poderes" type="Node3D" parent="."]
+script = ExtResource("8")
 
 [node name="Som" type="Node" parent="."]
 script = ExtResource("5")

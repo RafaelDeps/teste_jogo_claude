@@ -72,6 +72,11 @@ Itens marcados com **medido** foram testados nesta máquina em 2026-12-22.
 - **Alternatives considered**: Mixamo (exige conta Adobe e licença menos simples); animar tudo por
   script (tende a ficar duro).
 
+**Revisto em 2026-12-22**: o usuário pediu que lutadores e golpes marcantes sejam feitos do zero ("não quero
+que vire asset flip"). As animações da Quaternius saem do plano. No lugar: modelo próprio em partes, com
+braços e pernas resolvidos por duas juntas (IK) e poses próprias por golpe em jogo/visao/poses.gd, no tempo
+exato das regras. O elástico e o exagero viram estilo, sem depender de download.
+
 ## 8. Som
 
 - **Decision**: na história 1, sons de impacto gerados por script. A trilha e os sons finais entram na

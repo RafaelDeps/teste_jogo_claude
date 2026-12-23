@@ -4,17 +4,20 @@ extends Node3D
 ## entre o passo anterior e o atual.
 
 const TELEPORTE := 3.0
-const LUTADOR := "res://dados/lutadores/boneco.tres"
+## Quanto gira a cor do segundo quando os dois escolhem o mesmo lutador.
+const GIRO_DO_IGUAL := 0.38
+const LUTADORES := "res://dados/lutadores/%s.tres"
 ## Passos entre o fim e o menu, para um golpe apertado no susto nao escolher nada.
 const ESPERA_DO_FIM := 75
 
 ## Escolhida nas telas; vale para a proxima luta.
 static var dificuldade := "medio"
+static var escolhidos: Array[String] = ["elementos", "elementos"]
 
 var luta: Luta
 var leitor := Leitor.new()
 var bot: Bot
-var bonecos: Array[Boneco] = []
+var bonecos: Array[LutadorVisao] = []
 var pausada := false
 ## Ferramentas trocam quem decide pelo jogador: func(luta: Luta) -> Comando.
 var roteiro := Callable()
@@ -28,6 +31,7 @@ var _espera := 0
 @onready var arena: ArenaVisao = $Arena
 @onready var camera: CameraLuta = $Camera
 @onready var efeitos: EfeitosImpacto = $Efeitos
+@onready var poderes: EfeitosPoder = $Poderes
 @onready var som: SomLuta = $Som
 @onready var painel: Painel = $Tela/Painel
 @onready var menu: MenuLuta = $Tela/Menu
@@ -49,21 +53,28 @@ func _ready() -> void:
 func comecar(semente: int) -> void:
 	var c := ConfigLuta.new()
 	c.gerais = load("res://dados/geral.tres")
-	c.lutadores = [load(LUTADOR), load(LUTADOR)]
+	c.lutadores = [load(LUTADORES % escolhidos[0]), load(LUTADORES % escolhidos[1])]
 	luta = Luta.new(c, semente)
 	bot = Bot.new(load("res://dados/bot/%s.tres" % dificuldade), semente)
 	for b in bonecos:
 		b.queue_free()
 	bonecos.clear()
+	var cores: Array[Color] = [c.lutadores[0].cor, c.lutadores[1].cor]
+	if escolhidos[0] == escolhidos[1]:
+		cores[1] = c.lutadores[1].cor_alternativa
 	for i in 2:
-		var b := Boneco.new()
+		var b := LutadorVisao.new()
 		add_child(b)
-		b.montar(c.lutadores[i].cor if i == 0 else c.lutadores[i].cor_alternativa)
+		var iguais := escolhidos[0] == escolhidos[1]
+		b.montar(escolhidos[i], cores[i], GIRO_DO_IGUAL if iguais and i == 1 else 0.0)
 		bonecos.append(b)
 		_antes[i] = luta.lutadores[i].posicao
 	arena.alvos = _antes.duplicate()
 	painel.luta = luta
-	painel.cores = [c.lutadores[0].cor, c.lutadores[1].cor_alternativa]
+	painel.cores = cores
+	poderes.limpar()
+	poderes.bonecos = bonecos
+	poderes.cores = cores
 	camera.encaixar(luta.lutadores[0].posicao, luta.lutadores[1].posicao)
 	_espera = 0
 	pausada = false
@@ -155,6 +166,7 @@ func _process(delta: float) -> void:
 		onde.append(_antes[i].lerp(luta.lutadores[i].posicao, parte))
 		var venceu := luta.partida.fase >= Partida.Fase.FIM_DE_ROUND and luta.lutadores[i].vida > luta.lutadores[1 - i].vida
 		bonecos[i].mostrar(luta.lutadores[i], onde[i], venceu, 0.0 if pausada else delta)
+	poderes.acompanhar(luta, parte, 0.0 if pausada else delta)
 	arena.alvos = onde
 	if not pausada:
 		camera.seguir(onde[0], onde[1], delta)
@@ -167,6 +179,7 @@ func _reagir(e: Evento) -> void:
 	if e.tipo in [Evento.Tipo.DEFENDIDO, Evento.Tipo.DEFESA_PERFEITA]:
 		rumo = -rumo
 	efeitos.reagir(e, rumo)
+	poderes.reagir(e, luta)
 	if not demonstracao:
 		som.reagir(e, camera)
 	match e.tipo:
@@ -175,6 +188,9 @@ func _reagir(e: Evento) -> void:
 			var cor: Color = Color(0.1, 0.8, 0.75) if e.quem == 0 else Color(0.95, 0.2, 0.42)
 			if not camera.is_position_behind(e.posicao):
 				painel.gritar("PARRY!", cor, camera.unproject_position(e.posicao + Vector3.UP * 1.3))
+		Evento.Tipo.ESPECIAL_SAIU:
+			camera.destacar(luta.lutadores[e.quem].golpe_atual.preparo / 60.0)
+			painel.anunciar_especial(luta.lutadores[e.quem].dados.especial.titulo, painel.cores[e.quem])
 	match e.tipo:
 		Evento.Tipo.ACERTO:
 			bonecos[1 - e.quem].brilhar(1.0)
