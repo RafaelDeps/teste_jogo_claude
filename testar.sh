@@ -16,7 +16,7 @@ rodar() {
 	echo $? >"$saida/$nome.codigo"
 }
 export -f rodar
-find "$alvo" -name 'test_*.gd' | sort | xargs -P 6 -I{} bash -c 'rodar {}'
+find "$alvo" -name 'test_*.gd' | sort | xargs -P "$(($(nproc) > 4 ? $(nproc) - 2 : 2))" -I{} bash -c 'rodar {}'
 ruim=0
 for codigo in "$saida"/*.codigo; do
 	nome="$(basename "$codigo" .codigo)"
