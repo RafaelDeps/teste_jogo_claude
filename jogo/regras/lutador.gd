@@ -30,6 +30,9 @@ var ja_acertou := false
 ## Acertou sem ser defendido: libera os cancelamentos.
 var conectou := false
 
+## A primeira batida do especial pegou: as outras tambem pegam.
+var prendeu := false
+
 var pulos_restantes := 0
 var cargas_dash := 0
 var recarga_dash := 0
@@ -49,6 +52,12 @@ var preso_na_defesa := 0
 var recuo := Vector3.ZERO
 var passos_recuo := 0
 
+## Queimadura: dano aos poucos, sem prender.
+var queima_vezes := 0
+var queima_falta := 0
+var queima_intervalo := 0
+var queima_dano := 0.0
+
 var acertos_recebidos := 0
 var passos_preso := 0
 var bateu_no_muro := false
@@ -64,7 +73,7 @@ func mudar(novo: Estado, passos := 0) -> void:
 	estado = novo
 	passos_no_estado = 1
 	duracao = passos
-	if novo != Estado.ATACANDO:
+	if novo != Estado.ATACANDO and novo != Estado.EM_ESPECIAL:
 		golpe_atual = null
 		conectou = false
 	if novo == Estado.LIVRE:
@@ -92,6 +101,6 @@ func golpe_ativo() -> bool:
 
 func resumo() -> int:
 	return hash([posicao, velocidade, direcao, vida, especial, estado, passos_no_estado, duracao,
-			indice_leve, proximo_leve, ja_acertou, conectou, pulos_restantes, cargas_dash, recarga_dash, recargas,
+			indice_leve, proximo_leve, ja_acertou, conectou, prendeu, pulos_restantes, cargas_dash, recarga_dash, recargas,
 			comando_guardado, passos_guardado, passos_sem_defender, janela_parry, segurava_defesa, parry_livre, preso_na_defesa,
-			recuo, passos_recuo, acertos_recebidos, passos_preso, bateu_no_muro, imune])
+			recuo, passos_recuo, queima_vezes, queima_falta, acertos_recebidos, passos_preso, bateu_no_muro, imune])

@@ -128,13 +128,13 @@ MUST ser visto falhando pelo motivo certo antes da tarefa de código seguinte.
 
 **Independent Test**: usar cada poder dentro de um combo contra o boneco sem poderes
 
-- [ ] T058 [US2] Teste geral de poderes: recarga, aviso, poder negado sem gasto, cancelar golpe em poder em testes/regras/test_poderes.gd
-- [ ] T059 [US2] Implementar a base de poderes com data-model.md `Poder.recarga` e `Lutador.recargas` em jogo/regras/poderes/poder.gd
-- [ ] T060 [US2] Teste do especial: ganho, limite, fica entre rounds, um por vez, dois no mesmo passo, várias batidas contando como um acerto em testes/regras/test_especial.gd
-- [ ] T061 [US2] Implementar o especial com data-model.md `Lutador.especial` em jogo/regras/poderes/especial.gd
-- [ ] T062 [US2] Teste de Ar, Fogo, Água, Terra, Quatro elementos e dano contínuo (FR-026) em testes/regras/test_elementos.gd
-- [ ] T063 [US2] Implementar o kit em jogo/regras/poderes/elementos.gd e criar seus dados em dados/golpes/ e dados/lutadores/elementos.tres
-- [ ] T064 [US2] Teste, visto falhando, e depois implementação do bot usando poderes e especial conforme a situação em testes/bot/test_bot_poderes.gd e jogo/bot/bot.gd
+- [X] T058 [US2] Teste geral de poderes: recarga, aviso, poder negado sem gasto, cancelar golpe em poder em testes/regras/test_poderes.gd
+- [X] T059 [US2] Implementar a base de poderes com data-model.md `Poder.recarga` e `Lutador.recargas` em jogo/regras/poderes/poder.gd
+- [X] T060 [US2] Teste do especial: ganho, limite, fica entre rounds, um por vez, dois no mesmo passo, várias batidas contando como um acerto em testes/regras/test_especial.gd
+- [X] T061 [US2] Implementar o especial com data-model.md `Lutador.especial` em jogo/regras/poderes/especial.gd
+- [X] T062 [US2] Teste de Ar, Fogo, Água, Terra, Quatro elementos e dano contínuo (FR-026) em testes/regras/test_elementos.gd
+- [X] T063 [US2] Implementar o kit em jogo/regras/poderes/elementos.gd e criar seus dados em dados/golpes/ e dados/lutadores/elementos.tres
+- [X] T064 [US2] Teste, visto falhando, e depois implementação do bot usando poderes e especial conforme a situação em testes/bot/test_bot_poderes.gd e jogo/bot/bot.gd
 - [ ] T065 [P] [US2] Gerar no Antigravity o conceito original do lutador, obter o ok do usuário e guardar em docs/conceito/elementos_01.png e docs/CREDITOS.md
 - [ ] T066 [US2] Pedir ok para baixar as animações CC0, conferir a lista real de golpes e registrar a escolha em specs/001-duelo-arena/research.md e docs/CREDITOS.md
 - [ ] T067 [US2] Modelar o lutador com esqueleto comum por script em arte/modelos/elementos/elementos.py

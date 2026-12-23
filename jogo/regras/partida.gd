@@ -20,6 +20,7 @@ func preparar_round(luta: Luta) -> void:
 	relogio = g.passos_round
 	passos_na_fase = 0
 	luta.pausa = 0
+	luta.efeitos.clear()
 	for l in luta.lutadores:
 		var lado := 1.0 if l.indice == 0 else -1.0
 		l.posicao = Vector3(0, 0, lado * g.distancia_inicial / 2.0)
@@ -34,6 +35,7 @@ func preparar_round(luta: Luta) -> void:
 		l.passos_sem_defender = NUNCA_DEFENDEU
 		l.janela_parry = 0
 		l.parry_livre = false
+		l.queima_vezes = 0
 		l.preso_na_defesa = 0
 		l.passos_recuo = 0
 		l.proximo_leve = 0

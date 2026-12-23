@@ -1,0 +1,59 @@
+class_name Especial
+extends RefCounted
+## Barra de especial e golpes de varias batidas que ela paga.
+
+const CHEIO := 100.0
+const POR_DANO_FEITO := 0.12
+const POR_DANO_RECEBIDO := 0.08
+
+
+static func ganhar(l: Lutador, quanto: float) -> void:
+	l.especial = minf(CHEIO, l.especial + quanto)
+
+
+static func por_dano(de: Lutador, em: Lutador, dano: float) -> void:
+	if de.estado != Lutador.Estado.EM_ESPECIAL:
+		ganhar(de, dano * POR_DANO_FEITO)
+	ganhar(em, dano * POR_DANO_RECEBIDO)
+
+
+static func pode(luta: Luta, l: Lutador) -> bool:
+	return l.dados.especial != null and l.especial >= CHEIO \
+		and luta.inimigo_de(l).estado != Lutador.Estado.EM_ESPECIAL
+
+
+static func usar(luta: Luta, l: Lutador) -> void:
+	var p := l.dados.especial
+	Movimento.olhar_para(l, luta.inimigo_de(l).posicao)
+	l.mudar(Lutador.Estado.EM_ESPECIAL, p.duracao())
+	l.golpe_atual = p
+	l.especial = 0.0
+	l.prendeu = false
+	luta.avisar(Evento.Tipo.ESPECIAL_SAIU, l.indice, l.posicao, p.dano, p.nome)
+
+
+static func agir(luta: Luta, l: Lutador) -> void:
+	var p := l.golpe_atual as DadosPoder
+	var n := l.passos_no_estado - p.preparo - 1
+	if n < 0 or n % maxi(1, p.intervalo) != 0:
+		return
+	var batida := n / maxi(1, p.intervalo)
+	if batida >= p.batidas:
+		return
+	var alvo := luta.inimigo_de(l)
+	if batida == 0:
+		# Quem escapa da primeira batida escapa de todas.
+		l.prendeu = alvo.vulneravel(luta.gerais) and _alcanca(l, alvo, p)
+	if not l.prendeu:
+		return
+	Movimento.olhar_para(l, alvo.posicao)
+	var ponto := alvo.posicao + Vector3.UP
+	Combate.atingir(luta, l, alvo, p, ponto, l.direcao, _dano(p), batida == 0, batida == p.batidas - 1)
+
+
+static func _alcanca(l: Lutador, alvo: Lutador, p: DadosPoder) -> bool:
+	return l.posicao.distance_to(alvo.posicao) <= p.distancia
+
+
+static func _dano(p: DadosPoder) -> float:
+	return p.dano / p.batidas

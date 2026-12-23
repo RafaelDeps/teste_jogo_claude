@@ -17,7 +17,7 @@
 
 ## Phase 4: User Story 3 - powers (P2, done together with 001)
 
-- [ ] T007 [US3] Failing test, then code, for returned projectiles, volleys and attacks that cannot be parried, with 001 T058 to T063, in testes/regras/test_parry_poderes.gd and jogo/regras/
+- [X] T007 [US3] Failing test, then code, for returned projectiles, volleys and attacks that cannot be parried, with 001 T058 to T063, in testes/regras/test_parry_poderes.gd and jogo/regras/
 
 ## Phase 5: Gate
 

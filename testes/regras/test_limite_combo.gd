@@ -16,7 +16,7 @@ func test_varias_batidas_da_mesma_acao_contam_como_um_acerto() -> void:
 	var l := AjudaLuta.luta(1.6)
 	var golpe := l.lutadores[0].dados.leves[0]
 	for i in 8:
-		Combate.ferir(l, l.lutadores[0], l.lutadores[1], golpe, 10.0, i == 0)
+		Combate.atingir(l, l.lutadores[0], l.lutadores[1], golpe, Vector3.UP, Vector3.FORWARD, 10.0, i == 0)
 	assert_int(l.lutadores[1].acertos_recebidos).is_equal(1)
 	assert_float(l.lutadores[1].vida).is_equal_approx(920.0, 0.01)
 

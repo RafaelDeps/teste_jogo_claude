@@ -1,0 +1,24 @@
+[gd_resource type="Resource" script_class="DadosPoder" format=3]
+
+[ext_resource type="Script" path="res://jogo/regras/dados/dados_poder.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+nome = &"quatro_elementos"
+preparo = 24
+ativo = 60
+recuperacao = 20
+dano = 280.0
+atordoamento = 40
+arremesso = Vector2(14, 10)
+pausa_impacto = 8
+alcance = 1.0
+altura = 1.1
+raio = 1.0
+aparavel = false
+distancia = 10.0
+batidas = 4
+intervalo = 18
+cancela_em = 0
+bot_de = 0.0
+bot_ate = 8.0

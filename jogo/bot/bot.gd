@@ -7,6 +7,8 @@ enum Plano { ESPERAR, APROXIMAR, RODEAR, RECUAR, ATACAR, PESADO, SALTAR, INVESTI
 const PERTO := 2.3
 const MEDIO := 6.0
 const PASSOS_GUARDA := 16
+## De onde um golpe comum preocupa.
+const ALCANCE_COMUM := 3.6
 ## Quanto o bot arrisca um parry no palpite quando esta de perto.
 const PASSOS_PARRY := 9
 const PESO_APARAR := 60.0
@@ -18,6 +20,8 @@ class Vista:
 	var estado := Lutador.Estado.LIVRE
 	var passos := 0
 	var preparo := 0
+	var alcance := 0.0
+	var aparavel := true
 	## Passo da luta em que o estado comecou: diferencia um golpe do outro.
 	var inicio := -1
 
@@ -34,6 +38,7 @@ var _lado := 1.0
 var _ataque_respondido := -1
 var _golpe_emendado := -1
 var _sinal_lido := -1
+var _perigo_lido := -1
 
 
 func _init(d: DadosBot, semente: int) -> void:
@@ -65,6 +70,8 @@ func _escolher(luta: Luta, eu: Lutador) -> Comando:
 	if eu.estado == Lutador.Estado.ATACANDO:
 		_emendar(luta, eu, rumo, c)
 		return c
+	if _fugir_de_efeito(luta, eu, c):
+		return c
 	if _guardando > 0:
 		_guardando -= 1
 		c.defender = true
@@ -74,12 +81,17 @@ func _escolher(luta: Luta, eu: Lutador) -> Comando:
 	_ler_sinal(eu, alvo, rumo.length())
 	_passos_plano -= 1
 	if _passos_plano <= 0:
+		if _usar_poder(luta, eu, alvo, rumo.length(), c):
+			return c
 		_planejar(eu, alvo, rumo.length())
 	_seguir_plano(eu, rumo, c)
 	return c
 
 
 func _golpe_chegando(luta: Luta, eu: Lutador) -> bool:
+	var tiro := BotPoderes.tiro_chega_em(luta, eu, 0)
+	if tiro >= 0 and tiro < luta.gerais.defesa_perfeita:
+		return true
 	var ele := luta.inimigo_de(eu)
 	if ele.estado != Lutador.Estado.ATACANDO:
 		return false
@@ -92,11 +104,62 @@ func _fotografar(inimigo: Lutador, passo: int) -> void:
 	v.posicao = inimigo.posicao
 	v.estado = inimigo.estado
 	v.passos = inimigo.passos_no_estado
-	v.preparo = inimigo.golpe_atual.preparo if inimigo.golpe_atual else 0
+	if inimigo.golpe_atual:
+		var poder := inimigo.golpe_atual as DadosPoder
+		v.preparo = inimigo.golpe_atual.preparo
+		v.aparavel = inimigo.golpe_atual.aparavel
+		v.alcance = maxf(ALCANCE_COMUM, poder.distancia if poder else 0.0)
 	v.inicio = passo - inimigo.passos_no_estado
 	_fotos.append(v)
 	while _fotos.size() > dados.atraso + 1:
 		_fotos.pop_front()
+
+
+## Sai de cima da pedra e se protege do tiro. Uma tentativa por ameaca.
+func _fugir_de_efeito(luta: Luta, eu: Lutador, c: Comando) -> bool:
+	if eu.estado != Lutador.Estado.LIVRE:
+		return false
+	var pedra := BotPoderes.pedra_embaixo(luta, eu, dados.atraso)
+	if pedra:
+		var nasceu := luta.passo - pedra.idade
+		if nasceu == _perigo_lido:
+			return false
+		_perigo_lido = nasceu
+		if _sorte(dados.erro):
+			return false
+		var fora := eu.posicao - pedra.posicao
+		var saida := Vector2(fora.x, fora.z)
+		c.mover = saida.normalized() if saida.length() > 0.1 else Vector2(_lado, 0)
+		if eu.cargas_dash > 0:
+			c.apertar(Comando.Acao.DASH)
+		return true
+	var falta := BotPoderes.tiro_chega_em(luta, eu, dados.atraso)
+	if falta < 0 or falta > luta.gerais.defesa_perfeita - 2 or _guardando > 0 or eu.no_ar():
+		return false
+	if luta.passo - _perigo_lido < PASSOS_GUARDA:
+		return false
+	_perigo_lido = luta.passo
+	if _sorte(dados.erro):
+		return false
+	_tentando_parry = _sorte(dados.defesa_perfeita)
+	_guardando = PASSOS_GUARDA
+	c.defender = true
+	return true
+
+
+func _usar_poder(luta: Luta, eu: Lutador, alvo: Vista, distancia: float, c: Comando) -> bool:
+	if eu.estado != Lutador.Estado.LIVRE or alvo.estado in [Lutador.Estado.LEVANTANDO, Lutador.Estado.DERROTADO]:
+		return false
+	if BotPoderes.especial_serve(luta, eu, distancia) and _sorte(dados.poder):
+		_apertar_e_replanejar(c, Comando.Acao.ESPECIAL)
+		return true
+	if not _sorte(dados.poder):
+		return false
+	var acao := BotPoderes.servir(luta, eu, distancia, false, _rng)
+	if acao == Comando.Acao.NENHUMA:
+		return false
+	_apertar_e_replanejar(c, acao)
+	return true
 
 
 ## Decide uma vez por golpe que acertou se continua a sequencia.
@@ -107,6 +170,12 @@ func _emendar(luta: Luta, eu: Lutador, rumo: Vector2, c: Comando) -> void:
 	_golpe_emendado = golpe
 	if _sorte(dados.erro):
 		return
+	var fim := eu.golpe_atual.arremessa() or eu.indice_leve + 1 >= dados.combo
+	if fim and _sorte(dados.poder):
+		var acao := BotPoderes.servir(luta, eu, rumo.length(), true, _rng)
+		if acao != Comando.Acao.NENHUMA:
+			c.apertar(acao)
+			return
 	if eu.golpe_atual.arremessa():
 		if eu.cargas_dash > 0 and _sorte(0.45):
 			c.mover = rumo.normalized()
@@ -124,13 +193,13 @@ func _emendar(luta: Luta, eu: Lutador, rumo: Vector2, c: Comando) -> void:
 func _responder_ataque(eu: Lutador, alvo: Vista, rumo: Vector2, c: Comando) -> bool:
 	if alvo.estado != Lutador.Estado.ATACANDO or alvo.inicio == _ataque_respondido:
 		return false
-	if rumo.length() > 3.6 or eu.estado != Lutador.Estado.LIVRE:
+	if rumo.length() > alvo.alcance or eu.estado != Lutador.Estado.LIVRE:
 		return false
 	_ataque_respondido = alvo.inicio
 	if _sorte(dados.erro):
 		return false
 	var falta := alvo.preparo + 1 - alvo.passos - dados.atraso
-	if falta > 0 and not eu.no_ar() and _sorte(dados.defesa_perfeita):
+	if falta > 0 and alvo.aparavel and not eu.no_ar() and _sorte(dados.defesa_perfeita):
 		_guardando = falta + 3
 		_tentando_parry = true
 		c.defender = true

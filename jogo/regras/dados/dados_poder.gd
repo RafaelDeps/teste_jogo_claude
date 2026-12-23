@@ -1,12 +1,35 @@
 class_name DadosPoder
 extends DadosGolpe
-## Golpe proprio de um lutador, com recarga.
+## Golpe proprio de um lutador, com recarga. O que ele faz esta no kit, escolhido pelo `nome`.
 
 const AVISO_MINIMO := 8
 
 @export_group("Poder")
 @export var recarga := 0
 @export var efeito: StringName
+## Acerta pela area de acerto comum, como um golpe normal.
+@export var corpo_a_corpo := false
+## Alcance maximo, em metros.
+@export var distancia := 0.0
+@export var velocidade_tiro := 0.0
+@export var batidas := 1
+## Passos entre batidas.
+@export var intervalo := 0
+@export var dano_minimo := 0.0
+## Metros que o golpe empurra quem usa. Negativo recua.
+@export var impulso := 0.0
+@export_group("Queimadura")
+@export var queima_dano := 0.0
+@export var queima_vezes := 0
+@export var queima_intervalo := 0
+@export_group("Efeito deixado")
+@export var efeito_passos := 0
+@export var efeito_raio := 0.0
+@export var efeito_vida := 0.0
+@export_group("Dicas para o bot")
+@export var bot_de := 0.0
+@export var bot_ate := 0.0
+@export var bot_combo := false
 
 
 func validar() -> PackedStringArray:
@@ -15,4 +38,8 @@ func validar() -> PackedStringArray:
 		p.append("recarga negativa")
 	if preparo < AVISO_MINIMO:
 		p.append("aviso menor que %d passos" % AVISO_MINIMO)
+	if batidas < 1 or (batidas > 1 and intervalo < 1):
+		p.append("varias batidas precisam de intervalo")
+	if bot_ate <= bot_de:
+		p.append("faixa de uso do bot vazia")
 	return p

@@ -13,10 +13,13 @@ var tipo: Tipo
 var quem: int
 var posicao: Vector3
 var forca: float
+## Poder ou efeito envolvido, quando houver.
+var nome := &""
 
 
-func _init(t: Tipo, q: int, p := Vector3.ZERO, f := 0.0) -> void:
+func _init(t: Tipo, q: int, p := Vector3.ZERO, f := 0.0, n := &"") -> void:
 	tipo = t
 	quem = q
 	posicao = p
 	forca = f
+	nome = n

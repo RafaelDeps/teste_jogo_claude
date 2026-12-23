@@ -23,7 +23,7 @@ for codigo in "$saida"/*.codigo; do
 	if [ "$(cat "$codigo")" != 0 ]; then
 		ruim=1
 		echo "== $nome"
-		sed 's/\x1b\[[0-9;]*m//g' "$saida/$nome.txt" | grep -aE 'FAILED +|Expecting|but was|SCRIPT ERROR|DURACAO|at .*test_|^ *[-0-9'"'"'(\[]' | grep -av Statistics | head -50
+		sed 's/\x1b\[[0-9;]*m//g' "$saida/$nome.txt" | grep -aE 'FAILED +|Expecting|but was|SCRIPT ERROR|DURACAO|at .*test_|^ *[-0-9(]' | grep -avE 'Statistics|----|^ +\[[0-9]+\] ' | head -50
 	fi
 done
 grep -ah DURACAO "$saida"/test_*.txt

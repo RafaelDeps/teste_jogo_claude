@@ -94,6 +94,15 @@ static func luta(distancia := 6.0, semente := 1) -> Luta:
 	return Luta.new(c, semente)
 
 
+## Luta com um lutador de verdade contra o de teste. Os poderes vem de dados/.
+static func luta_com(nome: String, distancia := 4.0, semente := 1) -> Luta:
+	var c := ConfigLuta.new()
+	c.gerais = gerais()
+	c.gerais.distancia_inicial = distancia
+	c.lutadores = [load("res://dados/lutadores/%s.tres" % nome), lutador()]
+	return Luta.new(c, semente)
+
+
 static func pedir(acao := Comando.Acao.NENHUMA, mover := Vector2.ZERO, defender := false) -> Comando:
 	var c := Comando.new()
 	c.mover = mover
