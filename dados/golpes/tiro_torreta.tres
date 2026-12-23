@@ -1,0 +1,22 @@
+[gd_resource type="Resource" script_class="DadosPoder" format=3]
+
+[ext_resource type="Script" path="res://jogo/regras/dados/dados_poder.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+nome = &"tiro_torreta"
+titulo = "TIRO"
+preparo = 8
+ativo = 1
+recuperacao = 1
+dano = 10.0
+atordoamento = 1
+alcance = 0.5
+altura = 0.9
+raio = 0.3
+continuo = true
+distancia = 8.0
+velocidade_tiro = 26.0
+cancela_em = 0
+bot_de = 0.0
+bot_ate = 8.0

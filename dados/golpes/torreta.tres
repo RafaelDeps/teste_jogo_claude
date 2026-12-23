@@ -1,0 +1,27 @@
+[gd_resource type="Resource" script_class="DadosPoder" format=3]
+
+[ext_resource type="Script" path="res://jogo/regras/dados/dados_poder.gd" id="1"]
+[ext_resource type="Resource" path="res://dados/golpes/tiro_torreta.tres" id="2"]
+
+[resource]
+script = ExtResource("1")
+nome = &"torreta"
+titulo = "TORRETA"
+preparo = 14
+ativo = 1
+recuperacao = 10
+dano = 0.0
+atordoamento = 1
+alcance = 1.0
+altura = 0.9
+raio = 0.5
+recarga = 720
+distancia = 8.0
+intervalo = 30
+efeito_passos = 360
+efeito_raio = 0.5
+efeito_vida = 60.0
+cancela_em = 492
+bot_de = 3.0
+bot_ate = 10.0
+filho = ExtResource("2")

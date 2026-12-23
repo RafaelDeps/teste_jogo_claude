@@ -33,6 +33,17 @@ var conectou := false
 ## A primeira batida do especial pegou: as outras tambem pegam.
 var prendeu := false
 
+## Tiros da acao atual que contam como um acerto so.
+var salva: Array[bool] = [false]
+## Mergulho: onde vai sair, e se ja saiu.
+var destino := Vector3.ZERO
+var emergiu := false
+## Troca quente: ultima arma que acertou e quanto tempo ela ainda vale.
+var ultima_arma := &""
+var passos_arma := 0
+## Numero da acao, para um golpe nao ferir a mesma torreta duas vezes.
+var acao := 0
+
 var pulos_restantes := 0
 var cargas_dash := 0
 var recarga_dash := 0
@@ -71,9 +82,10 @@ func no_ar() -> bool:
 
 func mudar(novo: Estado, passos := 0) -> void:
 	estado = novo
+	acao += 1
 	passos_no_estado = 1
 	duracao = passos
-	if novo != Estado.ATACANDO and novo != Estado.EM_ESPECIAL:
+	if not novo in [Estado.ATACANDO, Estado.EM_ESPECIAL, Estado.MERGULHADO]:
 		golpe_atual = null
 		conectou = false
 	if novo == Estado.LIVRE:
@@ -103,4 +115,4 @@ func resumo() -> int:
 	return hash([posicao, velocidade, direcao, vida, especial, estado, passos_no_estado, duracao,
 			indice_leve, proximo_leve, ja_acertou, conectou, prendeu, pulos_restantes, cargas_dash, recarga_dash, recargas,
 			comando_guardado, passos_guardado, passos_sem_defender, janela_parry, segurava_defesa, parry_livre, preso_na_defesa,
-			recuo, passos_recuo, queima_vezes, queima_falta, acertos_recebidos, passos_preso, bateu_no_muro, imune])
+			recuo, passos_recuo, destino, emergiu, ultima_arma, passos_arma, queima_vezes, queima_falta, acertos_recebidos, passos_preso, bateu_no_muro, imune])

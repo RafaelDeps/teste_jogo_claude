@@ -14,7 +14,7 @@ static func pode(luta: Luta, l: Lutador, acao: Comando.Acao) -> bool:
 
 static func usar(luta: Luta, l: Lutador, acao: Comando.Acao) -> void:
 	var i := espaco(acao)
-	var p := l.dados.poderes[i]
+	var p := KitArsenal.escolher(luta, l, l.dados.poderes[i])
 	Combate.golpear(luta, l, p)
 	l.recargas[i] = p.recarga
 	luta.avisar(Evento.Tipo.PODER_SAIU, l.indice, l.posicao, p.dano, p.nome)
@@ -29,13 +29,23 @@ static func agir(luta: Luta, l: Lutador) -> void:
 		Especial.agir(luta, l)
 		return
 	var p := l.golpe_atual as DadosPoder
-	if l.estado != Lutador.Estado.ATACANDO or p == null:
+	if p == null or not l.estado in [Lutador.Estado.ATACANDO, Lutador.Estado.MERGULHADO]:
 		return
 	match p.nome:
 		&"fogo":
 			KitElementos.fogo(luta, l, p)
 		&"agua":
 			KitElementos.agua(luta, l, p)
+		&"rajada":
+			KitTinta.rajada(luta, l, p)
+		&"lata":
+			KitTinta.lata(luta, l, p)
+		&"mergulho":
+			KitTinta.mergulhar(luta, l, p)
+		&"escopeta":
+			KitArsenal.escopeta(luta, l, p)
+		&"torreta":
+			KitArsenal.plantar(luta, l, p)
 
 
 ## Primeiro passo depois do preparo.
@@ -43,5 +53,7 @@ static func na_hora(l: Lutador, p: DadosPoder) -> bool:
 	return l.passos_no_estado == p.preparo + 1
 
 
-static func _condicao(_luta: Luta, _l: Lutador, _p: DadosPoder) -> bool:
+static func _condicao(luta: Luta, l: Lutador, p: DadosPoder) -> bool:
+	if p.nome == &"mergulho":
+		return KitTinta.mais_perto(luta, l.indice, l.posicao) != null
 	return true

@@ -1,0 +1,26 @@
+[gd_resource type="Resource" script_class="DadosPoder" format=3]
+
+[ext_resource type="Script" path="res://jogo/regras/dados/dados_poder.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+nome = &"lata"
+titulo = "BOMBA DE LATA"
+preparo = 10
+ativo = 1
+recuperacao = 12
+dano = 90.0
+arremesso = Vector2(8, 9)
+pausa_impacto = 8
+alcance = 0.6
+altura = 1.3
+raio = 2.5
+aparavel = false
+recarga = 420
+distancia = 6.0
+efeito_passos = 600
+efeito_raio = 2.5
+estopim = 45
+bot_de = 0.0
+bot_ate = 6.5
+cancela_em = 268

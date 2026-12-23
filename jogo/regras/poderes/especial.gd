@@ -40,6 +40,9 @@ static func agir(luta: Luta, l: Lutador) -> void:
 	var batida := n / maxi(1, p.intervalo)
 	if batida >= p.batidas:
 		return
+	if p.nome == &"explosao_tinta":
+		KitTinta.explodir(luta, l, p)
+		return
 	var alvo := luta.inimigo_de(l)
 	if batida == 0:
 		# Quem escapa da primeira batida escapa de todas.

@@ -3,6 +3,7 @@ extends RefCounted
 ## Leitura dos poderes para o bot: qual usar agora e do que fugir. Nao guarda nada nem altera a luta.
 
 const FOLGA := 0.25
+const PERTO_DA_TINTA := 5.0
 
 
 ## Poder pronto que serve para essa distancia, ou NENHUMA. Se houver varios, sorteia.
@@ -20,7 +21,33 @@ static func servir(luta: Luta, eu: Lutador, distancia: float, em_combo: bool, rn
 
 
 static func especial_serve(luta: Luta, eu: Lutador, distancia: float) -> bool:
-	return Especial.pode(luta, eu) and _na_faixa(eu.dados.especial, distancia)
+	if not Especial.pode(luta, eu):
+		return false
+	var na_tinta := eu.dados.especial.nome == &"explosao_tinta" and KitTinta.cobertura(luta, eu.indice, luta.inimigo_de(eu).posicao) > 0.4
+	return na_tinta or _na_faixa(eu.dados.especial, distancia)
+
+
+## Sem atacar: para onde a tinta no chao manda ir. Zero se tanto faz.
+static func rumo_pela_tinta(luta: Luta, eu: Lutador) -> Vector2:
+	var ele := luta.inimigo_de(eu)
+	if eu.dados.passiva == &"tinta_fresca" and not KitTinta.sobre(luta, eu.indice, eu.posicao):
+		var minha := KitTinta.mais_perto(luta, eu.indice, eu.posicao)
+		if minha and minha.posicao.distance_to(eu.posicao) < PERTO_DA_TINTA:
+			return _direcao(eu.posicao, minha.posicao)
+	if ele.dados.passiva == &"tinta_fresca" and KitTinta.sobre(luta, ele.indice, eu.posicao):
+		var dele := KitTinta.mais_perto(luta, ele.indice, eu.posicao)
+		var fora := _direcao(dele.posicao, eu.posicao)
+		return fora if fora != Vector2.ZERO else Vector2.RIGHT
+	return Vector2.ZERO
+
+
+## Torreta do inimigo ja vista que esta mais perto do que ele.
+static func torreta_no_caminho(luta: Luta, eu: Lutador, distancia: float, atraso: int) -> Efeito:
+	for e in luta.efeitos:
+		if e.tipo == Efeito.Tipo.TORRETA and e.dono != eu.indice and e.idade >= atraso:
+			if _plano(e.posicao - eu.posicao).length() < distancia + 0.5:
+				return e
+	return null
 
 
 ## Pedra que vai subir debaixo dele e que ja deu tempo de ver.
@@ -37,7 +64,7 @@ static func pedra_embaixo(luta: Luta, eu: Lutador, atraso: int) -> Efeito:
 static func tiro_chega_em(luta: Luta, eu: Lutador, atraso: int) -> int:
 	var menor := -1
 	for e in luta.efeitos:
-		if e.tipo != Efeito.Tipo.RAJADA or e.dono == eu.indice or e.idade < atraso:
+		if e.tipo != Efeito.Tipo.RAJADA or e.golpe.continuo or e.dono == eu.indice or e.idade < atraso:
 			continue
 		var ate := _plano(eu.posicao - e.posicao)
 		var rumo := _plano(e.velocidade)
@@ -58,3 +85,7 @@ static func _na_faixa(p: DadosPoder, distancia: float) -> bool:
 
 static func _plano(v: Vector3) -> Vector3:
 	return Vector3(v.x, 0, v.z)
+
+
+static func _direcao(de: Vector3, ate: Vector3) -> Vector2:
+	return Vector2(ate.x - de.x, ate.z - de.z).normalized()

@@ -2,6 +2,12 @@ class_name Efeitos
 extends RefCounted
 ## Vida de tudo que os poderes deixam na arena.
 
+const POCAS_MAXIMO := 40
+## Passos ate a lata tocar o chao.
+const VOO_DA_LATA := 22.0
+## A que distancia uma torreta chama o golpe para ela.
+const ALCANCE_DA_TORRETA := 2.4
+
 
 static func criar(luta: Luta, e: Efeito) -> void:
 	luta.efeitos.append(e)
@@ -11,15 +17,59 @@ static func criar(luta: Luta, e: Efeito) -> void:
 ## Tiro mirado no corpo do inimigo.
 static func atirar(luta: Luta, l: Lutador, p: DadosPoder, tipo: Efeito.Tipo) -> Efeito:
 	var boca := l.posicao + l.direcao * p.alcance + Vector3.UP * p.altura
-	var e := Efeito.new(tipo, l.indice, p, boca, p.raio, _passos(p, p.distancia))
 	var mira := luta.inimigo_de(l).posicao + Vector3.UP * p.altura - boca
-	e.velocidade = (mira.normalized() if mira.length() > 0.1 else l.direcao) * p.velocidade_tiro
+	return disparar(luta, l.indice, p, tipo, boca, mira if mira.length() > 0.1 else l.direcao)
+
+
+static func disparar(luta: Luta, dono: int, p: DadosPoder, tipo: Efeito.Tipo, boca: Vector3, mira: Vector3) -> Efeito:
+	var e := Efeito.new(tipo, dono, p, boca, p.raio, _passos(p, p.distancia))
+	e.velocidade = mira.normalized() * p.velocidade_tiro
 	criar(luta, e)
 	return e
 
 
+## Deixa uma poca no chao. Passando do limite, a mais antiga seca.
+static func pintar(luta: Luta, dono: int, p: DadosPoder, onde: Vector3, raio: float) -> void:
+	var chao := dentro(luta.gerais, Vector3(onde.x, 0, onde.z))
+	criar(luta, Efeito.new(Efeito.Tipo.POCA, dono, p, chao, raio, p.efeito_passos))
+	var pocas := luta.efeitos.filter(func(e: Efeito) -> bool: return e.tipo == Efeito.Tipo.POCA)
+	if pocas.size() > POCAS_MAXIMO:
+		luta.efeitos.erase(pocas[0])
+		luta.avisar(Evento.Tipo.EFEITO_ACABOU, pocas[0].dono, pocas[0].posicao, pocas[0].raio, &"poca")
+
+
+static func dentro(g: DadosGerais, onde: Vector3) -> Vector3:
+	var plano := Vector2(onde.x, onde.z).limit_length(g.raio_arena - g.raio_corpo)
+	return Vector3(plano.x, onde.y, plano.y)
+
+
+## Para onde o golpe vira: a torreta do inimigo, se estiver colada e mais perto do que ele.
+static func alvo_mais_perto(luta: Luta, l: Lutador) -> Vector3:
+	var alvo := luta.inimigo_de(l).posicao
+	var perto := minf(ALCANCE_DA_TORRETA, l.posicao.distance_to(alvo))
+	for e in luta.efeitos:
+		if e.tipo == Efeito.Tipo.TORRETA and e.dono != l.indice and l.posicao.distance_to(e.posicao) < perto:
+			return e.posicao
+	return alvo
+
+
+## Fere as torretas do inimigo que a area toca, uma vez por acao.
+static func ferir_torretas(luta: Luta, de: Lutador, onde: Vector3, raio: float, dano: float) -> void:
+	for e: Efeito in luta.efeitos:
+		if e.tipo != Efeito.Tipo.TORRETA or e.dono == de.indice or e.golpeada_na == de.acao:
+			continue
+		if Vector2(onde.x - e.posicao.x, onde.z - e.posicao.z).length() > raio + e.raio or onde.y - raio > 1.2:
+			continue
+		e.golpeada_na = de.acao
+		e.vida -= dano
+		luta.avisar(Evento.Tipo.ACERTO, de.indice, e.posicao + Vector3.UP * 0.7, dano, &"na_torreta")
+
+
 static func avancar(luta: Luta) -> void:
+	# Copia: um efeito pode acabar ou deixar outro no meio da volta.
 	for e: Efeito in luta.efeitos.duplicate():
+		if not e in luta.efeitos:
+			continue
 		e.idade += 1
 		e.passos_restantes -= 1
 		var continua := true
@@ -28,9 +78,16 @@ static func avancar(luta: Luta) -> void:
 				continua = _tiro(luta, e)
 			Efeito.Tipo.PEDRA:
 				continua = _pedra(luta, e)
+			Efeito.Tipo.LATA:
+				_lata(luta, e)
+			Efeito.Tipo.TORRETA:
+				KitArsenal.torreta(luta, e)
+				continua = e.vida > 0.0
 		if not continua or e.passos_restantes <= 0:
 			luta.efeitos.erase(e)
-			luta.avisar(Evento.Tipo.EFEITO_ACABOU, e.dono, e.posicao, e.raio, e.golpe.nome)
+			luta.avisar(Evento.Tipo.EFEITO_ACABOU, e.dono, e.posicao, e.raio, &"poca" if e.tipo == Efeito.Tipo.POCA else e.golpe.nome)
+			if e.tipo == Efeito.Tipo.RAJADA and e.golpe.efeito_raio > 0.0 and not e.devolvido:
+				pintar(luta, e.dono, e.golpe, e.posicao, e.golpe.efeito_raio)
 
 
 static func toca(g: DadosGerais, onde: Vector3, raio: float, alvo: Lutador) -> bool:
@@ -47,14 +104,23 @@ static func _tiro(luta: Luta, e: Efeito) -> bool:
 		return false
 	var dono := luta.lutadores[e.dono]
 	var alvo := luta.inimigo_de(dono)
+	for t in luta.efeitos:
+		if t.tipo == Efeito.Tipo.TORRETA and t.dono != e.dono and t.posicao.distance_to(e.posicao - Vector3.UP * 0.7) < t.raio + e.raio:
+			t.vida -= e.golpe.dano / e.golpe.batidas
+			luta.avisar(Evento.Tipo.ACERTO, e.dono, e.posicao, e.golpe.dano / e.golpe.batidas, &"na_torreta")
+			return false
 	if not alvo.vulneravel(g) or not toca(g, e.posicao, e.raio, alvo):
 		return true
+	if e.golpe.continuo and alvo.estado != Lutador.Estado.DEFENDENDO:
+		Combate.dano_continuo(luta, dono, alvo, e.golpe.dano, e.golpe.nome)
+		return false
 	var rumo := Vector3(e.velocidade.x, 0, e.velocidade.z).normalized()
-	match Combate.atingir(luta, dono, alvo, e.golpe, e.posicao, rumo, e.golpe.dano / e.golpe.batidas, e.primeira):
+	match Combate.atingir(luta, dono, alvo, e.golpe, e.posicao, rumo, e.golpe.dano / e.golpe.batidas, not e.salva[0]):
 		Combate.Resultado.APARADO:
 			_devolver(luta, e, alvo, dono)
 			return true
 		Combate.Resultado.ACERTOU:
+			e.salva[0] = true
 			if dono.golpe_atual == e.golpe:
 				dono.conectou = true
 			alvo.queima_vezes = maxi(alvo.queima_vezes, e.golpe.queima_vezes)
@@ -68,12 +134,34 @@ static func _tiro(luta: Luta, e: Efeito) -> bool:
 ## O tiro aparado troca de dono e volta com alcance para chegar.
 static func _devolver(luta: Luta, e: Efeito, novo: Lutador, atirou: Lutador) -> void:
 	e.dono = novo.indice
-	e.primeira = true
+	e.salva = [false]
+	e.devolvido = true
 	e.idade = 0
 	var mira := atirou.posicao + Vector3.UP * e.golpe.altura - e.posicao
 	e.velocidade = mira.normalized() * e.golpe.velocidade_tiro
 	e.passos_restantes = _passos(e.golpe, mira.length() + 3.0)
 	luta.avisar(Evento.Tipo.EFEITO_NASCEU, e.dono, e.posicao, e.raio, e.golpe.nome)
+
+
+## Voa em arco, para no chao e explode no fim do estopim.
+static func _lata(luta: Luta, e: Efeito) -> void:
+	var g := luta.gerais
+	if e.posicao.y > 0.0 or e.velocidade.y > 0.0:
+		e.velocidade.y -= g.gravidade / Movimento.PASSOS_POR_SEGUNDO
+		e.posicao = dentro(g, e.posicao + e.velocidade / Movimento.PASSOS_POR_SEGUNDO)
+	if e.posicao.y <= 0.0:
+		e.posicao.y = 0.0
+		e.velocidade = Vector3.ZERO
+	if e.passos_restantes > 0:
+		return
+	var dono := luta.lutadores[e.dono]
+	var alvo := luta.inimigo_de(dono)
+	pintar(luta, e.dono, e.golpe, e.posicao, e.golpe.efeito_raio)
+	ferir_torretas(luta, dono, e.posicao, e.raio, e.golpe.dano)
+	if alvo.vulneravel(g) and toca(g, e.posicao, e.raio, alvo):
+		var fora := Vector3(alvo.posicao.x - e.posicao.x, 0, alvo.posicao.z - e.posicao.z)
+		var rumo := fora.normalized() if fora.length() > 0.05 else dono.direcao
+		Combate.atingir(luta, dono, alvo, e.golpe, e.posicao + Vector3.UP * 0.7, rumo, e.golpe.dano)
 
 
 static func _pedra(luta: Luta, e: Efeito) -> bool:
@@ -92,6 +180,7 @@ static func _pedra(luta: Luta, e: Efeito) -> bool:
 		return true
 	e.acertou = true
 	var r := Combate.atingir(luta, dono, alvo, e.golpe, e.posicao + Vector3.UP * 0.6, dono.direcao, e.golpe.dano)
+	ferir_torretas(luta, dono, e.posicao, e.raio, e.golpe.dano)
 	if r == Combate.Resultado.ACERTOU and dono.golpe_atual == e.golpe:
 		dono.conectou = true
 	return true

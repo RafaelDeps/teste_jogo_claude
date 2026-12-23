@@ -1,0 +1,23 @@
+[gd_resource type="Resource" script_class="DadosPoder" format=3]
+
+[ext_resource type="Script" path="res://jogo/regras/dados/dados_poder.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+nome = &"explosao_tinta"
+titulo = "EXPLOSÃO DE TINTA!"
+preparo = 24
+ativo = 10
+recuperacao = 20
+dano = 320.0
+dano_minimo = 180.0
+arremesso = Vector2(8, 14)
+pausa_impacto = 12
+alcance = 0.0
+altura = 1.1
+raio = 3.0
+aparavel = false
+distancia = 3.0
+cancela_em = 0
+bot_de = 0.0
+bot_ate = 3.0

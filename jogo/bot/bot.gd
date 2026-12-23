@@ -2,7 +2,7 @@ class_name Bot
 extends RefCounted
 ## Decide comandos como um jogador: ve o inimigo com atraso e as vezes erra. Nunca altera a luta.
 
-enum Plano { ESPERAR, APROXIMAR, RODEAR, RECUAR, ATACAR, PESADO, SALTAR, INVESTIR, GUARDAR, APARAR }
+enum Plano { ESPERAR, APROXIMAR, RODEAR, RECUAR, ATACAR, PESADO, SALTAR, INVESTIR, GUARDAR, APARAR, DERRUBAR }
 
 const PERTO := 2.3
 const MEDIO := 6.0
@@ -12,6 +12,9 @@ const ALCANCE_COMUM := 3.6
 ## Quanto o bot arrisca um parry no palpite quando esta de perto.
 const PASSOS_PARRY := 9
 const PESO_APARAR := 60.0
+const CHANCE_DERRUBAR := 0.55
+## Quanto a mais ele aposta em emendar outra arma quando a troca esta quente.
+const OUSADIA_QUENTE := 0.3
 
 
 class Vista:
@@ -83,8 +86,8 @@ func _escolher(luta: Luta, eu: Lutador) -> Comando:
 	if _passos_plano <= 0:
 		if _usar_poder(luta, eu, alvo, rumo.length(), c):
 			return c
-		_planejar(eu, alvo, rumo.length())
-	_seguir_plano(eu, rumo, c)
+		_planejar(luta, eu, alvo, rumo.length())
+	_seguir_plano(luta, eu, rumo, c)
 	return c
 
 
@@ -171,7 +174,8 @@ func _emendar(luta: Luta, eu: Lutador, rumo: Vector2, c: Comando) -> void:
 	if _sorte(dados.erro):
 		return
 	var fim := eu.golpe_atual.arremessa() or eu.indice_leve + 1 >= dados.combo
-	if fim and _sorte(dados.poder):
+	var quente := OUSADIA_QUENTE if eu.passos_arma > 0 else 0.0
+	if fim and _sorte(dados.poder + quente):
 		var acao := BotPoderes.servir(luta, eu, rumo.length(), true, _rng)
 		if acao != Comando.Acao.NENHUMA:
 			c.apertar(acao)
@@ -228,7 +232,7 @@ func _ler_sinal(eu: Lutador, alvo: Vista, distancia: float) -> void:
 		_mudar_plano(Plano.APARAR, PASSOS_PARRY)
 
 
-func _planejar(eu: Lutador, alvo: Vista, distancia: float) -> void:
+func _planejar(luta: Luta, eu: Lutador, alvo: Vista, distancia: float) -> void:
 	_lado = 1.0 if _sorte(0.5) else -1.0
 	if _sorte(dados.erro):
 		_mudar_plano(Plano.RODEAR if _sorte(0.5) else Plano.ESPERAR, dados.ritmo)
@@ -238,6 +242,10 @@ func _planejar(eu: Lutador, alvo: Vista, distancia: float) -> void:
 		return
 	if alvo.estado == Lutador.Estado.EXPOSTO:
 		_mudar_plano(Plano.PESADO if distancia < 3.0 else Plano.INVESTIR, 25)
+		return
+	var torreta := BotPoderes.torreta_no_caminho(luta, eu, distancia, dados.atraso)
+	if torreta and _sorte(CHANCE_DERRUBAR):
+		_mudar_plano(Plano.DERRUBAR, 45)
 		return
 	if alvo.posicao.y > 1.5 and distancia < 3.0 and eu.pulos_restantes > 0:
 		_mudar_plano(Plano.SALTAR, 35)
@@ -257,9 +265,14 @@ func _planejar(eu: Lutador, alvo: Vista, distancia: float) -> void:
 	_mudar_plano(escolhido, 40 if escolhido in [Plano.ATACAR, Plano.PESADO, Plano.SALTAR] else passos)
 
 
-func _seguir_plano(eu: Lutador, rumo: Vector2, c: Comando) -> void:
+func _seguir_plano(luta: Luta, eu: Lutador, rumo: Vector2, c: Comando) -> void:
 	var frente := rumo.normalized()
 	var distancia := rumo.length()
+	if _plano in [Plano.ESPERAR, Plano.RODEAR, Plano.RECUAR]:
+		var pela_tinta := BotPoderes.rumo_pela_tinta(luta, eu)
+		if pela_tinta != Vector2.ZERO:
+			c.mover = pela_tinta
+			return
 	match _plano:
 		Plano.APROXIMAR:
 			c.mover = frente
@@ -288,6 +301,15 @@ func _seguir_plano(eu: Lutador, rumo: Vector2, c: Comando) -> void:
 			if eu.cargas_dash > 0 and distancia > PERTO:
 				c.apertar(Comando.Acao.DASH)
 			_mudar_plano(Plano.ATACAR, 30)
+		Plano.DERRUBAR:
+			var torreta := BotPoderes.torreta_no_caminho(luta, eu, distancia, 0)
+			if torreta == null:
+				_passos_plano = 0
+				return
+			var ate := Vector2(torreta.posicao.x - eu.posicao.x, torreta.posicao.z - eu.posicao.z)
+			c.mover = ate.normalized()
+			if ate.length() < PERTO - 0.5:
+				c.apertar(Comando.Acao.LEVE)
 		Plano.GUARDAR, Plano.APARAR:
 			c.defender = true
 

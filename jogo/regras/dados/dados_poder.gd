@@ -20,6 +20,12 @@ const AVISO_MINIMO := 8
 @export var dano_minimo := 0.0
 ## Metros que o golpe empurra quem usa. Negativo recua.
 @export var impulso := 0.0
+## Nao prende nem arremessa: so tira vida.
+@export var continuo := false
+## Passos entre sair da mao e explodir.
+@export var estopim := 0
+## Tiro disparado pelo que este poder deixa na arena.
+@export var filho: DadosPoder
 @export_group("Queimadura")
 @export var queima_dano := 0.0
 @export var queima_vezes := 0
@@ -32,6 +38,21 @@ const AVISO_MINIMO := 8
 @export var bot_de := 0.0
 @export var bot_ate := 0.0
 @export var bot_combo := false
+
+const QUENTE_PREPARO := 0.7
+const QUENTE_DANO := 1.2
+
+var _quente: DadosPoder
+
+
+## Versao da troca quente: sai antes e bate mais forte.
+func quente() -> DadosPoder:
+	if _quente == null:
+		_quente = duplicate()
+		_quente.preparo = maxi(AVISO_MINIMO, floori(preparo * QUENTE_PREPARO))
+		_quente.dano = dano * QUENTE_DANO
+		_quente.dano_minimo = dano_minimo * QUENTE_DANO
+	return _quente
 
 
 func validar() -> PackedStringArray:

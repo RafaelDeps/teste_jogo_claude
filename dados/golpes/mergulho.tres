@@ -1,0 +1,23 @@
+[gd_resource type="Resource" script_class="DadosPoder" format=3]
+
+[ext_resource type="Script" path="res://jogo/regras/dados/dados_poder.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+nome = &"mergulho"
+titulo = "MERGULHO"
+preparo = 8
+ativo = 4
+recuperacao = 14
+dano = 70.0
+arremesso = Vector2(4, 10)
+pausa_impacto = 7
+alcance = 0.0
+altura = 0.9
+raio = 1.5
+corpo_a_corpo = true
+recarga = 480
+distancia = 12.0
+bot_de = 2.5
+bot_ate = 24.0
+cancela_em = 268

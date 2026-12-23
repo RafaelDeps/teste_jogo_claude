@@ -12,11 +12,15 @@ var velocidade := Vector3.ZERO
 var raio := 0.0
 var passos_restantes := 0
 var idade := 0
-## Batida que conta como acerto no combo; as outras da mesma acao nao contam.
-var primeira := true
+## Dividida entre os tiros da mesma acao: vira verdadeira quando um acerta, e so esse conta no combo.
+var salva: Array[bool] = [false]
+## Voltou num parry: e de quem aparou.
+var devolvido := false
 var acertou := false
 ## So na torreta.
 var vida := 0.0
+## Ultima acao que feriu a torreta.
+var golpeada_na := -1
 
 
 func _init(t: Tipo, de: int, g: DadosPoder, onde: Vector3, r: float, passos: int) -> void:
@@ -29,4 +33,4 @@ func _init(t: Tipo, de: int, g: DadosPoder, onde: Vector3, r: float, passos: int
 
 
 func resumo() -> int:
-	return hash([tipo, dono, posicao, velocidade, raio, passos_restantes, primeira, acertou, vida])
+	return hash([tipo, dono, posicao, velocidade, raio, passos_restantes, salva, devolvido, acertou, vida])

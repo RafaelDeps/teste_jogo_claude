@@ -156,12 +156,12 @@ MUST ser visto falhando pelo motivo certo antes da tarefa de código seguinte.
 
 **Independent Test**: escolher Tinta, cobrir o chão e vencer usando a vantagem
 
-- [ ] T075 [US3] Teste dos efeitos na arena: dono, duração, máximo de poças, limpeza no fim do round em testes/regras/test_efeitos.gd
-- [ ] T076 [US3] Implementar os efeitos com data-model.md `Efeito na arena.dono`, `Efeito na arena.tipo`, `Efeito na arena.posicao`, `Efeito na arena.raio`, `Efeito na arena.passos_restantes` e `Efeito na arena.vida` em jogo/regras/efeito.gd
-- [ ] T077 [US3] Teste de Tinta fresca, Rajada, Bomba de lata, Mergulho com e sem poça e Explosão de tinta em testes/regras/test_tinta.gd
-- [ ] T078 [US3] Implementar o kit em jogo/regras/poderes/tinta.gd e criar seus dados em dados/golpes/ e dados/lutadores/tinta.tres
-- [ ] T079 [US3] Teste, visto falhando, e depois implementação do bot que busca a própria tinta e evita a do inimigo em testes/bot/test_bot_tinta.gd e jogo/bot/bot.gd
-- [ ] T080 [P] [US3] Gerar o conceito original, obter o ok do usuário e guardar em docs/conceito/tinta_01.png e docs/CREDITOS.md
+- [X] T075 [US3] Teste dos efeitos na arena: dono, duração, máximo de poças, limpeza no fim do round em testes/regras/test_efeitos.gd
+- [X] T076 [US3] Implementar os efeitos com data-model.md `Efeito na arena.dono`, `Efeito na arena.tipo`, `Efeito na arena.posicao`, `Efeito na arena.raio`, `Efeito na arena.passos_restantes` e `Efeito na arena.vida` em jogo/regras/efeito.gd
+- [X] T077 [US3] Teste de Tinta fresca, Rajada, Bomba de lata, Mergulho com e sem poça e Explosão de tinta em testes/regras/test_tinta.gd
+- [X] T078 [US3] Implementar o kit em jogo/regras/poderes/tinta.gd e criar seus dados em dados/golpes/ e dados/lutadores/tinta.tres
+- [X] T079 [US3] Teste, visto falhando, e depois implementação do bot que busca a própria tinta e evita a do inimigo em testes/bot/test_bot_tinta.gd e jogo/bot/bot.gd
+- [X] T080 [P] [US3] Gerar o conceito original, obter o ok do usuário e guardar em docs/conceito/tinta_01.png e docs/CREDITOS.md
 - [ ] T081 [US3] Modelar o lutador em arte/modelos/tinta/tinta.py e ajustar suas animações em arte/modelos/animacoes/animacoes.py
 - [ ] T082 [P] [US3] Desenhar as poças no chão, com cor que mostra o dono, em jogo/visao/tinta_no_chao.gd
 - [ ] T083 [US3] Criar os efeitos dos poderes de tinta em jogo/visao/efeitos/tinta/
@@ -179,13 +179,13 @@ MUST ser visto falhando pelo motivo certo antes da tarefa de código seguinte.
 
 **Independent Test**: acertar um combo que use as três armas
 
-- [ ] T087 [US4] Teste de Troca quente, Escopeta com recuo, Marreta a jato, Torreta que pode ser destruída e Todas as armas em testes/regras/test_arsenal.gd
-- [ ] T088 [US4] Implementar o kit, com a torreta usando data-model.md `Efeito na arena.vida`, em jogo/regras/poderes/arsenal.gd e criar seus dados em dados/golpes/ e dados/lutadores/arsenal.tres
-- [ ] T089 [US4] Teste, visto falhando, e depois implementação do bot que troca de arma e ataca torretas em testes/bot/test_bot_arsenal.gd e jogo/bot/bot.gd
-- [ ] T090 [P] [US4] Gerar o conceito original, obter o ok do usuário e guardar em docs/conceito/arsenal_01.png e docs/CREDITOS.md
+- [X] T087 [US4] Teste de Troca quente, Escopeta com recuo, Marreta a jato, Torreta que pode ser destruída e Todas as armas em testes/regras/test_arsenal.gd
+- [X] T088 [US4] Implementar o kit, com a torreta usando data-model.md `Efeito na arena.vida`, em jogo/regras/poderes/arsenal.gd e criar seus dados em dados/golpes/ e dados/lutadores/arsenal.tres
+- [X] T089 [US4] Teste, visto falhando, e depois implementação do bot que troca de arma e ataca torretas em testes/bot/test_bot_arsenal.gd e jogo/bot/bot.gd
+- [X] T090 [P] [US4] Gerar o conceito original, obter o ok do usuário e guardar em docs/conceito/arsenal_01.png e docs/CREDITOS.md
 - [ ] T091 [US4] Modelar o lutador e as armas em arte/modelos/arsenal/arsenal.py e ajustar suas animações em arte/modelos/animacoes/animacoes.py
 - [ ] T092 [US4] Criar os efeitos das armas e do especial em jogo/visao/efeitos/arsenal/
-- [ ] T093 [P] [US4] Criar o torneio de bots com 300 lutas por confronto, lados trocados e processos paralelos em ferramentas/torneio.gd e ferramentas/torneio.sh
+- [X] T093 [P] [US4] Criar o torneio de bots com 300 lutas por confronto, lados trocados e processos paralelos em ferramentas/torneio.gd e ferramentas/torneio.sh
 - [ ] T094 [US4] Rodar o torneio, ajustar dados/ até nenhum confronto passar de 60% e o round médio ficar entre 30 e 75 segundos, e anotar em specs/001-duelo-arena/medicoes.md
 - [ ] T095 [US4] Capturar cada arma em docs/capturas/us4/, medir quadros e anotar em specs/001-duelo-arena/medicoes.md
 - [ ] T096 [US4] **PORTA**: o usuário joga com Arsenal e aprova o equilíbrio do trio; anotar em specs/001-duelo-arena/medicoes.md

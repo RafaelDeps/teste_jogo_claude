@@ -1,0 +1,25 @@
+[gd_resource type="Resource" script_class="DadosPoder" format=3]
+
+[ext_resource type="Script" path="res://jogo/regras/dados/dados_poder.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+nome = &"escopeta"
+titulo = "ESCOPETA"
+preparo = 10
+ativo = 2
+recuperacao = 20
+dano = 120.0
+dano_minimo = 40.0
+arremesso = Vector2(12, 5)
+pausa_impacto = 8
+alcance = 1.5
+altura = 1.1
+raio = 0.6
+recarga = 300
+distancia = 4.0
+impulso = -3.0
+cancela_em = 492
+bot_de = 0.0
+bot_ate = 3.0
+bot_combo = true

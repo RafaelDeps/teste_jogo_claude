@@ -25,6 +25,7 @@ static func contar(luta: Luta, l: Lutador) -> void:
 	for i in l.recargas.size():
 		l.recargas[i] = maxi(0, l.recargas[i] - 1)
 	l.preso_na_defesa = maxi(0, l.preso_na_defesa - 1)
+	l.passos_arma = maxi(0, l.passos_arma - 1)
 	l.janela_parry = maxi(0, l.janela_parry - 1)
 	l.passos_sem_defender += 1
 	if l.acertos_recebidos > 0:
@@ -75,6 +76,8 @@ static func _ler_defesa(g: DadosGerais, l: Lutador, c: Comando) -> void:
 static func acertar(luta: Luta) -> void:
 	var acertos: Array[Lutador] = []
 	for l in luta.lutadores:
+		if l.golpe_ativo() and _pela_area(l.golpe_atual):
+			Efeitos.ferir_torretas(luta, l, _centro(l), l.golpe_atual.raio, l.golpe_atual.dano)
 		if l.golpe_ativo() and not l.ja_acertou and _pela_area(l.golpe_atual):
 			var alvo := luta.inimigo_de(l)
 			if alvo.vulneravel(luta.gerais) and _alcanca(luta.gerais, l, alvo):
@@ -191,8 +194,10 @@ static func _executar(luta: Luta, l: Lutador, acao: Comando.Acao, c: Comando) ->
 
 
 static func golpear(luta: Luta, l: Lutador, golpe: DadosGolpe) -> void:
-	Movimento.olhar_para(l, luta.inimigo_de(l).posicao)
+	Movimento.olhar_para(l, Efeitos.alvo_mais_perto(luta, l))
 	l.mudar(Lutador.Estado.ATACANDO, golpe.duracao())
+	l.passos_recuo = 0
+	l.emergiu = false
 	l.golpe_atual = golpe
 	l.ja_acertou = false
 	l.conectou = false
@@ -203,8 +208,19 @@ static func _e_leve(l: Lutador) -> bool:
 	return l.golpe_atual != null and l.golpe_atual in l.dados.leves
 
 
+static func _centro(l: Lutador) -> Vector3:
+	return l.posicao + l.direcao * l.golpe_atual.alcance + Vector3.UP * l.golpe_atual.altura
+
+
+## A proxima arma, se for outra, sai quente.
+static func marcar_arma(l: Lutador, golpe: DadosGolpe) -> void:
+	if golpe is DadosPoder and l.dados.passiva == &"troca_quente":
+		l.ultima_arma = golpe.nome
+		l.passos_arma = KitArsenal.QUENTE
+
+
 static func _alcanca(g: DadosGerais, l: Lutador, alvo: Lutador) -> bool:
-	var centro := l.posicao + l.direcao * l.golpe_atual.alcance + Vector3.UP * l.golpe_atual.altura
+	var centro := _centro(l)
 	var baixo := alvo.posicao.y + g.raio_corpo
 	var alto := alvo.posicao.y + g.altura_corpo - g.raio_corpo
 	var perto := Vector3(alvo.posicao.x, clampf(centro.y, baixo, alto), alvo.posicao.z)
@@ -216,6 +232,7 @@ static func _aplicar(luta: Luta, de: Lutador, em: Lutador, golpe: DadosGolpe) ->
 	match atingir(luta, de, em, golpe, _ponto_de_impacto(de, em, golpe), de.direcao, golpe.dano):
 		Resultado.ACERTOU:
 			de.conectou = de.golpe_atual == golpe
+			marcar_arma(de, golpe)
 		Resultado.APARADO:
 			expor(luta, de)
 

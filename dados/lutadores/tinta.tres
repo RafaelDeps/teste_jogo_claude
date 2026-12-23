@@ -1,0 +1,28 @@
+[gd_resource type="Resource" script_class="DadosLutador" format=3]
+
+[ext_resource type="Script" path="res://jogo/regras/dados/dados_lutador.gd" id="s"]
+[ext_resource type="Script" path="res://jogo/regras/dados/dados_golpe.gd" id="g"]
+[ext_resource type="Script" path="res://jogo/regras/dados/dados_poder.gd" id="p"]
+[ext_resource type="Resource" path="res://dados/golpes/leve_1.tres" id="leve_1"]
+[ext_resource type="Resource" path="res://dados/golpes/leve_2.tres" id="leve_2"]
+[ext_resource type="Resource" path="res://dados/golpes/leve_3.tres" id="leve_3"]
+[ext_resource type="Resource" path="res://dados/golpes/leve_4.tres" id="leve_4"]
+[ext_resource type="Resource" path="res://dados/golpes/pesado.tres" id="pesado"]
+[ext_resource type="Resource" path="res://dados/golpes/aereo.tres" id="aereo"]
+[ext_resource type="Resource" path="res://dados/golpes/rajada.tres" id="rajada"]
+[ext_resource type="Resource" path="res://dados/golpes/lata.tres" id="lata"]
+[ext_resource type="Resource" path="res://dados/golpes/mergulho.tres" id="mergulho"]
+[ext_resource type="Resource" path="res://dados/golpes/explosao_tinta.tres" id="explosao_tinta"]
+
+[resource]
+script = ExtResource("s")
+nome = "Tinta"
+cor = Color(0.95, 0.16, 0.55, 1)
+cor_alternativa = Color(0.62, 0.9, 0.12, 1)
+pulos = 2
+leves = Array[ExtResource("g")]([ExtResource("leve_1"), ExtResource("leve_2"), ExtResource("leve_3"), ExtResource("leve_4")])
+pesado = ExtResource("pesado")
+aereo = ExtResource("aereo")
+poderes = Array[ExtResource("p")]([ExtResource("rajada"), ExtResource("lata"), ExtResource("mergulho")])
+passiva = &"tinta_fresca"
+especial = ExtResource("explosao_tinta")

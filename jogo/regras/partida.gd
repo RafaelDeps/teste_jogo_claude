@@ -36,6 +36,7 @@ func preparar_round(luta: Luta) -> void:
 		l.janela_parry = 0
 		l.parry_livre = false
 		l.queima_vezes = 0
+		l.passos_arma = 0
 		l.preso_na_defesa = 0
 		l.passos_recuo = 0
 		l.proximo_leve = 0
