@@ -1,6 +1,6 @@
 shader_type spatial;
 // Lutador de malha unica: cor pintada em textura, relevo do modelo denso, luz macia de desenho e borda clara.
-// Cor do vertice: R metal, G aspereza, B parte acesa.
+// Cor do vertice: R metal, G aspereza, B parte acesa, A quanto a cor do jogador muda (pele e olhos nao mudam).
 
 uniform sampler2D cor : source_color, filter_linear_mipmap_anisotropic;
 uniform sampler2D relevo : hint_normal, filter_linear_mipmap_anisotropic;
@@ -25,7 +25,7 @@ varying float aspereza;
 void fragment() {
 	vec3 c = texture(cor, UV).rgb * ganho;
 	if (giro_cor != 0.0) {
-		c = girar(c, giro_cor);
+		c = mix(c, girar(c, giro_cor), COLOR.a);
 	}
 	metal = COLOR.r;
 	aspereza = COLOR.g;

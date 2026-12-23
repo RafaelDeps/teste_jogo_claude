@@ -103,3 +103,19 @@ at a point behind the camera. Fixed, with tests in testes/visao/test_painel.gd.
 
 Wall art finished on 2026-12-23: six graffiti on eight panels (testes/visao/test_muro.gd). Stress scene, with five,
 Arsenal x Tinta: median 4.74 ms, 99% 7.92 ms, worst 10.19 ms, 0 of 3020 over 16.7 ms. Suite: 220 of 220.
+
+## New 3D model for Tinta in the game (T116 to T120), 2026-12-23
+
+Same rules, powers and hit areas; only the body changed. Hero proportions, one mesh, 51 bones, baked textures (2048), about
+63 thousand triangles. The tailcoat has six strips of cloth bones with a slit at the back, and the long lock of hair sways.
+The first model is kept in arte/modelos/lutadores/guardados/.
+
+- **Suite**: 351 of 351 before the skin colour fix, 352 of 352 after it. testes/visao/test_corpo_ossos.gd now runs for
+  both skeleton fighters. Seen failing before their fix: hair entering the face, armhole pulled like a sleeve, shoulder
+  skin passing through the tailcoat, and green skin when both players pick Tinta.
+- **Frames at 1920x1080, RTX 3050 Laptop**, stress: 99% within 10.3 ms against herself, none over 16.7 ms; 99% within
+  11.1 ms against O Apostador, 2 of 2052 over (worst 19.9 ms).
+- **Walk through the whole game**: right, once.
+- **Captures**: docs/capturas/us3/ taken again, tinta_poses.png is new; the others where she appears were taken again too.
+- **Known**: from very close, small dark dashes from the outline show on the cheek; not seen at game distance.
+- **Approved by the user** on 2026-12-23: the still model, then the model moving in a fight.

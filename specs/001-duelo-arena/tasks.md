@@ -229,6 +229,19 @@ MUST ser visto falhando pelo motivo certo antes da tarefa de código seguinte.
 
 ---
 
+## Phase 9: New 3D model for Tinta (requested by the user, 2026-12-23)
+
+**Goal**: replace Tinta's body with the approved painter (docs/conceito/estilo/pintora_b4.png), in the same style and
+with the same pipeline as the Apostador (specs/003-apostador, T079 to T084). Rules, powers and hit areas do not change.
+
+- [X] T116 Keep the current model in arte/modelos/lutadores/guardados/
+- [X] T117 Body, face, hair, tailcoat, clothes, boots and paint arm in arte/modelos/lutadores/tinta_v2/, pictures in docs/conceito/tinta_3d/
+- [X] T118 **GATE**: the user approves the still model
+- [X] T119 Tests first, then the low-poly version with skeleton, baked textures, poses and coat motion in the game
+- [X] T120 Suite, frames, captures of every pose and power; note in specs/001-duelo-arena/medicoes.md
+
+---
+
 ## Dependencies & Execution Order
 
 ### Phase Dependencies

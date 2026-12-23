@@ -5,6 +5,8 @@ extends RefCounted
 
 const COR := "res://arte/texturas/lutadores/%s_cor.png"
 const RELEVO := "res://arte/texturas/lutadores/%s_relevo.png"
+## Quanto a arena clareia a textura de quem veste claro; os outros usam o valor do desenho.
+const GANHO := { "tinta": 1.45 }
 ## As poses foram feitas para um corpo destas medidas.
 const FEITO_QUADRIL := 0.82
 const FEITO_OMBRO := 1.22
@@ -21,6 +23,10 @@ const FECHA_NO_POLEGAR := 1.0
 const CONTORNO := 0.009
 const RECUO_DO_CONTORNO := 0.03
 const LADOS: Array[String] = ["e", "d"]
+## Tudo que balanca: comeco do nome dos ossos, onde prende, quanto volta sozinho e, se nao puder ir longe, ate
+## onde a ponta sai do lugar. Cada lutador traz so os seus.
+const PANOS := [["saia_", "quadril", 0.35, INF], ["cauda_", "quadril", 0.3, INF], ["capa_", "peito", 0.6, INF],
+	["mecha_", "cabeca", 0.7, 0.07], ["dados_", "quadril", 0.04, INF]]
 
 var esqueleto: Skeleton3D
 var malha: MeshInstance3D
@@ -54,6 +60,8 @@ func _init(dono: Node3D, cena: Node, nome: String, material: ShaderMaterial) -> 
 	esqueleto.transform = Transform3D.IDENTITY
 	material.set_shader_parameter("cor", load(COR % nome))
 	material.set_shader_parameter("relevo", load(RELEVO % nome))
+	if GANHO.has(nome):
+		material.set_shader_parameter("ganho", GANHO[nome])
 	# Malha detalhada pede contorno mais fino: nas pecas pequenas ele viraria mancha.
 	(material.next_pass as ShaderMaterial).set_shader_parameter("espessura", CONTORNO)
 	(material.next_pass as ShaderMaterial).set_shader_parameter("recuo", RECUO_DO_CONTORNO)
@@ -68,11 +76,8 @@ func _init(dono: Node3D, cena: Node, nome: String, material: ShaderMaterial) -> 
 		esqueleto.set_bone_rest(i, _repouso[i])
 	_medir()
 	repousar()
-	for i in 8:
-		_panos.append(PanoOssos.new(self, "saia_%d_" % i, "quadril", 4, 0.35))
-	for i in 3:
-		_panos.append(PanoOssos.new(self, "capa_%d_" % i, "peito", 2, 0.6))
-	_panos.append(PanoOssos.new(self, "dados_", "quadril", 3, 0.04))
+	for pano: Array in PANOS:
+		_vestir_pano(pano[0], pano[1], pano[2], pano[3])
 
 
 func repouso(i: int) -> Transform3D:
@@ -146,6 +151,20 @@ func pernas() -> PackedVector3Array:
 ## Gira o osso de `nasce` para `agora`, os dois no espaco do lutador.
 func por_solto(nome: String, onde: Transform3D) -> void:
 	_por(nome, onde)
+
+
+## Os ossos chamam `saia_2_0`, `saia_2_1`... quando ha varias tiras, ou `dados_0`, `dados_1`... quando e uma so.
+func _vestir_pano(comeco: String, preso: String, firme: float, folga: float) -> void:
+	var tiras_dele: Array[String] = []
+	if _ossos.has(comeco + "0"):
+		tiras_dele.append(comeco)
+	while _ossos.has("%s%d_0" % [comeco, tiras_dele.size()]):
+		tiras_dele.append("%s%d_" % [comeco, tiras_dele.size()])
+	for tira in tiras_dele:
+		var gomos := 0
+		while _ossos.has(tira + str(gomos)):
+			gomos += 1
+		_panos.append(PanoOssos.new(self, tira, preso, gomos, firme, folga))
 
 
 func _medir() -> void:

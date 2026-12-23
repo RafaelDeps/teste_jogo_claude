@@ -28,7 +28,8 @@ for codigo in "$saida"/*.codigo; do
 done
 grep -ah DURACAO "$saida"/test_*.txt
 total=$(sed 's/\x1b\[[0-9;]*m//g' "$saida"/test_*.txt | grep -a 'Overall Summary' | grep -oE '[0-9]+ test cases' | awk '{s+=$1} END {print s+0}')
-escritos=$(find "$alvo" -name 'test_*.gd' -exec grep -h '^func test_' {} + | wc -l)
+# Teste com `test_parameters` conta uma vez por linha de parametros.
+escritos=$(find "$alvo" -name 'test_*.gd' -exec grep -h '^func test_' {} + | awk '{n+=1} /test_parameters/ {n+=gsub(/\], *\[/,"")} END {print n+0}')
 echo "Total: $total testes rodados de $escritos escritos"
 [ "$total" = "$escritos" ] || { echo "FALTOU RODAR TESTE"; ruim=1; }
 [ $ruim = 0 ] && echo "TUDO PASSOU" || echo "HOUVE FALHA"

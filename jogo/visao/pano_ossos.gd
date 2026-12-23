@@ -17,6 +17,8 @@ var _nomes: Array[String] = []
 var _preso := ""
 ## Quanto o pano volta sozinho para o corte dele, de 0 a 1.
 var _firme := 0.3
+## Quanto a ponta pode sair do lugar, em metros.
+var _folga := INF
 var _nasce := PackedVector3Array()
 ## Para onde o pano abre, visto do meio do corpo.
 var _fora := Vector3.ZERO
@@ -25,10 +27,11 @@ var _antes := PackedVector3Array()
 var _sobra := 0.0
 
 
-func _init(corpo: CorpoOssos, comeco: String, preso: String, quantos: int, firme: float) -> void:
+func _init(corpo: CorpoOssos, comeco: String, preso: String, quantos: int, firme: float, folga := INF) -> void:
 	_corpo = corpo
 	_preso = preso
 	_firme = firme
+	_folga = folga
 	for i in quantos:
 		_nomes.append(comeco + str(i))
 		_nasce.append(corpo.onde_nasce(comeco + str(i)) - corpo.onde_nasce(preso))
@@ -58,6 +61,7 @@ func balancar(tempo: float, delta: float) -> void:
 		_mover(raiz.lerp(alvo[0], float(v + 1) / voltas), alvo, pernas, fora, tempo)
 	_pontos[0] = alvo[0]
 	_prender(alvo)
+	_segurar(alvo)
 	_vestir(dono, alvo)
 
 
@@ -85,6 +89,14 @@ func _prender(alvo: PackedVector3Array) -> void:
 		_pontos[i] = _pontos[i - 1] + rumo.normalized() * alvo[i].distance_to(alvo[i - 1])
 		if _pontos[i].y < CHAO:
 			_pontos[i].y = CHAO
+
+
+## Cabelo preso perto do rosto nao pode entrar nele.
+func _segurar(alvo: PackedVector3Array) -> void:
+	if _folga == INF:
+		return
+	for i in range(1, _pontos.size()):
+		_pontos[i] = alvo[i] + (_pontos[i] - alvo[i]).limit_length(_folga * i / (_pontos.size() - 1))
 
 
 ## A perna sempre empurra o pano para fora do corpo, mesmo quando ja passou por ele.
