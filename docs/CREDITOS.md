@@ -13,6 +13,7 @@ Lutadores, armas, arena, efeitos dos poderes, telas e golpes marcantes são feit
 | Arena | `arte/modelos/arena/arena.glb` | Feita neste projeto por `arena.py` | Próprio |
 | Conceitos dos lutadores | `docs/conceito/{elementos,tinta,arsenal}_01.png` | Gerados por IA no Antigravity em 2026-12-22 | Referência interna; conferir os termos do serviço antes de publicar |
 | Ideias de novos lutadores | `docs/conceito/{rampa,grave,breu,polo,naipe}_01.png` | Gerados por IA no Antigravity em 2026-12-22 | Referência interna; conferir os termos do serviço antes de publicar |
+| Grafites do muro | `arte/texturas/arena/*.png` | Gerados por IA no Antigravity em 2026-12-22 e recortados por `ferramentas/recortar_grafites.py` | Criados para este jogo; conferir os termos do serviço antes de publicar |
 | Lutadores e objetos dos poderes | `arte/modelos/lutadores/*.glb`, `arte/modelos/efeitos/efeitos.glb` | Feitos neste projeto por `corpo.py` e os scripts ao lado | Próprio |
 
 ## Pedidos usados nas imagens geradas

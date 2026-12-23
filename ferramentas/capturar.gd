@@ -342,3 +342,17 @@ func _conjunto_silhuetas(pasta: String) -> void:
 			await _guardar()
 			b.free()
 	await _folha(pasta + "/silhuetas.png")
+
+
+func _conjunto_arena(pasta: String) -> void:
+	var volta := Camera3D.new()
+	_cena.add_child(volta)
+	volta.fov = 70
+	volta.make_current()
+	_cena.painel.hide()
+	for i in 6:
+		var a := TAU * i / 6.0
+		volta.look_at_from_position(Vector3(0, 2.0, 0), Vector3(cos(a) * 12, 2.2, sin(a) * 12))
+		await _tempo_real(0.1)
+		await _guardar()
+	await _folha(pasta + "/muro.png")

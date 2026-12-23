@@ -5,6 +5,11 @@ extends Node3D
 const CARTOON := preload("res://jogo/visao/shaders/cartoon.gdshader")
 const CHAO := preload("res://jogo/visao/shaders/chao.gdshader")
 const PEDRAS := ["pedra", "degrau"]
+const ARTES := ["punho", "olho"]
+## O muro tem 24 paineis; estes, sem portao, levam uma arte em vez do estouro.
+const PAINEIS := 24
+const PASSO_DAS_ARTES := 6
+const RAIO_DO_MURO := 11.93
 const PEITO := Vector3.UP * 0.6
 
 ## Quem nunca pode ser tampado pelo cenario.
@@ -28,6 +33,26 @@ func _ready() -> void:
 				m.set_shader_parameter("buraco", 0.0)
 			_materiais.append(m)
 		malha.material_override = m
+	_pintar_muro()
+
+
+func _pintar_muro() -> void:
+	var quadro := QuadMesh.new()
+	quadro.size = Vector2(1.85, 1.85)
+	for i in range(0, PAINEIS, PASSO_DAS_ARTES):
+		var m := ShaderMaterial.new()
+		m.shader = CARTOON
+		m.set_shader_parameter("arte", load("res://arte/texturas/arena/%s.png" % ARTES[i / PASSO_DAS_ARTES % ARTES.size()]))
+		m.set_shader_parameter("com_arte", 1.0)
+		_materiais.append(m)
+		var q := MeshInstance3D.new()
+		q.mesh = quadro
+		q.material_override = m
+		q.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		var a := (i + 0.5) * TAU / PAINEIS
+		var onde := Vector3(cos(a), 0, -sin(a)) * RAIO_DO_MURO + Vector3.UP * 0.97
+		add_child(q)
+		q.look_at_from_position(onde, onde + Vector3(cos(a), 0, -sin(a)))
 
 
 func _process(_delta: float) -> void:

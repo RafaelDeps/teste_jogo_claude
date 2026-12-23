@@ -8,6 +8,9 @@ uniform vec3 camera_em = vec3(0.0, 100.0, 0.0);
 uniform vec3 alvo_a = vec3(0.0, 100.0, 0.0);
 uniform vec3 alvo_b = vec3(0.0, 100.0, 0.0);
 uniform float buraco = 1.5;
+// Arte pintada no muro, no lugar da cor.
+uniform sampler2D arte : source_color, filter_linear_mipmap_anisotropic;
+uniform float com_arte = 0.0;
 
 varying vec3 mundo;
 
@@ -35,6 +38,13 @@ void fragment() {
 		discard;
 	}
 	vec3 c = cor;
+	if (com_arte > 0.0) {
+		vec4 tinta = texture(arte, UV);
+		if (tinta.a < 0.5) {
+			discard;
+		}
+		c = tinta.rgb;
+	}
 	if (pedras > 0.0) {
 		float r = length(mundo.xz);
 		float fiada = floor(mundo.y / 0.6 + 0.02) + floor(r - 0.6) * 7.0;
