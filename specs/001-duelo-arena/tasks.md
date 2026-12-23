@@ -224,7 +224,7 @@ MUST ser visto falhando pelo motivo certo antes da tarefa de código seguinte.
 - [X] T111 Medir uma partida inteira de cada confronto a 1080p e corrigir o que passar de 16,7 ms em 99% dos quadros, anotando em specs/001-duelo-arena/medicoes.md
 - [X] T112 [P] Conferir que todo asset tem origem e licença em docs/CREDITOS.md
 - [ ] T113 Observar alguém que nunca jogou nos primeiros 2 minutos (SC-004) e anotar em specs/001-duelo-arena/medicoes.md
-- [ ] T114 Percorrer specs/001-duelo-arena/quickstart.md do início ao fim e corrigir o que não bater
+- [X] T114 Percorrer specs/001-duelo-arena/quickstart.md do início ao fim e corrigir o que não bater
 - [ ] T115 Com o ok do usuário, exportar o jogo para PC em export_presets.cfg
 
 ---

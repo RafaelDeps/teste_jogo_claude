@@ -1,0 +1,128 @@
+extends SceneTree
+## Joga o fluxo inteiro so com teclas e mouse de mentira, da tela inicial a revanche, e confere cada passo do quickstart.
+## Uso: godot --path . --disable-vsync --windowed --resolution 960x540 -s ferramentas/percorrer.gd
+## Para nao levar minutos, deixa o inimigo com 1 de vida antes do golpe que fecha cada round.
+
+var _erros := 0
+
+
+func _initialize() -> void:
+	change_scene_to_file("res://jogo/telas/inicio.tscn")
+	await _espere(0.8)
+	_diz("abre na tela inicial", current_scene.name == "Inicio" or current_scene.scene_file_path.ends_with("inicio.tscn"))
+	await _tecla(KEY_DOWN)
+	await _tecla(KEY_ENTER)
+	_diz("seta e Enter trocam a dificuldade", LutaVisao.dificuldade != "medio")
+	await _tecla(KEY_DOWN)
+	await _tecla(KEY_ENTER)
+	_diz("a musica liga pelo botao", Musica.escolhida != Musica.NENHUMA and _acha("Musica").playing)
+	await _tecla(KEY_UP)
+	await _tecla(KEY_UP)
+	await _tecla(KEY_ENTER)
+	await _espere(0.6)
+	_diz("JOGAR leva a escolha", current_scene is Escolha)
+	await _tecla(KEY_RIGHT)
+	await _tecla(KEY_ENTER)
+	await _espere(0.3)
+	await _tecla(KEY_ENTER)
+	await _espere(1.0)
+	_diz("escolher os dois leva a luta", current_scene is LutaVisao)
+	if not current_scene is LutaVisao:
+		_fim()
+		return
+	var cena: LutaVisao = current_scene
+	print("  lutadores: %s, bot %s, musica %s" % [LutaVisao.escolhidos, LutaVisao.dificuldade, Musica.escolhida])
+	_diz("comeca pela abertura, com musica", cena.abertura.ativa and cena.musica.playing)
+	await _tecla(KEY_SPACE)
+	_diz("uma tecla pula a abertura", not cena.abertura.ativa)
+	await _ate(func() -> bool: return cena.luta.partida.fase == Partida.Fase.LUTANDO, 4.0)
+	var eu := cena.luta.lutadores[0]
+	await _tecla(KEY_SPACE)
+	_diz("Espaco pula", eu.posicao.y > 0.05)
+	await _espere(1.0)
+	await _tecla(KEY_SHIFT)
+	_diz("Shift da dash e gasta uma carga", eu.cargas_dash < cena.luta.gerais.dash_cargas)
+	await _espere(0.6)
+	await _tecla(KEY_ESCAPE)
+	_diz("Esc pausa", cena.pausada and cena.menu.visible)
+	var passo := cena.luta.passo
+	await _espere(0.3)
+	_diz("pausado, a luta nao anda", cena.luta.passo == passo)
+	await _tecla(KEY_ESCAPE)
+	await _espere(0.2)
+	_diz("Esc de novo volta", not cena.pausada and cena.luta.passo > passo)
+	for round_atual in 2:
+		await _vencer_round(cena)
+	_diz("dois rounds fecham a partida", cena.luta.partida.fase == Partida.Fase.FIM_DE_PARTIDA and cena.luta.partida.vencedor == 0)
+	_diz("camera lenta no golpe final", Engine.time_scale < 0.5)
+	await _ate(func() -> bool: return cena.menu.visible, 8.0)
+	_diz("o menu do fim aparece, com o tempo normal de volta", cena.menu.visible and is_equal_approx(Engine.time_scale, 1.0))
+	var inicio := Time.get_ticks_msec()
+	await _tecla(KEY_ENTER)
+	await _ate(func() -> bool: return cena.luta.partida.fase == Partida.Fase.LUTANDO and not cena.menu.visible, 6.0)
+	_diz("Enter pede revanche e a luta volta em ate 5 s (%.1f s)" % ((Time.get_ticks_msec() - inicio) / 1000.0),
+		cena.luta.partida.fase == Partida.Fase.LUTANDO and Time.get_ticks_msec() - inicio < 5000)
+	_fim()
+
+
+func _vencer_round(cena: LutaVisao) -> void:
+	await _ate(func() -> bool: return cena.luta.partida.fase == Partida.Fase.LUTANDO, 8.0)
+	var venci := func() -> bool: return cena.luta.partida.fase != Partida.Fase.LUTANDO
+	_segura(KEY_W, true)
+	for i in 60:
+		if venci.call():
+			break
+		cena.luta.lutadores[0].vida = cena.luta.gerais.vida
+		cena.luta.lutadores[1].vida = minf(cena.luta.lutadores[1].vida, 1.0)
+		await _clique()
+	_segura(KEY_W, false)
+	_diz("golpes do mouse fecham o round", venci.call())
+
+
+func _acha(nome: String) -> Node:
+	return current_scene.find_child(nome, true, false)
+
+
+func _diz(o_que: String, certo: bool) -> void:
+	print("PASSO %s %s" % ["ok   " if certo else "FALHOU", o_que])
+	_erros += 0 if certo else 1
+
+
+func _espere(segundos: float) -> void:
+	await create_timer(segundos, true, false, true).timeout
+
+
+func _ate(pronto: Callable, limite: float) -> void:
+	var fim := Time.get_ticks_msec() + int(limite * 1000)
+	while not pronto.call() and Time.get_ticks_msec() < fim:
+		await process_frame
+
+
+func _segura(tecla: Key, sim: bool) -> void:
+	var e := InputEventKey.new()
+	e.keycode = tecla
+	e.physical_keycode = tecla
+	e.pressed = sim
+	Input.parse_input_event(e)
+
+
+func _tecla(tecla: Key) -> void:
+	_segura(tecla, true)
+	await _espere(0.09)
+	_segura(tecla, false)
+	await _espere(0.09)
+
+
+func _clique() -> void:
+	for sim: bool in [true, false]:
+		var e := InputEventMouseButton.new()
+		e.button_index = MOUSE_BUTTON_LEFT
+		e.pressed = sim
+		e.position = Vector2(480, 200)
+		Input.parse_input_event(e)
+		await _espere(0.09)
+
+
+func _fim() -> void:
+	print("FLUXO %s" % ("INTEIRO CERTO" if _erros == 0 else "COM %d FALHAS" % _erros))
+	quit(_erros)

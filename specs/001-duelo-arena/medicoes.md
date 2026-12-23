@@ -92,3 +92,7 @@ Every edge case in spec.md has a test. New one found: controller lost during the
 
 **Pending, needs people**: silhouettes shown to outsiders (SC-007, image in docs/capturas/us5/silhuetas.png),
 first-time player (SC-004), sound and music by ear, physical controller, and gates T057, T074, T086, T096, T109.
+
+Quickstart walked with simulated keys and mouse by `ferramentas/percorrer.gd` (19 checks, 22 s): title, difficulty,
+music, both picks, entrance and skip, jump, dash, pause, two rounds, slow motion, end menu, rematch in 1.1 s. All ok.
+The parts about feel, sound and outsiders still need people.
