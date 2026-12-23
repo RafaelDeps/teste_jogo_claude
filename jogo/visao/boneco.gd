@@ -15,6 +15,8 @@ var _giro := Vector3.ZERO
 var _passada := 0.0
 var _tempo := 0.0
 var _brilho := 0.0
+## Tempo que falta do gesto de parry.
+var _aparando := 0.0
 var _cor := Color.WHITE
 
 
@@ -45,6 +47,11 @@ func montar(cor: Color) -> void:
 
 func brilhar(forca := 1.0) -> void:
 	_brilho = maxf(_brilho, forca)
+
+
+## Gesto de rebater, por cima da pose livre.
+func aparar() -> void:
+	_aparando = 0.3
 
 
 func mostrar(l: Lutador, posicao: Vector3, vencendo: bool, delta: float) -> void:
@@ -96,6 +103,13 @@ func mostrar(l: Lutador, posicao: Vector3, vencendo: bool, delta: float) -> void
 			_giro.x = 1.5
 			alvo.mao_e = Vector3(-0.7, 1.2, 0.0)
 			alvo.mao_d = Vector3(0.7, 1.2, 0.0)
+	if _aparando > 0.0 and l.estado == E.LIVRE:
+		var forca := _aparando / 0.3
+		alvo.mao_d = (alvo.mao_d as Vector3).lerp(Vector3(0.75, 1.75, -0.55), forca)
+		alvo.mao_e = (alvo.mao_e as Vector3).lerp(Vector3(-0.35, 0.8, 0.45), forca)
+		alvo.punho = 1.0 + 0.5 * forca
+		_giro = Vector3(0.15, -0.8, 0) * forca
+	_aparando = maxf(0.0, _aparando - delta)
 	_aplicar(alvo, delta)
 	_pintar(l, delta)
 

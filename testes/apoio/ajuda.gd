@@ -21,6 +21,7 @@ static func gerais() -> DadosGerais:
 	g.guarda_comando = 8
 	g.defesa_reducao = 0.8
 	g.defesa_perfeita = 6
+	g.parry_especial = 10.0
 	g.defesa_espera = 20
 	g.defesa_presa = 8
 	g.exposto = 30

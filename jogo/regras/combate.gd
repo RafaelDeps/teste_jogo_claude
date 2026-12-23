@@ -3,6 +3,9 @@ extends RefCounted
 ## Comandos guardados, inicio de acoes, acertos, defesa e limite de combo.
 
 
+const ESPECIAL_CHEIO := 100.0
+
+
 static func guardar(luta: Luta, l: Lutador, c: Comando) -> void:
 	if c.acao != Comando.Acao.NENHUMA:
 		l.comando_guardado = c.acao
@@ -22,7 +25,8 @@ static func contar(luta: Luta, l: Lutador) -> void:
 	for i in l.recargas.size():
 		l.recargas[i] = maxi(0, l.recargas[i] - 1)
 	l.preso_na_defesa = maxi(0, l.preso_na_defesa - 1)
-	l.passos_sem_defender = 0 if l.estado == Lutador.Estado.DEFENDENDO else l.passos_sem_defender + 1
+	l.janela_parry = maxi(0, l.janela_parry - 1)
+	l.passos_sem_defender += 1
 	if l.acertos_recebidos > 0:
 		l.passos_preso += 1
 	_escapar_no_limite(luta, l)
@@ -35,6 +39,7 @@ static func contar(luta: Luta, l: Lutador) -> void:
 
 
 static func decidir(luta: Luta, l: Lutador, c: Comando) -> void:
+	_ler_defesa(luta.gerais, l, c)
 	if l.estado in [Lutador.Estado.LIVRE, Lutador.Estado.DEFENDENDO]:
 		Movimento.olhar_para(l, luta.inimigo_de(l).posicao)
 	if l.comando_guardado != Comando.Acao.NENHUMA:
@@ -46,11 +51,22 @@ static func decidir(luta: Luta, l: Lutador, c: Comando) -> void:
 		l.passos_guardado -= 1
 		if l.passos_guardado <= 0:
 			l.comando_guardado = Comando.Acao.NENHUMA
-	if l.estado == Lutador.Estado.LIVRE and c.defender and not l.no_ar():
-		l.defesa_afiada = l.passos_sem_defender >= luta.gerais.defesa_espera
-		l.mudar(Lutador.Estado.DEFENDENDO)
+	if l.estado == Lutador.Estado.LIVRE and c.defender and (l.janela_parry > 0 or not l.no_ar()):
+		# No ar so existe o parry: a postura acaba junto com a janela.
+		l.mudar(Lutador.Estado.DEFENDENDO, l.janela_parry if l.no_ar() else 0)
 	elif l.estado == Lutador.Estado.DEFENDENDO and not c.defender and l.preso_na_defesa == 0:
 		l.mudar(Lutador.Estado.LIVRE)
+
+
+## A janela do parry conta do aperto: segurar o botao nunca da um parry de graca.
+static func _ler_defesa(g: DadosGerais, l: Lutador, c: Comando) -> void:
+	if c.defender:
+		if not l.segurava_defesa:
+			if l.parry_livre or l.passos_sem_defender >= g.defesa_espera:
+				l.janela_parry = g.defesa_perfeita
+			l.parry_livre = false
+		l.passos_sem_defender = 0
+	l.segurava_defesa = c.defender
 
 
 ## Acha todos os acertos do passo e so entao aplica, para a ordem nao dar vantagem.
@@ -144,7 +160,7 @@ static func _alcanca(g: DadosGerais, l: Lutador, alvo: Lutador) -> bool:
 
 static func _aplicar(luta: Luta, de: Lutador, em: Lutador, golpe: DadosGolpe) -> void:
 	de.ja_acertou = true
-	if em.estado == Lutador.Estado.DEFENDENDO:
+	if em.estado == Lutador.Estado.DEFENDENDO and (not em.no_ar() or golpe.aparavel):
 		_defender(luta, de, em, golpe)
 		return
 	de.conectou = true
@@ -164,9 +180,9 @@ static func _defender(luta: Luta, de: Lutador, em: Lutador, golpe: DadosGolpe) -
 	var g := luta.gerais
 	luta.pausa = maxi(luta.pausa, golpe.pausa_impacto)
 	var ponto := _ponto_de_impacto(de, em, golpe)
-	if em.defesa_afiada and em.passos_no_estado <= g.defesa_perfeita:
+	if em.janela_parry > 0 and golpe.aparavel:
 		de.mudar(Lutador.Estado.EXPOSTO, g.exposto)
-		em.mudar(Lutador.Estado.LIVRE)
+		_premiar_parry(luta, em)
 		luta.avisar(Evento.Tipo.DEFESA_PERFEITA, em.indice, ponto, golpe.dano)
 		return
 	var real := golpe.dano * (1.0 - g.defesa_reducao)
@@ -175,6 +191,19 @@ static func _defender(luta: Luta, de: Lutador, em: Lutador, golpe: DadosGolpe) -
 	em.recuo = de.direcao * golpe.empurrao
 	em.passos_recuo = Movimento.PASSOS_RECUO
 	luta.avisar(Evento.Tipo.DEFENDIDO, em.indice, ponto, real)
+
+
+static func _premiar_parry(luta: Luta, l: Lutador) -> void:
+	var g := luta.gerais
+	l.mudar(Lutador.Estado.LIVRE)
+	l.janela_parry = g.defesa_perfeita
+	l.parry_livre = true
+	l.especial = minf(ESPECIAL_CHEIO, l.especial + g.parry_especial)
+	if l.cargas_dash < g.dash_cargas:
+		l.cargas_dash += 1
+		if l.cargas_dash == g.dash_cargas:
+			l.recarga_dash = 0
+	luta.pausa = maxi(luta.pausa, g.parry_pausa)
 
 
 static func _escapar_no_limite(luta: Luta, l: Lutador) -> void:

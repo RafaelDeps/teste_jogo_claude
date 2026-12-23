@@ -22,6 +22,8 @@ static func mover(luta: Luta, l: Lutador, c: Comando) -> void:
 				plano = l.direcao * (l.golpe_atual.avanco * PASSOS_POR_SEGUNDO / passos if andando else 0.0)
 		Lutador.Estado.DASH:
 			l.velocidade.y = 0.0
+		Lutador.Estado.DEFENDENDO when l.no_ar():
+			pass
 		Lutador.Estado.ARREMESSADO:
 			pass
 		Lutador.Estado.DERROTADO:

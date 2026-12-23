@@ -16,6 +16,8 @@ extends Resource
 ## Velocidade para cima dada a um alvo que ja esta no ar.
 @export var levanta := 0.0
 @export var pausa_impacto := 0
+## Golpes de area, do chao e especiais nao podem ser aparados.
+@export var aparavel := true
 @export_group("Area de acerto")
 @export var alcance := 1.0
 @export var altura := 1.0

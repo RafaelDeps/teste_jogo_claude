@@ -31,14 +31,14 @@ func _ready() -> void:
 	aro.outer_radius = 1.0
 	aro.rings = 32
 	aro.ring_segments = 6
-	var bola := SphereMesh.new()
-	bola.radius = 1.0
-	bola.height = 2.0
-	bola.radial_segments = 16
-	bola.rings = 8
 	_estocar(_estilhacos, ESTILHACOS, caco)
 	_estocar(_aneis, ANEIS, aro)
-	_estocar(_claroes, CLAROES, bola)
+	_estocar(_claroes, CLAROES, _estrela())
+	for p in _claroes:
+		p.material.billboard_mode = BaseMaterial3D.BILLBOARD_ENABLED
+		p.material.billboard_keep_scale = true
+		p.material.cull_mode = BaseMaterial3D.CULL_DISABLED
+		p.material.vertex_color_use_as_albedo = true
 
 
 ## Reage a um evento da luta. `rumo` aponta para onde a pancada empurra.
@@ -53,10 +53,11 @@ func reagir(e: Evento, rumo: Vector3) -> void:
 			_anel(e.posicao, rumo, 0.7, Color(0.45, 0.75, 1.0))
 			_espalhar(e.posicao, -rumo, 5, 4.0, Color(0.6, 0.85, 1.0))
 		Evento.Tipo.DEFESA_PERFEITA:
-			_clarao(e.posicao, 0.9, Color(0.75, 1.0, 1.0))
-			_anel(e.posicao, rumo, 2.6, Color(0.2, 1.0, 0.95))
-			_anel(e.posicao, Vector3.UP, 1.8, Color.WHITE)
-			_espalhar(e.posicao, -rumo, 22, 11.0, Color(0.3, 1.0, 0.95))
+			_clarao(e.posicao, 1.0, Color(0.6, 1.0, 1.0))
+			_anel(e.posicao, rumo, 3.2, Color(0.2, 1.0, 0.95))
+			_anel(e.posicao, Vector3.UP, 2.4, Color.WHITE)
+			_anel(e.posicao, rumo.rotated(Vector3.UP, 0.9), 2.0, Color(1.0, 0.8, 0.2))
+			_espalhar(e.posicao, -rumo, 34, 13.0, Color(0.3, 1.0, 0.95))
 		Evento.Tipo.BATEU_NO_MURO:
 			var p := e.posicao + Vector3.UP
 			_clarao(p, 0.9, Color(1, 0.95, 0.85))
@@ -116,6 +117,24 @@ func _anel(onde: Vector3, eixo: Vector3, tamanho: float, cor: Color) -> void:
 
 func _clarao(onde: Vector3, tamanho: float, cor: Color) -> void:
 	_nascer(_claroes, onde, cor, 0.1, tamanho).no.scale = Vector3.ONE * tamanho
+
+
+## Estouro de quadrinho: miolo branco e pontas na cor pedida.
+func _estrela() -> ArrayMesh:
+	var st := SurfaceTool.new()
+	st.begin(Mesh.PRIMITIVE_TRIANGLES)
+	for camada: Array in [[1.5, 0.55, Color(1, 1, 1, 0.9), 0.0], [0.85, 0.36, Color(4, 4, 4, 1), 0.02]]:
+		st.set_color(camada[2])
+		for i in 22:
+			var pontos := [Vector3(0, 0, camada[3])]
+			for k in 2:
+				var ponta: float = camada[0] * (1.0 if (i + k) % 4 == 0 else 0.72)
+				var raio: float = ponta if (i + k) % 2 == 0 else camada[1]
+				var a := (i + k) * TAU / 22
+				pontos.append(Vector3(cos(a) * raio, sin(a) * raio, camada[3]))
+			for v: Vector3 in pontos:
+				st.add_vertex(v)
+	return st.commit()
 
 
 func _nascer(estoque: Array[Peca], onde: Vector3, cor: Color, dura: float, tamanho: float) -> Peca:

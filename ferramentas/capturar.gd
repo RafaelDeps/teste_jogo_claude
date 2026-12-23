@@ -1,6 +1,6 @@
 extends SceneTree
 ## Fotografa estados e casos dificeis da camera e junta tudo em folhas.
-## Uso: godot --path . --disable-vsync --windowed --resolution 960x540 -s ferramentas/capturar.gd -- docs/capturas/us1
+## Uso: godot --path . --disable-vsync --windowed --resolution 960x540 -s ferramentas/capturar.gd -- docs/capturas/us1 base   (ou: parry)
 ## Sem --disable-vsync ela trava quando a tela do computador esta apagada ou bloqueada.
 
 const A := Comando.Acao
@@ -19,6 +19,12 @@ func _initialize() -> void:
 	root.add_child(_cena)
 	await process_frame
 
+	await call("_conjunto_" + (OS.get_cmdline_user_args()[1] if OS.get_cmdline_user_args().size() > 1 else "base"), pasta)
+	print("capturas em ", pasta)
+	quit()
+
+
+func _conjunto_base(pasta: String) -> void:
 	await _foto([], 90)
 	await _foto([[A.NENHUMA, Vector2(1, -0.4)]], 24)
 	await _foto([[A.DASH, Vector2(0, -1)]], 5)
@@ -40,8 +46,25 @@ func _initialize() -> void:
 	await _lugares(Vector3(0, 0, 11.5), Vector3(0, 0, -11.5))
 	await _lugares(Vector3(0, 0, 1.0), Vector3(0, 7.5, -0.5))
 	await _folha(pasta + "/estados_e_camera.png")
-	print("capturas em ", pasta)
-	quit()
+
+
+## Em cima, defesa comum; embaixo, parry. Mesmos instantes.
+func _conjunto_parry(pasta: String) -> void:
+	var guarda := Comando.new()
+	guarda.defender = true
+	for cedo: bool in [true, false]:
+		for depois: int in [1, 6, 26]:
+			_recomecar(1.7)
+			var pesado := Comando.new()
+			pesado.apertar(A.PESADO)
+			if cedo:
+				await _passar(12, guarda)
+			await _passar(1, guarda if cedo else null, pesado)
+			# O pesado acerta no 15o passo; agora quem defende e o jogador.
+			await _passar(9, null if not cedo else guarda)
+			await _passar(5 + depois, guarda)
+			await _guardar()
+	await _folha(pasta + "/parry_e_defesa.png")
 
 
 ## Roda a lista de comandos (ou esperas) e fotografa apos `depois` passos.

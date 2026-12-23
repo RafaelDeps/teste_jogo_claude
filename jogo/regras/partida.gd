@@ -32,6 +32,8 @@ func preparar_round(luta: Luta) -> void:
 		l.recargas.fill(0)
 		l.comando_guardado = Comando.Acao.NENHUMA
 		l.passos_sem_defender = NUNCA_DEFENDEU
+		l.janela_parry = 0
+		l.parry_livre = false
 		l.preso_na_defesa = 0
 		l.passos_recuo = 0
 		l.proximo_leve = 0

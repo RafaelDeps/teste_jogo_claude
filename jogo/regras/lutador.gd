@@ -38,8 +38,13 @@ var recargas := PackedInt32Array([0, 0, 0])
 var comando_guardado := Comando.Acao.NENHUMA
 var passos_guardado := 0
 
-var passos_sem_defender := 0
-var defesa_afiada := true
+## Passos desde que soltou a defesa. Comeca alto para o primeiro aperto do round valer.
+var passos_sem_defender := 1000
+## Passos que faltam para o parry, contados do aperto.
+var janela_parry := 0
+var segurava_defesa := false
+## Acabou de aparar: o proximo aperto nao espera.
+var parry_livre := false
 var preso_na_defesa := 0
 var recuo := Vector3.ZERO
 var passos_recuo := 0
@@ -88,5 +93,5 @@ func golpe_ativo() -> bool:
 func resumo() -> int:
 	return hash([posicao, velocidade, direcao, vida, especial, estado, passos_no_estado, duracao,
 			indice_leve, proximo_leve, ja_acertou, conectou, pulos_restantes, cargas_dash, recarga_dash, recargas,
-			comando_guardado, passos_guardado, passos_sem_defender, defesa_afiada, preso_na_defesa,
+			comando_guardado, passos_guardado, passos_sem_defender, janela_parry, segurava_defesa, parry_livre, preso_na_defesa,
 			recuo, passos_recuo, acertos_recebidos, passos_preso, bateu_no_muro, imune])

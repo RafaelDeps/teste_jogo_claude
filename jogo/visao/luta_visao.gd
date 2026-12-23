@@ -170,6 +170,12 @@ func _reagir(e: Evento) -> void:
 	if not demonstracao:
 		som.reagir(e, camera)
 	match e.tipo:
+		Evento.Tipo.DEFESA_PERFEITA:
+			bonecos[e.quem].aparar()
+			var cor: Color = Color(0.1, 0.8, 0.75) if e.quem == 0 else Color(0.95, 0.2, 0.42)
+			if not camera.is_position_behind(e.posicao):
+				painel.gritar("PARRY!", cor, camera.unproject_position(e.posicao + Vector3.UP * 1.3))
+	match e.tipo:
 		Evento.Tipo.ACERTO:
 			bonecos[1 - e.quem].brilhar(1.0)
 		Evento.Tipo.BATEU_NO_MURO, Evento.Tipo.DEFESA_PERFEITA:

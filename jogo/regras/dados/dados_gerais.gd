@@ -24,6 +24,9 @@ extends Resource
 @export var guarda_comando := 0
 @export var defesa_reducao := 0.0
 @export var defesa_perfeita := 0
+## Ganho de especial e congelada de um parry.
+@export var parry_especial := 0.0
+@export var parry_pausa := 0
 ## Passos sem defender ate a defesa perfeita valer de novo.
 @export var defesa_espera := 0
 @export var defesa_presa := 0

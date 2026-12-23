@@ -58,13 +58,6 @@ func test_ficar_apertando_defesa_nao_da_defesa_perfeita() -> void:
 	assert_float(l.lutadores[1].vida).is_equal_approx(994.0, 0.01)
 
 
-func test_nao_defende_no_ar() -> void:
-	var l := AjudaLuta.luta()
-	l.avancar(AjudaLuta.pedir(A.PULO), AjudaLuta.pedir())
-	AjudaLuta.passar(l, 3, AjudaLuta.pedir(A.NENHUMA, Vector2.ZERO, true))
-	assert_int(l.lutadores[0].estado).is_equal(Lutador.Estado.LIVRE)
-
-
 func test_da_para_sair_da_defesa_com_dash() -> void:
 	var l := AjudaLuta.luta()
 	AjudaLuta.passar(l, 10, AjudaLuta.pedir(A.NENHUMA, Vector2.ZERO, true))

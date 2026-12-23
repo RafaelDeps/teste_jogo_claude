@@ -29,8 +29,9 @@ func reagir(e: Evento, camera: CameraLuta) -> void:
 			_tocar("defesa", -5.0)
 			camera.tremer(0.2)
 		Evento.Tipo.DEFESA_PERFEITA:
-			_tocar("defesa_perfeita", 0.0)
-			camera.tremer(0.6)
+			_tocar("defesa_perfeita", 2.0)
+			_tocar("impacto_pesado", -5.0)
+			camera.tremer(0.75)
 		Evento.Tipo.BATEU_NO_MURO:
 			_tocar("muro", 1.0)
 			camera.tremer(1.0)

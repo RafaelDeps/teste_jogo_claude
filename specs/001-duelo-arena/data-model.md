@@ -76,6 +76,7 @@ EM_ESPECIAL, o especial do outro é negado e não é gasto.
 | Vida | 1800. Com 1000 o round entre bots médios durava 21 s; o SC-005 pede de 30 a 75. Rever quando os poderes entrarem |
 | Corrida | 8 m/s, chega ao máximo em 6 passos (12 no ar) |
 | Gravidade / força do pulo | 32 m/s² / 11,5 m/s (cerca de 2 m de altura). Golpeando ou atordoado no ar, a gravidade cai a 40% |
+| Parry | ver [002-parry](../002-parry/spec.md): janela de 8 passos contada do aperto |
 | Dash | 14 passos a 20 m/s (cerca de 4,7 m), imune nos passos 1 a 6; aceita golpe a partir do passo 8 |
 | Defesa | reduz 80% do dano; perfeita nos 6 primeiros passos. Só no chão. Soltar e apertar de novo em menos de 20 passos não dá defesa perfeita; a perfeita libera contra-ataque na hora |
 | Exposto após defesa perfeita | 30 passos |

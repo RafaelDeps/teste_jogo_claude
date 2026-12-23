@@ -15,6 +15,10 @@ var _rastro := [1.0, 1.0]
 var _fonte: Font = Estilo.fonte()
 var _inimigo := Vector2.ZERO
 var _longe := false
+var _grito := ""
+var _grito_cor := Color.WHITE
+var _grito_onde := Vector2.ZERO
+var _grito_idade := 1.0
 
 
 func _process(delta: float) -> void:
@@ -23,7 +27,16 @@ func _process(delta: float) -> void:
 	for i in 2:
 		var v := luta.lutadores[i].vida / luta.gerais.vida
 		_rastro[i] = v if v > _rastro[i] else move_toward(_rastro[i], v, delta * 0.35)
+	_grito_idade = minf(1.0, _grito_idade + delta / 0.75)
 	queue_redraw()
+
+
+## Letreiro curto que estoura num ponto da tela.
+func gritar(texto: String, cor: Color, onde: Vector2) -> void:
+	_grito = texto
+	_grito_cor = cor
+	_grito_onde = onde.clamp(Vector2(260, 220), size - Vector2(260, 160))
+	_grito_idade = 0.0
 
 
 ## Seta sobre o inimigo quando ele esta longe e pequeno na tela.
@@ -43,6 +56,8 @@ func _draw() -> void:
 		return
 	if _longe and luta.partida.fase == Partida.Fase.LUTANDO:
 		_seta()
+	if _grito_idade < 1.0:
+		_desenhar_grito()
 	_avisos()
 
 
@@ -78,6 +93,22 @@ func _faixa(x: float, y: float, w: float, h: float, cor: Color) -> void:
 	draw_colored_polygon(PackedVector2Array([Vector2(x + s, y), Vector2(x + w + s, y), Vector2(x + w, y + h), Vector2(x, y + h)]), cor)
 
 
+func _desenhar_grito() -> void:
+	# Entra grande e assenta num instante; some no fim.
+	var salto := 1.0 + 1.1 * pow(1.0 - minf(1.0, _grito_idade / 0.16), 2.0)
+	var alfa := 1.0 - smoothstep(0.7, 1.0, _grito_idade)
+	var w := _fonte.get_string_size(_grito, HORIZONTAL_ALIGNMENT_LEFT, -1, 110).x
+	draw_set_transform(_grito_onde + Vector2(0, -60.0 * _grito_idade), -0.1, Vector2.ONE * salto)
+	var pontas := PackedVector2Array()
+	for i in 28:
+		var raio := Vector2(w * 0.72, 120) if i % 2 == 0 else Vector2(w * 0.5, 70)
+		pontas.append(Vector2(0, -36) + Vector2.from_angle(i * TAU / 28) * raio)
+	draw_colored_polygon(pontas, Color(ESCURO, 0.85 * alfa))
+	draw_string_outline(_fonte, Vector2(-w / 2, 0), _grito, HORIZONTAL_ALIGNMENT_LEFT, -1, 110, 22, Color(1, 1, 1, alfa))
+	draw_string(_fonte, Vector2(-w / 2, 0), _grito, HORIZONTAL_ALIGNMENT_LEFT, -1, 110, Color(_grito_cor, alfa))
+	draw_set_transform(Vector2.ZERO)
+
+
 func _seta() -> void:
 	for camada: Array in [[17.0, ESCURO], [11.0, cores[1].lightened(0.3)]]:
 		var t: float = camada[0]
@@ -105,8 +136,8 @@ func _avisos() -> void:
 
 func _dicas() -> String:
 	if leitor and leitor.usando_controle:
-		return "A pula   B dash   X leve   Y pesado   LT defende   Start pausa"
-	return "WASD anda   Espaço pula   Shift dash   Mouse bate   Ctrl defende   Esc pausa"
+		return "A pula   B dash   X leve   Y pesado   LT defende (na hora certa: parry)   Start pausa"
+	return "WASD anda   Espaço pula   Shift dash   Mouse bate   Ctrl defende (na hora certa: parry)   Esc pausa"
 
 
 func _fim_do_round() -> String:

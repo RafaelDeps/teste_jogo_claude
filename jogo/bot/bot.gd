@@ -2,11 +2,14 @@ class_name Bot
 extends RefCounted
 ## Decide comandos como um jogador: ve o inimigo com atraso e as vezes erra. Nunca altera a luta.
 
-enum Plano { ESPERAR, APROXIMAR, RODEAR, RECUAR, ATACAR, PESADO, SALTAR, INVESTIR, GUARDAR }
+enum Plano { ESPERAR, APROXIMAR, RODEAR, RECUAR, ATACAR, PESADO, SALTAR, INVESTIR, GUARDAR, APARAR }
 
 const PERTO := 2.3
 const MEDIO := 6.0
 const PASSOS_GUARDA := 16
+## Quanto o bot arrisca um parry no palpite quando esta de perto.
+const PASSOS_PARRY := 9
+const PESO_APARAR := 60.0
 
 
 class Vista:
@@ -25,9 +28,12 @@ var _fotos: Array[Vista] = []
 var _plano := Plano.ESPERAR
 var _passos_plano := 0
 var _guardando := 0
+## A defesa de agora e uma tentativa de parry.
+var _tentando_parry := false
 var _lado := 1.0
 var _ataque_respondido := -1
 var _golpe_emendado := -1
+var _sinal_lido := -1
 
 
 func _init(d: DadosBot, semente: int) -> void:
@@ -43,6 +49,14 @@ func visto() -> Vista:
 func decidir(luta: Luta, i: int) -> Comando:
 	var eu := luta.lutadores[i]
 	_fotografar(luta.inimigo_de(eu), luta.passo)
+	var c := _escolher(luta, eu)
+	if c.defender and not eu.segurava_defesa and not _tentando_parry and _golpe_chegando(luta, eu):
+		# Defesa atrasada nao vira parry por sorte: senao o bot lento seria o melhor nisso.
+		c.defender = false
+	return c
+
+
+func _escolher(luta: Luta, eu: Lutador) -> Comando:
 	var c := Comando.new()
 	if luta.partida.fase != Partida.Fase.LUTANDO or luta.pausa > 0:
 		return c
@@ -57,11 +71,20 @@ func decidir(luta: Luta, i: int) -> Comando:
 		return c
 	if _responder_ataque(eu, alvo, rumo, c):
 		return c
+	_ler_sinal(eu, alvo, rumo.length())
 	_passos_plano -= 1
 	if _passos_plano <= 0:
 		_planejar(eu, alvo, rumo.length())
 	_seguir_plano(eu, rumo, c)
 	return c
+
+
+func _golpe_chegando(luta: Luta, eu: Lutador) -> bool:
+	var ele := luta.inimigo_de(eu)
+	if ele.estado != Lutador.Estado.ATACANDO:
+		return false
+	var falta := ele.golpe_atual.preparo + 1 - ele.passos_no_estado
+	return falta >= -ele.golpe_atual.ativo and falta < luta.gerais.defesa_perfeita
 
 
 func _fotografar(inimigo: Lutador, passo: int) -> void:
@@ -109,6 +132,7 @@ func _responder_ataque(eu: Lutador, alvo: Vista, rumo: Vector2, c: Comando) -> b
 	var falta := alvo.preparo + 1 - alvo.passos - dados.atraso
 	if falta > 0 and not eu.no_ar() and _sorte(dados.defesa_perfeita):
 		_guardando = falta + 3
+		_tentando_parry = true
 		c.defender = true
 		return true
 	if eu.cargas_dash > 0 and _sorte(0.35):
@@ -118,9 +142,21 @@ func _responder_ataque(eu: Lutador, alvo: Vista, rumo: Vector2, c: Comando) -> b
 		return true
 	if not eu.no_ar() and _sorte(0.6):
 		_guardando = PASSOS_GUARDA
+		_tentando_parry = false
 		c.defender = true
 		return true
 	return false
+
+
+## Um dash ou um pulo para cima dele entrega o golpe que vem depois: da para aparar no palpite.
+func _ler_sinal(eu: Lutador, alvo: Vista, distancia: float) -> void:
+	var investida := alvo.estado == Lutador.Estado.DASH and distancia < 6.5
+	var pelo_ar := alvo.estado == Lutador.Estado.LIVRE and alvo.posicao.y > 0.4 and distancia < 2.8
+	if alvo.inicio == _sinal_lido or not (investida or pelo_ar) or eu.estado != Lutador.Estado.LIVRE:
+		return
+	_sinal_lido = alvo.inicio
+	if _sorte(dados.defesa_perfeita):
+		_mudar_plano(Plano.APARAR, PASSOS_PARRY)
 
 
 func _planejar(eu: Lutador, alvo: Vista, distancia: float) -> void:
@@ -139,13 +175,16 @@ func _planejar(eu: Lutador, alvo: Vista, distancia: float) -> void:
 		return
 	var pesos: Dictionary
 	if distancia < PERTO:
-		pesos = { Plano.ATACAR: 55, Plano.PESADO: 14, Plano.GUARDAR: 13, Plano.RECUAR: 6, Plano.SALTAR: 7, Plano.RODEAR: 5 }
+		pesos = { Plano.ATACAR: 55, Plano.PESADO: 14, Plano.GUARDAR: 13, Plano.RECUAR: 6, Plano.SALTAR: 7, Plano.RODEAR: 5,
+				Plano.APARAR: int(dados.defesa_perfeita * PESO_APARAR) }
 	elif distancia < MEDIO:
 		pesos = { Plano.ATACAR: 38, Plano.INVESTIR: 26, Plano.SALTAR: 16, Plano.RODEAR: 14, Plano.PESADO: 6 }
 	else:
 		pesos = { Plano.APROXIMAR: 55, Plano.INVESTIR: 30, Plano.SALTAR: 15 }
 	var escolhido := _pesar(pesos)
 	var passos := dados.ritmo + _rng.randi_range(0, dados.ritmo)
+	if escolhido == Plano.APARAR:
+		passos = PASSOS_PARRY
 	_mudar_plano(escolhido, 40 if escolhido in [Plano.ATACAR, Plano.PESADO, Plano.SALTAR] else passos)
 
 
@@ -180,7 +219,7 @@ func _seguir_plano(eu: Lutador, rumo: Vector2, c: Comando) -> void:
 			if eu.cargas_dash > 0 and distancia > PERTO:
 				c.apertar(Comando.Acao.DASH)
 			_mudar_plano(Plano.ATACAR, 30)
-		Plano.GUARDAR:
+		Plano.GUARDAR, Plano.APARAR:
 			c.defender = true
 
 
@@ -190,6 +229,7 @@ func _apertar_e_replanejar(c: Comando, acao: Comando.Acao) -> void:
 
 
 func _mudar_plano(novo: Plano, passos: int) -> void:
+	_tentando_parry = novo == Plano.APARAR
 	_plano = novo
 	_passos_plano = passos
 
