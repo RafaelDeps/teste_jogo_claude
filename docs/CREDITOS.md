@@ -8,7 +8,7 @@ Lutadores, armas, arena, efeitos dos poderes, telas e golpes marcantes são feit
 | GdUnit4 6.2.3 | `addons/gdUnit4` | https://github.com/godot-gdunit-labs/gdUnit4 | MIT (`addons/gdUnit4/LICENSE`) |
 | Conceito da arena | `docs/conceito/arena_01.png` | Gerado por IA no Antigravity em 2026-12-22 | Referência interna; conferir os termos do serviço antes de publicar |
 | Rascunho da arena | `prototipos/arena` | Feito neste projeto pelo script `arena.py` | Próprio |
-| Sons provisórios da luta | `arte/sons/*.wav` | Gerados neste projeto por `ferramentas/gerar_sons.gd` | Próprio |
+| Sons da luta | `arte/sons/*.wav` | Criados do zero neste projeto por `ferramentas/gerar_sons.py` | Próprio |
 | Opções de trilha (veludo, soda, beco) | `arte/sons/musica/*.wav` | Compostas neste projeto por `ferramentas/gerar_musica.py`; o usuário ainda não escolheu | Próprio |
 | Arena | `arte/modelos/arena/arena.glb` | Feita neste projeto por `arena.py` | Próprio |
 | Conceitos dos lutadores | `docs/conceito/{elementos,tinta,arsenal}_01.png` | Gerados por IA no Antigravity em 2026-12-22 | Referência interna; conferir os termos do serviço antes de publicar |

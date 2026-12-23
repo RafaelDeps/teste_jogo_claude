@@ -2,22 +2,28 @@ class_name SomLuta
 extends Node
 ## Sons e tremor de camera a partir dos eventos.
 
-const VOZES := 14
+const VOZES := 24
 const NOMES := ["impacto_leve", "impacto_pesado", "defesa", "defesa_perfeita", "muro", "dash", "pulo", "vento", "gongo",
 		"fogo", "agua", "terra", "especial", "negado",
 		"spray", "estouro", "mergulho", "tiro", "jato", "engate", "tirinho", "carregou"]
+## Quantas gravacoes cada som repetido tem; o resto tem uma.
+const VERSOES := { "impacto_leve": 4, "impacto_pesado": 3, "vento": 3, "defesa": 3, "spray": 3, "tirinho": 3, "dash": 2, "pulo": 2 }
 ## Som de cada poder ao sair, ou ao nascer na arena.
 const DO_PODER := { &"fogo": "fogo", &"agua": "agua", &"mergulho": "mergulho", &"marreta": "jato", &"torreta": "engate" }
 const AO_NASCER := { &"terra_subiu": "terra", &"rajada": "spray", &"escopeta": "tiro", &"tiro_torreta": "tirinho", &"borbulha": "mergulho" }
 
 var _sons := {}
+var _ultima := {}
 var _vozes: Array[AudioStreamPlayer] = []
 var _vez := 0
 
 
 func _ready() -> void:
 	for nome: String in NOMES:
-		_sons[nome] = load("res://arte/sons/%s.wav" % nome)
+		var todas: Array[AudioStreamWAV] = []
+		for i: int in VERSOES.get(nome, 1):
+			todas.append(load("res://arte/sons/%s%s.wav" % [nome, "_%d" % (i + 1) if i else ""]))
+		_sons[nome] = todas
 	for i in VOZES:
 		var v := AudioStreamPlayer.new()
 		add_child(v)
@@ -73,12 +79,24 @@ func reagir(e: Evento, camera: CameraLuta) -> void:
 			_tocar("gongo", -2.0)
 
 
+func versoes(nome: String) -> Array[AudioStreamWAV]:
+	return _sons[nome]
+
+
+## Uma das versoes, nunca a mesma da ultima vez.
+func sortear(nome: String) -> AudioStreamWAV:
+	var todas := versoes(nome)
+	if todas.size() > 1:
+		_ultima[nome] = (_ultima.get(nome, 0) + randi_range(1, todas.size() - 1)) % todas.size()
+	return todas[_ultima.get(nome, 0)]
+
+
 func _tocar(nome: String, volume: float) -> void:
 	var v := _vozes[_vez]
 	_vez = (_vez + 1) % VOZES
-	v.stream = _sons[nome]
+	v.stream = sortear(nome)
 	v.volume_db = volume
-	v.pitch_scale = randf_range(0.93, 1.08)
+	v.pitch_scale = randf_range(0.96, 1.05)
 	v.play()
 
 

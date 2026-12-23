@@ -209,7 +209,7 @@ MUST ser visto falhando pelo motivo certo antes da tarefa de código seguinte.
 - [X] T103 [US5] Criar a abertura de até 4 segundos que pode ser pulada em jogo/visao/abertura.gd
 - [X] T104 [US5] Criar o golpe final com câmera lenta só na imagem, enquadramento e pose em jogo/visao/golpe_final.gd
 - [X] T105 [P] [US5] Criar onomatopeias e letreiros de round em jogo/visao/letreiros.gd
-- [ ] T106 [P] [US5] Trocar os sons provisórios pelos finais em arte/sons/ e registrar em docs/CREDITOS.md
+- [X] T106 [P] [US5] Trocar os sons provisórios pelos finais em arte/sons/ e registrar em docs/CREDITOS.md
 - [X] T107 [US5] Aplicar o estilo final às telas em jogo/telas/
 - [ ] T108 [US5] Gerar as silhuetas para o teste com pessoas (SC-007) em docs/capturas/us5/ e anotar o resultado em specs/001-duelo-arena/medicoes.md
 - [ ] T109 [US5] **PORTA**: o usuário joga e aprova o show; anotar em specs/001-duelo-arena/medicoes.md
