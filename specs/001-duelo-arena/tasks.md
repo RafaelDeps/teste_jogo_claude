@@ -141,7 +141,7 @@ MUST ser visto falhando pelo motivo certo antes da tarefa de código seguinte.
 - [X] T068 [US2] Criar as poses com exagero e tempos iguais aos das regras em jogo/visao/poses.gd
 - [X] T069 [US2] Trocar o boneco pelo modelo animado, mantendo a mesma ligação com as regras em jogo/visao/lutador_visao.gd
 - [X] T070 [P] [US2] Criar os efeitos de fogo, água, terra, ar e especial, com aviso visível, em jogo/visao/efeitos/elementos/
-- [ ] T071 [P] [US2] Gerar no Antigravity as texturas de pedra e grafite e aplicá-las na arena em arte/texturas/arena/
+- [X] T071 [P] [US2] Gerar no Antigravity as texturas de grafite e aplicá-las na arena em arte/texturas/arena/, com teste em testes/visao/test_muro.gd (a pedra ficou desenhada pelo cartoon.gdshader, sem textura)
 - [X] T072 [US2] Mostrar recargas e especial no painel em jogo/visao/painel.gd
 - [X] T073 [US2] Capturar cada poder em docs/capturas/us2/, medir quadros em partida e na cena de estresse com dois especiais e anotar em specs/001-duelo-arena/medicoes.md
 - [ ] T074 [US2] **PORTA**: o usuário joga com Elementos e aprova; anotar em specs/001-duelo-arena/medicoes.md

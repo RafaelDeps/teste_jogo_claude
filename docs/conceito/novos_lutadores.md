@@ -15,6 +15,7 @@ o torneio de bots e a tua mão.
 ## 1. Rampa
 
 <img src="rampa_01.png" alt="Rampa, conceito" width="380">
+<img src="rampa_02.png" alt="Rampa correndo no muro" width="380">
 
 **Ideia**: patins com motor. É quem mais tem a cara do jogo: o muro redondo do coliseu vira pista.
 
@@ -31,6 +32,7 @@ o torneio de bots e a tua mão.
 ## 2. Grave
 
 <img src="grave_01.png" alt="Grave, conceito" width="380">
+<img src="grave_02.png" alt="Grave soltando a onda" width="380">
 
 **Ideia**: DJ com caixas de som nas costas. A luta tem uma batida, e ele é o único que ouve.
 
@@ -46,6 +48,7 @@ o torneio de bots e a tua mão.
 ## 3. Breu
 
 <img src="breu_01.png" alt="Breu, conceito" width="380">
+<img src="breu_02.png" alt="Breu mandando a sombra" width="380">
 
 **Ideia**: a sombra dele tem vontade própria e luta junto.
 
@@ -60,6 +63,7 @@ o torneio de bots e a tua mão.
 ## 4. Polo
 
 <img src="polo_01.png" alt="Polo, conceito" width="380">
+<img src="polo_02.png" alt="Polo com o ferro-velho" width="380">
 
 **Ideia**: catadora de ferro-velho com duas luvas de ímã, uma vermelha e uma azul.
 
@@ -74,6 +78,7 @@ o torneio de bots e a tua mão.
 ## 5. Naipe
 
 <img src="naipe_01.png" alt="Naipe, conceito" width="380">
+<img src="naipe_02.png" alt="Naipe lançando carta" width="380">
 
 **Ideia**: trapaceiro que luta com um baralho roubado. É aposta de verdade, mas nunca sorte pura.
 

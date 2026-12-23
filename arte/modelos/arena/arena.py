@@ -135,7 +135,7 @@ for i in range(PAINEIS):
         for g in range(-3, 4):
             caixa("metal", R - 0.12, meio + g * 0.25 / R, (0.05, 0.05, 1.6), 0.8)
         caixa("metal", R - 0.12, meio, (0.05, 1.9, 0.06), 1.1)
-    elif i % 6 != 0:  # os multiplos de 6 levam arte pintada, posta por jogo/visao/arena.gd
+    elif i % 3 != 0:  # os multiplos de 3 levam arte pintada, posta por jogo/visao/arena.gd
         grafite(R, meio, 0.97, 1.75, 2.4)
 
 # Arquibancada em dois lances, com um muro grafitado no meio.

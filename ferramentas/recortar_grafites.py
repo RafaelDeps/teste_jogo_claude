@@ -12,7 +12,9 @@ for arte in artes:
     img = bpy.data.images.load(os.path.abspath(arte))
     img.scale(LADO, LADO)  # as artes ja vem quadradas
     p = np.array(img.pixels[:], dtype=np.float32).reshape(LADO, LADO, 4)
-    claro = p[..., :3].min(axis=2) > 0.9
+    menor, maior = p[..., :3].min(axis=2), p[..., :3].max(axis=2)
+    # Branco, ou o cinza sem cor da sombra que as artes de adesivo trazem em volta.
+    claro = (menor > 0.9) | ((menor > 0.65) & (maior - menor < 0.05))
     fora = np.zeros_like(claro)
     fora[0], fora[-1], fora[:, 0], fora[:, -1] = claro[0], claro[-1], claro[:, 0], claro[:, -1]
     while True:

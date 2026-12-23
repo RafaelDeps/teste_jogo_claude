@@ -12,8 +12,8 @@ Lutadores, armas, arena, efeitos dos poderes, telas e golpes marcantes são feit
 | Opções de trilha (veludo, soda, beco) | `arte/sons/musica/*.wav` | Compostas neste projeto por `ferramentas/gerar_musica.py`; o usuário ainda não escolheu | Próprio |
 | Arena | `arte/modelos/arena/arena.glb` | Feita neste projeto por `arena.py` | Próprio |
 | Conceitos dos lutadores | `docs/conceito/{elementos,tinta,arsenal}_01.png` | Gerados por IA no Antigravity em 2026-12-22 | Referência interna; conferir os termos do serviço antes de publicar |
-| Ideias de novos lutadores | `docs/conceito/{rampa,grave,breu,polo,naipe}_01.png` | Gerados por IA no Antigravity em 2026-12-22 | Referência interna; conferir os termos do serviço antes de publicar |
-| Grafites do muro | `arte/texturas/arena/*.png` | Gerados por IA no Antigravity em 2026-12-22 e recortados por `ferramentas/recortar_grafites.py` | Criados para este jogo; conferir os termos do serviço antes de publicar |
+| Ideias de novos lutadores | `docs/conceito/{rampa,grave,breu,polo,naipe}_{01,02}.png` | Gerados por IA no Antigravity em 2026-12-22 e 23 | Referência interna; conferir os termos do serviço antes de publicar |
+| Grafites do muro | `arte/texturas/arena/*.png` | Gerados por IA no Antigravity em 2026-12-22 e 23 e recortados por `ferramentas/recortar_grafites.py` | Criados para este jogo; conferir os termos do serviço antes de publicar |
 | Lutadores e objetos dos poderes | `arte/modelos/lutadores/*.glb`, `arte/modelos/efeitos/efeitos.glb` | Feitos neste projeto por `corpo.py` e os scripts ao lado | Próprio |
 
 ## Pedidos usados nas imagens geradas
@@ -32,3 +32,19 @@ floor, late-afternoon light, wide view from the stands, no characters, no text, 
 - **breu_01.png**: "a skinny mischievous teenage boy fighter in a long oversized off-white raincoat with a high collar, black messy hair covering one eye, long black gloves with pointed fingertips, striped socks and chunky black boots, and behind him rising from the floor his own giant living shadow, a solid flat black creature with a jagged toothy white grin and big claws"
 - **polo_01.png**: "a muscular scrapyard woman fighter with magnetic powers: one huge red horseshoe-magnet gauntlet and one huge blue horseshoe-magnet gauntlet, shaved head with a red and blue painted stripe, patched dark orange jumpsuit tied at the waist, black tank top, belt full of bolts and nuts, metal scraps and gears floating around her shoulders, heavy steel boots, confident stare"
 - **naipe_01.png**: "a flashy card trickster fighter: tall slim figure in a torn long tailcoat half crimson and half black with card suit patches, crooked tall top hat with a card stuck in it, white mask covering only half of the face, a fan of oversized glowing playing cards in one hand, striped tight pants, long pointed shoes, big white gloves, sly smile"
+
+**Lutadores novos em ação** (cada um com este final): "dynamic action illustration for an original stylized cel-shaded arena fighting game, set in a sunny round stone colosseum with colorful graffiti, thick black outlines, flat saturated colors, dramatic low camera angle, speed lines, punk energy, original design, no text, no logos"
+
+- **rampa_02.png**: "a roller-skater fighter girl with a teal and coral jacket, shark-fin helmet and two long braids, riding sideways along the curved arena wall on rocket skates, orange sparks trailing, about to leap down with a flying kick"
+- **grave_02.png**: "a broad DJ fighter with speaker boxes on his shoulders, violet headphones, mustard puffer vest and checkered pants, slamming the ground and releasing a huge violet circular shockwave that cracks the floor"
+- **breu_02.png**: "a skinny boy in a long off-white raincoat with messy black hair, pointing forward while his giant flat black shadow creature with a jagged white grin lunges out of the floor with big claws"
+- **polo_02.png**: "a muscular scrapyard woman with a shaved head, orange jumpsuit and two giant red and blue horseshoe-magnet gauntlets, holding a huge ball of scrap metal floating above her head ready to drop it"
+- **naipe_02.png**: "a tall card trickster with a crooked top hat, half white mask and torn crimson and black tailcoat, vanishing into a whirl of giant glowing playing cards while throwing one card like a blade"
+
+**Grafites** (cada um com este final): "spray-paint graffiti sticker art, thick black outline, flat saturated colors, drips, energetic punk street style, simple bold shapes, centered, isolated on a perfectly flat solid pure white background with nothing else, original design, absolutely no text, no letters, no logos"
+
+- **punho.png**: "a huge raised fist wearing a spiked bracelet with lightning bolts, orange and pink"
+- **caveira.png**: "a laughing cartoon skull with a tall mohawk and round sunglasses, teal and yellow"
+- **olho.png**: "a big crazy eye with a crown and dripping paint, purple and lime"
+- **fera.png**: "a snarling lion head in profile with a spiky mane made of paint strokes, yellow and magenta"
+- **onda.png**: "a giant curling wave crashing with flames on top, blue and orange"
