@@ -44,6 +44,8 @@ static func gerais() -> DadosGerais:
 	g.rounds_para_vencer = 2
 	g.vida_desempate = 200.0
 	g.distancia_inicial = 6.0
+	g.provocar_passos = 60
+	g.provocar_especial = 15.0
 	return g
 
 

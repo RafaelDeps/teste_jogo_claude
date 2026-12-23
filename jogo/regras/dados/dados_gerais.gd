@@ -36,6 +36,10 @@ extends Resource
 @export var muro_dano := 0.0
 @export var muro_volta := 0.0
 @export var muro_subida := 0.0
+@export_group("Provocacao")
+@export var provocar_passos := 0
+## Quanto da barra de especial ganha quem termina de provocar.
+@export var provocar_especial := 0.0
 @export_group("Combo")
 ## Acertos com dano cheio antes de a queda comecar.
 @export var combo_livre := 0

@@ -13,6 +13,10 @@ const ALCANCE_COMUM := 3.6
 const PASSOS_PARRY := 9
 const PESO_APARAR := 60.0
 const CHANCE_DERRUBAR := 0.55
+const CHANCE_PROVOCAR := 0.12
+## De longe, ou com o inimigo caido um pouco mais perto, da tempo de provocar.
+const LONGE_PARA_PROVOCAR := 8.0
+const CAIDO_PARA_PROVOCAR := 5.5
 ## Quanto a mais ele aposta em emendar outra arma quando a troca esta quente.
 const OUSADIA_QUENTE := 0.3
 
@@ -84,6 +88,8 @@ func _escolher(luta: Luta, eu: Lutador) -> Comando:
 	_ler_sinal(eu, alvo, rumo.length())
 	_passos_plano -= 1
 	if _passos_plano <= 0:
+		if _provocar(eu, alvo, rumo.length(), c):
+			return c
 		if _usar_poder(luta, eu, alvo, rumo.length(), c):
 			return c
 		_planejar(luta, eu, alvo, rumo.length())
@@ -147,6 +153,16 @@ func _fugir_de_efeito(luta: Luta, eu: Lutador, c: Comando) -> bool:
 	_tentando_parry = _sorte(dados.defesa_perfeita)
 	_guardando = PASSOS_GUARDA
 	c.defender = true
+	return true
+
+
+func _provocar(eu: Lutador, alvo: Vista, distancia: float, c: Comando) -> bool:
+	var caido := alvo.estado in [Lutador.Estado.ARREMESSADO, Lutador.Estado.LEVANTANDO]
+	if not Provocacao.pode(eu) or eu.especial >= Especial.CHEIO:
+		return false
+	if distancia < (CAIDO_PARA_PROVOCAR if caido else LONGE_PARA_PROVOCAR) or not _sorte(CHANCE_PROVOCAR):
+		return false
+	_apertar_e_replanejar(c, Comando.Acao.PROVOCAR)
 	return true
 
 

@@ -36,6 +36,8 @@ static func contar(luta: Luta, l: Lutador) -> void:
 			l.proximo_leve = l.indice_leve + 1
 		if l.estado == Lutador.Estado.DASH:
 			l.velocidade = l.velocidade.limit_length(g.velocidade)
+		if l.estado == Lutador.Estado.PROVOCANDO:
+			Provocacao.completar(luta, l)
 		l.mudar(Lutador.Estado.LIVRE)
 
 
@@ -112,6 +114,7 @@ static func atingir(luta: Luta, de: Lutador, em: Lutador, golpe: DadosGolpe, pon
 	em.vida = maxf(0.0, em.vida - real)
 	Especial.por_dano(de, em, real)
 	luta.avisar(Evento.Tipo.ACERTO, de.indice, ponto, real, golpe.nome)
+	Provocacao.interromper(luta, em)
 	if golpe.arremessa() and ultima:
 		em.mudar(Lutador.Estado.ARREMESSADO)
 		em.velocidade = rumo * golpe.arremesso.x + Vector3.UP * golpe.arremesso.y
@@ -148,7 +151,7 @@ static func queimar(luta: Luta, l: Lutador) -> void:
 
 static func _pode(luta: Luta, l: Lutador, acao: Comando.Acao) -> bool:
 	if acao == Comando.Acao.PROVOCAR:
-		return false
+		return Provocacao.pode(l)
 	if acao == Comando.Acao.ESPECIAL:
 		if not Especial.pode(luta, l):
 			return false
@@ -178,6 +181,8 @@ static func _executar(luta: Luta, l: Lutador, acao: Comando.Acao, c: Comando) ->
 			Poder.usar(luta, l, acao)
 		Comando.Acao.ESPECIAL:
 			Especial.usar(luta, l)
+		Comando.Acao.PROVOCAR:
+			Provocacao.comecar(luta, l)
 		Comando.Acao.PULO:
 			Movimento.pular(luta, l)
 		Comando.Acao.DASH:
