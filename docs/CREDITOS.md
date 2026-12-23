@@ -48,3 +48,4 @@ floor, late-afternoon light, wide view from the stands, no characters, no text, 
 - **olho.png**: "a big crazy eye with a crown and dripping paint, purple and lime"
 - **fera.png**: "a snarling lion head in profile with a spiky mane made of paint strokes, yellow and magenta"
 - **onda.png**: "a giant curling wave crashing with flames on top, blue and orange"
+- **coroa.png**: "a cracked golden crown with a dagger through it and splashes, yellow and pink"

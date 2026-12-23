@@ -101,5 +101,5 @@ Back-to-back matches in the full scene (`ferramentas/maratona.gd`, 6 matchups, 2
 every match, 0 orphans, no errors. The first run exposed a rare "Invalid polygon data": the far-enemy arrow was drawn
 at a point behind the camera. Fixed, with tests in testes/visao/test_painel.gd.
 
-Wall art finished on 2026-12-23: five graffiti on eight panels (testes/visao/test_muro.gd). Stress scene again,
+Wall art finished on 2026-12-23: six graffiti on eight panels (testes/visao/test_muro.gd). Stress scene, with five,
 Arsenal x Tinta: median 4.74 ms, 99% 7.92 ms, worst 10.19 ms, 0 of 3020 over 16.7 ms. Suite: 220 of 220.

@@ -5,7 +5,7 @@ extends Node3D
 const CARTOON := preload("res://jogo/visao/shaders/cartoon.gdshader")
 const CHAO := preload("res://jogo/visao/shaders/chao.gdshader")
 const PEDRAS := ["pedra", "degrau"]
-const ARTES := ["punho", "fera", "onda", "olho", "caveira"]
+const ARTES := ["punho", "fera", "onda", "olho", "caveira", "coroa"]
 ## O muro tem 24 paineis; estes, sem portao, levam uma arte em vez do estouro.
 const PAINEIS := 24
 const PASSO_DAS_ARTES := 3
