@@ -35,3 +35,36 @@ func test_poder_guardado_fica_aceso_enquanto_sobrar_um() -> void:
 	assert_bool(Painel.tem_poder(eu, 1)).is_false()
 	eu.recargas[1] = 0
 	assert_bool(Painel.tem_poder(eu, 1)).is_true()
+
+
+## Quantas vezes cada pedaco do painel foi desenhado nestes quadros.
+func _desenhos(painel: Painel, quadros: int) -> Dictionary:
+	var conta := {}
+	for nome: String in painel.pedacos():
+		conta[nome] = 0
+		painel.pedacos()[nome].draw.connect(func() -> void: conta[nome] += 1)
+	for i in quadros:
+		await get_tree().process_frame
+	return conta
+
+
+func test_o_painel_so_desenha_de_novo_o_que_mudou() -> void:
+	var painel: Painel = auto_free(Painel.new())
+	add_child(painel)
+	painel.size = Vector2(1920, 1080)
+	painel.luta = AjudaLuta.luta_com("elementos")
+	painel.luta.avancar(Comando.new(), Comando.new())
+	await get_tree().process_frame
+	await get_tree().process_frame
+	var parado: Dictionary = await _desenhos(painel, 5)
+	for nome: String in parado:
+		assert_int(parado[nome]).override_failure_message("%s foi desenhado %d vezes sem mudar" % [nome, parado[nome]]).is_equal(5 if nome == "solto" else 0)
+	painel.luta.lutadores[0].recargas[1] = 90
+	var usou: Dictionary = await _desenhos(painel, 3)
+	assert_int(usou["poder 1"]).is_greater(0)
+	assert_int(usou["poder 0"]).is_equal(0)
+	assert_int(usou["vida 0"]).is_equal(0)
+	painel.luta.lutadores[0].vida *= 0.5
+	var apanhou: Dictionary = await _desenhos(painel, 3)
+	assert_int(apanhou["vida 0"]).is_greater(0)
+	assert_int(apanhou["relogio"]).is_equal(0)

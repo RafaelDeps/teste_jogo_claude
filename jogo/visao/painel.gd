@@ -33,6 +33,12 @@ var _seguido := 0
 var _especial := ""
 var _especial_cor := Color.WHITE
 var _especial_idade := 9.0
+## Pedacos do painel, o que cada um mostrava, e em qual deles se desenha agora.
+var _pedacos := {}
+var _visto := {}
+var _tela: CanvasItem = self
+var _montado: Luta
+var _tamanho := Vector2.ZERO
 ## Brilho de quando um poder fica pronto, por poder.
 var _pronto: Array[float] = [0.0, 0.0, 0.0]
 
@@ -47,7 +53,7 @@ func _process(delta: float) -> void:
 	for i in 3:
 		var falta := i < luta.lutadores[0].dados.poderes.size() and not tem_poder(luta.lutadores[0], i)
 		_pronto[i] = 1.0 if falta else maxf(0.0, _pronto[i] - delta * 3.0)
-	queue_redraw()
+	_conferir()
 
 
 ## Faixa com o nome do especial, atravessando a tela.
@@ -89,31 +95,84 @@ func marcar_inimigo(camera: Camera3D, onde: Vector3, distancia: float) -> void:
 		_longe = camera.get_viewport().get_visible_rect().has_point(_inimigo)
 
 
-func _draw() -> void:
-	if luta == null:
+## Um pedaco por coisa que muda sozinha: o que ficou igual nao e desenhado de novo.
+func _montar_pedacos() -> void:
+	for p: Control in _pedacos.values():
+		p.queue_free()
+	_pedacos.clear()
+	_visto.clear()
+	var duelo := luta.lutadores.size() == 2
+	_novo_pedaco("faixa", _desenhar_especial)
+	for i in 2 if duelo else 1:
+		_novo_pedaco("vida %d" % i, _vida.bind(i))
+		_novo_pedaco("especial %d" % i, _barra_especial.bind(i))
+	if not duelo:
+		for i in range(1, luta.lutadores.size()):
+			_novo_pedaco("outro %d" % i, _outro.bind(i))
+	_novo_pedaco("relogio", _relogio)
+	for i in luta.lutadores[0].dados.poderes.size():
+		_novo_pedaco("poder %d" % i, _poder.bind(i))
+		_novo_pedaco("tecla %d" % i, _tecla_do_poder.bind(i))
+	_novo_pedaco("solto", _solto)
+	_novo_pedaco("avisos", _avisos)
+
+
+func _novo_pedaco(nome: String, desenha: Callable) -> void:
+	var p := Control.new()
+	p.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	p.draw.connect(func() -> void:
+		_tela = p
+		desenha.call())
+	add_child(p)
+	_pedacos[nome] = p
+
+
+func pedacos() -> Dictionary:
+	return _pedacos
+
+
+## Compara o que cada pedaco mostra com o que mostrou da ultima vez.
+func _conferir() -> void:
+	if luta != _montado:
+		_montado = luta
+		_montar_pedacos()
+	if size != _tamanho:
+		_tamanho = size
+		_visto.clear()
+	var no_controle := leitor != null and leitor.usando_controle
+	var pulsa := Time.get_ticks_msec()
+	_ver("faixa", _especial_idade if _especial_idade < DURA_ESPECIAL and not calado else -1.0)
+	for i in luta.lutadores.size():
+		var l := luta.lutadores[i]
+		if _pedacos.has("outro %d" % i):
+			_ver("outro %d" % i, [l.vida, _rastro[i], l.especial, luta.partida.vitorias[l.time]])
+			continue
+		_ver("vida %d" % i, [l.vida, _rastro[i], l.cargas_dash, luta.partida.vitorias[i]])
+		_ver("especial %d" % i, [l.especial, pulsa if l.especial >= Especial.CHEIO else 0, no_controle])
+	_ver("relogio", _segundos())
+	var eu := luta.lutadores[0]
+	for i in eu.dados.poderes.size():
+		_ver("poder %d" % i, [eu.guardados[i], eu.recargas[i], _pronto[i], _nome_do_poder(i)])
+		_ver("tecla %d" % i, [no_controle, _raio_do_poder(i)])
+	_ver("solto", Engine.get_process_frames() if luta.partida.fase == Partida.Fase.LUTANDO and not calado else -1)
+	_ver("avisos", [calado, luta.partida.fase, luta.partida.fase == Partida.Fase.LUTANDO and luta.partida.passos_na_fase < 40, no_controle])
+
+
+func _ver(nome: String, mostra: Variant) -> void:
+	if _visto.get(nome) != mostra or not _visto.has(nome):
+		_visto[nome] = mostra
+		(_pedacos[nome] as Control).queue_redraw()
+
+
+## O que se mexe a cada quadro: mira, setas e a vida em cima de cada um.
+func _solto() -> void:
+	if luta.partida.fase != Partida.Fase.LUTANDO or calado:
 		return
-	if _especial_idade < DURA_ESPECIAL and not calado:
-		_desenhar_especial()
-	if luta.lutadores.size() == 2:
-		for i in 2:
-			_vida(i)
-			_barra_especial(i)
-	else:
-		_vida(0)
-		_barra_especial(0)
-		_os_outros()
-	_relogio()
-	if not luta.lutadores[0].dados.poderes.is_empty():
-		_poderes()
-	if calado:
-		return
-	if luta.partida.fase == Partida.Fase.LUTANDO:
-		if luta.lutadores.size() > 2:
-			_em_cima_dos_outros()
-		elif _longe:
-			_seta()
-		_desenhar_mira()
-	_avisos()
+	if luta.lutadores.size() > 2:
+		_em_cima_dos_outros()
+	elif _longe:
+		_seta()
+	_desenhar_mira()
 
 
 func _vida(i: int) -> void:
@@ -129,8 +188,8 @@ func _vida(i: int) -> void:
 	_texto(NOMES[i], Vector2(texto_x + 8, y - 14), 30, Color.WHITE)
 	for r in luta.gerais.rounds_para_vencer:
 		var cx := x + largura - 24 - r * 40 if i == 0 else x + 24 + r * 40
-		draw_circle(Vector2(cx, y - 24), 14, ESCURO)
-		draw_circle(Vector2(cx, y - 24), 10, Color(1, 0.8, 0.15) if luta.partida.vitorias[i] > r else Color(0.35, 0.3, 0.38))
+		_tela.draw_circle(Vector2(cx, y - 24), 14, ESCURO)
+		_tela.draw_circle(Vector2(cx, y - 24), 10, Color(1, 0.8, 0.15) if luta.partida.vitorias[i] > r else Color(0.35, 0.3, 0.38))
 	if i == 0:
 		var baixo := y + (84.0 if l.dados.especial else 50.0)
 		for d in luta.gerais.dash_cargas:
@@ -139,33 +198,30 @@ func _vida(i: int) -> void:
 
 
 ## Aliados embaixo da barra do jogador; inimigos empilhados do outro lado.
-func _os_outros() -> void:
-	var fila := PackedInt32Array([0, 0])
-	for i in range(1, luta.lutadores.size()):
-		var l := luta.lutadores[i]
-		var amigo := not luta.hostis(l, luta.lutadores[0])
-		var lado := 0 if amigo else 1
-		var largura := size.x * (0.2 if amigo else 0.27)
-		var x := 60.0 if amigo else size.x - 60.0 - largura
-		var y := (204.0 if amigo else 62.0) + fila[lado] * 62.0
-		fila[lado] += 1
-		_faixa(x - 4, y - 4, largura + 8, 30, ESCURO)
-		var vida := l.vida / l.vida_cheia(luta.gerais)
-		for par: Array in [[_rastro[i], Color(0.95, 0.95, 0.9)], [vida, cores[i] if vida > 0.3 else Color(0.95, 0.18, 0.2)]]:
-			var w := largura * clampf(par[0], 0.0, 1.0)
-			if w > 1.0:
-				_faixa(x if amigo else x + largura - w, y, w, 22, par[1])
-		var cheio := l.especial / Especial.CHEIO
-		if cheio > 0.01:
-			_faixa(x, y + 25, largura * cheio, 6, Color(1.0, 0.82, 0.2) if cheio >= 1.0 else Color(0.95, 0.5, 0.15))
-		var nome := l.dados.nome.to_upper()
-		var texto_x := x if amigo else x + largura - _fonte.get_string_size(nome, HORIZONTAL_ALIGNMENT_LEFT, -1, 24).x
-		_texto(nome, Vector2(texto_x + 6, y - 6), 24, Color.WHITE if l.vida > 0.0 else Color(1, 1, 1, 0.4))
-		if not amigo and _primeiro_do_time(i):
-			for r in luta.gerais.rounds_para_vencer:
-				var c := Vector2(x + 14 + r * 30, y - 14)
-				draw_circle(c, 11, ESCURO)
-				draw_circle(c, 7.5, Color(1, 0.8, 0.15) if luta.partida.vitorias[l.time] > r else Color(0.35, 0.3, 0.38))
+func _outro(i: int) -> void:
+	var l := luta.lutadores[i]
+	var amigo := not luta.hostis(l, luta.lutadores[0])
+	var largura := size.x * (0.2 if amigo else 0.27)
+	var x := 60.0 if amigo else size.x - 60.0 - largura
+	var na_frente := luta.lutadores.slice(1, i).filter(func(o: Lutador) -> bool: return luta.hostis(o, luta.lutadores[0]) == not amigo).size()
+	var y := (204.0 if amigo else 62.0) + na_frente * 62.0
+	_faixa(x - 4, y - 4, largura + 8, 30, ESCURO)
+	var vida := l.vida / l.vida_cheia(luta.gerais)
+	for par: Array in [[_rastro[i], Color(0.95, 0.95, 0.9)], [vida, cores[i] if vida > 0.3 else Color(0.95, 0.18, 0.2)]]:
+		var w := largura * clampf(par[0], 0.0, 1.0)
+		if w > 1.0:
+			_faixa(x if amigo else x + largura - w, y, w, 22, par[1])
+	var cheio := l.especial / Especial.CHEIO
+	if cheio > 0.01:
+		_faixa(x, y + 25, largura * cheio, 6, Color(1.0, 0.82, 0.2) if cheio >= 1.0 else Color(0.95, 0.5, 0.15))
+	var nome := l.dados.nome.to_upper()
+	var texto_x := x if amigo else x + largura - _fonte.get_string_size(nome, HORIZONTAL_ALIGNMENT_LEFT, -1, 24).x
+	_texto(nome, Vector2(texto_x + 6, y - 6), 24, Color.WHITE if l.vida > 0.0 else Color(1, 1, 1, 0.4))
+	if not amigo and _primeiro_do_time(i):
+		for r in luta.gerais.rounds_para_vencer:
+			var c := Vector2(x + 14 + r * 30, y - 14)
+			_tela.draw_circle(c, 11, ESCURO)
+			_tela.draw_circle(c, 7.5, Color(1, 0.8, 0.15) if luta.partida.vitorias[l.time] > r else Color(0.35, 0.3, 0.38))
 
 
 func _primeiro_do_time(i: int) -> bool:
@@ -184,8 +240,8 @@ func _em_cima_dos_outros() -> void:
 		var cor := ALIADO if not luta.hostis(l, luta.lutadores[0]) else INIMIGO
 		if _aparece[i]:
 			var p := _na_tela[i]
-			draw_rect(Rect2(p + Vector2(-34, -22), Vector2(68, 9)), ESCURO)
-			draw_rect(Rect2(p + Vector2(-32, -20), Vector2(64 * l.vida / l.vida_cheia(luta.gerais), 5)), cor)
+			_tela.draw_rect(Rect2(p + Vector2(-34, -22), Vector2(68, 9)), ESCURO)
+			_tela.draw_rect(Rect2(p + Vector2(-32, -20), Vector2(64 * l.vida / l.vida_cheia(luta.gerais), 5)), cor)
 			_ponta(p + Vector2(0, -4), Vector2.DOWN, 9.0, cor)
 		else:
 			var rumo := _na_tela[i].normalized() if _na_tela[i].length() > 0.01 else Vector2.DOWN
@@ -199,7 +255,7 @@ func _ponta(onde: Vector2, rumo: Vector2, tamanho: float, cor: Color) -> void:
 	for camada: Array in [[tamanho * 1.45, ESCURO], [tamanho, cor]]:
 		var t: float = camada[0]
 		var lado := rumo.orthogonal() * t
-		draw_colored_polygon(PackedVector2Array([onde - rumo * t * 0.8 + lado, onde + rumo * t, onde - rumo * t * 0.8 - lado]), camada[1])
+		_tela.draw_colored_polygon(PackedVector2Array([onde - rumo * t * 0.8 + lado, onde + rumo * t, onde - rumo * t * 0.8 - lado]), camada[1])
 
 
 ## Travada, um losango no peito do alvo. Solta, um ponto no meio da tela.
@@ -213,11 +269,11 @@ func _desenhar_mira() -> void:
 			for q in 4:
 				var a := Vector2.from_angle(q * PI / 2.0)
 				var b := Vector2.from_angle((q + 1) * PI / 2.0)
-				draw_line(_mira + a.lerp(b, 0.12) * r, _mira + a.lerp(b, 0.42) * r, camada[1], 9.0 if camada[1] == ESCURO else 4.0)
-				draw_line(_mira + a.lerp(b, 0.58) * r, _mira + a.lerp(b, 0.88) * r, camada[1], 9.0 if camada[1] == ESCURO else 4.0)
+				_tela.draw_line(_mira + a.lerp(b, 0.12) * r, _mira + a.lerp(b, 0.42) * r, camada[1], 9.0 if camada[1] == ESCURO else 4.0)
+				_tela.draw_line(_mira + a.lerp(b, 0.58) * r, _mira + a.lerp(b, 0.88) * r, camada[1], 9.0 if camada[1] == ESCURO else 4.0)
 	elif mostra_ponto:
-		draw_circle(size / 2.0, 6.0, ESCURO)
-		draw_circle(size / 2.0, 3.5, Color.WHITE)
+		_tela.draw_circle(size / 2.0, 6.0, ESCURO)
+		_tela.draw_circle(size / 2.0, 3.5, Color.WHITE)
 		if luta.partida.passos_na_fase < 420 and luta.partida.vitorias == PackedInt32Array(range(luta.partida.vitorias.size()).map(func(_x: int) -> int: return 0)):
 			_no_meio("%s trava a mira" % ("R3" if leitor.usando_controle else "TAB"), Vector2(size.x / 2.0, size.y - 170), 28, Color(1, 1, 1, 0.9))
 
@@ -241,27 +297,41 @@ func _barra_especial(i: int) -> void:
 
 
 ## Tres medalhas embaixo a esquerda, que enchem enquanto recarregam.
-func _poderes() -> void:
+func _poder(i: int) -> void:
 	var l := luta.lutadores[0]
-	for i in l.dados.poderes.size():
-		var p := l.dados.poderes[i]
-		var c := Vector2(110 + i * 122, size.y - 104)
-		var guarda := p.cargas > 1
-		var pronto := tem_poder(l, i)
-		var raio := 46.0 + 14.0 * _pronto[i] * float(pronto)
-		# Com o lugar marcado, o botao do atalho e o da volta.
-		var nome := &"retorno" if p.nome == &"atalho" and KitEntregadora.marca_de(luta, l.indice) else p.nome
-		draw_circle(c, raio + 7, Color.WHITE if pronto else ESCURO)
-		draw_circle(c, raio, ESCURO)
-		draw_circle(c, raio - 4, Icones.cor(nome) if pronto else Icones.cor(nome).darkened(0.65))
-		if not pronto:
-			_pizza(c, raio - 4, 1.0 - float(l.recargas[i]) / maxf(1.0, p.recarga), Icones.cor(nome).darkened(0.25))
-		Icones.desenhar(self, nome, c, raio * 0.62, Color.WHITE if pronto else Color(1, 1, 1, 0.45))
-		if guarda:
-			_guardados(c, raio, l.guardados[i], p.cargas, 1.0 - float(l.recargas[i]) / maxf(1.0, p.recarga))
-		if not pronto:
-			_no_meio(str(ceili(l.recargas[i] / 60.0)), c + Vector2(0, 15), 44, Color.WHITE)
-		_no_meio(tecla(ACOES[i]), c + Vector2(0, raio + 34), 26, Color(1, 1, 1, 0.9))
+	var p := l.dados.poderes[i]
+	var c := _lugar_do_poder(i)
+	var pronto := tem_poder(l, i)
+	var raio := _raio_do_poder(i)
+	var nome := _nome_do_poder(i)
+	_tela.draw_circle(c, raio + 7, Color.WHITE if pronto else ESCURO)
+	_tela.draw_circle(c, raio, ESCURO)
+	_tela.draw_circle(c, raio - 4, Icones.cor(nome) if pronto else Icones.cor(nome).darkened(0.65))
+	if not pronto:
+		_pizza(c, raio - 4, 1.0 - float(l.recargas[i]) / maxf(1.0, p.recarga), Icones.cor(nome).darkened(0.25))
+	Icones.desenhar(_tela, nome, c, raio * 0.62, Color.WHITE if pronto else Color(1, 1, 1, 0.45))
+	if p.cargas > 1:
+		_guardados(c, raio, l.guardados[i], p.cargas, 1.0 - float(l.recargas[i]) / maxf(1.0, p.recarga))
+	if not pronto:
+		_no_meio(str(ceili(l.recargas[i] / 60.0)), c + Vector2(0, 15), 44, Color.WHITE)
+
+
+func _tecla_do_poder(i: int) -> void:
+	_no_meio(tecla(ACOES[i]), _lugar_do_poder(i) + Vector2(0, _raio_do_poder(i) + 34), 26, Color(1, 1, 1, 0.9))
+
+
+func _lugar_do_poder(i: int) -> Vector2:
+	return Vector2(110 + i * 122, size.y - 104)
+
+
+func _raio_do_poder(i: int) -> float:
+	return 46.0 + 14.0 * _pronto[i] * float(tem_poder(luta.lutadores[0], i))
+
+
+## Com o lugar marcado, o botao do atalho e o da volta.
+func _nome_do_poder(i: int) -> StringName:
+	var nome := luta.lutadores[0].dados.poderes[i].nome
+	return &"retorno" if nome == &"atalho" and KitEntregadora.marca_de(luta, 0) else nome
 
 
 static func tem_poder(l: Lutador, i: int) -> bool:
@@ -272,9 +342,9 @@ static func tem_poder(l: Lutador, i: int) -> bool:
 func _guardados(c: Vector2, raio: float, tem: int, cabem: int, parte: float) -> void:
 	for j in cabem:
 		var onde := c + Vector2.from_angle(-PI / 2 + (j - (cabem - 1) / 2.0) * 0.5) * (raio + 24)
-		draw_circle(onde, 13, ESCURO)
+		_tela.draw_circle(onde, 13, ESCURO)
 		if j < tem:
-			draw_circle(onde, 9, Color.WHITE)
+			_tela.draw_circle(onde, 9, Color.WHITE)
 		elif j == tem:
 			_pizza(onde, 9, parte, Color(0.75, 0.55, 1.0))
 
@@ -286,7 +356,7 @@ func _pizza(c: Vector2, raio: float, parte: float, cor: Color) -> void:
 	var n := maxi(2, int(32 * parte))
 	for i in n + 1:
 		pontos.append(c + Vector2.from_angle(-PI / 2 + TAU * parte * i / n) * raio)
-	draw_colored_polygon(pontos, cor)
+	_tela.draw_colored_polygon(pontos, cor)
 
 
 ## Nome do botao para uma acao, no aparelho que esta em uso.
@@ -303,33 +373,35 @@ func tecla(acao: StringName) -> String:
 
 
 func _desenhar_especial() -> void:
+	if _especial_idade >= DURA_ESPECIAL or calado:
+		return
 	var t := _especial_idade / DURA_ESPECIAL
 	var alfa := 1.0 - smoothstep(0.7, 1.0, t)
 	# Riscos de velocidade vindos das bordas.
 	var meio := size / 2.0
 	var sorte := RandomNumberGenerator.new()
 	sorte.seed = int(_especial_idade * 24.0)
-	draw_rect(Rect2(Vector2.ZERO, size), Color(0.05, 0.0, 0.1, 0.35 * alfa))
+	_tela.draw_rect(Rect2(Vector2.ZERO, size), Color(0.05, 0.0, 0.1, 0.35 * alfa))
 	for i in 46:
 		var rumo := Vector2.from_angle(sorte.randf() * TAU)
 		var dentro := meio + rumo * size.x * sorte.randf_range(0.33, 0.48)
 		var fora := meio + rumo * size.x * 0.75
 		var lado := rumo.orthogonal() * sorte.randf_range(4, 16)
-		draw_colored_polygon(PackedVector2Array([dentro, fora + lado, fora - lado]), Color(1, 1, 1, 0.55 * alfa))
+		_tela.draw_colored_polygon(PackedVector2Array([dentro, fora + lado, fora - lado]), Color(1, 1, 1, 0.55 * alfa))
 	var entra := 1.0 - pow(1.0 - minf(1.0, t / 0.18), 3.0)
 	var y := size.y * 0.2
 	var alto := 50.0 * entra
 	var torto := size.y * 0.06
-	draw_colored_polygon(PackedVector2Array([Vector2(0, y - alto + torto), Vector2(size.x, y - alto - torto),
+	_tela.draw_colored_polygon(PackedVector2Array([Vector2(0, y - alto + torto), Vector2(size.x, y - alto - torto),
 			Vector2(size.x, y + alto - torto), Vector2(0, y + alto + torto)]), Color(ESCURO, 0.92 * alfa))
-	draw_colored_polygon(PackedVector2Array([Vector2(0, y + alto + torto), Vector2(size.x, y + alto - torto),
+	_tela.draw_colored_polygon(PackedVector2Array([Vector2(0, y + alto + torto), Vector2(size.x, y + alto - torto),
 			Vector2(size.x, y + alto - torto + 14), Vector2(0, y + alto + torto + 14)]), Color(_especial_cor, alfa))
 	var w := _fonte.get_string_size(_especial, HORIZONTAL_ALIGNMENT_LEFT, -1, 96).x
 	var x := lerpf(-w, (size.x - w) / 2.0, entra) + t * 60.0
-	draw_set_transform(Vector2(x, y + 32), -atan2(torto * 2.0, size.x))
-	draw_string_outline(_fonte, Vector2.ZERO, _especial, HORIZONTAL_ALIGNMENT_LEFT, -1, 96, 20, Color(_especial_cor, alfa))
-	draw_string(_fonte, Vector2.ZERO, _especial, HORIZONTAL_ALIGNMENT_LEFT, -1, 96, Color(1, 1, 1, alfa))
-	draw_set_transform(Vector2.ZERO)
+	_tela.draw_set_transform(Vector2(x, y + 32), -atan2(torto * 2.0, size.x))
+	_tela.draw_string_outline(_fonte, Vector2.ZERO, _especial, HORIZONTAL_ALIGNMENT_LEFT, -1, 96, 20, Color(_especial_cor, alfa))
+	_tela.draw_string(_fonte, Vector2.ZERO, _especial, HORIZONTAL_ALIGNMENT_LEFT, -1, 96, Color(1, 1, 1, alfa))
+	_tela.draw_set_transform(Vector2.ZERO)
 
 
 func _no_meio(texto: String, onde: Vector2, tamanho: int, cor: Color) -> void:
@@ -345,21 +417,27 @@ func _barra(i: int, x: float, y: float, largura: float, parte: float, cor: Color
 
 func _faixa(x: float, y: float, w: float, h: float, cor: Color) -> void:
 	var s := h * 0.35
-	draw_colored_polygon(PackedVector2Array([Vector2(x + s, y), Vector2(x + w + s, y), Vector2(x + w, y + h), Vector2(x, y + h)]), cor)
+	_tela.draw_colored_polygon(PackedVector2Array([Vector2(x + s, y), Vector2(x + w + s, y), Vector2(x + w, y + h), Vector2(x, y + h)]), cor)
 
 
 func _seta() -> void:
 	for camada: Array in [[17.0, ESCURO], [11.0, cores[1].lightened(0.3)]]:
 		var t: float = camada[0]
-		draw_colored_polygon(PackedVector2Array([_inimigo + Vector2(-t, -t), _inimigo + Vector2(t, -t), _inimigo + Vector2(0, t * 0.8)]), camada[1])
+		_tela.draw_colored_polygon(PackedVector2Array([_inimigo + Vector2(-t, -t), _inimigo + Vector2(t, -t), _inimigo + Vector2(0, t * 0.8)]), camada[1])
+
+
+func _segundos() -> int:
+	return ceili(luta.partida.relogio / 60.0)
 
 
 func _relogio() -> void:
-	var segundos := ceili(luta.partida.relogio / 60.0)
+	var segundos := _segundos()
 	_centro(str(segundos), 92, 72, Color.WHITE if segundos > 10 else Color(1, 0.3, 0.25))
 
 
 func _avisos() -> void:
+	if calado:
+		return
 	var p := luta.partida
 	var meio := size.y * 0.42
 	match p.fase:
@@ -401,5 +479,5 @@ func _centro(texto: String, y: float, tamanho: int, cor: Color) -> void:
 
 
 func _texto(texto: String, onde: Vector2, tamanho: int, cor: Color) -> void:
-	draw_string_outline(_fonte, onde, texto, HORIZONTAL_ALIGNMENT_LEFT, -1, tamanho, maxi(6, tamanho / 6), ESCURO)
-	draw_string(_fonte, onde, texto, HORIZONTAL_ALIGNMENT_LEFT, -1, tamanho, cor)
+	_tela.draw_string_outline(_fonte, onde, texto, HORIZONTAL_ALIGNMENT_LEFT, -1, tamanho, maxi(6, tamanho / 6), ESCURO)
+	_tela.draw_string(_fonte, onde, texto, HORIZONTAL_ALIGNMENT_LEFT, -1, tamanho, cor)

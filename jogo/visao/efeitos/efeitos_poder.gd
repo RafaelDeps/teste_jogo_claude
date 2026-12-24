@@ -46,7 +46,10 @@ const FABRICA_POR_QUADRO := 1500
 var baforadas := Baforadas.new()
 var condicoes := CondicoesVisao.new()
 var tinta := TintaNoChao.new()
-var bonecos: Array[LutadorVisao] = []
+var bonecos: Array[LutadorVisao] = []:
+	set(quem):
+		bonecos = quem
+		_acordar()
 var cores: Array[Color] = []
 var _livres := {}
 ## O que ainda falta para o estoque.
@@ -56,6 +59,8 @@ var _saindo: Array[EfeitoVisao] = []
 var _kits := { &"elementos": ElementosVisao.new(), &"tinta": TintaVisao.new(), &"arsenal": ArsenalVisao.new(), &"apostador": ApostadorVisao.new(),
 		&"invocadora": InvocadoraVisao.new(), &"dj": DjVisao.new(), &"ronin": RoninVisao.new(), &"campea": CampeaVisao.new(),
 		&"entregadora": EntregadoraVisao.new(), &"medica": MedicaVisao.new(), &"sucateiro": SucateiroVisao.new(), &"capoeirista": CapoeiristaVisao.new(), &"condicoes": condicoes }
+## So os de quem esta na luta: o poder roubado tambem vem de alguem dela.
+var _acordados: Array[KitVisao] = []
 var _tempo := 0.0
 var _luta: Luta
 
@@ -79,6 +84,18 @@ func _process(_delta: float) -> void:
 		_livres[nome].append(_fabricar(nome))
 
 
+func _acordar() -> void:
+	_acordados = [condicoes]
+	for b in bonecos:
+		var kit: KitVisao = _kits.get(StringName(b.kit))
+		if kit and not kit in _acordados:
+			_acordados.append(kit)
+
+
+func acordados() -> Array:
+	return _acordados.map(func(k: KitVisao) -> StringName: return _kits.find_key(k))
+
+
 func limpar() -> void:
 	tinta.limpar()
 	for e: Efeito in _ativos.keys():
@@ -93,7 +110,7 @@ func limpar() -> void:
 
 
 func reagir(e: Evento, luta: Luta) -> void:
-	for kit: KitVisao in _kits.values():
+	for kit in _acordados:
 		kit.reagir(e, luta)
 
 
@@ -120,7 +137,7 @@ func acompanhar(luta: Luta, parte: float, delta: float) -> void:
 			_saindo.erase(v)
 			_guardar(v)
 	for l in luta.lutadores:
-		for kit: KitVisao in _kits.values():
+		for kit in _acordados:
 			kit.acompanhar(l, luta, _tempo, delta)
 
 

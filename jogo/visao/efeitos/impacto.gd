@@ -75,7 +75,8 @@ func reagir(e: Evento, rumo: Vector3) -> void:
 
 func _process(delta: float) -> void:
 	for p in _estilhacos:
-		if not _envelhecer(p, delta):
+		# Quase todos estao guardados: esses nem passam pela conta.
+		if p.idade >= 1.0 or not _envelhecer(p, delta):
 			continue
 		p.velocidade.y -= 16.0 * delta
 		p.no.position += p.velocidade * delta
@@ -84,22 +85,19 @@ func _process(delta: float) -> void:
 			p.velocidade *= 0.4
 		p.no.scale = Vector3.ONE * p.tamanho * (1.0 - p.idade)
 	for p in _aneis:
-		if _envelhecer(p, delta):
+		if p.idade < 1.0 and _envelhecer(p, delta):
 			var t := 1.0 - pow(1.0 - p.idade, 3.0)
 			p.no.scale = Vector3(t, maxf(0.05, 1.0 - p.idade), t) * p.tamanho
 			p.material.albedo_color.a = 1.0 - p.idade
 	for p in _claroes:
-		if _envelhecer(p, delta):
+		if p.idade < 1.0 and _envelhecer(p, delta):
 			p.no.scale = Vector3.ONE * p.tamanho * (1.0 - p.idade * p.idade)
 
 
 func _envelhecer(p: Peca, delta: float) -> bool:
-	if not p.no.visible:
-		return false
 	p.idade += delta / p.dura
-	if p.idade >= 1.0:
-		p.no.visible = false
-	return p.no.visible
+	p.no.visible = p.idade < 1.0
+	return p.idade < 1.0
 
 
 func _espalhar(onde: Vector3, rumo: Vector3, quantos: int, forca: float, cor: Color) -> void:

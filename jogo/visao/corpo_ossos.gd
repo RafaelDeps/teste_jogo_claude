@@ -39,20 +39,73 @@ var esqueleto: Skeleton3D
 var malha: MeshInstance3D
 var _dono: Node3D
 var _ossos := {}
+var _nomes: Array[String] = []
 var _repouso: Array[Transform3D] = []
+## Do quadro de cada osso ate a pose que o esqueleto pede. Nunca muda.
+var _ate_o_osso: Array[Transform3D] = []
 ## Onde cada osso esta, no espaco do lutador. Os que dobram guardam o eixo -Y no rumo do membro.
-var _juntas := {}
+var _juntas: Array[Transform3D] = []
 ## Quadro de cada osso com o corpo na pose do modelo.
 var _quadro := {}
 var _panos: Array[PanoOssos] = []
+var _tronco: Meio
+var _lados: Array[Lado] = []
 var _quadril_alto := 0.0
 var _ombro_alto := 0.0
+var _pe_alto := 0.0
 var _perna := 0.0
 var _braco_longo := 0.0
 var grosso := 1.0
 var _eixo_dedo := {}
 ## Quanto de cada arma aparece nas costas, de 0 a 1.
 var _guardadas := {}
+
+
+## Ossos do meio do corpo e a distancia de um ao outro, medidos uma vez so.
+class Meio:
+	var quadril: int
+	var cintura: int
+	var peito: int
+	var cabeca: int
+	var ate_cintura: Vector3
+	var ate_peito: Vector3
+	var ate_cabeca: Vector3
+	var ate_arma := {}
+
+
+## O mesmo para um braco e uma perna.
+class Lado:
+	var nome: String
+	var sinal: float
+	var ombro: int
+	var braco: int
+	var ante: int
+	var mao: int
+	var dedos: int
+	var pontas: int
+	var polegar: int
+	var coxa: int
+	var canela: int
+	var pe: int
+	var ate_ombro: Vector3
+	var ate_braco: Vector3
+	var ate_dedos: Vector3
+	var ate_pontas: Vector3
+	var ate_polegar: Vector3
+	var ate_coxa: Vector3
+	var longo_braco: float
+	var longo_ante: float
+	var longo_coxa: float
+	var longo_canela: float
+	var base_da_mao: Basis
+	var volta_da_mao: Basis
+	var volta_da_canela: Basis
+	var rumo_da_mao: Vector3
+	var eixo_dedo: Vector3
+	var chave_mao: String
+	var chave_punho: String
+	var chave_dedos: String
+	var chave_pe: String
 
 
 static func tem_esqueleto(cena: Node) -> bool:
@@ -80,7 +133,9 @@ func _init(dono: Node3D, cena: Node, nome: String, material: ShaderMaterial) -> 
 	malha.custom_aabb = AABB(Vector3(-1.6, -1.2, -1.6), Vector3(3.2, 4.0, 3.2))
 	for i in esqueleto.get_bone_count():
 		_ossos[esqueleto.get_bone_name(i)] = i
+		_nomes.append(esqueleto.get_bone_name(i))
 		_repouso.append(esqueleto.get_bone_global_rest(i))
+		_juntas.append(Transform3D.IDENTITY)
 		if esqueleto.get_bone_name(i).begins_with(ARMA % ""):
 			_guardadas[esqueleto.get_bone_name(i).trim_prefix(ARMA % "")] = 1.0
 	for i in esqueleto.get_bone_count():
@@ -108,18 +163,18 @@ func distancia_no_repouso(a: String, b: String) -> float:
 
 ## Quadro da junta no espaco do lutador.
 func junta(nome: String) -> Transform3D:
-	return _juntas[nome]
+	return _juntas[_ossos[nome]]
 
 
 func junta_no_mundo(nome: String) -> Transform3D:
-	return _dono.global_transform * (_juntas[nome] as Transform3D)
+	return _dono.global_transform * junta(nome)
 
 
 ## Volta ao corpo como saiu do modelo.
 func repousar() -> void:
 	for nome: String in _ossos:
 		esqueleto.set_bone_pose(_ossos[nome], _repouso[_ossos[nome]])
-		_juntas[nome] = _quadro[nome]
+		_juntas[_ossos[nome]] = _quadro[nome]
 
 
 func tiras() -> Array:
@@ -132,21 +187,22 @@ func tiras() -> Array:
 ## `no_chao` solta a trava do pe: deitado, ele pode encostar de qualquer jeito.
 func posar(pose: Dictionary, no_chao: bool) -> void:
 	var perna := _perna / FEITO_PERNA
+	var inclina: Vector3 = pose.tronco
 	var q := Transform3D(Basis.from_euler(pose.corpo), Vector3.UP * _quadril_alto + (pose.quadril as Vector3) * Vector3(1, perna, 1))
-	_por("quadril", q)
-	var tronco := Basis.from_euler(pose.tronco)
-	var cintura := Transform3D(q.basis * Basis(Quaternion.IDENTITY.slerp(Quaternion(tronco), 0.5)), q * _salto("quadril", "cintura"))
-	_por("cintura", cintura)
-	var peito := Transform3D(q.basis * tronco, cintura * _salto("cintura", "peito"))
-	_por("peito", peito)
+	por_osso(_tronco.quadril, q)
+	var tronco := Basis.from_euler(inclina)
+	var cintura := Transform3D(q.basis * Basis(Quaternion.IDENTITY.slerp(Quaternion(tronco), 0.5)), q * _tronco.ate_cintura)
+	por_osso(_tronco.cintura, cintura)
+	var peito := Transform3D(q.basis * tronco, cintura * _tronco.ate_peito)
+	por_osso(_tronco.peito, peito)
 	for arma: String in _guardadas:
 		var quanto := maxf(_guardadas[arma], 0.001)
-		_por(ARMA % arma, Transform3D(peito.basis * Basis.from_scale(Vector3.ONE * quanto), peito * _salto("peito", ARMA % arma)))
-	var olhar := q.basis * Basis.from_euler(Vector3(pose.tronco.x * 0.35, pose.tronco.y * 0.2, 0) + pose.cabeca)
-	_por("cabeca", Transform3D(olhar, peito * _salto("peito", "cabeca")))
-	for lado in LADOS:
-		_braco(pose, q, peito, lado)
-		_por_perna(pose, q, lado, no_chao)
+		por_osso(_ossos[ARMA % arma], Transform3D(peito.basis * Basis.from_scale(Vector3.ONE * quanto), peito * (_tronco.ate_arma[arma] as Vector3)))
+	var olhar := q.basis * Basis.from_euler(Vector3(inclina.x * 0.35, inclina.y * 0.2, 0) + pose.cabeca)
+	por_osso(_tronco.cabeca, Transform3D(olhar, peito * _tronco.ate_cabeca))
+	for l in _lados:
+		_braco(pose, q, peito, l)
+		_por_perna(pose, q, l, no_chao)
 
 
 ## Poe ou tira das costas. Quem nao carrega essa arma ignora o pedido.
@@ -160,8 +216,14 @@ func guardada(arma: String) -> float:
 
 
 func balancar(tempo: float, delta: float) -> void:
+	if _panos.is_empty():
+		return
+	var mundo := _dono.global_transform
+	var volta := mundo.affine_inverse()
+	var no_caminho := pernas()
+	var livre := PackedVector3Array()
 	for p in _panos:
-		p.balancar(tempo, delta)
+		p.balancar(tempo, delta, mundo, volta, no_caminho if p.preso() == "quadril" else livre)
 
 
 ## Coxas e canelas, no mundo, para o casaco nao atravessar.
@@ -174,9 +236,14 @@ func pernas() -> PackedVector3Array:
 	return r
 
 
-## Gira o osso de `nasce` para `agora`, os dois no espaco do lutador.
-func por_solto(nome: String, onde: Transform3D) -> void:
-	_por(nome, onde)
+func osso(nome: String) -> int:
+	return _ossos[nome]
+
+
+## Quadro do osso, no espaco do lutador.
+func por_osso(i: int, onde: Transform3D) -> void:
+	_juntas[i] = onde
+	esqueleto.set_bone_pose(i, onde * _ate_o_osso[i])
 
 
 ## Os ossos chamam `saia_2_0`, `saia_2_1`... quando ha varias tiras, ou `dados_0`, `dados_1`... quando e uma so.
@@ -198,6 +265,7 @@ func _medir() -> void:
 		_quadro[nome] = Transform3D(Basis.IDENTITY, onde_nasce(nome))
 	_quadril_alto = onde_nasce("quadril").y
 	_ombro_alto = onde_nasce("braco_d").y
+	_pe_alto = onde_nasce("pe_d").y
 	_perna = distancia_no_repouso("coxa_d", "canela_d") + distancia_no_repouso("canela_d", "pe_d")
 	_braco_longo = distancia_no_repouso("braco_d", "ante_d") + distancia_no_repouso("ante_d", "mao_d")
 	for lado in LADOS:
@@ -212,6 +280,57 @@ func _medir() -> void:
 		if eixo.cross(rumo).x * s > 0.0:
 			eixo = -eixo
 		_eixo_dedo[lado] = eixo
+	for nome in _nomes:
+		var nasce: Transform3D = _quadro[nome]
+		for dedo: String in ["dedos_", "pontas_", "polegar_"]:
+			if nome.begins_with(dedo):
+				nasce.basis = (_quadro["mao_" + nome.trim_prefix(dedo)] as Transform3D).basis
+		_ate_o_osso.append(nasce.affine_inverse() * _repouso[_ossos[nome]])
+	_medir_meio()
+	for lado in LADOS:
+		_lados.append(_medir_lado(lado))
+
+
+func _medir_meio() -> void:
+	var m := Meio.new()
+	m.quadril = _ossos["quadril"]
+	m.cintura = _ossos["cintura"]
+	m.peito = _ossos["peito"]
+	m.cabeca = _ossos["cabeca"]
+	m.ate_cintura = _salto("quadril", "cintura")
+	m.ate_peito = _salto("cintura", "peito")
+	m.ate_cabeca = _salto("peito", "cabeca")
+	for arma: String in _guardadas:
+		m.ate_arma[arma] = _salto("peito", ARMA % arma)
+	_tronco = m
+
+
+func _medir_lado(lado: String) -> Lado:
+	var l := Lado.new()
+	l.nome = lado
+	l.sinal = -1.0 if lado == "e" else 1.0
+	for osso_dele: String in ["ombro", "braco", "ante", "mao", "dedos", "pontas", "polegar", "coxa", "canela", "pe"]:
+		l.set(osso_dele, _ossos[osso_dele + "_" + lado])
+	l.ate_ombro = _salto("peito", "ombro_" + lado)
+	l.ate_braco = _salto("ombro_" + lado, "braco_" + lado)
+	l.ate_dedos = _salto("mao_" + lado, "dedos_" + lado)
+	l.ate_pontas = _salto("dedos_" + lado, "pontas_" + lado)
+	l.ate_polegar = _salto("mao_" + lado, "polegar_" + lado)
+	l.ate_coxa = _salto("quadril", "coxa_" + lado)
+	l.longo_braco = distancia_no_repouso("braco_" + lado, "ante_" + lado)
+	l.longo_ante = distancia_no_repouso("ante_" + lado, "mao_" + lado)
+	l.longo_coxa = distancia_no_repouso("coxa_" + lado, "canela_" + lado)
+	l.longo_canela = distancia_no_repouso("canela_" + lado, "pe_" + lado)
+	l.base_da_mao = (_quadro["mao_" + lado] as Transform3D).basis
+	l.volta_da_mao = l.base_da_mao.inverse()
+	l.volta_da_canela = (_quadro["canela_" + lado] as Transform3D).basis.inverse()
+	l.rumo_da_mao = l.ate_dedos.normalized()
+	l.eixo_dedo = _eixo_dedo[lado]
+	l.chave_mao = "mao_" + lado
+	l.chave_punho = "punho_" + lado
+	l.chave_dedos = "dedos_" + lado
+	l.chave_pe = "pe_" + lado
+	return l
 
 
 func _medir_membro(a: String, b: String, c: String, dobra: Vector3) -> void:
@@ -251,7 +370,7 @@ func _alvo_da_mao(v: Vector3) -> Vector3:
 
 func _alvo_do_pe(v: Vector3) -> Vector3:
 	var k := _perna / FEITO_PERNA
-	return Vector3(v.x * lerpf(1.0, k, 0.5), onde_nasce("pe_d").y + (v.y - FEITO_PE) * k, v.z * k)
+	return Vector3(v.x * lerpf(1.0, k, 0.5), _pe_alto + (v.y - FEITO_PE) * k, v.z * k)
 
 
 ## Alvo acompanhando o giro do corpo inteiro em volta do quadril.
@@ -261,57 +380,44 @@ func _girado(q: Transform3D, alvo: Vector3, pose: Dictionary) -> Vector3:
 	return q.origin + q.basis * (alvo - q.origin)
 
 
-func _braco(pose: Dictionary, q: Transform3D, peito: Transform3D, lado: String) -> void:
-	var s := -1.0 if lado == "e" else 1.0
-	var alvo := _girado(q, _alvo_da_mao(pose["mao_" + lado]), pose)
+func _braco(pose: Dictionary, q: Transform3D, peito: Transform3D, l: Lado) -> void:
+	var alvo := _girado(q, _alvo_da_mao(pose[l.chave_mao]), pose)
 	# O ombro vai um pouco atras da mao: levanta, avanca e recua com ela.
-	var raiz := peito * _salto("peito", "ombro_" + lado)
-	var reto := peito.basis * _salto("ombro_" + lado, "braco_" + lado)
+	var raiz := peito * l.ate_ombro
+	var reto := peito.basis * l.ate_braco
 	var puxa := Quaternion(reto.normalized(), (alvo - raiz).normalized())
 	var ombro := Transform3D(Basis(Quaternion.IDENTITY.slerp(puxa, 0.18)) * peito.basis, raiz)
-	_por("ombro_" + lado, ombro)
-	var de := ombro * _salto("ombro_" + lado, "braco_" + lado)
-	var fim := _membro(de, alvo, "braco_" + lado, "ante_" + lado, "mao_" + lado, q.basis * _para_o_cotovelo(s), ESTICA_MAXIMO)
-	var punho: float = pose["punho_" + lado]
-	var mao := Transform3D((_juntas["ante_" + lado] as Transform3D).basis.orthonormalized().scaled(Vector3.ONE * (1.0 + (punho - 1.0) * PUNHO)), fim)
-	_por("mao_" + lado, mao)
-	var fecha := clampf(pose["dedos_" + lado] + smoothstep(1.0, 1.35, punho), 0.0, 1.0)
-	var antes := mao
-	var nasce := _quadro["mao_" + lado] as Transform3D
-	var giro := Basis.IDENTITY
-	for osso: String in ["dedos_", "pontas_"]:
-		# Quadro da mao na pose do modelo, girado junta a junta.
-		var de_onde := "mao_" if osso == "dedos_" else "dedos_"
-		var salto := nasce.basis.inverse() * giro * _salto(de_onde + lado, osso + lado)
-		giro = Basis(_eixo_dedo[lado], fecha * FECHA_NO_DEDO) * giro
-		var aqui := Transform3D(mao.basis * nasce.basis.inverse() * giro * nasce.basis, antes.origin + mao.basis * salto)
-		_por(osso + lado, aqui, nasce.basis)
-		antes = aqui
+	por_osso(l.ombro, ombro)
+	var fim := _membro(ombro * l.ate_braco, alvo, l.braco, l.ante, l.longo_braco, l.longo_ante, q.basis * _para_o_cotovelo(l.sinal), ESTICA_MAXIMO)
+	var punho: float = pose[l.chave_punho]
+	var mao := Transform3D(_juntas[l.ante].basis.orthonormalized().scaled(Vector3.ONE * (1.0 + (punho - 1.0) * PUNHO)), fim)
+	por_osso(l.mao, mao)
+	var fecha := clampf(pose[l.chave_dedos] + smoothstep(1.0, 1.35, punho), 0.0, 1.0)
+	# Quadro da mao na pose do modelo, girado junta a junta.
+	var base := mao.basis * l.volta_da_mao
+	var dobra := Basis(l.eixo_dedo, fecha * FECHA_NO_DEDO)
+	var junta_do_dedo := fim + base * l.ate_dedos
+	por_osso(l.dedos, Transform3D(base * dobra * l.base_da_mao, junta_do_dedo))
+	por_osso(l.pontas, Transform3D(base * dobra * dobra * l.base_da_mao, junta_do_dedo + base * dobra * l.ate_pontas))
 	# O polegar cruza na frente dos dedos fechados.
-	var rumo := (onde_nasce("dedos_" + lado) - onde_nasce("mao_" + lado)).normalized()
-	var cruza := Basis(rumo, fecha * FECHA_NO_POLEGAR * -s)
-	var volta := nasce.basis.inverse()
-	_por("polegar_" + lado, Transform3D(mao.basis * volta * cruza * nasce.basis, fim + mao.basis * volta * _salto("mao_" + lado, "polegar_" + lado)), nasce.basis)
+	var cruza := Basis(l.rumo_da_mao, fecha * FECHA_NO_POLEGAR * -l.sinal)
+	por_osso(l.polegar, Transform3D(base * cruza * l.base_da_mao, fim + base * l.ate_polegar))
 
 
-func _por_perna(pose: Dictionary, q: Transform3D, lado: String, no_chao: bool) -> void:
-	var s := -1.0 if lado == "e" else 1.0
-	var pedido: Vector3 = pose["pe_" + lado]
+func _por_perna(pose: Dictionary, q: Transform3D, l: Lado, no_chao: bool) -> void:
+	var pedido: Vector3 = pose[l.chave_pe]
 	var alvo := _girado(q, _alvo_do_pe(pedido), pose)
 	if not no_chao:
-		alvo.y = maxf(alvo.y, onde_nasce("pe_d").y)
-	var bacia := q * _salto("quadril", "coxa_" + lado)
-	var fim := _membro(bacia, alvo, "coxa_" + lado, "canela_" + lado, "pe_" + lado, q.basis * _para_o_joelho(s), ESTICA_PERNA)
+		alvo.y = maxf(alvo.y, _pe_alto)
+	var fim := _membro(q * l.ate_coxa, alvo, l.coxa, l.canela, l.longo_coxa, l.longo_canela, q.basis * _para_o_joelho(l.sinal), ESTICA_PERNA)
 	# No chao a sola fica reta; no ar o pe acompanha a canela.
 	var solto := clampf((pedido.y - 0.16) / 0.3, 0.0, 1.0) * 0.7
-	var canela := (_juntas["canela_" + lado] as Transform3D).basis.orthonormalized() * (_quadro["canela_" + lado] as Transform3D).basis.inverse()
-	_por("pe_" + lado, Transform3D(Basis(Quaternion(Basis.from_euler(pose.corpo)).slerp(Quaternion(canela.orthonormalized()), solto)), fim))
+	var canela := _juntas[l.canela].basis.orthonormalized() * l.volta_da_canela
+	por_osso(l.pe, Transform3D(Basis(Quaternion(Basis.from_euler(pose.corpo)).slerp(Quaternion(canela.orthonormalized()), solto)), fim))
 
 
 ## Duas juntas ate o alvo; devolve onde a ponta parou.
-func _membro(de: Vector3, ate: Vector3, a_nome: String, b_nome: String, c_nome: String, dobra: Vector3, maximo: float) -> Vector3:
-	var a := distancia_no_repouso(a_nome, b_nome)
-	var b := distancia_no_repouso(b_nome, c_nome)
+func _membro(de: Vector3, ate: Vector3, osso_a: int, osso_b: int, a: float, b: float, dobra: Vector3, maximo: float) -> Vector3:
 	var linha := ate - de
 	var d := maxf(linha.length(), 0.12)
 	var rumo := linha / maxf(linha.length(), 0.001)
@@ -324,8 +430,8 @@ func _membro(de: Vector3, ate: Vector3, a_nome: String, b_nome: String, c_nome: 
 	var meio := de + rumo * x + fora * sqrt(maxf(0.0, a * a - x * x))
 	var fim := de + rumo * d
 	var lado := _lado_da_dobra(linha, dobra)
-	_por(a_nome, Transform3D(_ao_longo(meio - de, lado, estica), de))
-	_por(b_nome, Transform3D(_ao_longo(fim - meio, lado, estica), meio))
+	por_osso(osso_a, Transform3D(_ao_longo(meio - de, lado, estica), de))
+	por_osso(osso_b, Transform3D(_ao_longo(fim - meio, lado, estica), meio))
 	return fim
 
 
@@ -339,12 +445,3 @@ static func _ao_longo(rumo: Vector3, lado: Vector3, estica: float) -> Basis:
 	var y := -rumo.normalized()
 	var x := (lado - y * y.dot(lado)).normalized()
 	return Basis(x, y * estica, x.cross(y))
-
-
-func _por(nome: String, onde: Transform3D, base_do_repouso: Variant = null) -> void:
-	_juntas[nome] = onde
-	var i: int = _ossos[nome]
-	var nasce: Transform3D = _quadro[nome]
-	if base_do_repouso != null:
-		nasce.basis = base_do_repouso
-	esqueleto.set_bone_pose(i, onde * nasce.affine_inverse() * _repouso[i])
