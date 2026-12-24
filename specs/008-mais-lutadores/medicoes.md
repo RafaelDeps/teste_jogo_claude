@@ -1,5 +1,41 @@
 # Measurements: Sucateiro and Capoeirista
 
+## 2026-12-24, balance of the twelve
+
+The first full tournament with all twelve. Medium bots: 100 matches per pair (6,600). Hard bots: 40 per pair (2,640), so about 15 points
+of margin per pair. Medium was already even (45-55%); hard was not, so values were changed:
+
+| Changed | From | To | Why |
+|---|---|---|---|
+| Sucateiro, plating duration | 340 steps | 240 steps | 67% on hard. Without plating he fell to 25% in a sample of five pairs, so that was the cause |
+| Capoeirista, life / damage | 1.03 / 1.07 | 1.08 / 1.10 | 34% on hard |
+| Ronin, life | 1.00 | 1.03 | 45% on hard |
+| Invocadora, life | 0.92 | 0.93 | 43% on hard. 0.95 was tried: 63% against the Entregadora in 300 matches, 58% with 0.93 |
+
+Overall wins, before and after. Only pairs with a changed fighter were played again:
+
+| Fighter | Medium before | Medium after | Hard before | Hard after |
+|---|---|---|---|---|
+| Elementalista | 55% | 55% | 48% | 47% |
+| Sucateiro | 55% | 46% | 67% | 59% |
+| Tinta | 53% | 50% | 59% | 56% |
+| Entregadora | 52% | 50% | 47% | 46% |
+| Medica | 51% | 50% | 57% | 56% |
+| DJ | 50% | 50% | 52% | 51% |
+| Arsenal | 49% | 50% | 51% | 51% |
+| Sombra | 49% | 50% | 52% | 52% |
+| Invocadora | 48% | 48% | 43% | 47% |
+| Campea | 48% | 46% | 45% | 46% |
+| Ronin | 46% | 51% | 45% | 47% |
+| Capoeirista | 45% | 54% | 34% | 43% |
+
+- Medium: everyone within 38-62% and the widest pair is 66% (Capoeirista over Tinta), as measured. The 300 matches per pair that 006
+  SC-001 asks for were not played.
+- Hard: everyone within 38-62%, the widest pair is 70% (Medica over Campea). It was 82% before.
+- Still uneven on hard: the Capoeirista won 37% of 300 matches against Ronin, Sucateiro and Tinta (44, 33 and 35%).
+- The values were chosen with the same seeds used to measure them, which flatters the result a little.
+- The table in the next section is from before these changes.
+
 ## 2026-12-24, tournaments
 
 100 matches per pair between medium bots (margin about 10 points per pair), each new fighter against all the others with its final
