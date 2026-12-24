@@ -11,7 +11,7 @@ var dados: DadosLutador
 var cor := Color.WHITE
 ## Apagada enquanto nao chega a vez dela.
 var viva := true
-var dono := "TU"
+var dono := "VOCÊ"
 
 
 func _init() -> void:

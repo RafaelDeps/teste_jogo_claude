@@ -6,7 +6,7 @@ extends RefCounted
 const ENTRADA := &"entrada"
 const PROVOCACAO := &"provocacao"
 const VITORIA := &"vitoria"
-const FRASES := { "elementos": "Quatro de uma vez", "tinta": "Essa parede é minha", "arsenal": "Trouxe tudo", "apostador": "A casa sempre perde" }
+const FRASES := { "elementos": "Quatro de uma vez", "tinta": "Essa parede é minha", "arsenal": "Trouxe tudo", "apostador": "A casa sempre perde", "invocadora": "Senta. Fica. Morde" }
 ## De quanto em quanto tempo a vitoria se repete.
 const VOLTA := 1.2
 const QUEDA := 0.36
@@ -92,6 +92,25 @@ const TABELA := {
 			[0.6, { "quadril": Vector3(0, -0.1, 0.05), "tronco": Vector3(-0.5, 0.15, 0), "cabeca": Vector3(-0.2, 0, 0), "mao_d": Vector3(0.75, 1.3, -0.25), "mao_e": Vector3(-0.1, 0.95, -0.35), "pe_e": Vector3(-0.15, 0.12, 0.25), "punho_d": 1.2 }],
 		],
 	},
+	"invocadora": {
+		# Cai agachada, crava a lanca e levanta sem pressa.
+		&"entrada": [
+			[0.0, { "tronco": Vector3(-0.2, 0, 0), "mao_d": Vector3(0.55, 1.5, -0.1), "mao_e": Vector3(-0.7, 1.4, 0.1), "pe_e": Vector3(-0.2, 0.45, -0.2), "pe_d": Vector3(0.2, 0.25, 0.2), "dedos_d": 1.0 }],
+			[0.36, { "quadril": Vector3(0, -0.45, 0), "tronco": Vector3(-0.6, 0.2, 0), "cabeca": Vector3(0.3, 0, 0), "mao_d": Vector3(0.45, 1.1, -0.35), "mao_e": Vector3(-0.35, 0.25, -0.45), "pe_e": Vector3(-0.35, 0.12, -0.35), "pe_d": Vector3(0.35, 0.12, 0.35), "dedos_d": 1.0 }],
+			[0.95, { "tronco": Vector3(0.05, -0.25, 0), "cabeca": Vector3(0.05, 0.25, 0), "mao_d": Vector3(0.48, 1.25, -0.3), "mao_e": Vector3(-0.32, 0.85, 0.05), "pe_e": Vector3(-0.2, 0.12, -0.12), "dedos_d": 1.0 }],
+		],
+		# Dois dedos na boca e um assobio; depois aponta o chao ao lado dela: aqui.
+		&"provocacao": [
+			[0.0, { "tronco": Vector3(0.1, -0.2, 0), "cabeca": Vector3(0.15, 0.1, 0), "mao_d": Vector3(0.08, 1.52, -0.26), "mao_e": Vector3(-0.35, 0.9, 0.05) }],
+			[0.4, { "tronco": Vector3(0.18, -0.2, 0), "cabeca": Vector3(0.25, 0.1, 0), "mao_d": Vector3(0.08, 1.53, -0.26), "mao_e": Vector3(-0.35, 0.9, 0.05) }],
+			[0.6, { "quadril": Vector3(0.03, -0.05, 0), "tronco": Vector3(-0.05, 0.3, 0), "cabeca": Vector3(0.05, -0.1, 0.1), "mao_d": Vector3(0.45, 0.72, -0.55), "mao_e": Vector3(-0.32, 0.85, 0.05), "punho_d": 1.1 }],
+		],
+		# Lanca no alto, e um passo de quem ja viu isso muitas vezes.
+		&"vitoria": [
+			[0.0, { "quadril": Vector3(0, 0.02, 0), "tronco": Vector3(0.15, -0.2, 0), "cabeca": Vector3(0.2, 0.1, 0), "mao_d": Vector3(0.45, 1.75, -0.1), "mao_e": Vector3(-0.32, 0.85, 0.05), "dedos_d": 1.0 }],
+			[0.6, { "quadril": Vector3(0, -0.08, 0), "tronco": Vector3(0.05, -0.2, 0), "cabeca": Vector3(0.1, 0.1, 0.08), "mao_d": Vector3(0.48, 1.3, -0.3), "mao_e": Vector3(-0.32, 0.85, 0.05), "dedos_d": 1.0 }],
+		],
+	},
 }
 
 
@@ -126,4 +145,6 @@ static func aparece(kit: String, cena: StringName, t: float) -> bool:
 
 ## Arma que ele segura na cena, ou vazio.
 static func arma(kit: String, cena: StringName) -> String:
-	return "marreta" if kit == "arsenal" and cena in [ENTRADA, VITORIA] else ""
+	if cena not in [ENTRADA, VITORIA]:
+		return ""
+	return { "arsenal": "marreta", "invocadora": "lanca" }.get(kit, "")

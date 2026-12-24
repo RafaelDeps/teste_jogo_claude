@@ -11,7 +11,7 @@ func _initialize() -> void:
 	LutaVisao.formato = args[1]
 	if args.size() > 2:
 		LutaVisao.mapa = args[2]
-	LutaVisao.escolhidos = ["elementos", "tinta", "arsenal", "apostador"]
+	LutaVisao.escolhidos = ["elementos", "tinta", "arsenal", "invocadora"]
 	var tela: Escolha = load("res://jogo/telas/escolha.tscn").instantiate()
 	tela.manual = true
 	root.add_child(tela)

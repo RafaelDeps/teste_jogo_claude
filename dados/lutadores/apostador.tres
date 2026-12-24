@@ -29,7 +29,7 @@ troca = 6
 [resource]
 script = ExtResource("1")
 nome = "Apostador"
-em_teste = true
+em_teste = false
 cor = Color(0.5, 0.26, 0.95, 1)
 cor_alternativa = Color(0.86, 0.9, 0.98, 1)
 pulos = 2

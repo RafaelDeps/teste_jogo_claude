@@ -115,6 +115,37 @@ const GOLPES := {
 		"acerto": [{ "quadril": Vector3(0, -0.42, 0), "tronco": Vector3(-0.9, 0, 0), "cabeca": Vector3(0.3, 0, 0), "mao_e": Vector3(-0.3, 0.25, -0.65),
 			"mao_d": Vector3(0.3, 0.25, -0.65), "pe_e": Vector3(-0.4, 0.12, 0.05), "pe_d": Vector3(0.4, 0.12, 0.15), "punho_e": 1.8, "punho_d": 1.8 }],
 	},
+	# Lanca por cima do ombro, como quem caca.
+	&"lanca_osso": {
+		"preparo": { "quadril": Vector3(0, -0.06, 0.16), "tronco": Vector3(0.2, -1.05, 0), "cabeca": Vector3(0, 0.5, 0), "mao_d": Vector3(0.42, 1.62, 0.45),
+			"mao_e": Vector3(-0.15, 1.35, -0.75), "pe_e": Vector3(-0.2, 0.3, -0.45), "pe_d": Vector3(0.25, 0.12, 0.35), "dedos_d": 1.0 },
+		"acerto": [{ "quadril": Vector3(0, -0.24, -0.28), "tronco": Vector3(-0.55, 0.9, 0), "mao_d": Vector3(0.05, 1.05, -1.2), "mao_e": Vector3(-0.5, 0.95, 0.45),
+			"pe_e": Vector3(-0.22, 0.12, -0.6), "pe_d": Vector3(0.25, 0.25, 0.5), "dedos_d": -0.4 }],
+	},
+	# Coleira jogada por baixo, no chao.
+	&"lobo": {
+		"preparo": { "quadril": Vector3(0, -0.22, 0.05), "tronco": Vector3(-0.2, -0.8, 0), "mao_d": Vector3(0.45, 0.85, 0.35), "mao_e": Vector3(-0.35, 1.15, -0.45),
+			"pe_e": Vector3(-0.22, 0.12, -0.45), "pe_d": Vector3(0.25, 0.12, 0.35), "dedos_d": 1.0 },
+		"acerto": [{ "quadril": Vector3(0, -0.3, -0.2), "tronco": Vector3(-0.5, 0.6, 0), "cabeca": Vector3(0.2, 0, 0), "mao_d": Vector3(0.1, 0.95, -1.05),
+			"mao_e": Vector3(-0.5, 1.0, 0.3), "pe_e": Vector3(-0.22, 0.12, -0.55), "pe_d": Vector3(0.25, 0.2, 0.45), "dedos_d": -0.6 }],
+	},
+	# A do urso pesa: ergue com as duas e bate no chao.
+	&"urso": {
+		"preparo": { "quadril": Vector3(0, 0.02, 0.05), "tronco": Vector3(0.35, 0, 0), "cabeca": Vector3(0.1, 0, 0), "mao_e": Vector3(-0.2, 1.95, 0.1),
+			"mao_d": Vector3(0.2, 1.95, 0.1), "pe_e": Vector3(-0.22, 0.3, -0.25), "dedos_e": 1.0, "dedos_d": 1.0 },
+		"acerto": [{ "quadril": Vector3(0, -0.4, -0.1), "tronco": Vector3(-0.8, 0, 0), "cabeca": Vector3(0.4, 0, 0), "mao_e": Vector3(-0.25, 0.4, -0.8),
+			"mao_d": Vector3(0.25, 0.4, -0.8), "pe_e": Vector3(-0.32, 0.12, -0.4), "pe_d": Vector3(0.32, 0.12, 0.35), "dedos_e": -0.6, "dedos_d": -0.6 }],
+	},
+	# Assobio com a mao na boca, braco aberto; depois aponta a cada passagem da fera.
+	&"fera_unica": {
+		"preparo": { "quadril": Vector3(0, -0.05, 0.05), "tronco": Vector3(0.3, -0.35, 0), "cabeca": Vector3(0.35, 0.2, 0), "mao_d": Vector3(0.08, 1.52, -0.26),
+			"mao_e": Vector3(-0.75, 1.55, -0.1), "pe_e": Vector3(-0.28, 0.12, -0.25), "pe_d": Vector3(0.3, 0.12, 0.3), "dedos_e": -0.8 },
+		"acerto": [
+			{ "quadril": Vector3(0, -0.15, -0.15), "tronco": Vector3(-0.2, 0.7, 0), "mao_d": Vector3(0.0, 1.45, -1.1), "mao_e": Vector3(-0.5, 0.95, 0.35), "pe_e": Vector3(-0.25, 0.12, -0.5), "pe_d": Vector3(0.25, 0.12, 0.45) },
+			{ "quadril": Vector3(0, -0.15, -0.1), "tronco": Vector3(-0.1, -0.7, 0), "mao_e": Vector3(-0.1, 1.45, -1.1), "mao_d": Vector3(0.6, 1.2, 0.35), "pe_e": Vector3(-0.3, 0.12, -0.3), "pe_d": Vector3(0.3, 0.12, 0.3) },
+			{ "quadril": Vector3(0, -0.3, -0.1), "tronco": Vector3(-0.6, 0, 0), "cabeca": Vector3(0.3, 0, 0), "mao_e": Vector3(-0.6, 0.65, -0.5), "mao_d": Vector3(0.6, 0.65, -0.5), "pe_e": Vector3(-0.38, 0.12, -0.25), "pe_d": Vector3(0.38, 0.12, 0.25) },
+		],
+	},
 	# Mao aberta para o outro; no fim arranca para tras com o corpo todo.
 	&"roubo": {
 		"preparo": { "quadril": Vector3(0, -0.12, -0.12), "tronco": Vector3(-0.2, 0.75, 0), "cabeca": Vector3(0.1, -0.35, 0), "mao_d": Vector3(0.1, 1.5, -1.1),

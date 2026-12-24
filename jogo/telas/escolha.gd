@@ -3,13 +3,14 @@ extends Control
 ## Tela de escolha: primeiro o lutador do jogador, depois um por vaga do formato. Passar por um cartao ja
 ## mostra o lutador se mexendo; confirmar escolhe.
 
-const LUTADORES: Array[String] = ["elementos", "tinta", "arsenal", "apostador"]
+const LUTADORES: Array[String] = ["elementos", "tinta", "arsenal", "apostador", "invocadora"]
 const SURPRESA := "surpresa"
 const PASSIVAS := {
 	&"ar": ["PÉ DE VENTO", "Tem um terceiro pulo."],
 	&"tinta_fresca": ["TINTA FRESCA", "Corre mais na própria tinta.\nO inimigo afunda nela."],
 	&"corrente": ["CORRENTE", "Terceiro pulo puxa pra cima.\nJunto do dash, puxa pro lado."],
-	&"troca_quente": ["TROCA QUENTE", "Acertou? Emenda outra arma:\nsai mais rápida e mais forte."],
+	&"troca_quente": ["TROCA QUENTE", "Acertou? Emende outra arma:\nsai mais rápida e mais forte."],
+	&"coleira": ["COLEIRA", "Com uma fera solta,\ntudo recarrega mais rápido."],
 }
 const LUGARES := {
 	2: [Vector3(-1.25, 0, 0), Vector3(1.25, 0, 0)],
@@ -163,9 +164,9 @@ func _quem_contra_quem() -> String:
 
 func _chamada() -> String:
 	if vez == 0:
-		return "ESCOLHE O TEU LUTADOR"
+		return "ESCOLHA SEU LUTADOR"
 	if _times[vez] == _times[0]:
-		return "QUEM É O TEU PARCEIRO?"
+		return "QUEM É SEU PARCEIRO?"
 	var inimigos := Array(_times).filter(func(t: int) -> bool: return t != _times[0]).size()
 	if inimigos == 1:
 		return "CONTRA QUEM?"
@@ -232,7 +233,7 @@ func _encher_fichas() -> void:
 			continue
 		_fichas[ficha].dados = _modelos[de].dados
 		_fichas[ficha].cor = _cor(de)
-		_fichas[ficha].dono = "TU" if de == 0 else ("PARCEIRO" if _times[de] == _times[0] else "BOT")
+		_fichas[ficha].dono = "VOCÊ" if de == 0 else ("PARCEIRO" if _times[de] == _times[0] else "BOT")
 		_fichas[ficha].viva = de <= vez
 		_fichas[ficha].visible = _times.size() == 2 or (ficha == 0) == (vez == 0)
 		_fichas[ficha].queue_redraw()
@@ -308,9 +309,10 @@ func _montar_lugares() -> Control:
 
 ## Selo torto no canto do cartao.
 func _etiquetar(b: Button) -> void:
-	var selo := Estilo.letreiro("TESTE", 26, Estilo.ROSA)
+	var baixo := b.custom_minimum_size.y < 70
+	var selo := Estilo.letreiro("TESTE", 17 if baixo else 26, Estilo.ROSA)
 	selo.name = "Teste"
 	selo.rotation = 0.12
-	selo.position = Vector2(b.custom_minimum_size.x - 78, -20)
+	selo.position = Vector2(b.custom_minimum_size.x - 62, -4) if baixo else Vector2(b.custom_minimum_size.x - 78, -20)
 	selo.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	b.add_child(selo)

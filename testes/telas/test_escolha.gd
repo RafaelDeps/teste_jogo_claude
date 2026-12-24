@@ -73,7 +73,7 @@ func test_etiqueta_de_teste_so_em_quem_esta_em_teste() -> void:
 	for nome in Escolha.LUTADORES:
 		var d: DadosLutador = load(LutaVisao.LUTADORES % nome)
 		assert_bool((_tela._cartoes[nome] as Button).has_node("Teste")).is_equal(d.em_teste)
-	assert_bool((load(LutaVisao.LUTADORES % "apostador") as DadosLutador).em_teste).is_true()
+	assert_bool((load(LutaVisao.LUTADORES % "invocadora") as DadosLutador).em_teste).is_true()
 	assert_bool((load(LutaVisao.LUTADORES % "tinta") as DadosLutador).em_teste).is_false()
 
 

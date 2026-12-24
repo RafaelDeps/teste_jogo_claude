@@ -288,6 +288,68 @@ def roubo(_):
     return sala(junta(0.95, (puxa, 0.8), (fundo, 0.8), (desce(0.35, 260, 42, 10) * cai(0.35, 10), 1.0, 0.41), (metal(0.3, 700, 14, (1, 1.51, 2.4)), 0.5, 0.41)), 0.2, 0.5)
 
 
+def garganta(dura, notas, formantes, aspero=0.4, ronco=28.0):
+    """Voz de bicho: serra grave que muda de nota, tremida, passando por ressonancias da boca."""
+    t = tempo(dura)
+    f = np.interp(t / dura, np.linspace(0, 1, len(notas)), notas) * (1 + 0.02 * faixa(sorte.standard_normal(len(t)), 1, 14) * 6)
+    fase = np.cumsum(f) / TAXA
+    serra = 2 * (fase % 1) - 1 + 0.5 * sorte.standard_normal(len(t))
+    serra = serra * (1 - aspero + aspero * (0.5 + 0.5 * np.sin(TAU * ronco * t + 1.5 * np.sin(TAU * 5 * t))))
+    y = sum(faixa(serra, c * 0.82, c * 1.2) * v for c, v in formantes)
+    return y / np.abs(y).max()
+
+
+def lanca(_):
+    """Haste comprida cortando o ar."""
+    return sala(junta(0.42, (varre_chiado(0.34, 2600, 700, 0.45) * onda(0.34, 0.18), 1.0), (metal(0.12, 520, 34, (1, 1.8, 3.1)), 0.4),
+                      (desce(0.2, 240, 90) * cai(0.2, 18), 0.6)), 0.1, 0.3)
+
+
+def sino(_):
+    """Coleira de sinos girando: tres toques tortos."""
+    toques = [(metal(0.5, f, 9, (1, 2.4, 3.9, 5.3)), v, i) for f, v, i in ((1320, 0.6, 0.0), (1560, 0.5, 0.09), (1240, 0.7, 0.2))]
+    return sala(junta(0.8, *toques, (varre_chiado(0.25, 900, 2600) * onda(0.25, 0.4), 0.3)), 0.22, 0.5)
+
+
+def lobo(_):
+    """Estalo eletrico e um rosnado que vira uivo curto."""
+    voz = garganta(0.75, (150, 210, 330, 420, 390), ((520, 1.0), (1150, 0.8), (2300, 0.3)), 0.35, 34) * onda(0.75, 0.35)
+    return sala(junta(1.0, (chiado(0.05, 1500, 9000) * cai(0.05, 70), 1.0), (pedacos(0.4, 26, 2000, 9000), 0.7), (voz, 0.9, 0.05)), 0.22, 0.6)
+
+
+def urso(_):
+    """Gelo rachando e um urro grave."""
+    voz = garganta(1.0, (62, 88, 96, 80, 58), ((310, 1.0), (720, 0.7), (1500, 0.25)), 0.55, 24) * onda(1.0, 0.3)
+    return sala(junta(1.25, (metal(0.2, 1900, 26, (1, 1.37, 1.9, 2.6)), 0.5), (pedacos(0.45, 30, 1200, 6000), 0.8), (voz, 1.0, 0.06), (desce(0.4, 120, 40) * cai(0.4, 8), 0.6)), 0.2, 0.6)
+
+
+def mordida(_):
+    """Rosnado curto e os dentes fechando com um choque."""
+    voz = garganta(0.24, (240, 300, 190), ((700, 1.0), (1500, 0.7)), 0.5, 48) * onda(0.24, 0.4)
+    return sala(junta(0.45, (voz, 0.8), (chiado(0.03, 1500, 9000) * cai(0.03, 120), 1.1, 0.17), (pedacos(0.2, 16, 2500, 9000), 0.6, 0.18), (desce(0.14, 260, 80) * cai(0.14, 28), 0.7, 0.17)), 0.12, 0.3)
+
+
+def patada(_):
+    """Peso caindo no chao e gelo saltando."""
+    return sala(junta(0.7, (desce(0.4, 170, 36, 18) * cai(0.4, 9), 1.2), (np.tanh(3 * chiado(0.2, 90, 1100) * cai(0.2, 20)), 0.8), (metal(0.25, 2200, 20, (1, 1.41, 2.1)), 0.35, 0.02),
+                      (pedacos(0.45, 34, 1500, 7000), 0.7, 0.03)), 0.18, 0.45)
+
+
+def assobio(_):
+    """Dois dedos na boca: sobe, segura e corta."""
+    t = tempo(0.5)
+    f = np.interp(t, (0, 0.12, 0.3, 0.38, 0.5), (1500, 2350, 2300, 2900, 2050))
+    voz = np.sin(TAU * np.cumsum(f) / TAXA) * np.minimum(1, t / 0.02) * np.where(t > 0.42, np.maximum(0, 1 - (t - 0.42) / 0.08), 1)
+    return sala(junta(0.55, (voz, 0.8), (chiado(0.5, 1800, 4500) * onda(0.5, 0.4), 0.25)), 0.35, 0.8)
+
+
+def fera(_):
+    """A fera do especial passando: galope, urro e trovao."""
+    voz = garganta(0.7, (90, 150, 130, 85), ((380, 1.0), (900, 0.8), (1900, 0.35)), 0.5, 30) * onda(0.7, 0.35)
+    patas = [(desce(0.14, 150, 45) * cai(0.14, 24), 0.9, i) for i in (0.0, 0.07, 0.24, 0.31, 0.48, 0.55)]
+    return sala(junta(0.95, *patas, (voz, 1.0), (chiado(0.06, 1200, 9000) * cai(0.06, 60), 0.8, 0.22), (varre_chiado(0.8, 300, 1400) * onda(0.8, 0.4), 0.6)), 0.22, 0.6)
+
+
 # som: (receita, versoes, forca em dB dos 50 ms mais altos, para o volume de cada um na luta continuar o mesmo)
 SONS = {
     "impacto_leve": (leve, 4, -9.0),
@@ -323,6 +385,14 @@ SONS = {
     "cura": (cura, 1, -12.0),
     "buraco": (buraco, 1, -10.0),
     "roubo": (roubo, 1, -8.0),
+    "lanca": (lanca, 1, -10.5),
+    "sino": (sino, 1, -14.0),
+    "lobo": (lobo, 1, -9.0),
+    "urso": (urso, 1, -8.0),
+    "mordida": (mordida, 1, -9.0),
+    "patada": (patada, 1, -6.5),
+    "assobio": (assobio, 1, -13.0),
+    "fera": (fera, 1, -6.5),
 }
 
 

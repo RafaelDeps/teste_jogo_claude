@@ -176,6 +176,35 @@ func _conjunto_us4(pasta: String) -> void:
 	await _folha(pasta + "/arsenal_especial.png")
 
 
+## Qualquer lutador, pelo nome no terceiro argumento: poderes, especial, golpes de corpo e cenas.
+func _conjunto_lutador(pasta: String) -> void:
+	var nome: String = OS.get_cmdline_user_args()[2]
+	LutaVisao.escolhidos.assign([nome, "arsenal" if nome != "arsenal" else "elementos"])
+	await _modelo(pasta + "/%s_modelo.png" % nome)
+	var dados: DadosLutador = load(LutaVisao.LUTADORES % nome)
+	for i in 3:
+		var p: DadosPoder = dados.poderes[i]
+		await _poder([A.PODER_1, A.PODER_2, A.PODER_3][i], 5.0, [maxi(3, p.preparo - 4), 10, 34])
+	await _folha(pasta + "/%s_poderes.png" % nome)
+	await _poder(A.ESPECIAL, 6.0, [dados.especial.preparo - 4, 12, 14, 20, 20, 30])
+	await _folha(pasta + "/%s_especial.png" % nome)
+	await _poder(A.LEVE, 1.7, [9])
+	await _poder(A.PESADO, 1.9, [10, 6])
+	_recomecar(5.0)
+	var c := Comando.new()
+	c.mover = Vector2(1, -0.3)
+	await _passar(26, c)
+	await _guardar()
+	_recomecar(5.0)
+	var t := Comando.new()
+	t.apertar(A.PROVOCAR)
+	await _passar(1, t)
+	for n: int in [14, 26]:
+		await _passar(n)
+		await _guardar()
+	await _folha(pasta + "/%s_corpo.png" % nome)
+
+
 ## Cartas em cima, corte embaixo: aviso, voo e contato. Depois os dois aparados.
 func _conjunto_cartas(pasta: String) -> void:
 	LutaVisao.escolhidos = ["apostador", "elementos"]

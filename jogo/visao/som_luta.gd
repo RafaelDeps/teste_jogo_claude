@@ -6,13 +6,15 @@ const VOZES := 24
 const NOMES := ["impacto_leve", "impacto_pesado", "defesa", "defesa_perfeita", "muro", "dash", "pulo", "vento", "gongo",
 		"fogo", "agua", "terra", "especial", "negado",
 		"spray", "estouro", "mergulho", "tiro", "jato", "engate", "tirinho", "carregou", "corrente",
-		"carta", "sombra", "corte", "rola", "parou", "azar", "pressa", "cura", "buraco", "roubo", "queda"]
+		"carta", "sombra", "corte", "rola", "parou", "azar", "pressa", "cura", "buraco", "roubo", "queda",
+		"lanca", "sino", "lobo", "urso", "mordida", "patada", "assobio", "fera"]
 ## Quantas gravacoes cada som repetido tem; o resto tem uma.
 const VERSOES := { "impacto_leve": 4, "impacto_pesado": 3, "vento": 3, "defesa": 3, "spray": 3, "tirinho": 3, "dash": 2, "pulo": 2, "carta": 3 }
 ## Som de cada poder ao sair, ou ao nascer na arena.
-const DO_PODER := { &"fogo": "fogo", &"agua": "agua", &"mergulho": "mergulho", &"marreta": "jato", &"torreta": "engate" }
+const DO_PODER := { &"fogo": "fogo", &"agua": "agua", &"mergulho": "mergulho", &"marreta": "jato", &"torreta": "engate", &"lobo": "sino", &"urso": "sino" }
 const AO_NASCER := { &"terra_subiu": "terra", &"rajada": "spray", &"escopeta": "tiro", &"tiro_torreta": "tirinho", &"borbulha": "mergulho", &"cartas": "carta", &"corte": "corte",
-		&"dado": "rola", &"buraco_negro": "buraco" }
+		&"dado": "rola", &"buraco_negro": "buraco",
+		&"lanca_osso": "lanca", &"lobo": "lobo", &"urso": "urso", &"mordida_lobo": "mordida", &"patada_urso": "patada", &"fera_unica": "fera" }
 ## Som extra quando o poder toca alguem.
 const NO_CONTATO := { &"cartas": "sombra", &"corte": "sombra", &"leque_dado": "sombra", &"buraco_negro": "sombra" }
 ## O que se ouve quando o numero age. O 6 tem o som do buraco nascendo, e o 5 o da explosao.
@@ -92,6 +94,8 @@ func reagir(e: Evento, camera: CameraLuta) -> void:
 				_tocar("negado", -8.0)
 		Evento.Tipo.ESPECIAL_SAIU:
 			_tocar("roubo" if e.nome == &"roubo" else "especial", 1.0)
+			if e.nome == &"fera_unica":
+				_tocar("assobio", 0.0)
 		Evento.Tipo.CAIU:
 			_tocar("queda", 0.0)
 		Evento.Tipo.ROUND_COMECOU, Evento.Tipo.ROUND_ACABOU:
@@ -135,6 +139,10 @@ func entrar(boneco: LutadorVisao) -> void:
 			_tocar("impacto_pesado", -4.0)
 		elif boneco.passou(Cenas.ENTRADA, 1.35):
 			_tocar("parou", -2.0)
+	elif boneco.kit == "invocadora":
+		if boneco.passou(Cenas.ENTRADA, Cenas.QUEDA):
+			_tocar("patada", 1.0)
+			_tocar("sino", -1.0)
 	elif boneco.passou(Cenas.ENTRADA, Cenas.QUEDA):
 		_tocar("terra", 1.0)
 		_tocar("fogo" if boneco.kit == "elementos" else "impacto_pesado", 0.0)

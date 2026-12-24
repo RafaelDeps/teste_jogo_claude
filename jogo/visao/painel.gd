@@ -3,7 +3,7 @@ extends Control
 ## Vida, cargas de dash, tempo, rounds e avisos.
 
 const ESCURO := Color(0.09, 0.06, 0.12)
-const NOMES := ["TU", "BOT"]
+const NOMES := ["VOCÊ", "BOT"]
 const ALIADO := Color(0.25, 0.85, 1.0)
 const INIMIGO := Color(1.0, 0.32, 0.25)
 const ACOES := [&"poder_1", &"poder_2", &"poder_3"]
