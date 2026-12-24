@@ -26,6 +26,8 @@ const DESENHOS := {
 	&"scratch": preload("res://jogo/visao/efeitos/dj/eco_visao.gd"),
 	&"crescente": preload("res://jogo/visao/efeitos/ronin/crescente_visao.gd"),
 	&"caixa_som": preload("res://jogo/visao/efeitos/dj/caixa_visao.gd"),
+	&"encomenda": preload("res://jogo/visao/efeitos/entregadora/encomenda_visao.gd"),
+	&"atalho": preload("res://jogo/visao/efeitos/entregadora/atalho_visao.gd"),
 }
 ## Quantos de cada ja nascem prontos, para nada travar no meio da luta.
 const PRONTOS := 2
@@ -42,7 +44,8 @@ var _livres := {}
 var _ativos := {}
 var _saindo: Array[EfeitoVisao] = []
 var _kits := { &"elementos": ElementosVisao.new(), &"tinta": TintaVisao.new(), &"arsenal": ArsenalVisao.new(), &"apostador": ApostadorVisao.new(),
-		&"invocadora": InvocadoraVisao.new(), &"dj": DjVisao.new(), &"ronin": RoninVisao.new(), &"campea": CampeaVisao.new(), &"condicoes": condicoes }
+		&"invocadora": InvocadoraVisao.new(), &"dj": DjVisao.new(), &"ronin": RoninVisao.new(), &"campea": CampeaVisao.new(),
+		&"entregadora": EntregadoraVisao.new(), &"condicoes": condicoes }
 var _tempo := 0.0
 var _luta: Luta
 

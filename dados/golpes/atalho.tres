@@ -1,0 +1,23 @@
+[gd_resource type="Resource" script_class="DadosPoder" format=3]
+
+[ext_resource type="Script" path="res://jogo/regras/dados/dados_poder.gd" id="1"]
+[ext_resource type="Resource" path="res://dados/golpes/retorno.tres" id="2"]
+
+[resource]
+script = ExtResource("1")
+nome = &"atalho"
+titulo = "ATALHO"
+preparo = 8
+ativo = 2
+recuperacao = 5
+dano = 0.0
+atordoamento = 1
+alcance = 0.0
+altura = 0.5
+raio = 0.5
+recarga = 420
+efeito_passos = 360
+cancela_em = 268
+bot_de = 1.0
+bot_ate = 8.0
+filho = ExtResource("2")

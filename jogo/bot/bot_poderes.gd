@@ -8,7 +8,9 @@ const PERTO_DA_TINTA := 5.0
 ## Parte do alcance do buraco em que vale fugir; mais para fora ele quase nao puxa.
 const BEIRA_DO_BURACO := 0.8
 const PERTO_DO_BURACO := 2.8
-const ESTOUROS := [&"drop", &"cravada"]
+const PERTO_DO_RASTRO := 1.1
+const MARCA_SUMINDO := 50
+const ESTOUROS := [&"drop", &"cravada", &"expressa"]
 ## Em linha reta: sai para o lado.
 const LINHAS := [&"mil_cortes", &"investida"]
 ## Defender nao adianta: so saindo de perto.
@@ -22,11 +24,19 @@ static func servir(luta: Luta, eu: Lutador, distancia: float, em_combo: bool, rn
 		var p := eu.dados.poderes[i]
 		var acao := (Comando.Acao.PODER_1 + i) as Comando.Acao
 		var alcanca := p.bot_combo if em_combo else _na_faixa(p, distancia)
+		if p.nome == &"atalho" and KitEntregadora.marca_de(luta, eu.indice):
+			alcanca = vale_voltar(luta, eu)
 		if alcanca and Poder.pode(luta, eu, acao):
 			opcoes.append(acao)
 	if opcoes.is_empty():
 		return Comando.Acao.NENHUMA
 	return opcoes[rng.randi_range(0, opcoes.size() - 1)] as Comando.Acao
+
+
+## Marca no chao: vale voltar se o corte pega o inimigo, ou se ela esta para sumir.
+static func vale_voltar(luta: Luta, eu: Lutador) -> bool:
+	var m := KitEntregadora.marca_de(luta, eu.indice)
+	return m != null and (m.passos_restantes < MARCA_SUMINDO or Efeitos.na_linha(luta, eu.posicao, m.posicao, m.golpe.filho, luta.inimigo_de(eu)))
 
 
 ## Dado que da para jogar no meio do golpe de agora, ou NENHUMA.
@@ -92,6 +102,8 @@ static func area_perigosa(luta: Luta, eu: Lutador, atraso: int) -> Efeito:
 		if not luta.ameaca(e, eu) or e.idade < atraso:
 			continue
 		var longe := _plano(eu.posicao - e.posicao).length()
+		if e.tipo == Efeito.Tipo.PACOTE and e.fase == KitEntregadora.Pacote.NO_CHAO and longe < e.golpe.filho.raio + luta.gerais.raio_corpo + FOLGA:
+			return e
 		if e.tipo == Efeito.Tipo.EXPLOSAO and longe < e.raio + luta.gerais.raio_corpo + FOLGA:
 			return e
 		if e.tipo == Efeito.Tipo.BURACO and longe < e.golpe.distancia * BEIRA_DO_BURACO:
@@ -104,6 +116,8 @@ static func pede_dash(luta: Luta, eu: Lutador, area: Efeito) -> bool:
 	var longe := _plano(eu.posicao - area.posicao).length()
 	if area.tipo == Efeito.Tipo.BURACO:
 		return longe < PERTO_DO_BURACO
+	if area.tipo == Efeito.Tipo.PACOTE:
+		return area.golpe.filho.raio + luta.gerais.raio_corpo + FOLGA - longe > area.passos_restantes * eu.corrida(luta.gerais) / Movimento.PASSOS_POR_SEGUNDO
 	var falta := area.raio + luta.gerais.raio_corpo + FOLGA - longe
 	return falta > (area.golpe.preparo - area.idade) * eu.corrida(luta.gerais) / Movimento.PASSOS_POR_SEGUNDO
 
@@ -117,7 +131,11 @@ static func tiro_chega_em(luta: Luta, eu: Lutador, atraso: int) -> int:
 			menor = bote
 		if e.tipo == Efeito.Tipo.ECO and e.numero == eu.indice and luta.ameaca(e, eu) and e.idade >= atraso and (menor < 0 or e.passos_restantes < menor):
 			menor = e.passos_restantes
-		if not e.tipo in [Efeito.Tipo.RAJADA, Efeito.Tipo.ONDA] or e.golpe.continuo or not luta.ameaca(e, eu) or e.idade < atraso or eu.indice in e.feridos:
+		if e.tipo == Efeito.Tipo.PACOTE and e.fase != KitEntregadora.Pacote.VOANDO:
+			if e.fase == KitEntregadora.Pacote.GRUDADO and e.numero == eu.indice and luta.ameaca(e, eu) and (menor < 0 or e.passos_restantes < menor):
+				menor = e.passos_restantes
+			continue
+		if not e.tipo in [Efeito.Tipo.RAJADA, Efeito.Tipo.ONDA, Efeito.Tipo.PACOTE] or e.golpe.continuo or not luta.ameaca(e, eu) or e.idade < atraso or eu.indice in e.feridos:
 			continue
 		var ate := _plano(eu.posicao - e.posicao)
 		var rumo := _plano(e.velocidade)
@@ -131,6 +149,21 @@ static func tiro_chega_em(luta: Luta, eu: Lutador, atraso: int) -> int:
 		if menor < 0 or falta < menor:
 			menor = falta
 	return menor
+
+
+## Rastro queimando logo a frente de quem anda para `rumo`, ja visto.
+static func rastro_a_frente(luta: Luta, eu: Lutador, rumo: Vector2, atraso: int) -> bool:
+	if rumo.length() < 0.1:
+		return false
+	var para := Vector3(rumo.x, 0, rumo.y).normalized()
+	for e in luta.efeitos:
+		if e.tipo != Efeito.Tipo.TRILHA or e.idade < atraso or not luta.ameaca(e, eu) or absf(e.posicao.y - eu.posicao.y) > 1.0:
+			continue
+		var ate := _plano(e.posicao - eu.posicao)
+		var beira := ate.dot(para) - e.raio
+		if beira > 0.0 and beira < PERTO_DO_RASTRO and absf(ate.cross(para).y) < e.raio:
+			return true
+	return false
 
 
 ## Anel no chao que vai passar por ele em poucos passos, ja visto. So os que da para pular.

@@ -60,6 +60,7 @@ func avancar_todos(comandos: Array[Comando]) -> void:
 	Arena.limitar(self)
 	if lutando:
 		KitDj.gravar(self)
+		KitEntregadora.avancar(self)
 		for i in ordem:
 			Poder.agir(self, lutadores[i])
 		Efeitos.avancar(self)

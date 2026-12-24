@@ -242,7 +242,7 @@ func _livre(l: Lutador, vencendo: bool, delta: float) -> Dictionary:
 		_pose.corpo = Vector3.ZERO
 	var andar := Vector2(local.x, local.z).length()
 	if andar > 0.8:
-		return _correr(local, andar, delta)
+		return _patinar(local, andar, delta) if kit == "entregadora" else _correr(local, andar, delta)
 	var p := Poses.completa(Poses.VITORIA if vencendo else {})
 	# Parado ele balanca no ritmo, nunca fica duro.
 	var balanco := sin(_tempo * (12.0 if vencendo else 8.0))
@@ -265,6 +265,27 @@ func _correr(local: Vector3, andar: float, delta: float) -> Dictionary:
 	p.mao_e = Vector3(-0.36, 1.02 + 0.12 * s, -0.12 + s * 0.42)
 	p.mao_d = Vector3(0.36, 1.02 - 0.12 * s, -0.12 - s * 0.42)
 	p.tronco = Vector3(rumo.z * 0.42, s * 0.35, -rumo.x * 0.3)
+	return p
+
+
+## De patins: uma perna empurra para fora e para tras enquanto a outra desliza embaixo do corpo.
+func _patinar(local: Vector3, andar: float, delta: float) -> Dictionary:
+	_passada += andar * delta * 0.72
+	var s := sin(_passada)
+	var c := cos(_passada)
+	var rumo := Vector3(local.x, 0, local.z) / 8.0
+	var fora := Vector3(-rumo.z, 0, rumo.x)
+	var p := Poses.DESCANSO.duplicate()
+	# O peso vai de um pe para o outro.
+	p.quadril = Vector3(0, -0.2 + 0.05 * absf(c), 0) + fora * s * 0.1
+	var empurra := maxf(0.0, -s)
+	p.pe_e = Vector3(-0.1, 0.12, 0) + rumo * (0.16 - 0.62 * empurra) + Vector3(-0.3 * empurra, 0.16 * maxf(0.0, c) * empurra, 0)
+	empurra = maxf(0.0, s)
+	p.pe_d = Vector3(0.1, 0.12, 0) + rumo * (0.16 - 0.62 * empurra) + Vector3(0.3 * empurra, 0.16 * maxf(0.0, -c) * empurra, 0)
+	p.mao_e = Vector3(-0.42, 0.98 + 0.14 * absf(s), -0.05 - s * 0.45)
+	p.mao_d = Vector3(0.42, 0.98 + 0.14 * absf(s), -0.05 + s * 0.45)
+	p.tronco = Vector3(rumo.z * 0.6, -s * 0.4, -rumo.x * 0.35 - s * 0.1)
+	p.cabeca = Vector3(-rumo.z * 0.25, s * 0.25, 0)
 	return p
 
 

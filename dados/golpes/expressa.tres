@@ -1,0 +1,24 @@
+[gd_resource type="Resource" script_class="DadosPoder" format=3]
+
+[ext_resource type="Script" path="res://jogo/regras/dados/dados_poder.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+nome = &"expressa"
+titulo = "ENTREGA EXPRESSA"
+preparo = 30
+ativo = 74
+recuperacao = 18
+dano = 340.0
+atordoamento = 42
+arremesso = Vector2(6, 9)
+pausa_impacto = 4
+aparavel = false
+alcance = 0.0
+altura = 1.0
+raio = 1.0
+distancia = 7.0
+batidas = 6
+intervalo = 12
+cancela_em = 0
+bot_ate = 6.0

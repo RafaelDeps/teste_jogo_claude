@@ -1,0 +1,25 @@
+[gd_resource type="Resource" script_class="DadosPoder" format=3]
+
+[ext_resource type="Script" path="res://jogo/regras/dados/dados_poder.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+nome = &"rastro"
+titulo = "RASTRO"
+preparo = 8
+ativo = 3
+recuperacao = 7
+dano = 0.0
+atordoamento = 1
+alcance = 0.0
+altura = 0.9
+raio = 0.75
+recarga = 480
+estopim = 180
+efeito_passos = 150
+queima_dano = 12.0
+queima_vezes = 4
+queima_intervalo = 16
+cancela_em = 268
+bot_de = 1.5
+bot_ate = 9.0

@@ -94,6 +94,18 @@ static func ferir_quebraveis(luta: Luta, de: Lutador, onde: Vector3, raio: float
 		luta.avisar(Evento.Tipo.ACERTO, de.indice, e.posicao + Vector3.UP * 0.7, dano, &"na_torreta")
 
 
+## Como `ferir_quebraveis`, para um corte de um ponto a outro.
+static func ferir_na_linha(luta: Luta, l: Lutador, de: Vector3, ate: Vector3, raio: float, dano: float) -> void:
+	for e: Efeito in luta.efeitos:
+		if e.quebravel():
+			ferir_quebraveis(luta, l, Geometry3D.get_closest_point_to_segment(e.posicao, de, ate), raio, dano)
+
+
+static func na_linha(luta: Luta, de: Vector3, ate: Vector3, p: DadosPoder, alvo: Lutador) -> bool:
+	var perto := Geometry3D.get_closest_point_to_segment(alvo.posicao, de, ate)
+	return toca(luta.gerais, perto + Vector3.UP * p.altura, p.raio, alvo)
+
+
 static func avancar(luta: Luta) -> void:
 	# Copia: um efeito pode acabar ou deixar outro no meio da volta.
 	for e: Efeito in luta.efeitos.duplicate():
@@ -130,6 +142,12 @@ static func avancar(luta: Luta) -> void:
 				continua = KitDj.caixa(luta, e)
 			Efeito.Tipo.ONDA:
 				continua = KitRonin.onda(luta, e)
+			Efeito.Tipo.TRILHA:
+				continua = KitEntregadora.trilha(luta, e)
+			Efeito.Tipo.PACOTE:
+				continua = KitEntregadora.pacote(luta, e)
+			Efeito.Tipo.ATALHO:
+				continua = KitEntregadora.marca(luta, e)
 		if not continua or e.passos_restantes <= 0:
 			luta.efeitos.erase(e)
 			luta.avisar(Evento.Tipo.EFEITO_ACABOU, e.dono, e.posicao, e.raio, &"poca" if e.tipo == Efeito.Tipo.POCA else e.golpe.nome)
@@ -175,10 +193,10 @@ static func _chegou(luta: Luta, e: Efeito, dono: Lutador, alvo: Lutador) -> bool
 		Combate.Resultado.APARADO:
 			# As cartas que chegam juntas voltam num parry so, e continuam sendo um acerto.
 			var salva := e.salva
-			_devolver(luta, e, alvo, dono)
+			devolver(luta, e, alvo, dono)
 			for x in luta.efeitos:
 				if x.leque and is_same(x.salva, salva) and x.posicao.distance_to(ponto) < PARRY_DO_LEQUE:
-					_devolver(luta, x, alvo, dono)
+					devolver(luta, x, alvo, dono)
 					x.salva = e.salva
 			return true
 		Combate.Resultado.ACERTOU:
@@ -205,7 +223,7 @@ static func ponto_do_tiro(e: Efeito, alvo: Vector3) -> Vector3:
 
 
 ## O tiro aparado troca de dono e volta com alcance para chegar.
-static func _devolver(luta: Luta, e: Efeito, novo: Lutador, atirou: Lutador) -> void:
+static func devolver(luta: Luta, e: Efeito, novo: Lutador, atirou: Lutador) -> void:
 	e.dono = novo.indice
 	e.salva = [false]
 	e.devolvido = true

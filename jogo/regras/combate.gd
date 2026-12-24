@@ -139,7 +139,7 @@ static func atingir(luta: Luta, de: Lutador, em: Lutador, golpe: DadosGolpe, pon
 		if not em.no_ar():
 			_defender(luta, de, em, golpe, ponto, rumo, dano)
 			return Resultado.DEFENDIDO
-	dano *= KitRonin.gastar_fio(de, golpe)
+	dano *= KitRonin.gastar_fio(de, golpe) * KitEntregadora.gastar(de, golpe)
 	em.preso_por = de.indice
 	if primeira:
 		em.acertos_recebidos += 1
@@ -252,6 +252,7 @@ static func _executar(luta: Luta, l: Lutador, acao: Comando.Acao, c: Comando) ->
 static func golpear(luta: Luta, l: Lutador, golpe: DadosGolpe) -> void:
 	Movimento.olhar_para(l, Alvo.do_golpe(luta, l) if not golpe is DadosPoder or (golpe as DadosPoder).corpo_a_corpo or not l.solto else Alvo.ponto(luta, l))
 	l.mudar(Lutador.Estado.ATACANDO, golpe.duracao())
+	l.passos_no_estado += KitEntregadora.adianta(golpe, l.embalo)
 	l.passos_recuo = 0
 	l.emergiu = false
 	l.mira = l.direcao

@@ -1,0 +1,6 @@
+"""Receitas de cor da Entregadora. nome: (aspereza, metal, forca da borda clara)"""
+ASP={"pele":(.48,0,.08),"olho":(.10,0,0),"cabelo":(.60,0,.12),"corta":(.40,0,.40),"corta2":(.42,0,.45),"corta3":(.45,0,.35),"forro":(.70,0,.3),"blusa":(.85,0,.3),"short":(.55,0,.35),"faixa":(.55,0,.30),"meia":(.92,0,.25),"meia2":(.92,0,.25),"capa":(.36,0,.55),"almofada":(.80,0,.4),"patim":(.38,0,.55),"patim2":(.42,0,.50),"sola":(.70,0,.45),"cadarco":(.88,0,.35),"ferro":(.36,1,.75),"roda":(.35,0,.40),"capacete":(.30,0,.65),"lona":(.50,0,.50),"lona2":(.60,0,.50),"refletor":(.22,.4,.30),"lente":(.08,.3,0),"plastico":(.42,0,.55),"adesivo":(.55,0,.10),"adesivo2":(.55,0,.10),"adesivo3":(.55,0,.10),"papel":(.90,0,.30),"tinta":(.8,0,0),"fitacrepe":(.60,0,.35),"costura":(.9,0,0),"luva":(.70,0,.40),"aceso":(.4,0,0),"aceso2":(.4,0,0)}
+T_=(.085,.070,.060,1)
+SUJO={"corta3":(T_,.40,.75),"corta2":(T_,.30,.6),"meia":(T_,.45,.60),"capa":(T_,.55,.70),"patim":(T_,.45,.28),"patim2":(T_,.45,.28),"sola":(T_,.6,.12),"lona":(T_,.45,1.12),"lona2":(T_,.40,1.12),"papel":(T_,.40,1.3),"capacete":(T_,.35,1.75),"ferro":(T_,.5,.10)}
+VERT=("pele","olho","cabelo","lente")   # cor pintada por vertice
+PANO=("corta","corta2","corta3","forro","blusa","meia","meia2","almofada","lona","lona2","luva","cadarco")

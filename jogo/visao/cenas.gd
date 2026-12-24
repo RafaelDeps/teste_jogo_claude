@@ -6,7 +6,7 @@ extends RefCounted
 const ENTRADA := &"entrada"
 const PROVOCACAO := &"provocacao"
 const VITORIA := &"vitoria"
-const FRASES := { "elementos": "Quatro de uma vez", "tinta": "Essa parede é minha", "arsenal": "Trouxe tudo", "apostador": "A casa sempre perde", "invocadora": "Senta. Fica. Morde", "dj": "Aumenta o grave", "ronin": "Meia espada já basta", "campea": "Vem buscar o cinturão" }
+const FRASES := { "elementos": "Quatro de uma vez", "tinta": "Essa parede é minha", "arsenal": "Trouxe tudo", "apostador": "A casa sempre perde", "invocadora": "Senta. Fica. Morde", "dj": "Aumenta o grave", "ronin": "Meia espada já basta", "campea": "Vem buscar o cinturão", "entregadora": "Chegou antes do prazo" }
 ## De quanto em quanto tempo a vitoria se repete.
 const VOLTA := 1.2
 const QUEDA := 0.36
@@ -152,6 +152,26 @@ const TABELA := {
 		&"vitoria": [
 			[0.0, { "quadril": Vector3(0, 0.02, 0), "tronco": Vector3(0.15, 0, 0), "cabeca": Vector3(0.25, 0, 0), "mao_e": Vector3(-0.24, 2.12, -0.12), "mao_d": Vector3(0.24, 2.12, -0.12), "pe_e": Vector3(-0.3, 0.12, -0.05), "pe_d": Vector3(0.3, 0.12, 0.05), "dedos_e": 0.7, "dedos_d": 0.7 }],
 			[0.6, { "quadril": Vector3(0, -0.1, 0), "tronco": Vector3(0.05, 0.3, 0), "cabeca": Vector3(0.15, -0.1, 0), "mao_e": Vector3(-0.24, 1.98, -0.25), "mao_d": Vector3(0.24, 1.98, -0.25), "pe_e": Vector3(-0.3, 0.12, -0.05), "pe_d": Vector3(0.3, 0.12, 0.05), "dedos_e": 0.7, "dedos_d": 0.7 }],
+		],
+	},
+	"entregadora": {
+		# Cai agachada, derrapa de lado e abre os bracos: cheguei.
+		&"entrada": [
+			[0.0, { "tronco": Vector3(-0.2, 0.3, 0), "mao_e": Vector3(-0.75, 1.55, 0.1), "mao_d": Vector3(0.75, 1.5, 0.1), "pe_e": Vector3(-0.2, 0.5, -0.2), "pe_d": Vector3(0.2, 0.3, 0.2) }],
+			[0.36, { "quadril": Vector3(0, -0.46, 0.05), "tronco": Vector3(-0.6, 0.7, 0), "cabeca": Vector3(0.35, -0.5, 0), "mao_e": Vector3(-0.35, 0.3, -0.45), "mao_d": Vector3(0.75, 1.15, 0.3), "pe_e": Vector3(-0.3, 0.12, -0.2), "pe_d": Vector3(0.62, 0.12, 0.1) }],
+			[0.85, { "quadril": Vector3(0, -0.04, 0), "tronco": Vector3(0.12, 0.25, 0), "cabeca": Vector3(0.1, -0.2, 0.12), "mao_e": Vector3(-0.68, 1.12, -0.2), "mao_d": Vector3(0.68, 1.12, -0.2), "pe_e": Vector3(-0.16, 0.12, -0.12), "pe_d": Vector3(0.2, 0.12, 0.12), "dedos_e": -0.6, "dedos_d": -0.6 }],
+		],
+		# Olha o pulso, bate dois dedos nele: esta atrasado.
+		&"provocacao": [
+			[0.0, { "tronco": Vector3(-0.05, -0.1, 0), "cabeca": Vector3(-0.35, 0.25, 0), "mao_e": Vector3(-0.1, 1.2, -0.42), "mao_d": Vector3(0.25, 1.38, -0.38), "dedos_e": 0.8 }],
+			[0.25, { "tronco": Vector3(-0.05, -0.1, 0), "cabeca": Vector3(-0.4, 0.25, 0), "mao_e": Vector3(-0.1, 1.2, -0.42), "mao_d": Vector3(-0.02, 1.27, -0.45), "dedos_e": 0.8 }],
+			[0.45, { "tronco": Vector3(-0.05, -0.1, 0), "cabeca": Vector3(-0.2, 0.2, 0.1), "mao_e": Vector3(-0.1, 1.2, -0.42), "mao_d": Vector3(0.22, 1.4, -0.38), "dedos_e": 0.8 }],
+			[0.6, { "tronco": Vector3(0.05, -0.1, 0), "cabeca": Vector3(0.05, 0.1, 0.2), "mao_e": Vector3(-0.1, 1.2, -0.42), "mao_d": Vector3(-0.02, 1.27, -0.45), "dedos_e": 0.8 }],
+		],
+		# A caixa nas duas maos, estendida: assina aqui.
+		&"vitoria": [
+			[0.0, { "quadril": Vector3(0, -0.02, 0), "tronco": Vector3(0.1, 0, 0), "cabeca": Vector3(0.1, 0, 0.12), "mao_e": Vector3(-0.2, 1.05, -0.4), "mao_d": Vector3(0.2, 1.05, -0.4), "pe_e": Vector3(-0.18, 0.12, -0.05), "pe_d": Vector3(0.18, 0.12, 0.08) }],
+			[0.6, { "quadril": Vector3(0, -0.08, -0.05), "tronco": Vector3(-0.2, 0, 0), "cabeca": Vector3(0.2, 0, -0.12), "mao_e": Vector3(-0.2, 1.12, -0.66), "mao_d": Vector3(0.2, 1.12, -0.66), "pe_e": Vector3(-0.18, 0.12, -0.2), "pe_d": Vector3(0.18, 0.2, 0.3) }],
 		],
 	},
 	"invocadora": {

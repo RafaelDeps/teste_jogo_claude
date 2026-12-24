@@ -130,3 +130,25 @@ def debrum(l,arv,dentro,larg,mat,alto=.0035,esp=.003,passos=6,fecha=True,nome="d
     for _ in range(2): A=[[(A[(i-1)%n][k]+2*A[i][k]+A[(i+1)%n][k])/4 if fecha or 0<i<n-1 else A[i][k] for k in range(len(A[i]))] for i in range(n)]
     if fecha: A.append(A[0])
     return loft(nome,A,mat,fecha=False)
+def junta_arv(*os_):
+    """Uma arvore so para varias pecas."""
+    vs=[];ps=[]
+    for o in os_: b=len(vs); vs+=[v.co.copy() for v in o.data.vertices]; ps+=[tuple(i+b for i in p.vertices) for p in o.data.polygons]
+    return BVHTree.FromPolygons(vs,ps)
+def par(f):
+    """Faz a peca no lado esquerdo e espelha."""
+    antes={o.name for o in bpy.context.scene.objects}; f(); novos=[o for o in bpy.context.scene.objects if o.name not in antes and o.type=='MESH']
+    return novos+[espelha(o) for o in novos]
+def estampa(P,arv,d,X,Y,o_,mat,alto=.0030,pico=.0,nome="estrela",aneis=7,mult=8,longe=.12):
+    """Chapa com contorno P (em X,Y a partir de o_), assentada na superficie que d encontra."""
+    L=[Vector((*p,0)) for p in P]; Q=[]
+    for a,b in zip(L,L[1:]+L[:1]): Q+=[a.lerp(b,k/mult) for k in range(mult)]
+    # O meio e o ponto que enxerga todas as beiras: assim um contorno com reentrancia nao se cruza ao encolher.
+    ar=sum(p.x*q.y-q.x*p.y for p,q in zip(L,L[1:]+L[:1])); sg=1 if ar>0 else -1; E=[(p,Vector((-(q-p).y,(q-p).x,0)).normalized()*sg) for p,q in zip(L,L[1:]+L[:1])]; x0,x1,y0,y1=min(p.x for p in L),max(p.x for p in L),min(p.y for p in L),max(p.y for p in L)
+    m=max((Vector((x0+(x1-x0)*i/24,y0+(y1-y0)*j/24,0)) for i in range(25) for j in range(25)),key=lambda c:min((c-p).dot(n) for p,n in E)); A=[]
+    for s,h in [(1.0,-.0015),(1.0,alto*.75),(.96,alto)]+[(.96*(1-k/aneis),alto+pico*k/aneis) for k in range(1,aneis+1)]:
+        l=[]
+        for q_ in Q:
+            q2=m+(q_-m)*max(s,.002); p=o_+X*q2.x+Y*q2.y; h_=arv.ray_cast(p-d*longe,d,longe+.2); l.append((h_[0] if h_[0] else p)-d*h)
+        A.append(l)
+    return loft(nome,A,mat)

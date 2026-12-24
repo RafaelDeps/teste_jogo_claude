@@ -109,7 +109,7 @@ static func mil_cortes(luta: Luta, l: Lutador, p: DadosPoder, vez: int) -> void:
 		var de := l.posicao
 		var ate := _livre(luta, l, l.direcao * p.distancia)
 		for alvo in luta.inimigos_de(l):
-			if not alvo.vulneravel(luta.gerais) or not _na_linha(luta, de, ate, p, alvo):
+			if not alvo.vulneravel(luta.gerais) or not Efeitos.na_linha(luta, de, ate, p, alvo):
 				continue
 			if alvo.estado == Lutador.Estado.DEFENDENDO and not alvo.no_ar():
 				Combate.atingir(luta, l, alvo, p, alvo.posicao + Vector3.UP, l.direcao, p.dano)
@@ -120,7 +120,7 @@ static func mil_cortes(luta: Luta, l: Lutador, p: DadosPoder, vez: int) -> void:
 			alvo.passos_recuo = 0
 			alvo.mudar(Lutador.Estado.ATORDOADO, p.intervalo + 6)
 			l.feridos.append(alvo.indice)
-		Efeitos.ferir_quebraveis(luta, l, de.lerp(ate, 0.5), de.distance_to(ate) / 2.0, p.dano)
+		Efeitos.ferir_na_linha(luta, l, de, ate, p.raio, p.dano)
 		_correr(luta, l, p, ate)
 		return
 	for i in l.feridos:
@@ -159,8 +159,3 @@ static func _livre(luta: Luta, l: Lutador, rumo: Vector3) -> Vector3:
 			break
 		ate = ponto
 	return ate
-
-
-static func _na_linha(luta: Luta, de: Vector3, ate: Vector3, p: DadosPoder, alvo: Lutador) -> bool:
-	var perto := Geometry3D.get_closest_point_to_segment(alvo.posicao, de, ate)
-	return Efeitos.toca(luta.gerais, perto + Vector3.UP * p.altura, p.raio, alvo)

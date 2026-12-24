@@ -1,0 +1,22 @@
+[gd_resource type="Resource" script_class="DadosPoder" format=3]
+
+[ext_resource type="Script" path="res://jogo/regras/dados/dados_poder.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+nome = &"retorno"
+titulo = "ATALHO"
+preparo = 9
+ativo = 3
+recuperacao = 14
+dano = 125.0
+atordoamento = 26
+empurrao = 0.4
+levanta = 4.0
+pausa_impacto = 7
+alcance = 0.0
+altura = 1.0
+raio = 1.0
+recarga = 420
+cancela_em = 268
+bot_ate = 20.0

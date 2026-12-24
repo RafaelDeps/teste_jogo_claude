@@ -44,6 +44,9 @@ static func agir(luta: Luta, l: Lutador) -> void:
 	if p.nome == &"cravada":
 		KitCampea.cravar(luta, l, p)
 		return
+	if p.nome == &"expressa":
+		KitEntregadora.expressa(luta, l, p)
+		return
 	var n := l.passos_no_estado - p.preparo - 1
 	if n < 0 and p.nome == &"drop":
 		KitDj.silencio(luta, l, p)

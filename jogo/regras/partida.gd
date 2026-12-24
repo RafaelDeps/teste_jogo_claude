@@ -51,6 +51,8 @@ func preparar_round(luta: Luta) -> void:
 		Condicoes.limpar(l)
 		l.passos_arma = 0
 		l.fio = 0
+		l.embalo = 0
+		l.trilha = 0
 		l.preso_na_defesa = 0
 		l.passos_recuo = 0
 		l.proximo_leve = 0

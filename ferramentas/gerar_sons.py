@@ -493,6 +493,66 @@ def sineta(_):
     return sala(junta(1.2, *[(som, forca * 1.0, 0.15 * i) for i in range(3) for som, forca in ((toque, 0.5), (estalo, 0.6))]), 0.2, 0.7)
 
 
+def neon(_):
+    """Roda raspando ate pegar: faisca, um zumbido de letreiro ligando e o risco indo embora."""
+    t = tempo(0.8)
+    zumbe = np.tanh(3 * (np.sin(TAU * 118 * t) + 0.6 * np.sin(TAU * 236.7 * t) + 0.3 * np.sin(TAU * 473 * t))) * (0.6 + 0.4 * np.sign(np.sin(TAU * 23 * t)) * np.exp(-t * 9))
+    return sala(junta(0.8, (chiado(0.12, 2500, 12000) * cai(0.12, 22), 0.8), (zumbe * onda(0.8, 0.15), 0.35, 0.03), (varre_chiado(0.6, 900, 5200, 0.4) * onda(0.6, 0.3), 0.7, 0.05), (pedacos(0.5, 22, 3000, 11000, 90), 0.4)), 0.14, 0.35)
+
+
+def fita(_):
+    """Fita adesiva puxada do rolo e a caixa batendo no peito."""
+    d = 0.2
+    rasga = chiado(d, 1800, 9000) * (0.5 + 0.5 * np.sign(np.sin(TAU * np.cumsum(np.linspace(70, 210, int(d * TAXA))) / TAXA))) * onda(d, 0.7)
+    return sala(junta(0.4, (desce(0.2, 230, 90) * cai(0.2, 24), 1.0), (chiado(0.06, 500, 3500) * cai(0.06, 55), 0.8), (rasga, 0.7, 0.03)), 0.12, 0.3)
+
+
+def bipes(_):
+    """Bipes cada vez mais juntos: a caixa vai abrir."""
+    partes, onde, falta = [], 0.0, 0.2
+    for i in range(11):
+        t = tempo(0.045)
+        partes.append((np.sign(np.sin(TAU * (1480 + 34 * i) * t)) * cai(0.045, 30, 0.002), 0.35 + 0.03 * i, onde))
+        partes.append((np.sin(TAU * (740 + 17 * i) * t) * cai(0.045, 30, 0.002), 0.5, onde))
+        onde += falta
+        falta *= 0.86
+    return sala(faixa(junta(1.2, *partes), 300, 7000), 0.1, 0.25)
+
+
+def pino(_):
+    """O alfinete espeta no mapa e responde com duas notas."""
+    return sala(junta(0.6, (chiado(0.03, 1500, 9000) * cai(0.03, 110), 0.9), (desce(0.12, 420, 170) * cai(0.12, 34), 0.8), (metal(0.4, 988, 10, (1, 2, 3.01)), 0.45, 0.05), (metal(0.45, 1480, 9, (1, 2, 3.01)), 0.5, 0.14)), 0.18, 0.5)
+
+
+def volta(_):
+    """Tudo corre para tras e ela ja freou: ar ao contrario, estalo e roda cantando."""
+    puxa = (varre_chiado(0.26, 700, 6500, 0.4) * np.linspace(0, 1, int(0.26 * TAXA)) ** 2)
+    t = tempo(0.26)
+    canta = np.sin(TAU * np.cumsum(1900 + 500 * np.exp(-t * 9) + 60 * np.sin(TAU * 31 * t)) / TAXA) * cai(0.26, 11, 0.01)
+    return sala(junta(0.7, (puxa, 1.0), (sobe(0.26, 180, 900) * np.linspace(0, 1, int(0.26 * TAXA)) ** 3, 0.5), (chiado(0.05, 900, 9000) * cai(0.05, 60), 1.1, 0.25), (desce(0.25, 190, 60) * cai(0.25, 15), 0.9, 0.25), (canta, 0.22, 0.27)), 0.16, 0.4)
+
+
+def zunido(_):
+    """Ela passou."""
+    return sala(junta(0.28, (varre_chiado(0.24, 4200, 900, 0.45) * onda(0.24, 0.25), 1.0), (desce(0.2, 900, 220, 14) * onda(0.2, 0.2), 0.3)), 0.1, 0.25)
+
+
+def interfone(_):
+    """Interfone de predio velho: dois toques com o motorzinho por baixo."""
+    def toque(d):
+        t = tempo(d)
+        return np.tanh(2.5 * np.sin(TAU * 520 * t) * (0.55 + 0.45 * np.sign(np.sin(TAU * 27 * t)))) * onda(d, 0.1) ** 0.5
+    return sala(faixa(junta(0.75, (toque(0.2), 0.8), (toque(0.36), 0.9, 0.27)), 350, 4200), 0.22, 0.5)
+
+
+def buzina(_):
+    """Buzina fina de moto, duas vezes."""
+    def bi(d):
+        t = tempo(d)
+        return np.tanh(2 * (np.sin(TAU * 612 * t) + 0.8 * np.sin(TAU * 771 * t) + 0.4 * np.sin(TAU * 1224 * t))) * np.minimum(1, np.minimum(t / 0.006, (d - t) / 0.02))
+    return sala(faixa(junta(0.4, (bi(0.09), 0.8), (bi(0.2), 0.8, 0.14)), 420, 5000), 0.16, 0.4)
+
+
 # som: (receita, versoes, forca em dB dos 50 ms mais altos, para o volume de cada um na luta continuar o mesmo)
 SONS = {
     "impacto_leve": (leve, 4, -9.0),
@@ -554,6 +614,14 @@ SONS = {
     "cravada": (cravada, 1, -3.8),
     "plateia": (plateia, 1, -13.0),
     "sineta": (sineta, 1, -11.0),
+    "neon": (neon, 1, -11.0),
+    "fita": (fita, 1, -9.0),
+    "bipes": (bipes, 1, -13.0),
+    "pino": (pino, 1, -12.0),
+    "volta": (volta, 1, -9.0),
+    "zunido": (zunido, 1, -11.0),
+    "interfone": (interfone, 1, -12.0),
+    "buzina": (buzina, 1, -13.0),
 }
 
 

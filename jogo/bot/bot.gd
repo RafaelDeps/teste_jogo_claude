@@ -30,6 +30,7 @@ const GENTE_EM_CIMA := 4.0
 const SORTE_DO_ALVO := 3.0
 ## Com quantos passos de antecedencia ele pula um anel.
 const PASSOS_ANEL := 8
+const PASSOS_NO_RASTRO := 40
 
 
 class Vista:
@@ -65,6 +66,7 @@ var _area_lida := -1
 var _area_ignorada := false
 var _anel_lido := -1
 var _pisao_lido := -100
+var _rastro_lido := -100
 var _estouro_lido := -1
 var _estouro_ignorado := false
 var _guarda_lida := -1
@@ -87,6 +89,7 @@ func decidir(luta: Luta, i: int) -> Comando:
 	_fotografar(luta.inimigo_de(eu), luta.passo)
 	var c := _escolher(luta, eu)
 	c.alvo = alvo
+	_pular_rastro(luta, eu, c)
 	Caminho.ajustar(luta, eu, c, _lado)
 	if c.defender and not eu.segurava_defesa and not _tentando_parry and _golpe_chegando(luta, eu):
 		# Defesa atrasada nao vira parry por sorte: senao o bot lento seria o melhor nisso.
@@ -262,6 +265,17 @@ func _pular_pisao(luta: Luta, eu: Lutador, c: Comando) -> bool:
 		return false
 	c.apertar(Comando.Acao.PULO)
 	return true
+
+
+## Rastro no caminho: passa por cima com um pulo. Uma tentativa por travessia.
+func _pular_rastro(luta: Luta, eu: Lutador, c: Comando) -> void:
+	if eu.estado != Lutador.Estado.LIVRE or eu.no_ar() or c.acao != Comando.Acao.NENHUMA or luta.passo - _rastro_lido < PASSOS_NO_RASTRO:
+		return
+	if not BotPoderes.rastro_a_frente(luta, eu, c.mover, dados.atraso):
+		return
+	_rastro_lido = luta.passo
+	if not _sorte(dados.erro):
+		c.apertar(Comando.Acao.PULO)
 
 
 func _fugir_do_estouro(luta: Luta, eu: Lutador, c: Comando) -> bool:

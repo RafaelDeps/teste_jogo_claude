@@ -249,12 +249,14 @@ func _poderes() -> void:
 		var guarda := p.cargas > 1
 		var pronto := tem_poder(l, i)
 		var raio := 46.0 + 14.0 * _pronto[i] * float(pronto)
+		# Com o lugar marcado, o botao do atalho e o da volta.
+		var nome := &"retorno" if p.nome == &"atalho" and KitEntregadora.marca_de(luta, l.indice) else p.nome
 		draw_circle(c, raio + 7, Color.WHITE if pronto else ESCURO)
 		draw_circle(c, raio, ESCURO)
-		draw_circle(c, raio - 4, Icones.cor(p.nome) if pronto else Icones.cor(p.nome).darkened(0.65))
+		draw_circle(c, raio - 4, Icones.cor(nome) if pronto else Icones.cor(nome).darkened(0.65))
 		if not pronto:
-			_pizza(c, raio - 4, 1.0 - float(l.recargas[i]) / maxf(1.0, p.recarga), Icones.cor(p.nome).darkened(0.25))
-		Icones.desenhar(self, p.nome, c, raio * 0.62, Color.WHITE if pronto else Color(1, 1, 1, 0.45))
+			_pizza(c, raio - 4, 1.0 - float(l.recargas[i]) / maxf(1.0, p.recarga), Icones.cor(nome).darkened(0.25))
+		Icones.desenhar(self, nome, c, raio * 0.62, Color.WHITE if pronto else Color(1, 1, 1, 0.45))
 		if guarda:
 			_guardados(c, raio, l.guardados[i], p.cargas, 1.0 - float(l.recargas[i]) / maxf(1.0, p.recarga))
 		if not pronto:

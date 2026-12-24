@@ -60,13 +60,15 @@ static func recarregar(l: Lutador) -> void:
 
 static func usar(luta: Luta, l: Lutador, acao: Comando.Acao) -> void:
 	var i := espaco(acao)
-	var p := KitArsenal.escolher(luta, l, l.dados.poderes[i])
+	var p := KitEntregadora.escolher(luta, l, KitArsenal.escolher(luta, l, l.dados.poderes[i]))
 	Combate.golpear(luta, l, p)
 	_gastar(l, i, p)
 	luta.avisar(Evento.Tipo.PODER_SAIU, l.indice, l.posicao, p.dano, p.nome)
 	match p.nome:
 		&"terra":
 			KitElementos.marcar_terra(luta, l, p)
+		&"atalho":
+			l.recargas[i] = KitEntregadora.ENTRE
 
 
 ## Um passo do poder ou especial em andamento.
@@ -120,6 +122,14 @@ static func agir(luta: Luta, l: Lutador) -> void:
 			KitCampea.investir(luta, l, p)
 		&"pisao":
 			KitCampea.pisar(luta, l, p)
+		&"rastro":
+			KitEntregadora.acender(l, p)
+		&"encomenda":
+			KitEntregadora.entregar(luta, l, p)
+		&"atalho":
+			KitEntregadora.marcar(luta, l, p)
+		&"retorno":
+			KitEntregadora.voltar(luta, l, p)
 
 
 ## Primeiro passo depois do preparo.

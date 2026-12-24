@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="DadosPoder" format=3]
+
+[ext_resource type="Script" path="res://jogo/regras/dados/dados_poder.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+nome = &"estouro"
+titulo = "ENCOMENDA"
+preparo = 8
+ativo = 2
+recuperacao = 2
+dano = 140.0
+arremesso = Vector2(6, 9)
+pausa_impacto = 8
+alcance = 0.0
+raio = 2.3
+bot_ate = 1.0
