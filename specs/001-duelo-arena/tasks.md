@@ -242,6 +242,25 @@ with the same pipeline as the Apostador (specs/003-apostador, T079 to T084). Rul
 
 ---
 
+## Phase 10: New look for Elementos and Arsenal (requested by the user, 2026-12-23)
+
+**Goal**: replace the last two old bodies with the looks agreed with the user, in the same style and with the same
+pipeline as Tinta (Phase 9). Elementos: the chosen one who never answered the call, one-shoulder ceremonial cloth.
+Arsenal: a woman mechanic, yellow welding mask, knuckle gloves, weapon rack on her back. Rules, powers and hit areas
+do not change.
+
+- [X] T121 Concept sheets (front, back, face) and one action drawing for each, in docs/conceito/estilo/
+- [X] T122 **GATE**: the user approves the drawings
+- [X] T123 Keep the current models in arte/modelos/lutadores/guardados/
+- [X] T124 Still model of Elementos in arte/modelos/lutadores/elementos_v2/, pictures in docs/conceito/elementos_3d/
+- [X] T125 Still model of Arsenal in arte/modelos/lutadores/arsenal_v2/, pictures in docs/conceito/arsenal_3d/
+- [X] T126 **GATE**: the user approves the still models (2026-12-23; Elementos renamed Elementalista, Arsenal with a closed mouth)
+- [X] T127 Tests first in testes/visao/test_corpo_ossos.gd, then the low-poly version of Elementos with skeleton, baked textures, poses, beard and cloth motion in the game
+- [X] T128 Tests first in testes/visao/test_corpo_ossos.gd, then the low-poly version of Arsenal with skeleton, baked textures, poses, hair motion and weapon swap in the game
+- [X] T129 Suite, frames, captures of every pose and power; note in specs/001-duelo-arena/medicoes.md
+
+---
+
 ## Dependencies & Execution Order
 
 ### Phase Dependencies

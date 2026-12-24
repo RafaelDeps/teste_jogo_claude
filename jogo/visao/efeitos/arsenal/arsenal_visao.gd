@@ -2,12 +2,18 @@ class_name ArsenalVisao
 extends KitVisao
 ## Armas que aparecem na mao, disparos e a roda de armas do especial.
 
+const MALHAS := "res://arte/modelos/lutadores/arsenal_armas.glb"
 const CLARO := Color(1.0, 0.86, 0.3)
 const QUENTE := Color(1.0, 0.36, 0.08)
 const FUMACA := Color(0.75, 0.72, 0.7)
 const CINZA := Color(0.3, 0.27, 0.3)
 const ARMAS := ["escopeta", "marreta", "torreta_cabeca", "escopeta", "marreta", "torreta_cabeca"]
+## O que ela carrega nas costas e segura na mao, e a malha de cada um.
+const DE_MAO := { "escopeta": "escopeta", "marreta": "marreta", "torreta": "torreta_cabeca" }
+## Rapidez com que a arma sai das costas e volta, por segundo.
+const SACA := 14.0
 
+static var _malhas := {}
 
 class Mao:
 	extends RefCounted
@@ -16,19 +22,45 @@ class Mao:
 	var tamanho := 0.0
 	var qual := ""
 	var brasa := 0.0
+	var costas := { "escopeta": 1.0, "marreta": 1.0, "torreta": 1.0 }
 
 
 var _maos: Array[Mao] = []
 
 
+## As armas da mao sao as mesmas das costas, na medida da mao.
+static func malha(nome: String) -> Mesh:
+	if _malhas.is_empty():
+		var cena: Node = (load(MALHAS) as PackedScene).instantiate()
+		for no in cena.get_children():
+			_malhas[String(no.name)] = (no as MeshInstance3D).mesh
+		cena.free()
+	return _malhas[nome]
+
+
+static func novo_material() -> ShaderMaterial:
+	var m := Objetos.novo_material("heroi")
+	m.set_shader_parameter("cor", load(CorpoOssos.COR % "arsenal"))
+	m.set_shader_parameter("relevo", load(CorpoOssos.RELEVO % "arsenal"))
+	m.set_shader_parameter("ganho", CorpoOssos.GANHO.get("arsenal", 2.1))
+	(m.next_pass as ShaderMaterial).set_shader_parameter("espessura", CorpoOssos.CONTORNO)
+	return m
+
+
+## Arma que esta agora na mao, ou vazio.
+func na_mao(quem: int) -> String:
+	return _maos[quem].qual if _maos[quem].tamanho > 0.02 else ""
+
+
 func montar(em: EfeitosPoder) -> void:
 	super(em)
-	for i in 2:
+	for i in LUGARES:
 		var m := Mao.new()
-		for nome: String in ["escopeta", "marreta"]:
-			m.armas[nome] = _peca(nome)
+		var material := novo_material()
+		for nome: String in DE_MAO:
+			m.armas[nome] = _peca(DE_MAO[nome], material)
 		for nome: String in ARMAS:
-			m.roda.append(_peca(nome))
+			m.roda.append(_peca(nome, material))
 		_maos.append(m)
 
 
@@ -36,6 +68,8 @@ func limpar() -> void:
 	for m in _maos:
 		m.tamanho = 0.0
 		m.qual = ""
+		for nome: String in m.costas:
+			m.costas[nome] = 1.0
 		for arma: MeshInstance3D in m.armas.values() + m.roda:
 			arma.hide()
 
@@ -69,6 +103,9 @@ func acompanhar(l: Lutador, luta: Luta, tempo: float, delta: float) -> void:
 		return
 	var m := _maos[l.indice]
 	var boneco := casa.bonecos[l.indice]
+	# A torreta fica na mao so ate ser fincada.
+	if golpe == "torreta" and l.passos_no_estado > l.golpe_atual.preparo:
+		golpe = "fincada"
 	var usando := golpe if golpe in m.armas else Cenas.arma(boneco.kit, boneco.cena)
 	_encenar(l, boneco)
 	if usando != "" and usando != m.qual:
@@ -77,6 +114,7 @@ func acompanhar(l: Lutador, luta: Luta, tempo: float, delta: float) -> void:
 	# A arma estala na mao quando sai e encolhe quando termina.
 	m.tamanho = move_toward(m.tamanho, 1.0 if usando != "" else 0.0, delta * (14.0 if usando != "" else 7.0))
 	m.brasa = maxf(0.0, m.brasa - delta * 1.6)
+	_guardar_nas_costas(l, luta, golpe, delta)
 	for nome: String in m.armas:
 		var arma: MeshInstance3D = m.armas[nome]
 		arma.visible = nome == m.qual and m.tamanho > 0.02
@@ -86,7 +124,19 @@ func acompanhar(l: Lutador, luta: Luta, tempo: float, delta: float) -> void:
 		var jato := m.armas["marreta"] as MeshInstance3D
 		for i in 2:
 			if EfeitosPoder.as_vezes(80.0, delta):
-				casa.baforadas.soltar(jato.global_transform * Vector3(randf_range(-0.1, 0.1), -1.05, 0.55), -l.direcao * 1.5, CLARO, QUENTE, 0.22, 0.05, 0.2)
+				casa.baforadas.soltar(jato.global_transform * Vector3(randf_range(-0.06, 0.06), -0.97, 0.36), -l.direcao * 1.5, CLARO, QUENTE, 0.22, 0.05, 0.2)
+
+
+## Nas costas fica so o que nao esta em uso: na mao, girando no especial ou fincado no chao.
+func _guardar_nas_costas(l: Lutador, luta: Luta, golpe: String, delta: float) -> void:
+	var m := _maos[l.indice]
+	var corpo := casa.bonecos[l.indice].corpo
+	var fincada := golpe == "fincada" or luta.efeitos.any(func(e: Efeito) -> bool: return e.dono == l.indice and e.golpe.nome == &"torreta")
+	for nome: String in m.costas:
+		var fora := golpe == "todas_as_armas" or (nome == m.qual and m.tamanho > 0.02) or (nome == "torreta" and fincada)
+		m.costas[nome] = move_toward(m.costas[nome], 0.0 if fora else 1.0, delta * SACA)
+		if corpo:
+			corpo.guardar(nome, m.costas[nome])
 
 
 func _encenar(l: Lutador, boneco: LutadorVisao) -> void:
@@ -123,15 +173,18 @@ func _girar_roda(l: Lutador, luta: Luta, ligado: bool, tempo: float, delta: floa
 		onde -= (alvo - onde).normalized() * coice * 0.35
 		arma.visible = true
 		var mira := Basis.looking_at(alvo - onde) if alvo.distance_to(onde) > 0.2 else Basis.IDENTITY
-		if ARMAS[i] != "torreta_cabeca":
+		if ARMAS[i] == "escopeta":
 			mira = mira * Basis(Vector3.RIGHT, PI / 2)
+		elif ARMAS[i] == "marreta":
+			# De pe, com a cabeca no alto; na vez dela, bate para a frente.
+			mira = mira * Basis(Vector3.RIGHT, -1.1 * coice) * Basis(Vector3.BACK, PI)
 		arma.global_transform = Transform3D(mira.scaled(Vector3.ONE * maxf(0.05, sobe) * 0.85), onde)
 
 
-func _peca(nome: String) -> MeshInstance3D:
+func _peca(nome: String, material: ShaderMaterial) -> MeshInstance3D:
 	var arma := MeshInstance3D.new()
-	arma.mesh = Objetos.malha(nome)
-	arma.material_override = Objetos.material()
+	arma.mesh = malha(nome)
+	arma.material_override = material
 	arma.top_level = true
 	arma.hide()
 	casa.add_child(arma)

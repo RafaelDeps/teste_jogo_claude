@@ -119,3 +119,17 @@ The first model is kept in arte/modelos/lutadores/guardados/.
 - **Captures**: docs/capturas/us3/ taken again, tinta_poses.png is new; the others where she appears were taken again too.
 - **Known**: from very close, small dark dashes from the outline show on the cheek; not seen at game distance.
 - **Approved by the user** on 2026-12-23: the still model, then the model moving in a fight.
+
+## New 3D models for Elementalista and Arsenal in the game (T127 to T129), 2026-12-23
+
+Same rules, powers and hit areas; only the bodies changed. One mesh each with a skeleton and baked textures. Elementalista has
+bones for the topknot, beard, braid, gourd and sash, and marks that light up when a power is used. Arsenal carries her weapons
+on her back and the one in use moves to her hand. The first models are kept in arte/modelos/lutadores/guardados/.
+
+- **Suite**: 463 of 463, with the aiming and group work of 004 already in. Seen failing before their fix: arm skin crossing
+  the one-shoulder cloth, a hole in the arm under the sleeve, stretched armpit skin over the flank.
+- **Frames at 1920x1080, RTX 3050 Laptop**, stress, one against the other: median 5.8 ms, 99% within 8.6 ms, worst 11.5 ms,
+  0 of 2504 over 16.7 ms.
+- **Walk through the whole game**: right.
+- **Captures**: docs/capturas/us2, us4, us5 and telas taken again; telas/silhuetas.png is new.
+- **Approved by the user** on 2026-12-23: the still models. The moving versions were done overnight and wait for a look.

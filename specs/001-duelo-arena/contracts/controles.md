@@ -9,7 +9,10 @@
 | Golpe pesado | botão direito | Y / triângulo |
 | Defesa (segurar) | Ctrl | LT / L2 |
 | Poder 1, 2, 3 | Q, E, R | RT, RB, LB |
-| Especial | F | R3 |
+| Especial | F | L3 |
+| Travar e soltar a mira | Tab ou botão do meio | R3 |
+| Trocar de inimigo | C, rodinha ou dois dedos | analógico direito para o lado |
+| Câmera solta | mouse | analógico direito |
 | Provocar | T | direcional para cima |
 | Pausar | Esc | Start |
 

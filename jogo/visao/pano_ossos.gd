@@ -103,7 +103,7 @@ func _segurar(alvo: PackedVector3Array) -> void:
 func _desviar(pernas: PackedVector3Array, fora: Vector3) -> void:
 	for i in range(1, _pontos.size()):
 		for k in range(0, pernas.size(), 2):
-			var grossura := COXA if k % 4 == 0 else CANELA
+			var grossura := (COXA if k % 4 == 0 else CANELA) * _corpo.grosso
 			var perto := Geometry3D.get_closest_point_to_segment(_pontos[i], pernas[k], pernas[k + 1])
 			var d := _pontos[i] - perto
 			var longe := d.dot(fora)

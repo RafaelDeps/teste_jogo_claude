@@ -6,7 +6,9 @@ extends RefCounted
 const COR := "res://arte/texturas/lutadores/%s_cor.png"
 const RELEVO := "res://arte/texturas/lutadores/%s_relevo.png"
 ## Quanto a arena clareia a textura de quem veste claro; os outros usam o valor do desenho.
-const GANHO := { "tinta": 1.45 }
+const GANHO := { "tinta": 1.45, "elementos": 1.5, "arsenal": 1.5 }
+## Perna mais grossa que a comum empurra o pano para mais longe.
+const GROSSO := { "elementos": 1.35 }
 ## As poses foram feitas para um corpo destas medidas.
 const FEITO_QUADRIL := 0.82
 const FEITO_OMBRO := 1.22
@@ -26,7 +28,11 @@ const LADOS: Array[String] = ["e", "d"]
 ## Tudo que balanca: comeco do nome dos ossos, onde prende, quanto volta sozinho e, se nao puder ir longe, ate
 ## onde a ponta sai do lugar. Cada lutador traz so os seus.
 const PANOS := [["saia_", "quadril", 0.35, INF], ["cauda_", "quadril", 0.3, INF], ["capa_", "peito", 0.6, INF],
-	["mecha_", "cabeca", 0.7, 0.07], ["dados_", "quadril", 0.04, INF]]
+	["mecha_", "cabeca", 0.7, 0.07], ["barba_", "cabeca", 0.6, 0.06], ["tranca_", "cabeca", 0.35, 0.09],
+	["cabaca_", "quadril", 0.35, 0.06], ["dados_", "quadril", 0.04, INF]]
+
+## Arma presa nas costas: some dali quando vai para a mao.
+const ARMA := "arma_%s"
 
 var esqueleto: Skeleton3D
 var malha: MeshInstance3D
@@ -42,7 +48,10 @@ var _quadril_alto := 0.0
 var _ombro_alto := 0.0
 var _perna := 0.0
 var _braco_longo := 0.0
+var grosso := 1.0
 var _eixo_dedo := {}
+## Quanto de cada arma aparece nas costas, de 0 a 1.
+var _guardadas := {}
 
 
 static func tem_esqueleto(cena: Node) -> bool:
@@ -71,9 +80,12 @@ func _init(dono: Node3D, cena: Node, nome: String, material: ShaderMaterial) -> 
 	for i in esqueleto.get_bone_count():
 		_ossos[esqueleto.get_bone_name(i)] = i
 		_repouso.append(esqueleto.get_bone_global_rest(i))
+		if esqueleto.get_bone_name(i).begins_with(ARMA % ""):
+			_guardadas[esqueleto.get_bone_name(i).trim_prefix(ARMA % "")] = 1.0
 	for i in esqueleto.get_bone_count():
 		esqueleto.set_bone_parent(i, -1)
 		esqueleto.set_bone_rest(i, _repouso[i])
+	grosso = GROSSO.get(nome, 1.0)
 	_medir()
 	repousar()
 	for pano: Array in PANOS:
@@ -126,11 +138,24 @@ func posar(pose: Dictionary, no_chao: bool) -> void:
 	_por("cintura", cintura)
 	var peito := Transform3D(q.basis * tronco, cintura * _salto("cintura", "peito"))
 	_por("peito", peito)
+	for arma: String in _guardadas:
+		var quanto := maxf(_guardadas[arma], 0.001)
+		_por(ARMA % arma, Transform3D(peito.basis * Basis.from_scale(Vector3.ONE * quanto), peito * _salto("peito", ARMA % arma)))
 	var olhar := q.basis * Basis.from_euler(Vector3(pose.tronco.x * 0.35, pose.tronco.y * 0.2, 0) + pose.cabeca)
 	_por("cabeca", Transform3D(olhar, peito * _salto("peito", "cabeca")))
 	for lado in LADOS:
 		_braco(pose, q, peito, lado)
 		_por_perna(pose, q, lado, no_chao)
+
+
+## Poe ou tira das costas. Quem nao carrega essa arma ignora o pedido.
+func guardar(arma: String, quanto: float) -> void:
+	if _guardadas.has(arma):
+		_guardadas[arma] = quanto
+
+
+func guardada(arma: String) -> float:
+	return _guardadas.get(arma, 0.0)
 
 
 func balancar(tempo: float, delta: float) -> void:
