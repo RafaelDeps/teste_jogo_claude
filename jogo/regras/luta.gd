@@ -9,6 +9,8 @@ var partida: Partida
 var eventos: Array[Evento] = []
 ## O que os poderes deixaram na arena.
 var efeitos: Array[Efeito] = []
+## Por onde cada um passou nos ultimos passos. So com DJ na luta: ver KitDj.
+var rastro: Array[PackedVector3Array] = []
 var passo := 0
 ## Passos que faltam da pausa de impacto.
 var pausa := 0
@@ -57,6 +59,7 @@ func avancar_todos(comandos: Array[Comando]) -> void:
 		Movimento.mover(self, lutadores[i], comandos[i] if lutando else Comando.new())
 	Arena.limitar(self)
 	if lutando:
+		KitDj.gravar(self)
 		for i in ordem:
 			Poder.agir(self, lutadores[i])
 		Efeitos.avancar(self)

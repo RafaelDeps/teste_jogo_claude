@@ -2,29 +2,14 @@ class_name LancaVisao
 extends EfeitoVisao
 ## Lanca de osso no ar: vai reta, com um fio claro atras, e se crava em quem acerta.
 
-const MALHAS := "res://arte/modelos/lutadores/invocadora_armas.glb"
 const OSSO := Color(0.98, 0.93, 0.8)
 const VENTO := Color(0.62, 0.85, 1.0)
-
-static var _malha: Mesh
 
 var _lanca: MeshInstance3D
 
 
 static func nova() -> MeshInstance3D:
-	if _malha == null:
-		var cena: Node = (load(MALHAS) as PackedScene).instantiate()
-		_malha = (cena.find_children("*", "MeshInstance3D", true, false)[0] as MeshInstance3D).mesh
-		cena.free()
-	var m := MeshInstance3D.new()
-	m.mesh = _malha
-	var material := Objetos.novo_material("heroi")
-	material.set_shader_parameter("cor", load(CorpoOssos.COR % "invocadora"))
-	material.set_shader_parameter("relevo", load(CorpoOssos.RELEVO % "invocadora"))
-	material.set_shader_parameter("ganho", CorpoOssos.GANHO.get("invocadora", 1.5))
-	(material.next_pass as ShaderMaterial).set_shader_parameter("espessura", CorpoOssos.CONTORNO)
-	m.material_override = material
-	return m
+	return Objetos.peca("invocadora")
 
 
 func montar() -> void:

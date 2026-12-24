@@ -1,0 +1,33 @@
+[gd_resource type="Resource" script_class="DadosLutador" format=3]
+
+[ext_resource type="Script" path="res://jogo/regras/dados/dados_lutador.gd" id="s"]
+[ext_resource type="Script" path="res://jogo/regras/dados/dados_golpe.gd" id="g"]
+[ext_resource type="Script" path="res://jogo/regras/dados/dados_poder.gd" id="p"]
+[ext_resource type="Resource" path="res://dados/golpes/leve_1.tres" id="leve_1"]
+[ext_resource type="Resource" path="res://dados/golpes/leve_2.tres" id="leve_2"]
+[ext_resource type="Resource" path="res://dados/golpes/leve_3.tres" id="leve_3"]
+[ext_resource type="Resource" path="res://dados/golpes/leve_4.tres" id="leve_4"]
+[ext_resource type="Resource" path="res://dados/golpes/pesado.tres" id="pesado"]
+[ext_resource type="Resource" path="res://dados/golpes/aereo.tres" id="aereo"]
+[ext_resource type="Resource" path="res://dados/golpes/grave.tres" id="grave"]
+[ext_resource type="Resource" path="res://dados/golpes/scratch.tres" id="scratch"]
+[ext_resource type="Resource" path="res://dados/golpes/caixa_som.tres" id="caixa_som"]
+[ext_resource type="Resource" path="res://dados/golpes/drop.tres" id="drop"]
+
+[resource]
+script = ExtResource("s")
+nome = "DJ"
+em_teste = true
+cor = Color(0.98, 0.2, 0.62, 1)
+cor_alternativa = Color(0.1, 0.85, 0.8, 1)
+pulos = 2
+fator_vida = 1.0
+fator_velocidade = 1.02
+fator_dano = 1.02
+fator_dash = 0.95
+leves = Array[ExtResource("g")]([ExtResource("leve_1"), ExtResource("leve_2"), ExtResource("leve_3"), ExtResource("leve_4")])
+pesado = ExtResource("pesado")
+aereo = ExtResource("aereo")
+poderes = Array[ExtResource("p")]([ExtResource("grave"), ExtResource("scratch"), ExtResource("caixa_som")])
+passiva = &"no_ritmo"
+especial = ExtResource("drop")

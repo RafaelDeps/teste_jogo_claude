@@ -102,6 +102,12 @@ static func agir(luta: Luta, l: Lutador) -> void:
 			KitInvocadora.lanca(luta, l, p)
 		&"lobo", &"urso":
 			KitInvocadora.chamar(luta, l, p)
+		&"grave":
+			KitDj.grave(luta, l, p)
+		&"scratch":
+			KitDj.scratch(luta, l, p)
+		&"caixa_som":
+			KitDj.plantar(luta, l, p)
 
 
 ## Primeiro passo depois do preparo.
@@ -114,4 +120,6 @@ static func _condicao(luta: Luta, l: Lutador, p: DadosPoder) -> bool:
 		return KitTinta.mais_perto(luta, l.indice, l.posicao) != null
 	if p.nome in [&"lobo", &"urso"]:
 		return KitInvocadora.dela(luta, l.indice, p.nome) == null
+	if p.nome == &"caixa_som":
+		return KitDj.dele(luta, l.indice) == null
 	return true

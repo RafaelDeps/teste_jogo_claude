@@ -20,12 +20,17 @@ const DESENHOS := {
 	&"lobo": preload("res://jogo/visao/efeitos/invocadora/fera_visao.gd"),
 	&"urso": preload("res://jogo/visao/efeitos/invocadora/fera_visao.gd"),
 	&"fera_unica": preload("res://jogo/visao/efeitos/invocadora/fera_unica.gd"),
+	&"grave": preload("res://jogo/visao/efeitos/dj/anel_som.gd"),
+	&"batida_caixa": preload("res://jogo/visao/efeitos/dj/anel_som.gd"),
+	&"drop": preload("res://jogo/visao/efeitos/dj/anel_som.gd"),
+	&"scratch": preload("res://jogo/visao/efeitos/dj/eco_visao.gd"),
+	&"caixa_som": preload("res://jogo/visao/efeitos/dj/caixa_visao.gd"),
 }
 ## Quantos de cada ja nascem prontos, para nada travar no meio da luta.
 const PRONTOS := 2
 ## Dos dados, o bastante para seis deles darem o mesmo resultado.
 const PRONTOS_DE := { &"rajada": 12, &"tiro_torreta": 12, &"cartas": 12, &"dado": 9, &"leque_dado": 72, &"explosao_sombra": 6, &"buraco_negro": 6,
-		&"lobo": 1, &"urso": 1, &"fera_unica": 1 }
+		&"lobo": 1, &"urso": 1, &"fera_unica": 1, &"drop": 3 }
 
 var baforadas := Baforadas.new()
 var condicoes := CondicoesVisao.new()
@@ -36,7 +41,7 @@ var _livres := {}
 var _ativos := {}
 var _saindo: Array[EfeitoVisao] = []
 var _kits := { &"elementos": ElementosVisao.new(), &"tinta": TintaVisao.new(), &"arsenal": ArsenalVisao.new(), &"apostador": ApostadorVisao.new(),
-		&"invocadora": InvocadoraVisao.new(), &"condicoes": condicoes }
+		&"invocadora": InvocadoraVisao.new(), &"dj": DjVisao.new(), &"condicoes": condicoes }
 var _tempo := 0.0
 var _luta: Luta
 
@@ -95,6 +100,10 @@ func acompanhar(luta: Luta, parte: float, delta: float) -> void:
 	for l in luta.lutadores:
 		for kit: KitVisao in _kits.values():
 			kit.acompanhar(l, luta, _tempo, delta)
+
+
+func passo() -> int:
+	return _luta.passo
 
 
 ## Onde aparece o inimigo mais perto de um efeito.

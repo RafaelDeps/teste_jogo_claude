@@ -350,6 +350,54 @@ def fera(_):
     return sala(junta(0.95, *patas, (voz, 1.0), (chiado(0.06, 1200, 9000) * cai(0.06, 60), 0.8, 0.22), (varre_chiado(0.8, 300, 1400) * onda(0.8, 0.4), 0.6)), 0.22, 0.6)
 
 
+def bumbo(dura=0.5, fundo=44, pressa=7):
+    """Bumbo de baile: ataque estalado e um grave comprido, um pouco estourado."""
+    return np.tanh(2.2 * desce(dura, 190, fundo, 26) * cai(dura, pressa)) + 0.35 * junta(dura, (chiado(0.02, 1500, 7000) * cai(0.02, 160), 1.0))
+
+
+def grave(_):
+    """Subgrave que cresce rente ao chao e faz tudo em volta tremer."""
+    treme = faixa(np.sign(np.sin(TAU * 31 * tempo(0.7))) * sorte.standard_normal(len(tempo(0.7))), 200, 1400) * onda(0.7, 0.2)
+    return sala(junta(0.95, (bumbo(0.9, 36, 4), 1.2), (treme / np.abs(treme).max(), 0.35, 0.05)), 0.12, 0.4)
+
+
+def scratch(_):
+    """Disco riscado com a mao: vai, volta e corta."""
+    t = tempo(0.42)
+    mao = np.interp(t, (0, 0.07, 0.13, 0.19, 0.24, 0.34, 0.42), (0, 1, -0.8, 0.9, -1, 0.7, 0))
+    fase = np.cumsum(mao * 760) / TAXA
+    voz = 2 * (fase % 1) - 1 + 0.6 * np.sin(TAU * fase * 2.02)
+    return sala(junta(0.5, (faixa(voz, 350, 3800) * np.abs(mao) ** 0.6, 1.0), (chiado(0.42, 900, 7000) * np.abs(mao), 0.5)), 0.08, 0.25)
+
+
+def caixa(_):
+    """Caixa pesada batendo no chao e o estalo do cabo ligando."""
+    zumbe = np.sign(np.sin(TAU * 60 * tempo(0.28))) * cai(0.28, 9, 0.02)
+    return sala(junta(0.75, (desce(0.25, 210, 55) * cai(0.25, 16), 1.1), (pedacos(0.15, 12, 500, 2600), 0.8), (chiado(0.02, 1500, 9000) * cai(0.02, 140), 0.9, 0.22), (faixa(zumbe, 80, 1600), 0.35, 0.24)), 0.12, 0.35)
+
+
+def batida(_):
+    """Bumbo curto e uma palma."""
+    palma = sum(np.roll(chiado(0.16, 900, 5200) * cai(0.16, 34), int(i * 0.011 * TAXA)) for i in range(3))
+    return sala(junta(0.4, (bumbo(0.34, 50, 10), 1.0), (palma / np.abs(palma).max(), 0.5, 0.01)), 0.1, 0.25)
+
+
+def mudo(_):
+    """O disco perde forca ate parar, e sobra o silencio puxando ar."""
+    t = tempo(0.8)
+    fase = np.cumsum(330 * np.maximum(0, 1 - t / 0.42) ** 1.4) / TAXA
+    para = faixa(2 * (fase % 1) - 1 + np.sin(TAU * fase * 1.5), 60, 2400) * np.where(t < 0.42, 1, 0) * np.maximum(0, 1 - t / 0.46) ** 0.4
+    ar = varre_chiado(0.8, 500, 6500) * np.linspace(0, 1, len(t)) ** 3
+    return junta(0.82, (para, 1.0), (ar, 0.45))
+
+
+def drop(_):
+    """O grave volta de uma vez, com a corneta do paredao por cima."""
+    t = tempo(0.45)
+    corneta = np.tanh(3 * sum(np.sin(TAU * f * t * (1 + 0.004 * np.sin(TAU * 6 * t))) for f in (233, 294, 349))) * cai(0.45, 5, 0.01)
+    return sala(junta(1.1, (bumbo(1.0, 34, 3.6), 1.3), (chiado(0.25, 200, 6000) * cai(0.25, 15), 0.9), (corneta, 0.4, 0.02)), 0.18, 0.5)
+
+
 # som: (receita, versoes, forca em dB dos 50 ms mais altos, para o volume de cada um na luta continuar o mesmo)
 SONS = {
     "impacto_leve": (leve, 4, -9.0),
@@ -393,6 +441,12 @@ SONS = {
     "patada": (patada, 1, -6.5),
     "assobio": (assobio, 1, -13.0),
     "fera": (fera, 1, -6.5),
+    "grave": (grave, 1, -5.0),
+    "scratch": (scratch, 1, -10.0),
+    "caixa": (caixa, 1, -9.0),
+    "batida": (batida, 1, -9.5),
+    "mudo": (mudo, 1, -9.0),
+    "drop": (drop, 1, -4.5),
 }
 
 

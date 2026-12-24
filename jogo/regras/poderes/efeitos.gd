@@ -122,6 +122,12 @@ static func avancar(luta: Luta) -> void:
 				continua = KitInvocadora.fera(luta, e)
 			Efeito.Tipo.TRAVESSIA:
 				continua = KitInvocadora.travessia(luta, e)
+			Efeito.Tipo.ANEL:
+				continua = KitDj.anel(luta, e)
+			Efeito.Tipo.ECO:
+				continua = KitDj.eco(luta, e)
+			Efeito.Tipo.CAIXA:
+				continua = KitDj.caixa(luta, e)
 		if not continua or e.passos_restantes <= 0:
 			luta.efeitos.erase(e)
 			luta.avisar(Evento.Tipo.EFEITO_ACABOU, e.dono, e.posicao, e.raio, &"poca" if e.tipo == Efeito.Tipo.POCA else e.golpe.nome)

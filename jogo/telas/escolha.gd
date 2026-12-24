@@ -3,13 +3,14 @@ extends Control
 ## Tela de escolha: primeiro o lutador do jogador, depois um por vaga do formato. Passar por um cartao ja
 ## mostra o lutador se mexendo; confirmar escolhe.
 
-const LUTADORES: Array[String] = ["elementos", "tinta", "arsenal", "apostador", "invocadora"]
+const LUTADORES: Array[String] = ["elementos", "tinta", "arsenal", "apostador", "invocadora", "dj"]
 const SURPRESA := "surpresa"
 const PASSIVAS := {
 	&"ar": ["PÉ DE VENTO", "Tem um terceiro pulo."],
 	&"tinta_fresca": ["TINTA FRESCA", "Corre mais na própria tinta.\nO inimigo afunda nela."],
 	&"corrente": ["CORRENTE", "Terceiro pulo puxa pra cima.\nJunto do dash, puxa pro lado."],
 	&"troca_quente": ["TROCA QUENTE", "Acertou? Emende outra arma:\nsai mais rápida e mais forte."],
+	&"no_ritmo": ["NO RITMO", "Acerto na batida machuca mais.\nO anel no chão marca o tempo."],
 	&"coleira": ["COLEIRA", "Com uma fera solta,\ntudo recarrega mais rápido."],
 }
 const LUGARES := {

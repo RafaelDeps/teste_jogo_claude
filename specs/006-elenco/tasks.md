@@ -17,8 +17,8 @@ textures, **d** poses, effects, sounds and scenes, **e** captures and local comm
 - [X] T005 [US1] Invocadora **c**: arte/modelos/lutadores/invocadora/, with wolf, bear and storm beast
 - [X] T006 [US1] Invocadora **d**: jogo/visao/efeitos/invocadora/
 - [X] T007 [US1] Invocadora **e**
-- [ ] T008 [US2] DJ **a** and **b**
-- [ ] T009 [US2] DJ **c**, **d** and **e**
+- [X] T008 [US2] DJ **a** and **b**
+- [X] T009 [US2] DJ **c**, **d** and **e**
 - [ ] T010 [US3] Ronin **a** and **b**
 - [ ] T011 [US3] Ronin **c**, **d** and **e**
 - [ ] T012 [US4] Campea **a** and **b**

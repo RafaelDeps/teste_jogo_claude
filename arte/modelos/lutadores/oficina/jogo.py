@@ -203,7 +203,7 @@ class Lutador:
             at=b.data.color_attributes.new("Dados",'BYTE_COLOR','CORNER'); mats=[s.asp[re.sub(r"\.\d+$","",m.name)]+(re.sub(r"\.\d+$","",m.name),) for m in b.data.materials]
             for p in b.data.polygons:
                 ru,me,_,n=mats[p.material_index]
-                for li in p.loop_indices: at.data[li].color=(me,ru,0.0,0.0 if n in s.sem_cor else 1.0)
+                for li in p.loop_indices: at.data[li].color=(me,ru,1.0 if n.startswith("aceso") else 0.0,0.0 if n in s.sem_cor else 1.0)
             s.baixos.append(b)
         q={b["n"]:tris(b) for b in s.baixos}; print("LEVE por grupo",q); tempo("LEVE triangulos",sum(q.values()))
     def uvs(s,fator,do_corpo):

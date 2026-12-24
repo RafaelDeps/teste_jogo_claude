@@ -1,0 +1,29 @@
+[gd_resource type="Resource" script_class="DadosPoder" format=3]
+
+[ext_resource type="Script" path="res://jogo/regras/dados/dados_poder.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+nome = &"drop"
+titulo = "O DROP!"
+preparo = 48
+ativo = 50
+recuperacao = 16
+dano = 210.0
+atordoamento = 26
+empurrao = 0.2
+levanta = 4.0
+arremesso = Vector2(14, 8)
+pausa_impacto = 6
+aparavel = false
+alcance = 0.0
+altura = 3.2
+raio = 0.8
+distancia = 7.5
+velocidade_tiro = 20.0
+batidas = 3
+intervalo = 14
+lento_passos = 20
+lento_fator = 0.6
+cancela_em = 0
+bot_ate = 5.0

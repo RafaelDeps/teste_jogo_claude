@@ -41,6 +41,8 @@ static func comecar(luta: Luta, l: Lutador, p: DadosPoder) -> void:
 static func agir(luta: Luta, l: Lutador) -> void:
 	var p := l.golpe_atual as DadosPoder
 	var n := l.passos_no_estado - p.preparo - 1
+	if n < 0 and p.nome == &"drop":
+		KitDj.silencio(luta, l, p)
 	if n < 0 or n % maxi(1, p.intervalo) != 0:
 		return
 	var batida := n / maxi(1, p.intervalo)
@@ -55,6 +57,9 @@ static func agir(luta: Luta, l: Lutador) -> void:
 			return
 		&"fera_unica":
 			KitInvocadora.atravessar(luta, l, p, batida)
+			return
+		&"drop":
+			KitDj.estourar(luta, l, p, batida)
 			return
 	var alvo := luta.inimigo_de(l)
 	if alvo.estado == Lutador.Estado.DERROTADO:

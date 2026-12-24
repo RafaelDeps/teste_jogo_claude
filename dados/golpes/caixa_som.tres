@@ -1,0 +1,26 @@
+[gd_resource type="Resource" script_class="DadosPoder" format=3]
+
+[ext_resource type="Script" path="res://jogo/regras/dados/dados_poder.gd" id="1"]
+[ext_resource type="Resource" path="res://dados/golpes/batida_caixa.tres" id="2"]
+
+[resource]
+script = ExtResource("1")
+nome = &"caixa_som"
+titulo = "CAIXA DE SOM"
+preparo = 14
+ativo = 1
+recuperacao = 14
+dano = 0.0
+atordoamento = 1
+alcance = 1.3
+altura = 0.8
+raio = 0.6
+recarga = 780
+distancia = 3.6
+efeito_passos = 600
+efeito_raio = 0.55
+efeito_vida = 90.0
+cancela_em = 268
+bot_de = 1.5
+bot_ate = 7.0
+filho = ExtResource("2")

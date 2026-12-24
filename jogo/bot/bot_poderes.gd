@@ -7,6 +7,7 @@ const PERTO_DA_TINTA := 5.0
 ## Parte do alcance do buraco em que vale fugir; mais para fora ele quase nao puxa.
 const BEIRA_DO_BURACO := 0.8
 const PERTO_DO_BURACO := 2.8
+const ESTOUROS := [&"drop"]
 
 
 ## Poder pronto que serve para essa distancia, ou NENHUMA. Se houver varios, sorteia.
@@ -109,6 +110,8 @@ static func tiro_chega_em(luta: Luta, eu: Lutador, atraso: int) -> int:
 		var bote := _bote_chega_em(luta, eu, e, atraso)
 		if bote >= 0 and (menor < 0 or bote < menor):
 			menor = bote
+		if e.tipo == Efeito.Tipo.ECO and e.numero == eu.indice and luta.ameaca(e, eu) and e.idade >= atraso and (menor < 0 or e.passos_restantes < menor):
+			menor = e.passos_restantes
 		if e.tipo != Efeito.Tipo.RAJADA or e.golpe.continuo or not luta.ameaca(e, eu) or e.idade < atraso:
 			continue
 		var ate := _plano(eu.posicao - e.posicao)
@@ -123,6 +126,30 @@ static func tiro_chega_em(luta: Luta, eu: Lutador, atraso: int) -> int:
 		if menor < 0 or falta < menor:
 			menor = falta
 	return menor
+
+
+## Anel no chao que vai passar por ele em poucos passos, ja visto. So os que da para pular.
+static func anel_chegando(luta: Luta, eu: Lutador, atraso: int, passos: int) -> Efeito:
+	for e in luta.efeitos:
+		if e.tipo != Efeito.Tipo.ANEL or e.idade < atraso or not luta.ameaca(e, eu) or eu.indice in e.feridos or e.golpe.altura > 1.5:
+			continue
+		var falta := _plano(eu.posicao - e.posicao).length() - e.raio - KitDj.BORDA - luta.gerais.raio_corpo
+		if falta < -KitDj.BORDA or absf(eu.posicao.y - e.posicao.y) > 1.2:
+			continue
+		if falta <= passos * e.golpe.velocidade_tiro / Movimento.PASSOS_POR_SEGUNDO and e.raio + falta < e.golpe.distancia:
+			return e
+	return null
+
+
+## Inimigo preparando um estouro em volta dele, com este bot dentro.
+static func estouro_perto(luta: Luta, eu: Lutador, atraso: int) -> Lutador:
+	for x in luta.inimigos_de(eu):
+		if x.estado != Lutador.Estado.EM_ESPECIAL or x.passos_no_estado < atraso or not (x.golpe_atual as DadosPoder).nome in ESTOUROS:
+			continue
+		var p := x.golpe_atual as DadosPoder
+		if x.passos_no_estado <= p.preparo + p.batidas * p.intervalo and _plano(eu.posicao - x.posicao).length() < p.distancia + 1.0:
+			return x
+	return null
 
 
 ## Passos ate a fera que ja avisou morder, ou -1. O atraso conta do aviso.

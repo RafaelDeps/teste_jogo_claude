@@ -1,0 +1,25 @@
+[gd_resource type="Resource" script_class="DadosPoder" format=3]
+
+[ext_resource type="Script" path="res://jogo/regras/dados/dados_poder.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+nome = &"scratch"
+titulo = "SCRATCH"
+preparo = 12
+ativo = 2
+recuperacao = 12
+dano = 48.0
+atordoamento = 30
+empurrao = 0.0
+pausa_impacto = 5
+alcance = 0.0
+altura = 1.0
+raio = 0.6
+recarga = 420
+distancia = 14.0
+estopim = 26
+efeito_raio = 9.0
+cancela_em = 268
+bot_de = 3.0
+bot_ate = 13.0

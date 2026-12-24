@@ -2,7 +2,7 @@ extends GdUnitTestSuite
 ## Status proprios de cada lutador (007).
 
 const A := Comando.Acao
-const TODOS := ["elementos", "tinta", "arsenal", "apostador", "invocadora"]
+const TODOS := ["elementos", "tinta", "arsenal", "apostador", "invocadora", "dj"]
 
 
 func test_vida_do_round_segue_o_fator_e_o_desempate_e_igual_para_todos() -> void:
@@ -68,7 +68,7 @@ func test_fator_fora_da_faixa_nao_passa() -> void:
 func test_sombra_bate_mais_corre_mais_e_aguenta_menos() -> void:
 	var sombra := _dados("apostador")
 	assert_str(sombra.nome).is_equal("Sombra")
-	for nome: String in ["elementos", "tinta", "arsenal", "invocadora"]:
+	for nome: String in ["elementos", "tinta", "arsenal", "invocadora", "dj"]:
 		var d := _dados(nome)
 		assert_float(sombra.fator_dano).is_greater(d.fator_dano)
 		assert_float(sombra.fator_velocidade).is_greater(d.fator_velocidade)

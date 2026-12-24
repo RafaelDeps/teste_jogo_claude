@@ -1,0 +1,23 @@
+[gd_resource type="Resource" script_class="DadosPoder" format=3]
+
+[ext_resource type="Script" path="res://jogo/regras/dados/dados_poder.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+nome = &"batida_caixa"
+titulo = "BATIDA"
+preparo = 10
+ativo = 1
+recuperacao = 1
+dano = 30.0
+atordoamento = 14
+empurrao = 0.9
+levanta = 2.0
+pausa_impacto = 2
+aparavel = false
+alcance = 0.0
+altura = 0.6
+raio = 0.5
+distancia = 3.6
+velocidade_tiro = 8.0
+bot_ate = 3.0

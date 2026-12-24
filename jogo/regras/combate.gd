@@ -125,7 +125,7 @@ static func fator(g: DadosGerais, acertos: int) -> float:
 static func atingir(luta: Luta, de: Lutador, em: Lutador, golpe: DadosGolpe, ponto: Vector3, rumo: Vector3,
 		dano: float, primeira := true, ultima := true) -> Resultado:
 	luta.pausa = maxi(luta.pausa, golpe.pausa_impacto)
-	dano *= de.dados.fator_dano
+	dano *= de.dados.fator_dano * KitDj.ritmo(luta, de, golpe)
 	if em.estado == Lutador.Estado.DEFENDENDO:
 		if em.janela_parry > 0 and golpe.aparavel:
 			_premiar_parry(luta, em)

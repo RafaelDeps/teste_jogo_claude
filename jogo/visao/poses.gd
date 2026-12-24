@@ -122,6 +122,37 @@ const GOLPES := {
 		"acerto": [{ "quadril": Vector3(0, -0.24, -0.28), "tronco": Vector3(-0.55, 0.9, 0), "mao_d": Vector3(0.05, 1.05, -1.2), "mao_e": Vector3(-0.5, 0.95, 0.45),
 			"pe_e": Vector3(-0.22, 0.12, -0.6), "pe_d": Vector3(0.25, 0.25, 0.5), "dedos_d": -0.4 }],
 	},
+	# Pisa e soca o chao: o grave sai dali.
+	&"grave": {
+		"preparo": { "quadril": Vector3(0, 0.06, 0.05), "tronco": Vector3(0.25, -0.5, 0), "cabeca": Vector3(0.1, 0.3, 0), "mao_d": Vector3(0.3, 2.0, 0.1), "mao_e": Vector3(-0.5, 1.2, -0.3),
+			"pe_d": Vector3(0.22, 0.5, 0.0), "punho_d": 1.4 },
+		"acerto": [{ "quadril": Vector3(0, -0.42, -0.1), "tronco": Vector3(-0.85, 0.35, 0), "cabeca": Vector3(0.45, -0.2, 0), "mao_d": Vector3(0.12, 0.16, -0.6), "mao_e": Vector3(-0.7, 1.1, 0.35),
+			"pe_e": Vector3(-0.32, 0.12, -0.45), "pe_d": Vector3(0.35, 0.12, 0.3), "punho_d": 1.7 }],
+	},
+	# Braco do toca-discos na frente; a outra mao risca o disco para tras.
+	&"scratch": {
+		"preparo": { "quadril": Vector3(0, -0.12, 0.05), "tronco": Vector3(-0.1, 0.35, 0), "cabeca": Vector3(-0.15, -0.1, 0.12), "mao_e": Vector3(0.12, 1.12, -0.62), "mao_d": Vector3(0.12, 1.3, -0.62), "dedos_d": -0.4 },
+		"acerto": [{ "quadril": Vector3(0, -0.2, 0.1), "tronco": Vector3(0.05, -0.75, 0), "cabeca": Vector3(-0.05, 0.5, 0.15), "mao_e": Vector3(-0.1, 1.15, -0.65), "mao_d": Vector3(0.75, 1.35, 0.25),
+			"pe_e": Vector3(-0.28, 0.12, -0.4), "pe_d": Vector3(0.3, 0.12, 0.35), "dedos_d": -0.7 }],
+	},
+	# Tira o peso das costas por cima da cabeca e planta no chao.
+	&"caixa_som": {
+		"preparo": { "quadril": Vector3(0, 0.0, 0.05), "tronco": Vector3(0.3, 0, 0), "cabeca": Vector3(0.1, 0, 0), "mao_e": Vector3(-0.3, 1.95, 0.1), "mao_d": Vector3(0.3, 1.95, 0.1),
+			"pe_e": Vector3(-0.25, 0.25, -0.3), "dedos_e": 0.9, "dedos_d": 0.9 },
+		"acerto": [{ "quadril": Vector3(0, -0.35, -0.1), "tronco": Vector3(-0.65, 0, 0), "cabeca": Vector3(0.4, 0, 0), "mao_e": Vector3(-0.35, 0.65, -0.8), "mao_d": Vector3(0.35, 0.65, -0.8),
+			"pe_e": Vector3(-0.32, 0.12, -0.4), "pe_d": Vector3(0.32, 0.12, 0.35), "dedos_e": -0.4, "dedos_d": -0.4 }],
+	},
+	# Mao no fone, dedo para o ceu, tudo mudo; depois o corpo inteiro explode, tres vezes.
+	&"drop": {
+		"preparo": { "quadril": Vector3(0, -0.1, 0), "tronco": Vector3(0.05, 0.25, 0), "cabeca": Vector3(-0.35, -0.1, -0.2), "mao_e": Vector3(-0.2, 1.58, -0.06), "mao_d": Vector3(0.35, 2.15, -0.1),
+			"pe_e": Vector3(-0.22, 0.12, -0.1), "pe_d": Vector3(0.22, 0.12, 0.1), "dedos_e": 0.2 },
+		"acerto": [
+			{ "quadril": Vector3(0, -0.4, 0), "tronco": Vector3(-0.7, 0, 0), "cabeca": Vector3(0.5, 0, 0), "mao_e": Vector3(-0.35, 0.2, -0.5), "mao_d": Vector3(0.35, 0.2, -0.5), "pe_e": Vector3(-0.4, 0.12, -0.25), "pe_d": Vector3(0.4, 0.12, 0.25), "punho_e": 1.5, "punho_d": 1.5 },
+			{ "quadril": Vector3(0, -0.12, 0), "tronco": Vector3(0.35, 0.3, 0), "cabeca": Vector3(0.35, 0, 0), "mao_e": Vector3(-0.95, 1.4, -0.05), "mao_d": Vector3(0.95, 1.4, -0.05), "pe_e": Vector3(-0.38, 0.12, -0.2), "pe_d": Vector3(0.38, 0.12, 0.2), "dedos_e": -0.7, "dedos_d": -0.7 },
+			{ "quadril": Vector3(0, 0.3, 0), "tronco": Vector3(0.4, -0.2, 0), "cabeca": Vector3(0.4, 0, 0), "mao_e": Vector3(-0.7, 2.05, 0), "mao_d": Vector3(0.7, 2.05, 0), "pe_e": Vector3(-0.3, 0.5, 0.15), "pe_d": Vector3(0.3, 0.4, 0.05), "dedos_e": -0.8, "dedos_d": -0.8 },
+		],
+		"volta": { "quadril": Vector3(0, -0.2, 0), "tronco": Vector3(-0.25, 0, 0), "mao_e": Vector3(-0.45, 0.9, -0.2), "mao_d": Vector3(0.45, 0.9, -0.2) },
+	},
 	# Coleira jogada por baixo, no chao.
 	&"lobo": {
 		"preparo": { "quadril": Vector3(0, -0.22, 0.05), "tronco": Vector3(-0.2, -0.8, 0), "mao_d": Vector3(0.45, 0.85, 0.35), "mao_e": Vector3(-0.35, 1.15, -0.45),

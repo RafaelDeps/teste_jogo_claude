@@ -40,6 +40,7 @@ var _fitas: Array[Fita] = []
 var _abas: Array[Fita] = []
 var _material: ShaderMaterial
 var _aro: MeshInstance3D
+var _pulso := 0.0
 var _pose := Poses.DESCANSO.duplicate()
 var _passada := 0.0
 var _tempo := 0.0
@@ -166,6 +167,7 @@ func mostrar(l: Lutador, posicao: Vector3, vencendo: bool, delta: float) -> void
 	_aro.visible = l.chao != Mapa.VAZIO
 	if _aro.visible:
 		_aro.global_position = Vector3(global_position.x, l.chao + 0.03, global_position.z)
+	_aro.scale = Vector3(1.0 + _pulso, 0.1, 1.0 + _pulso)
 
 
 func _escolher_pose(l: Lutador, vencendo: bool, delta: float) -> Dictionary:
@@ -353,6 +355,15 @@ func _pintar(l: Lutador, delta: float) -> void:
 	if corpo:
 		_material.set_shader_parameter("acende", _acende)
 	_material.set_shader_parameter("clarao", clampf(maxf(_brilho, pisca), 0.0, 1.0))
+
+
+func aro() -> MeshInstance3D:
+	return _aro
+
+
+## Aro do chao maior por um instante: a batida de quem luta no ritmo.
+func pulsar(quanto: float) -> void:
+	_pulso = quanto
 
 
 func _montar_aro(cor: Color) -> void:

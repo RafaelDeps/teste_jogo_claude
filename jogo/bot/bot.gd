@@ -28,6 +28,8 @@ const CHANCE_DO_DADO := 0.3
 const PASSOS_NO_ALVO := 90
 const GENTE_EM_CIMA := 4.0
 const SORTE_DO_ALVO := 3.0
+## Com quantos passos de antecedencia ele pula um anel.
+const PASSOS_ANEL := 8
 
 
 class Vista:
@@ -60,6 +62,9 @@ var _sinal_lido := -1
 var _perigo_lido := -1
 var _area_lida := -1
 var _area_ignorada := false
+var _anel_lido := -1
+var _estouro_lido := -1
+var _estouro_ignorado := false
 
 
 func _init(d: DadosBot, semente: int) -> void:
@@ -173,7 +178,7 @@ func _fotografar(inimigo: Lutador, passo: int) -> void:
 func _fugir_de_efeito(luta: Luta, eu: Lutador, c: Comando) -> bool:
 	if eu.estado != Lutador.Estado.LIVRE:
 		return false
-	if _sair_da_area(luta, eu, c):
+	if _sair_da_area(luta, eu, c) or _pular_anel(luta, eu, c) or _fugir_do_estouro(luta, eu, c):
 		return true
 	var pedra := BotPoderes.pedra_embaixo(luta, eu, dados.atraso)
 	if pedra:
@@ -217,6 +222,37 @@ func _sair_da_area(luta: Luta, eu: Lutador, c: Comando) -> bool:
 	var fora := Vector2(eu.posicao.x - area.posicao.x, eu.posicao.z - area.posicao.z)
 	c.mover = fora.normalized() if fora.length() > 0.1 else Vector2(_lado, 0)
 	if eu.cargas_dash > 0 and BotPoderes.pede_dash(luta, eu, area):
+		c.apertar(Comando.Acao.DASH)
+	return true
+
+
+## O grave passa rente ao chao: pula na hora. Uma tentativa por anel.
+func _pular_anel(luta: Luta, eu: Lutador, c: Comando) -> bool:
+	if eu.no_ar() or eu.pulos_restantes <= 0:
+		return false
+	var anel := BotPoderes.anel_chegando(luta, eu, dados.atraso, PASSOS_ANEL)
+	if anel == null or luta.passo - anel.idade == _anel_lido:
+		return false
+	_anel_lido = luta.passo - anel.idade
+	if _sorte(dados.erro):
+		return false
+	c.apertar(Comando.Acao.PULO)
+	return true
+
+
+func _fugir_do_estouro(luta: Luta, eu: Lutador, c: Comando) -> bool:
+	var ele := BotPoderes.estouro_perto(luta, eu, dados.atraso)
+	if ele == null:
+		return false
+	var nasceu := luta.passo - ele.passos_no_estado
+	if nasceu != _estouro_lido:
+		_estouro_lido = nasceu
+		_estouro_ignorado = _sorte(dados.erro)
+	if _estouro_ignorado:
+		return false
+	var fora := Vector2(eu.posicao.x - ele.posicao.x, eu.posicao.z - ele.posicao.z)
+	c.mover = fora.normalized() if fora.length() > 0.1 else Vector2(_lado, 0)
+	if eu.cargas_dash > 0 and not eu.no_ar():
 		c.apertar(Comando.Acao.DASH)
 	return true
 

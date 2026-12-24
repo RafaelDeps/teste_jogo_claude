@@ -6,7 +6,7 @@ extends RefCounted
 const ENTRADA := &"entrada"
 const PROVOCACAO := &"provocacao"
 const VITORIA := &"vitoria"
-const FRASES := { "elementos": "Quatro de uma vez", "tinta": "Essa parede é minha", "arsenal": "Trouxe tudo", "apostador": "A casa sempre perde", "invocadora": "Senta. Fica. Morde" }
+const FRASES := { "elementos": "Quatro de uma vez", "tinta": "Essa parede é minha", "arsenal": "Trouxe tudo", "apostador": "A casa sempre perde", "invocadora": "Senta. Fica. Morde", "dj": "Aumenta o grave" }
 ## De quanto em quanto tempo a vitoria se repete.
 const VOLTA := 1.2
 const QUEDA := 0.36
@@ -90,6 +90,29 @@ const TABELA := {
 		&"vitoria": [
 			[0.0, { "quadril": Vector3(0, 0.02, 0), "tronco": Vector3(0.1, -0.4, 0), "cabeca": Vector3(0.1, 0.3, 0.15), "mao_d": Vector3(0.42, 1.2, -0.45), "mao_e": Vector3(-0.3, 0.9, 0.25), "punho_d": 1.2 }],
 			[0.6, { "quadril": Vector3(0, -0.1, 0.05), "tronco": Vector3(-0.5, 0.15, 0), "cabeca": Vector3(-0.2, 0, 0), "mao_d": Vector3(0.75, 1.3, -0.25), "mao_e": Vector3(-0.1, 0.95, -0.35), "pe_e": Vector3(-0.15, 0.12, 0.25), "punho_d": 1.2 }],
+		],
+	},
+	"dj": {
+		# Cai socando o chao, levanta e ajeita o fone balancando a cabeca.
+		&"entrada": [
+			[0.0, { "tronco": Vector3(0.2, 0, 0), "mao_d": Vector3(0.4, 2.0, 0.1), "mao_e": Vector3(-0.8, 1.4, 0.1), "pe_e": Vector3(-0.25, 0.45, -0.2), "pe_d": Vector3(0.25, 0.3, 0.25) }],
+			[0.36, { "quadril": Vector3(0, -0.45, 0), "tronco": Vector3(-0.8, 0.3, 0), "cabeca": Vector3(0.45, 0, 0), "mao_d": Vector3(0.15, 0.14, -0.5), "mao_e": Vector3(-0.8, 1.05, 0.35), "pe_e": Vector3(-0.38, 0.12, -0.35), "pe_d": Vector3(0.4, 0.12, 0.35), "punho_d": 1.5 }],
+			[0.85, { "quadril": Vector3(0.03, -0.05, 0), "tronco": Vector3(0.05, 0.25, 0.05), "cabeca": Vector3(-0.25, 0, -0.18), "mao_e": Vector3(-0.2, 1.58, -0.05), "mao_d": Vector3(0.42, 0.95, -0.25) }],
+			[1.1, { "quadril": Vector3(0.03, -0.12, 0), "tronco": Vector3(-0.1, 0.25, 0.05), "cabeca": Vector3(0.12, 0, -0.18), "mao_e": Vector3(-0.2, 1.52, -0.08), "mao_d": Vector3(0.42, 1.05, -0.35) }],
+			[1.35, { "quadril": Vector3(0.03, -0.05, 0), "tronco": Vector3(0.05, 0.25, 0.05), "cabeca": Vector3(-0.25, 0, -0.18), "mao_e": Vector3(-0.2, 1.58, -0.05), "mao_d": Vector3(0.42, 0.95, -0.25) }],
+		],
+		# Mao em concha na orelha: nao ouvi.
+		&"provocacao": [
+			[0.0, { "quadril": Vector3(0.05, -0.05, 0), "tronco": Vector3(-0.1, 0.5, 0.05), "cabeca": Vector3(0.0, 0.35, 0.2), "mao_d": Vector3(0.24, 1.6, -0.05), "mao_e": Vector3(-0.4, 0.9, 0.05), "dedos_d": -0.3 }],
+			[0.32, { "quadril": Vector3(0.08, -0.12, -0.08), "tronco": Vector3(-0.35, 0.6, 0.1), "cabeca": Vector3(0.05, 0.4, 0.3), "mao_d": Vector3(0.25, 1.5, -0.2), "mao_e": Vector3(-0.45, 0.95, 0.15), "dedos_d": -0.5 }],
+			[0.7, { "tronco": Vector3(0.1, -0.3, 0), "cabeca": Vector3(0.1, 0.3, -0.1), "mao_d": Vector3(0.55, 0.85, -0.4), "mao_e": Vector3(-0.35, 0.9, 0.05), "dedos_d": -0.6 }],
+		],
+		# Mao para o alto, pulando no ritmo da plateia.
+		&"vitoria": [
+			[0.0, { "quadril": Vector3(0, -0.18, 0), "tronco": Vector3(-0.15, 0.2, 0), "cabeca": Vector3(-0.2, 0, -0.1), "mao_d": Vector3(0.4, 1.7, -0.2), "mao_e": Vector3(-0.2, 1.55, -0.06), "dedos_d": -0.4 }],
+			[0.3, { "quadril": Vector3(0, 0.03, 0), "tronco": Vector3(0.12, 0.2, 0), "cabeca": Vector3(0.2, 0, -0.1), "mao_d": Vector3(0.4, 2.1, -0.05), "mao_e": Vector3(-0.2, 1.58, -0.06), "dedos_d": -0.6 }],
+			[0.6, { "quadril": Vector3(0, -0.18, 0), "tronco": Vector3(-0.15, -0.2, 0), "cabeca": Vector3(-0.2, 0, 0.1), "mao_e": Vector3(-0.4, 1.7, -0.2), "mao_d": Vector3(0.4, 1.65, -0.2), "dedos_d": -0.4 }],
+			[0.9, { "quadril": Vector3(0, 0.03, 0), "tronco": Vector3(0.12, -0.2, 0), "cabeca": Vector3(0.2, 0, 0.1), "mao_e": Vector3(-0.45, 2.1, -0.05), "mao_d": Vector3(0.45, 2.1, -0.05), "dedos_d": -0.6, "dedos_e": -0.6 }],
 		],
 	},
 	"invocadora": {

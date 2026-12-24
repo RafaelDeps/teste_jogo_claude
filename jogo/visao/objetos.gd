@@ -4,6 +4,7 @@ extends RefCounted
 
 static var _malhas := {}
 static var _comum: ShaderMaterial
+static var _pecas := {}
 
 
 static func malha(nome: String) -> Mesh:
@@ -22,6 +23,26 @@ static func novo_material(desenho := "lutador") -> ShaderMaterial:
 	var casca := ShaderMaterial.new()
 	casca.shader = load("res://jogo/visao/shaders/casca.gdshader")
 	m.next_pass = casca
+	return m
+
+
+## Peca solta de um lutador, com a textura dele. Vazio pega a primeira do arquivo.
+static func peca(kit: String, nome := "") -> MeshInstance3D:
+	var chave := kit + "/" + nome
+	if not _pecas.has(chave):
+		var cena: Node = (load("res://arte/modelos/lutadores/%s_armas.glb" % kit) as PackedScene).instantiate()
+		for no: MeshInstance3D in cena.find_children("*", "MeshInstance3D", true, false):
+			if nome in ["", String(no.name)] and not _pecas.has(chave):
+				_pecas[chave] = no.mesh
+		cena.free()
+	var m := MeshInstance3D.new()
+	m.mesh = _pecas[chave]
+	var tinta := novo_material("heroi")
+	tinta.set_shader_parameter("cor", load(CorpoOssos.COR % kit))
+	tinta.set_shader_parameter("relevo", load(CorpoOssos.RELEVO % kit))
+	tinta.set_shader_parameter("ganho", CorpoOssos.GANHO.get(kit, 1.5))
+	(tinta.next_pass as ShaderMaterial).set_shader_parameter("espessura", CorpoOssos.CONTORNO)
+	m.material_override = tinta
 	return m
 
 

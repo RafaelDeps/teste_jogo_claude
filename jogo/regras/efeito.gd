@@ -2,10 +2,10 @@ class_name Efeito
 extends RefCounted
 ## Algo que um poder deixou na arena: tiro, pedra, poca, lata ou torreta.
 
-enum Tipo { POCA, LATA, RAJADA, PEDRA, TORRETA, DADO, EXPLOSAO, BURACO, FERA, TRAVESSIA }
+enum Tipo { POCA, LATA, RAJADA, PEDRA, TORRETA, DADO, EXPLOSAO, BURACO, FERA, TRAVESSIA, ANEL, ECO, CAIXA }
 
 ## O que fica na arena com vida propria e o inimigo pode quebrar.
-const QUEBRAVEIS := [Tipo.TORRETA, Tipo.FERA]
+const QUEBRAVEIS := [Tipo.TORRETA, Tipo.FERA, Tipo.CAIXA]
 
 var tipo: Tipo
 var dono: int
