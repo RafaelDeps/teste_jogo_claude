@@ -1,0 +1,27 @@
+[gd_resource type="Resource" script_class="DadosPoder" format=3]
+
+[ext_resource type="Script" path="res://jogo/regras/dados/dados_poder.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+nome = &"roda"
+titulo = "RODA"
+preparo = 26
+ativo = 154
+recuperacao = 18
+dano = 350.0
+atordoamento = 16
+arremesso = Vector2(9, 9)
+empurrao = 0.4
+pausa_impacto = 6
+aparavel = false
+alcance = 0.0
+altura = 1.0
+raio = 1.6
+distancia = 7.0
+batidas = 4
+intervalo = 44
+estopim = 20
+efeito_raio = 4.6
+cancela_em = 0
+bot_ate = 6.5

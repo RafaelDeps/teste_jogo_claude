@@ -12,11 +12,11 @@
 
 ## Phase 2: User Story 2 - Capoeirista
 
-- [ ] T006 [US2] Tests in testes/regras/test_capoeirista.gd, then jogo/regras/poderes/capoeirista.gd and data in dados/
-- [ ] T007 [US2] Bot: testes/bot/test_bot_capoeirista.gd, jogo/bot/bot_poderes.gd; tournament until SC-001
-- [ ] T008 [US2] Body: arte/modelos/lutadores/capoeirista/, with skeleton, textures and berimbau
-- [ ] T009 [US2] Tests in testes/visao/test_capoeirista_visao.gd, then jogo/visao/efeitos/capoeirista/, poses, sounds and scenes
-- [ ] T010 [US2] Captures in docs/capturas/008/ and local commit
+- [X] T006 [US2] Tests in testes/regras/test_capoeirista.gd, then jogo/regras/poderes/capoeirista.gd and data in dados/
+- [X] T007 [US2] Bot: testes/bot/test_bot_capoeirista.gd, jogo/bot/bot_poderes.gd; tournament until SC-001
+- [X] T008 [US2] Body: arte/modelos/lutadores/capoeirista/, with skeleton, textures and berimbau
+- [X] T009 [US2] Tests in testes/visao/test_capoeirista_visao.gd, then jogo/visao/efeitos/capoeirista/, poses, sounds and scenes
+- [X] T010 [US2] Captures in docs/capturas/008/ and local commit
 
 ## Phase 3: Polish
 

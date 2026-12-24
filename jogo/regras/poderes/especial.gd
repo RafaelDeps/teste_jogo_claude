@@ -74,6 +74,9 @@ static func agir(luta: Luta, l: Lutador) -> void:
 		&"prensa":
 			KitSucateiro.chamar_prensa(luta, l, p)
 			return
+		&"roda":
+			KitCapoeirista.roda(luta, l, p, batida)
+			return
 		&"mil_cortes":
 			KitRonin.mil_cortes(luta, l, p, batida)
 			return

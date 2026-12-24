@@ -1,0 +1,22 @@
+[gd_resource type="Resource" script_class="DadosPoder" format=3]
+
+[ext_resource type="Script" path="res://jogo/regras/dados/dados_poder.gd" id="1"]
+[ext_resource type="Resource" path="res://dados/golpes/au_chute.tres" id="2"]
+
+[resource]
+script = ExtResource("1")
+nome = &"au"
+titulo = "AÚ"
+preparo = 8
+ativo = 18
+recuperacao = 4
+dano = 0.0
+aparavel = false
+alcance = 0.0
+altura = 1.0
+raio = 0.5
+recarga = 280
+impulso = 4.2
+bot_de = 2.6
+bot_ate = 6.5
+filho = ExtResource("2")

@@ -265,6 +265,42 @@ const GOLPES := {
 			{ "quadril": Vector3(0, -0.12, -0.1), "tronco": Vector3(-0.1, 0.4, 0), "cabeca": Vector3(0.05, -0.3, 0), "mao_d": Vector3(0.12, 1.5, -0.85), "mao_e": Vector3(-0.5, 0.95, 0.25), "pe_e": Vector3(-0.2, 0.12, -0.35), "pe_d": Vector3(0.24, 0.12, 0.25), "dedos_d": 1.0 },
 		],
 	},
+	# Agacha de lado e a perna varre rente ao chao, com as maos apoiadas atras.
+	&"rasteira": {
+		"preparo": { "corpo": Vector3(0, 1.2, 0), "quadril": Vector3(0, -0.42, 0.05), "tronco": Vector3(-0.5, 0.3, 0), "cabeca": Vector3(0.3, -0.8, 0), "mao_e": Vector3(-0.35, 0.4, -0.5), "mao_d": Vector3(0.5, 0.35, 0.3),
+			"pe_e": Vector3(-0.2, 0.12, -0.1), "pe_d": Vector3(0.45, 0.13, 0.55), "dedos_e": -0.4, "dedos_d": -0.4 },
+		"acerto": [{ "corpo": Vector3(0, -0.45, 0), "quadril": Vector3(0, -0.5, -0.1), "tronco": Vector3(0.35, -0.3, 0), "cabeca": Vector3(-0.2, 0.6, 0), "mao_e": Vector3(-0.5, 0.18, 0.4), "mao_d": Vector3(0.5, 0.18, 0.45),
+			"pe_e": Vector3(-0.25, 0.12, 0.05), "pe_d": Vector3(0.1, 0.13, -1.35), "dedos_e": -0.6, "dedos_d": -0.6 }],
+	},
+	# Estrela de lado, no rumo pedido; `gira` da a volta inteira durante o golpe, e ele sai dela chutando.
+	&"au": {
+		"preparo": { "corpo": Vector3(0, 0.9, 0), "tronco": Vector3(-0.1, 0, -0.35), "cabeca": Vector3(0, -0.5, 0), "mao_e": Vector3(-0.25, 1.95, 0), "mao_d": Vector3(0.45, 1.7, 0), "pe_e": Vector3(-0.35, 0.3, 0), "pe_d": Vector3(0.35, 0.12, 0), "dedos_e": -0.6, "dedos_d": -0.6 },
+		"acerto": [{ "corpo": Vector3(0, PI / 2, 0), "quadril": Vector3(0, 0.0, 0), "tronco": Vector3(0.1, 0, 0), "cabeca": Vector3(0.35, 0, 0), "mao_e": Vector3(-0.32, 1.9, 0), "mao_d": Vector3(0.32, 1.9, 0),
+			"pe_e": Vector3(-0.62, 0.3, 0), "pe_d": Vector3(0.62, 0.3, 0), "dedos_e": -0.6, "dedos_d": -0.6 }],
+		"gira": Vector3(0, 0, -TAU), "sobe": 0.06,
+		"volta": { "corpo": Vector3(0, -0.4, 0), "quadril": Vector3(0, 0.02, -0.08), "tronco": Vector3(0.35, -0.4, 0.15), "cabeca": Vector3(-0.2, 0.3, 0), "pe_d": Vector3(0.05, 1.3, -1.2), "mao_e": Vector3(-0.7, 1.2, 0.1), "mao_d": Vector3(0.65, 1.1, 0.35) },
+	},
+	&"au_chute": { "preparo": { "corpo": Vector3(0, 0.5, 0), "pe_d": Vector3(0.25, 0.6, 0.1) }, "acerto": [{ "corpo": Vector3(0, -0.4, 0), "quadril": Vector3(0, 0.02, -0.08), "tronco": Vector3(0.35, -0.4, 0.15), "cabeca": Vector3(-0.2, 0.3, 0), "pe_d": Vector3(0.05, 1.3, -1.2), "mao_e": Vector3(-0.7, 1.2, 0.1), "mao_d": Vector3(0.65, 1.1, 0.35) }] },
+	# De costas, maos no chao, e o calcanhar vem por cima.
+	&"meia_lua": {
+		"preparo": { "corpo": Vector3(0, 1.7, 0), "quadril": Vector3(0, -0.2, 0), "tronco": Vector3(-1.1, 0.2, 0), "cabeca": Vector3(0.2, -0.6, 0), "mao_e": Vector3(-0.25, 0.3, -0.55), "mao_d": Vector3(0.3, 0.35, -0.5),
+			"pe_e": Vector3(-0.2, 0.12, 0.0), "pe_d": Vector3(0.35, 0.2, 0.65), "dedos_e": -0.5, "dedos_d": -0.5 },
+		"acerto": [{ "corpo": Vector3(0, 2.95, 0), "quadril": Vector3(0, -0.24, -0.18), "tronco": Vector3(-1.95, 0, 0), "cabeca": Vector3(-0.3, 0, 0), "mao_e": Vector3(-0.25, 0.16, -0.55), "mao_d": Vector3(0.25, 0.16, -0.55), "pe_e": Vector3(-0.15, 0.12, 0.0), "pe_d": Vector3(0.08, 1.25, 1.2), "dedos_e": -0.6, "dedos_d": -0.6 }],
+	},
+	# Abre os bracos para a roda; depois ginga, e chuta quando cada marca fecha.
+	&"roda": {
+		"preparo": { "quadril": Vector3(0, -0.04, 0), "tronco": Vector3(0.22, 0, 0), "cabeca": Vector3(0.3, 0, 0), "mao_e": Vector3(-0.85, 1.55, -0.05), "mao_d": Vector3(0.85, 1.55, -0.05), "pe_e": Vector3(-0.3, 0.12, -0.05), "pe_d": Vector3(0.3, 0.12, 0.05), "dedos_e": -0.6, "dedos_d": -0.6 },
+		"acerto": [{ "quadril": Vector3(-0.15, -0.24, 0), "tronco": Vector3(-0.35, 0.5, 0), "cabeca": Vector3(0.1, -0.4, 0), "mao_e": Vector3(-0.15, 1.25, -0.5), "mao_d": Vector3(0.7, 0.95, 0.3), "pe_e": Vector3(-0.32, 0.12, -0.1), "pe_d": Vector3(0.25, 0.12, 0.62) }, { "quadril": Vector3(0.15, -0.24, 0), "tronco": Vector3(-0.35, -0.5, 0), "cabeca": Vector3(0.1, 0.4, 0), "mao_d": Vector3(0.15, 1.25, -0.5), "mao_e": Vector3(-0.7, 0.95, 0.3), "pe_d": Vector3(0.32, 0.12, -0.1), "pe_e": Vector3(-0.25, 0.12, 0.62) }],
+		"momentos": [
+			[0.11, { "quadril": Vector3(0, -0.02, -0.12), "tronco": Vector3(0.5, 0.1, 0), "cabeca": Vector3(-0.4, 0, 0), "pe_d": Vector3(0.05, 1.2, -1.15), "mao_e": Vector3(-0.5, 1.2, -0.3), "mao_d": Vector3(0.55, 1.0, 0.25) }],
+			[0.2, { "quadril": Vector3(0.15, -0.24, 0), "tronco": Vector3(-0.35, -0.5, 0), "cabeca": Vector3(0.1, 0.4, 0), "mao_d": Vector3(0.15, 1.25, -0.5), "mao_e": Vector3(-0.7, 0.95, 0.3), "pe_d": Vector3(0.32, 0.12, -0.1), "pe_e": Vector3(-0.25, 0.12, 0.62) }],
+			[0.395, { "corpo": Vector3(0, 0.55, 0.12), "quadril": Vector3(0, 0.02, -0.08), "tronco": Vector3(0.45, -0.3, 0.1), "cabeca": Vector3(-0.3, 0, 0), "pe_e": Vector3(-0.02, 1.35, -1.15), "mao_e": Vector3(-0.6, 1.0, 0.3), "mao_d": Vector3(0.5, 1.25, -0.2) }],
+			[0.49, { "quadril": Vector3(-0.15, -0.24, 0), "tronco": Vector3(-0.35, 0.5, 0), "cabeca": Vector3(0.1, -0.4, 0), "mao_e": Vector3(-0.15, 1.25, -0.5), "mao_d": Vector3(0.7, 0.95, 0.3), "pe_e": Vector3(-0.32, 0.12, -0.1), "pe_d": Vector3(0.25, 0.12, 0.62) }],
+			[0.68, { "corpo": Vector3(0, 2.95, 0), "quadril": Vector3(0, -0.24, -0.18), "tronco": Vector3(-1.95, 0, 0), "cabeca": Vector3(-0.3, 0, 0), "mao_e": Vector3(-0.25, 0.16, -0.55), "mao_d": Vector3(0.25, 0.16, -0.55), "pe_e": Vector3(-0.15, 0.12, 0.0), "pe_d": Vector3(0.08, 1.25, 1.2), "dedos_e": -0.6, "dedos_d": -0.6 }],
+			[0.78, { "quadril": Vector3(0.15, -0.24, 0), "tronco": Vector3(-0.35, -0.5, 0), "cabeca": Vector3(0.1, 0.4, 0), "mao_d": Vector3(0.15, 1.25, -0.5), "mao_e": Vector3(-0.7, 0.95, 0.3), "pe_d": Vector3(0.32, 0.12, -0.1), "pe_e": Vector3(-0.25, 0.12, 0.62) }],
+			[0.965, { "corpo": Vector3(0, -0.4, 0), "quadril": Vector3(0, 0.02, -0.08), "tronco": Vector3(0.35, -0.4, 0.15), "cabeca": Vector3(-0.2, 0.3, 0), "pe_d": Vector3(0.05, 1.3, -1.2), "mao_e": Vector3(-0.7, 1.2, 0.1), "mao_d": Vector3(0.65, 1.1, 0.35) }],
+		],
+	},
 	# A porta gruda no ima atras do corpo, e o braco pesado roda com ela para a frente.
 	&"porta": {
 		"preparo": { "quadril": Vector3(0, -0.2, 0.14), "tronco": Vector3(0.05, -1.15, 0), "cabeca": Vector3(0, 0.8, 0), "mao_d": Vector3(0.78, 1.15, 0.42), "mao_e": Vector3(-0.3, 1.25, -0.6),
@@ -575,7 +611,37 @@ const NA_AGULHA := {
 			"pe_e": Vector3(-0.2, 0.12, -0.6), "pe_d": Vector3(0.24, 0.25, 0.5) }],
 	},
 }
-const DE_QUEM := { &"fio": COM_ESPADA, &"plateia": NO_RINGUE, &"embalo": NO_PATINS, &"diagnostico": NA_AGULHA, &"ferro_velho": NO_FERRO }
+## Capoeira: as maos equilibram e protegem, quem bate e a perna.
+const NA_GINGA := {
+	&"leve_1": {
+		"preparo": { "quadril": Vector3(0, -0.06, 0.06), "tronco": Vector3(-0.1, 0.3, 0), "pe_d": Vector3(0.14, 0.75, -0.2), "mao_e": Vector3(-0.2, 1.25, -0.5), "mao_d": Vector3(0.45, 1.1, 0.1) },
+		"acerto": [{ "quadril": Vector3(0, -0.02, -0.12), "tronco": Vector3(0.5, 0.1, 0), "cabeca": Vector3(-0.4, 0, 0), "pe_d": Vector3(0.05, 1.2, -1.15), "mao_e": Vector3(-0.5, 1.2, -0.3), "mao_d": Vector3(0.55, 1.0, 0.25) }],
+	},
+	&"leve_2": {
+		"preparo": { "corpo": Vector3(0, -1.0, 0), "tronco": Vector3(0, -0.3, 0), "cabeca": Vector3(0, 0.7, 0), "pe_e": Vector3(-0.3, 0.6, 0.35), "mao_d": Vector3(0.3, 1.25, -0.45), "mao_e": Vector3(-0.5, 1.1, 0.1) },
+		"acerto": [{ "corpo": Vector3(0, 0.55, 0.12), "quadril": Vector3(0, 0.02, -0.08), "tronco": Vector3(0.45, -0.3, 0.1), "cabeca": Vector3(-0.3, 0, 0), "pe_e": Vector3(-0.02, 1.35, -1.15), "mao_e": Vector3(-0.6, 1.0, 0.3), "mao_d": Vector3(0.5, 1.25, -0.2) }],
+	},
+	# Queixada: a perna cruza e abre em leque para fora.
+	&"leve_3": {
+		"preparo": { "corpo": Vector3(0, 0.9, 0), "quadril": Vector3(0, -0.14, 0), "tronco": Vector3(-0.2, 0.4, 0), "cabeca": Vector3(0, -0.6, 0), "pe_d": Vector3(-0.15, 0.4, -0.3), "mao_e": Vector3(-0.3, 1.25, -0.4), "mao_d": Vector3(0.2, 1.2, -0.45) },
+		"acerto": [{ "corpo": Vector3(0, -0.75, 0), "quadril": Vector3(0, 0.02, 0), "tronco": Vector3(0.4, 0.2, -0.1), "cabeca": Vector3(-0.2, 0.5, 0), "pe_d": Vector3(0.15, 1.45, -1.05), "mao_e": Vector3(-0.7, 1.15, -0.1), "mao_d": Vector3(0.6, 0.95, 0.35) }],
+	},
+	# Armada: vira de costas e volta com o calcanhar.
+	&"leve_4": {
+		"preparo": { "corpo": Vector3(0, 2.5, 0), "quadril": Vector3(0, -0.12, 0), "tronco": Vector3(-0.1, 0.3, 0), "cabeca": Vector3(0, 0.6, 0), "pe_d": Vector3(0.3, 0.45, 0.3), "mao_e": Vector3(-0.5, 1.25, -0.2), "mao_d": Vector3(0.5, 1.25, -0.2) },
+		"acerto": [{ "corpo": Vector3(0, -0.4, 0), "quadril": Vector3(0, 0.02, -0.08), "tronco": Vector3(0.35, -0.4, 0.15), "cabeca": Vector3(-0.2, 0.3, 0), "pe_d": Vector3(0.05, 1.3, -1.2), "mao_e": Vector3(-0.7, 1.2, 0.1), "mao_d": Vector3(0.65, 1.1, 0.35) }],
+	},
+	# Martelo rodado, com o corpo todo atras do pe.
+	&"pesado": {
+		"preparo": { "corpo": Vector3(0, -2.3, 0), "quadril": Vector3(0, -0.28, 0), "tronco": Vector3(-0.45, -0.4, 0), "cabeca": Vector3(0.2, 0.7, 0), "pe_d": Vector3(0.35, 0.3, 0.45), "pe_e": Vector3(-0.2, 0.12, -0.1), "mao_e": Vector3(-0.35, 0.85, -0.5), "mao_d": Vector3(0.6, 0.9, 0.1) },
+		"acerto": [{ "corpo": Vector3(0, 0.35, 0.22), "quadril": Vector3(0, 0.05, -0.12), "tronco": Vector3(0.6, 0.35, 0), "cabeca": Vector3(-0.45, -0.2, 0), "pe_d": Vector3(0.0, 1.5, -1.25), "mao_e": Vector3(-0.75, 1.05, 0.25), "mao_d": Vector3(0.7, 0.8, 0.45) }],
+	},
+	&"aereo": {
+		"preparo": { "corpo": Vector3(0.2, 1.3, 0), "tronco": Vector3(-0.2, 0.3, 0), "pe_d": Vector3(0.25, 0.75, 0.15), "pe_e": Vector3(-0.2, 0.6, 0.0), "mao_e": Vector3(-0.6, 1.5, 0.0), "mao_d": Vector3(0.6, 1.4, 0.2) },
+		"acerto": [{ "corpo": Vector3(0.15, -0.5, -0.3), "tronco": Vector3(0.3, -0.3, 0), "cabeca": Vector3(-0.3, 0.3, 0), "pe_d": Vector3(0.1, 0.8, -1.1), "pe_e": Vector3(-0.2, 0.55, 0.15), "mao_e": Vector3(-0.75, 1.4, 0.1), "mao_d": Vector3(0.7, 1.45, 0.35) }],
+	},
+}
+const DE_QUEM := { &"fio": COM_ESPADA, &"plateia": NO_RINGUE, &"embalo": NO_PATINS, &"diagnostico": NA_AGULHA, &"ferro_velho": NO_FERRO, &"ginga": NA_GINGA }
 
 ## Preso na mao de alguem: atravessado no alto da cabeca, dobrado no ombro, ou de cabeca para baixo.
 const NO_ALTO := { "corpo": Vector3(1.5, PI / 2, 0), "quadril": Vector3(0, -0.52, 0), "tronco": Vector3(0.25, 0, 0), "cabeca": Vector3(0.5, 0, 0), "mao_e": Vector3(-0.55, 1.75, 0.35), "mao_d": Vector3(0.6, 1.6, 0.3),
@@ -584,6 +650,10 @@ const NO_OMBRO := { "corpo": Vector3(-0.35, 0, 0), "quadril": Vector3(0, 0.22, 0
 	"pe_e": Vector3(-0.2, 0.3, -0.45), "pe_d": Vector3(0.2, 0.22, -0.3), "dedos_e": -0.6, "dedos_d": -0.6 }
 const DE_CABECA := { "corpo": Vector3(PI, 0, 0), "quadril": Vector3(0, 0.12, 0), "tronco": Vector3(0.1, 0, 0), "cabeca": Vector3(0.3, 0, 0), "mao_e": Vector3(-0.55, 1.5, -0.1), "mao_d": Vector3(0.55, 1.6, 0.1),
 	"pe_e": Vector3(-0.25, 0.25, 0.25), "pe_d": Vector3(0.25, 0.2, -0.2), "dedos_e": -0.6, "dedos_d": -0.6 }
+
+## As duas pontas da ginga: perna direita atras, perna esquerda atras.
+const GINGA_E := { "quadril": Vector3(-0.15, -0.24, 0), "tronco": Vector3(-0.35, 0.5, 0), "cabeca": Vector3(0.1, -0.4, 0), "mao_e": Vector3(-0.15, 1.25, -0.5), "mao_d": Vector3(0.7, 0.95, 0.3), "pe_e": Vector3(-0.32, 0.12, -0.1), "pe_d": Vector3(0.25, 0.12, 0.62) }
+const GINGA_D := { "quadril": Vector3(0.15, -0.24, 0), "tronco": Vector3(-0.35, -0.5, 0), "cabeca": Vector3(0.1, 0.4, 0), "mao_d": Vector3(0.15, 1.25, -0.5), "mao_e": Vector3(-0.7, 0.95, 0.3), "pe_d": Vector3(0.32, 0.12, -0.1), "pe_e": Vector3(-0.25, 0.12, 0.62) }
 
 const DASH := { "quadril": Vector3(0, -0.2, 0), "corpo": Vector3(-0.75, 0, 0), "tronco": Vector3(-0.2, 0, 0), "cabeca": Vector3(-0.2, 0, 0),
 	"mao_e": Vector3(-0.42, 0.95, 0.5), "mao_d": Vector3(0.42, 0.95, 0.5), "pe_e": Vector3(-0.15, 0.2, 0.25), "pe_d": Vector3(0.15, 0.35, 0.05) }
@@ -637,6 +707,10 @@ static func golpe(l: Lutador) -> Dictionary:
 		acerto.pe_e = Vector3(-0.2, 0.12 + 0.3 * maxf(0.0, cos(n * 0.62)), -0.55 * s)
 		acerto.pe_d = Vector3(0.2, 0.12 + 0.3 * maxf(0.0, -cos(n * 0.62)), 0.55 * s)
 	var volta := clampf(float(n - g.preparo - g.ativo) / g.recuperacao, 0.0, 1.0)
+	if tabela.has("gira") and volta <= 0.0:
+		var t := float(n - g.preparo) / g.ativo
+		acerto.corpo += tabela.gira * t
+		acerto.quadril += Vector3.UP * tabela.sobe * sin(PI * t)
 	if volta <= 0.0:
 		return acerto
 	if tabela.has("volta"):
@@ -649,3 +723,14 @@ static func misturar(a: Dictionary, b: Dictionary, k: float) -> Dictionary:
 	for chave: String in a:
 		m[chave] = lerp(a[chave], b[chave], k)
 	return m
+
+
+## O passo da ginga: o peso vai de um lado para o outro, uma perna recua e o braco do lado dela protege o rosto. `s` vai de -1 a 1.
+static func ginga(s: float) -> Dictionary:
+	var para := smoothstep(-0.7, 0.7, s)
+	var p := misturar(completa(GINGA_E), completa(GINGA_D), para)
+	var troca := 1.0 - absf(s)
+	p.quadril += Vector3(0, 0.08 * troca, 0)
+	p.pe_d += Vector3(0, 0.09 * troca, 0) if s < 0.0 else Vector3.ZERO
+	p.pe_e += Vector3(0, 0.09 * troca, 0) if s >= 0.0 else Vector3.ZERO
+	return p

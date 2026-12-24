@@ -22,6 +22,8 @@ const ESTICA_MAXIMO := 1.6
 ## Da cintura ate quase o chao.
 const GOMOS_DA_ABA := 5
 const DURA_O_PETELECO := 0.24
+## Quao rapido o Capoeirista troca de pe parado.
+const GINGA := 5.2
 ## Brilho das marcas em repouso, e quanto sobe e desce por segundo em volta de um poder.
 const MARCA_CALMA := 0.12
 const MARCA_SOBE := 7.0
@@ -158,6 +160,9 @@ func mostrar(l: Lutador, posicao: Vector3, vencendo: bool, delta: float) -> void
 	_jogando = maxf(0.0, _jogando - delta)
 	var batendo := l.golpe_atual != null and l.passos_no_estado > l.golpe_atual.preparo
 	var k := 1.0 - exp(-(PRESSA_GOLPE if batendo else PRESSA) * delta)
+	# Depois de uma volta inteira de lado ele segue dali, em vez de desfazer o giro.
+	if absf(_pose.corpo.z - alvo.corpo.z) > PI:
+		_pose.corpo.z = alvo.corpo.z + wrapf(_pose.corpo.z - alvo.corpo.z, -PI, PI)
 	for chave: String in _pose:
 		_pose[chave] = lerp(_pose[chave], alvo[chave], k)
 	_amassar(l, delta)
@@ -243,6 +248,8 @@ func _livre(l: Lutador, vencendo: bool, delta: float) -> Dictionary:
 	var andar := Vector2(local.x, local.z).length()
 	if andar > 0.8:
 		return _patinar(local, andar, delta) if kit == "entregadora" else _correr(local, andar, delta)
+	if kit == "capoeirista" and not vencendo:
+		return Poses.ginga(sin(_tempo * GINGA))
 	var p := Poses.completa(Poses.VITORIA if vencendo else {})
 	# Parado ele balanca no ritmo, nunca fica duro.
 	var balanco := sin(_tempo * (12.0 if vencendo else 8.0))

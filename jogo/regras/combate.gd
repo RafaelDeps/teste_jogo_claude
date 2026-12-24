@@ -32,6 +32,7 @@ static func contar(luta: Luta, l: Lutador) -> void:
 	l.fio = maxi(0, l.fio - 1)
 	l.firme = maxi(0, l.firme - 1)
 	KitSucateiro.contar(l)
+	KitCapoeirista.contar(l)
 	l.preso_na_defesa = maxi(0, l.preso_na_defesa - 1)
 	l.passos_arma = maxi(0, l.passos_arma - 1)
 	l.janela_parry = maxi(0, l.janela_parry - 1)
@@ -138,12 +139,12 @@ static func atingir(luta: Luta, de: Lutador, em: Lutador, golpe: DadosGolpe, pon
 			_premiar_parry(luta, em)
 			luta.avisar(Evento.Tipo.DEFESA_PERFEITA, em.indice, ponto, dano, golpe.nome, de.indice)
 			return Resultado.APARADO
-		if not em.no_ar():
+		if not em.no_ar() and not KitCapoeirista.quebra(luta, em, golpe, ponto):
 			_defender(luta, de, em, golpe, ponto, rumo, dano)
 			return Resultado.DEFENDIDO
 	if KitSucateiro.segurou(luta, de, em, golpe, ponto):
 		return Resultado.DEFENDIDO
-	dano *= KitRonin.gastar_fio(de, golpe) * KitEntregadora.gastar(de, golpe) * KitMedica.diagnostico(de, em, golpe)
+	dano *= KitRonin.gastar_fio(de, golpe) * KitEntregadora.gastar(de, golpe) * KitMedica.diagnostico(de, em, golpe) * KitCapoeirista.gingar(luta, de, golpe)
 	em.preso_por = de.indice
 	if primeira:
 		em.acertos_recebidos += 1
@@ -286,6 +287,8 @@ static func marcar_arma(l: Lutador, golpe: DadosGolpe) -> void:
 
 
 static func _alcanca(g: DadosGerais, l: Lutador, alvo: Lutador) -> bool:
+	if KitCapoeirista.por_baixo(l.golpe_atual, alvo):
+		return false
 	var centro := _centro(l)
 	var baixo := alvo.posicao.y + g.raio_corpo
 	var alto := alvo.posicao.y + g.altura_corpo - g.raio_corpo

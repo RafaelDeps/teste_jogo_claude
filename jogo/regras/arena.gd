@@ -14,6 +14,7 @@ const ATROPELO := Vector2(9.0, 6.5)
 
 
 static func limitar(luta: Luta) -> void:
+	KitCapoeirista.prender(luta)
 	for l in luta.lutadores:
 		if luta.config.mapa:
 			_no_mapa(luta, l)

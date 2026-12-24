@@ -30,7 +30,11 @@ static func servir(luta: Luta, eu: Lutador, distancia: float, em_combo: bool, rn
 			alcanca = vale_voltar(luta, eu)
 		if p.nome == &"ima" and not em_combo:
 			alcanca = alcanca or sucata_no_caminho(luta, eu)
+		if p.nome == &"rasteira" and luta.inimigo_de(eu).no_ar():
+			continue
 		if alcanca and Poder.pode(luta, eu, acao):
+			if p.nome == &"meia_lua" and guarda_velha(luta, eu):
+				return acao
 			opcoes.append(acao)
 	if opcoes.is_empty():
 		return Comando.Acao.NENHUMA
@@ -57,6 +61,33 @@ static func sucata_no_caminho(luta: Luta, eu: Lutador) -> bool:
 		if _plano(Geometry3D.get_closest_point_to_segment(ele.posicao, eu.posicao, e.posicao) - ele.posicao).length() < largo:
 			return true
 	return false
+
+
+## O inimigo esta atras da defesa ha tempo bastante para a meia-lua quebrar?
+static func guarda_velha(luta: Luta, eu: Lutador) -> bool:
+	var ele := luta.inimigo_de(eu)
+	return ele.estado == Lutador.Estado.DEFENDENDO and ele.passos_no_estado > KitCapoeirista.SEGURADA
+
+
+## Au pronto para um tiro que chega em `falta` passos passar por dentro, ou NENHUMA.
+static func giro_pronto(luta: Luta, eu: Lutador, falta: int) -> Comando.Acao:
+	for i in eu.dados.poderes.size():
+		var p := eu.dados.poderes[i]
+		var acao := (Comando.Acao.PODER_1 + i) as Comando.Acao
+		if p.nome == &"au" and falta >= 2 and falta < p.preparo + p.ativo / 2.0 and Poder.pode(luta, eu, acao):
+			return acao
+	return Comando.Acao.NENHUMA
+
+
+## Para onde sair de uma area. Do chute da roda, de lado, para onde sobra roda; do resto, para longe do meio.
+static func saida(luta: Luta, eu: Lutador, area: Efeito) -> Vector2:
+	if area.tipo != Efeito.Tipo.CHUTE:
+		return Vector2(eu.posicao.x - area.posicao.x, eu.posicao.z - area.posicao.z)
+	var lado := _direcao(luta.lutadores[area.dono].posicao, area.posicao).orthogonal()
+	for e in luta.efeitos:
+		if e.tipo == Efeito.Tipo.RODA and e.dono == area.dono and lado.dot(_direcao(eu.posicao, e.posicao)) < 0.0:
+			return -lado
+	return lado
 
 
 ## Marca no chao: vale voltar se o corte pega o inimigo, ou se ela esta para sumir.
@@ -132,6 +163,8 @@ static func area_perigosa(luta: Luta, eu: Lutador, atraso: int) -> Efeito:
 			return e
 		if e.tipo == Efeito.Tipo.PRENSA and e.idade > KitSucateiro.SEGUE and longe < e.raio + luta.gerais.raio_corpo + FOLGA:
 			return e
+		if e.tipo == Efeito.Tipo.CHUTE and longe < e.raio + luta.gerais.raio_corpo + FOLGA:
+			return e
 		if e.tipo == Efeito.Tipo.EXPLOSAO and longe < e.raio + luta.gerais.raio_corpo + FOLGA:
 			return e
 		if e.tipo == Efeito.Tipo.NUVEM and longe < e.raio + FOLGA and KitMedica.na_nuvem(luta, e, eu):
@@ -148,7 +181,7 @@ static func pede_dash(luta: Luta, eu: Lutador, area: Efeito) -> bool:
 		return false
 	if area.tipo == Efeito.Tipo.BURACO:
 		return longe < PERTO_DO_BURACO
-	if area.tipo == Efeito.Tipo.PRENSA:
+	if area.tipo in [Efeito.Tipo.PRENSA, Efeito.Tipo.CHUTE]:
 		return area.raio + luta.gerais.raio_corpo + FOLGA - longe > area.passos_restantes * eu.corrida(luta.gerais) / Movimento.PASSOS_POR_SEGUNDO
 	if area.tipo == Efeito.Tipo.PACOTE:
 		return area.golpe.filho.raio + luta.gerais.raio_corpo + FOLGA - longe > area.passos_restantes * eu.corrida(luta.gerais) / Movimento.PASSOS_POR_SEGUNDO

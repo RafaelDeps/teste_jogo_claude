@@ -639,6 +639,55 @@ def prensa(_):
     return sala(junta(1.5, (desce(1.1, 105, 27, 16) * cai(1.1, 4.5), 1.2), (amassa, 0.6), (chiado(0.1, 700, 9000) * cai(0.1, 35), 1.1), (lata(118, 1.0, 6), 0.6), (lata(226, 0.6, 10), 0.35, 0.05), (pedacos(1.2, 40, 800, 6000), 0.5, 0.1), (lata(410, 0.3, 20), 0.2, 0.42)), 0.24, 0.8)
 
 
+def arame(f, dura=0.6):
+    """Arame batido com a vareta: cheio de harmonicos, e a cabaca abrindo e fechando em cima dele."""
+    t = tempo(dura)
+    y = sum(np.sin(TAU * f * k * (1 + 0.0004 * k * k) * t + k) * np.exp(-t * (4 + 0.9 * k)) / k ** 0.6 for k in range(1, 15))
+    abre = 0.5 + 0.5 * np.sin(TAU * 3.2 * t - 1.2)
+    return faixa(y, 90, 900) * 0.9 + faixa(y, 700, 5200) * abre + chiado(dura, 1800, 6500) * cai(dura, 38) * 0.6
+
+
+def caxixi(dura=0.12):
+    """Sementes no cestinho."""
+    return chiado(dura, 3800, 11000) * onda(dura, 0.35)
+
+
+def berimbau(_):
+    """Dom, dim: a nota solta, a nota presa, e o caxixi no meio."""
+    return sala(junta(0.95, (arame(147, 0.55), 0.55), (caxixi(), 0.35, 0.0), (caxixi(0.09), 0.3, 0.13), (arame(165, 0.7), 0.6, 0.2), (caxixi(), 0.4, 0.2)), 0.16, 0.4)
+
+
+def palma(k):
+    """Muitas maos quase juntas."""
+    return sum(np.pad(chiado(0.07, 700 * k, 3800 * k) * cai(0.07, 60), (int(a * TAXA), int((0.03 - a) * TAXA)))[:int(0.099 * TAXA)] for a in (0, 0.008, 0.015, 0.024))
+
+
+def palmas(_):
+    """A roda abre: tres palmas, o couro embaixo e o arame por cima."""
+    partes = [(palma(k), 0.42, a) for a, k in ((0.0, 1.0), (0.17, 1.1), (0.34, 0.95))]
+    return sala(junta(1.15, *partes, (desce(0.4, 130, 74, 22) * cai(0.4, 9), 0.9), (desce(0.4, 150, 90, 22) * cai(0.4, 10), 0.9, 0.34), (arame(147, 0.8), 0.5, 0.34), (caxixi(), 0.3, 0.17)), 0.2, 0.55)
+
+
+def atabaque(_):
+    """Mao aberta no couro grande."""
+    return sala(junta(0.55, (desce(0.5, 165, 82, 26) * cai(0.5, 9), 1.0), (chiado(0.04, 500, 3600) * cai(0.04, 80), 0.9), (metal(0.25, 212, 20, (1, 1.6, 2.3)), 0.3)), 0.15, 0.4)
+
+
+def varre(_):
+    """Pe raspando a terra em meia volta."""
+    return sala(junta(0.5, (varre_chiado(0.36, 700, 3400, 0.6) * onda(0.36, 0.55), 1.0), (pedacos(0.4, 26, 1200, 5000), 0.45, 0.08), (desce(0.2, 120, 60) * cai(0.2, 18), 0.4, 0.1)), 0.13, 0.3)
+
+
+def perna(_):
+    """Perna inteira girando perto do ouvido, com o pano da calca estalando no fim."""
+    return sala(junta(0.55, (varre_chiado(0.4, 260, 1500, 0.65) * onda(0.4, 0.6), 1.0), (varre_chiado(0.2, 2600, 900, 0.5) * onda(0.2, 0.3), 0.45, 0.2), (chiado(0.025, 1200, 6500) * cai(0.025, 130), 0.5, 0.27)), 0.13, 0.3)
+
+
+def quebrou(_):
+    """A guarda se parte: madeira rachando em cima de um baque."""
+    return sala(junta(0.8, (desce(0.4, 230, 52) * cai(0.4, 11), 1.0), (chiado(0.05, 900, 9000) * cai(0.05, 55), 1.3), (metal(0.16, 520, 34, (1, 1.7, 2.6, 3.9)), 0.7, 0.015), (pedacos(0.55, 24, 700, 4200), 0.6, 0.03), (aco(0.5, 1240, 9), 0.25)), 0.18, 0.5)
+
+
 def guincho(_):
     """Assobio de dois dedos e o guindaste respondendo la em cima."""
     a = junta(0.4, (sobe(0.16, 1500, 2500) * onda(0.16, 0.6), 1.0), (sobe(0.2, 2300, 1700) * onda(0.2, 0.3), 1.0, 0.18))
@@ -731,6 +780,12 @@ SONS = {
     "chapa": (chapa, 1, -8.0),
     "prensa": (prensa, 1, -3.8),
     "guincho": (guincho, 1, -9.0),
+    "berimbau": (berimbau, 1, -10.0),
+    "palmas": (palmas, 1, -9.0),
+    "atabaque": (atabaque, 1, -8.0),
+    "varre": (varre, 1, -11.0),
+    "perna": (perna, 1, -10.0),
+    "quebrou": (quebrou, 1, -6.0),
 }
 
 

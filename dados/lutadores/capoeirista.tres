@@ -1,0 +1,33 @@
+[gd_resource type="Resource" script_class="DadosLutador" format=3]
+
+[ext_resource type="Script" path="res://jogo/regras/dados/dados_lutador.gd" id="s"]
+[ext_resource type="Script" path="res://jogo/regras/dados/dados_golpe.gd" id="g"]
+[ext_resource type="Script" path="res://jogo/regras/dados/dados_poder.gd" id="p"]
+[ext_resource type="Resource" path="res://dados/golpes/leve_1.tres" id="leve_1"]
+[ext_resource type="Resource" path="res://dados/golpes/leve_2.tres" id="leve_2"]
+[ext_resource type="Resource" path="res://dados/golpes/leve_3.tres" id="leve_3"]
+[ext_resource type="Resource" path="res://dados/golpes/leve_4.tres" id="leve_4"]
+[ext_resource type="Resource" path="res://dados/golpes/pesado.tres" id="pesado"]
+[ext_resource type="Resource" path="res://dados/golpes/aereo.tres" id="aereo"]
+[ext_resource type="Resource" path="res://dados/golpes/rasteira.tres" id="rasteira"]
+[ext_resource type="Resource" path="res://dados/golpes/au.tres" id="au"]
+[ext_resource type="Resource" path="res://dados/golpes/meia_lua.tres" id="meia_lua"]
+[ext_resource type="Resource" path="res://dados/golpes/roda.tres" id="roda"]
+
+[resource]
+script = ExtResource("s")
+nome = "Capoeirista"
+em_teste = true
+cor = Color(0.2, 0.75, 0.4, 1)
+cor_alternativa = Color(1, 0.8, 0.25, 1)
+pulos = 2
+fator_vida = 1.03
+fator_velocidade = 1.12
+fator_dano = 1.07
+fator_dash = 0.85
+leves = Array[ExtResource("g")]([ExtResource("leve_1"), ExtResource("leve_2"), ExtResource("leve_3"), ExtResource("leve_4")])
+pesado = ExtResource("pesado")
+aereo = ExtResource("aereo")
+poderes = Array[ExtResource("p")]([ExtResource("rasteira"), ExtResource("au"), ExtResource("meia_lua")])
+passiva = &"ginga"
+especial = ExtResource("roda")

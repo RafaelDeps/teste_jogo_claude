@@ -171,6 +171,8 @@ static func avancar(luta: Luta) -> void:
 				continua = KitSucateiro.sucata(luta, e)
 			Efeito.Tipo.PRENSA:
 				continua = KitSucateiro.prensa(luta, e)
+			Efeito.Tipo.CHUTE:
+				continua = KitCapoeirista.chute(luta, e)
 		if not continua or e.passos_restantes <= 0:
 			luta.efeitos.erase(e)
 			luta.avisar(Evento.Tipo.EFEITO_ACABOU, e.dono, e.posicao, e.raio, &"poca" if e.tipo == Efeito.Tipo.POCA else e.golpe.nome)
@@ -200,7 +202,7 @@ static func _tiro(luta: Luta, e: Efeito) -> bool:
 	if e.golpe.cura > 0.0 and KitMedica.no_aliado(luta, e):
 		return false
 	for alvo in luta.inimigos_perto(dono, e.posicao):
-		if alvo.vulneravel(g) and toca(g, ponto_do_tiro(e, alvo.posicao), e.raio, alvo):
+		if alvo.vulneravel(g) and not KitCapoeirista.escapa(alvo) and toca(g, ponto_do_tiro(e, alvo.posicao), e.raio, alvo):
 			return _chegou(luta, e, dono, alvo)
 	return true
 

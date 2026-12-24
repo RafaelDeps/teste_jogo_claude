@@ -75,7 +75,7 @@ static func onda(luta: Luta, e: Efeito) -> bool:
 			Efeitos.ferir_quebraveis(luta, dono, t.posicao, 0.1, e.golpe.dano, e)
 	for alvo in luta.inimigos_perto(dono, e.posicao):
 		var ponto := Efeitos.ponto_do_tiro(e, alvo.posicao)
-		if alvo.indice in e.feridos or not alvo.vulneravel(luta.gerais) or not Efeitos.toca(luta.gerais, ponto, e.raio, alvo):
+		if alvo.indice in e.feridos or not alvo.vulneravel(luta.gerais) or KitCapoeirista.escapa(alvo) or not Efeitos.toca(luta.gerais, ponto, e.raio, alvo):
 			continue
 		e.feridos.append(alvo.indice)
 		var rumo := Vector3(e.velocidade.x, 0, e.velocidade.z).normalized()

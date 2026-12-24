@@ -17,6 +17,7 @@ const ALCANCE := {
 	"entregadora": [[&"leve_1", "mao_d"], [&"leve_2", "mao_e"], [&"encomenda", "mao_d"], [&"pesado", "pe_d"]],
 	"medica": [[&"leve_1", "mao_d"], [&"leve_2", "mao_e"], [&"seringa", "mao_d"], [&"pesado", "mao_d"]],
 	"sucateiro": [[&"leve_1", "mao_d"], [&"leve_2", "mao_e"], [&"porta", "mao_d"], [&"pesado", "mao_d"]],
+	"capoeirista": [[&"leve_1", "pe_d"], [&"leve_2", "pe_e"], [&"rasteira", "pe_d"], [&"au_chute", "pe_d"], [&"meia_lua", "pe_d"], [&"pesado", "pe_d"]],
 	"invocadora": [[&"leve_1", "mao_d"], [&"leve_2", "mao_e"], [&"lanca_osso", "mao_d"], [&"pesado", "mao_d"]],
 }
 ## Pano preso no quadril: quantas tiras, e depois de quais ha uma fenda. Na mecanica, entre a manga amarrada e a aba.
@@ -31,6 +32,7 @@ const PANO := {
 	"entregadora": { "tiras": 0, "fendas": [] },
 	"medica": { "tiras": 10, "fendas": [] },
 	"sucateiro": { "tiras": 5, "fendas": [] },
+	"capoeirista": { "tiras": 0, "fendas": [] },
 	"invocadora": { "tiras": 10, "fendas": [] },
 }
 
@@ -39,12 +41,12 @@ var _dados := []
 
 
 func test_todo_lutador_tem_modelo_novo_com_esqueleto() -> void:
-	for nome: String in ["apostador", "tinta", "elementos", "arsenal", "invocadora", "dj", "ronin", "campea", "entregadora", "medica", "sucateiro"]:
+	for nome: String in ["apostador", "tinta", "elementos", "arsenal", "invocadora", "dj", "ronin", "campea", "entregadora", "medica", "sucateiro", "capoeirista"]:
 		_montar(nome)
 		assert_bool(_boneco.corpo != null).override_failure_message(nome).is_true()
 
 
-func test_a_malha_cabe_no_orcamento_e_tem_textura(nome: String, test_parameters := [["apostador"], ["tinta"], ["elementos"], ["arsenal"], ["invocadora"], ["dj"], ["ronin"], ["campea"], ["entregadora"], ["medica"], ["sucateiro"]]) -> void:
+func test_a_malha_cabe_no_orcamento_e_tem_textura(nome: String, test_parameters := [["apostador"], ["tinta"], ["elementos"], ["arsenal"], ["invocadora"], ["dj"], ["ronin"], ["campea"], ["entregadora"], ["medica"], ["sucateiro"], ["capoeirista"]]) -> void:
 	_montar(nome)
 	var malha := _boneco.corpo.malha.mesh
 	assert_int(malha.get_faces().size() / 3).is_less(65000)
@@ -54,7 +56,7 @@ func test_a_malha_cabe_no_orcamento_e_tem_textura(nome: String, test_parameters 
 	assert_object(material.get_shader_parameter("relevo")).is_not_null()
 
 
-func test_cada_pedaco_da_malha_segue_um_osso_perto_dele_e_do_mesmo_lado(nome: String, test_parameters := [["apostador"], ["tinta"], ["elementos"], ["arsenal"], ["invocadora"], ["dj"], ["ronin"], ["campea"], ["entregadora"], ["medica"], ["sucateiro"]]) -> void:
+func test_cada_pedaco_da_malha_segue_um_osso_perto_dele_e_do_mesmo_lado(nome: String, test_parameters := [["apostador"], ["tinta"], ["elementos"], ["arsenal"], ["invocadora"], ["dj"], ["ronin"], ["campea"], ["entregadora"], ["medica"], ["sucateiro"], ["capoeirista"]]) -> void:
 	_montar(nome)
 	var malha := _boneco.corpo.malha
 	var dados := malha.mesh.surface_get_arrays(0)
@@ -76,14 +78,14 @@ func test_cada_pedaco_da_malha_segue_um_osso_perto_dele_e_do_mesmo_lado(nome: St
 	assert_dict(fora).is_empty()
 
 
-func test_parado_na_pose_do_modelo_nenhum_osso_sai_do_lugar(nome: String, test_parameters := [["apostador"], ["tinta"], ["elementos"], ["arsenal"], ["invocadora"], ["dj"], ["ronin"], ["campea"], ["entregadora"], ["medica"], ["sucateiro"]]) -> void:
+func test_parado_na_pose_do_modelo_nenhum_osso_sai_do_lugar(nome: String, test_parameters := [["apostador"], ["tinta"], ["elementos"], ["arsenal"], ["invocadora"], ["dj"], ["ronin"], ["campea"], ["entregadora"], ["medica"], ["sucateiro"], ["capoeirista"]]) -> void:
 	_montar(nome)
 	_boneco.corpo.repousar()
 	for i in _boneco.corpo.esqueleto.get_bone_count():
 		assert_bool(_boneco.corpo.esqueleto.get_bone_pose(i).is_equal_approx(_boneco.corpo.repouso(i))).is_true()
 
 
-func test_em_toda_pose_o_corpo_fica_inteiro(nome: String, test_parameters := [["apostador"], ["tinta"], ["elementos"], ["arsenal"], ["invocadora"], ["dj"], ["ronin"], ["campea"], ["entregadora"], ["medica"], ["sucateiro"]]) -> void:
+func test_em_toda_pose_o_corpo_fica_inteiro(nome: String, test_parameters := [["apostador"], ["tinta"], ["elementos"], ["arsenal"], ["invocadora"], ["dj"], ["ronin"], ["campea"], ["entregadora"], ["medica"], ["sucateiro"], ["capoeirista"]]) -> void:
 	_montar(nome)
 	var poses := _poses(nome)
 	for qual: String in poses:
@@ -96,7 +98,7 @@ func test_em_toda_pose_o_corpo_fica_inteiro(nome: String, test_parameters := [["
 					.is_between(0.95, CorpoOssos.ESTICA_MAXIMO + 0.01)
 
 
-func test_em_toda_pose_de_pe_o_corpo_fica_acima_do_chao(nome: String, test_parameters := [["apostador"], ["tinta"], ["elementos"], ["arsenal"], ["invocadora"], ["dj"], ["ronin"], ["campea"], ["entregadora"], ["medica"], ["sucateiro"]]) -> void:
+func test_em_toda_pose_de_pe_o_corpo_fica_acima_do_chao(nome: String, test_parameters := [["apostador"], ["tinta"], ["elementos"], ["arsenal"], ["invocadora"], ["dj"], ["ronin"], ["campea"], ["entregadora"], ["medica"], ["sucateiro"], ["capoeirista"]]) -> void:
 	_montar(nome)
 	var poses := _poses(nome)
 	for qual: String in poses:
@@ -106,7 +108,7 @@ func test_em_toda_pose_de_pe_o_corpo_fica_acima_do_chao(nome: String, test_param
 			assert_float(_junta("mao_" + lado).y).override_failure_message("%s: mao %s" % [qual, lado]).is_greater(0.05)
 
 
-func test_golpe_bate_onde_a_regra_diz(nome: String, test_parameters := [["apostador"], ["tinta"], ["elementos"], ["arsenal"], ["invocadora"], ["dj"], ["ronin"], ["campea"], ["entregadora"], ["medica"], ["sucateiro"]]) -> void:
+func test_golpe_bate_onde_a_regra_diz(nome: String, test_parameters := [["apostador"], ["tinta"], ["elementos"], ["arsenal"], ["invocadora"], ["dj"], ["ronin"], ["campea"], ["entregadora"], ["medica"], ["sucateiro"], ["capoeirista"]]) -> void:
 	_montar(nome)
 	# A mao do soco chega perto do alcance que os outros lutadores tem.
 	for caso: Array in ALCANCE[nome]:
@@ -118,7 +120,7 @@ func test_golpe_bate_onde_a_regra_diz(nome: String, test_parameters := [["aposta
 			.is_greater(Vector2(pedido.x, pedido.z).length() * 0.7)
 
 
-func test_joelho_dobra_para_a_frente_e_cotovelo_para_tras(nome: String, test_parameters := [["apostador"], ["tinta"], ["elementos"], ["arsenal"], ["invocadora"], ["dj"], ["ronin"], ["campea"], ["entregadora"], ["medica"], ["sucateiro"]]) -> void:
+func test_joelho_dobra_para_a_frente_e_cotovelo_para_tras(nome: String, test_parameters := [["apostador"], ["tinta"], ["elementos"], ["arsenal"], ["invocadora"], ["dj"], ["ronin"], ["campea"], ["entregadora"], ["medica"], ["sucateiro"], ["capoeirista"]]) -> void:
 	_montar(nome)
 	_boneco.corpo.posar(Poses.DESCANSO.duplicate(), false)
 	for lado in LADOS:
@@ -130,7 +132,7 @@ func test_joelho_dobra_para_a_frente_e_cotovelo_para_tras(nome: String, test_par
 		assert_float(_junta("ante_" + lado).y).is_less(meio.y)
 
 
-func test_a_mao_fecha_no_soco_e_abre_no_roubo(nome: String, test_parameters := [["apostador"], ["tinta"], ["elementos"], ["arsenal"], ["invocadora"], ["dj"], ["ronin"], ["campea"], ["entregadora"], ["medica"], ["sucateiro"]]) -> void:
+func test_a_mao_fecha_no_soco_e_abre_no_roubo(nome: String, test_parameters := [["apostador"], ["tinta"], ["elementos"], ["arsenal"], ["invocadora"], ["dj"], ["ronin"], ["campea"], ["entregadora"], ["medica"], ["sucateiro"], ["capoeirista"]]) -> void:
 	_montar(nome)
 	var fechada := Poses.completa(Poses.GOLPES[&"leve_1"].acerto[0])
 	var aberta := Poses.completa(Poses.GOLPES[&"roubo"].preparo)
@@ -142,7 +144,7 @@ func test_a_mao_fecha_no_soco_e_abre_no_roubo(nome: String, test_parameters := [
 	assert_float(_junta("mao_d").distance_to(_junta("pontas_d"))).is_greater(punho + 0.005)
 
 
-func test_o_pano_balanca_mas_nunca_rasga_nem_entra_no_chao(nome: String, test_parameters := [["apostador"], ["tinta"], ["elementos"], ["arsenal"], ["invocadora"], ["dj"], ["ronin"], ["campea"], ["entregadora"], ["medica"], ["sucateiro"]]) -> void:
+func test_o_pano_balanca_mas_nunca_rasga_nem_entra_no_chao(nome: String, test_parameters := [["apostador"], ["tinta"], ["elementos"], ["arsenal"], ["invocadora"], ["dj"], ["ronin"], ["campea"], ["entregadora"], ["medica"], ["sucateiro"], ["capoeirista"]]) -> void:
 	_montar(nome)
 	var l := _lutador(nome)
 	for i in 240:
@@ -157,7 +159,7 @@ func test_o_pano_balanca_mas_nunca_rasga_nem_entra_no_chao(nome: String, test_pa
 				assert_float((tira[k] as Vector3).y).is_greater(0.0)
 
 
-func test_a_perna_empurra_o_pano_em_vez_de_atravessar(nome: String, test_parameters := [["apostador"], ["tinta"], ["elementos"], ["arsenal"], ["invocadora"], ["dj"], ["ronin"], ["campea"], ["entregadora"], ["medica"], ["sucateiro"]]) -> void:
+func test_a_perna_empurra_o_pano_em_vez_de_atravessar(nome: String, test_parameters := [["apostador"], ["tinta"], ["elementos"], ["arsenal"], ["invocadora"], ["dj"], ["ronin"], ["campea"], ["entregadora"], ["medica"], ["sucateiro"], ["capoeirista"]]) -> void:
 	_montar(nome)
 	var poses := _poses(nome)
 	for qual: String in ["descanso", "leve_1 acerto 0", "corte acerto 0", "corte preparo", "lata acerto 0", "guarda", "descendo"]:
@@ -341,7 +343,7 @@ func test_a_mascara_e_o_rosto_da_mecanica_nao_mexem_com_o_cabelo() -> void:
 			assert_float(_ponto_agora(i).distance_to(nasce)).is_less(0.005)
 
 
-func test_a_mao_diz_onde_os_efeitos_saem(nome: String, test_parameters := [["apostador"], ["tinta"], ["elementos"], ["arsenal"], ["invocadora"], ["dj"], ["ronin"], ["campea"], ["entregadora"], ["medica"], ["sucateiro"]]) -> void:
+func test_a_mao_diz_onde_os_efeitos_saem(nome: String, test_parameters := [["apostador"], ["tinta"], ["elementos"], ["arsenal"], ["invocadora"], ["dj"], ["ronin"], ["campea"], ["entregadora"], ["medica"], ["sucateiro"], ["capoeirista"]]) -> void:
 	_montar(nome)
 	var l := _lutador(nome)
 	for i in 30:

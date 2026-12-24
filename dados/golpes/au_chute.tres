@@ -1,0 +1,23 @@
+[gd_resource type="Resource" script_class="DadosPoder" format=3]
+
+[ext_resource type="Script" path="res://jogo/regras/dados/dados_poder.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+nome = &"au_chute"
+titulo = "AÚ"
+preparo = 8
+ativo = 4
+recuperacao = 11
+dano = 92.0
+atordoamento = 22
+empurrao = 0.6
+levanta = 3.0
+pausa_impacto = 5
+alcance = 1.2
+altura = 1.2
+raio = 1.1
+avanco = 0.6
+corpo_a_corpo = true
+cancela_em = 430
+bot_ate = 3.0

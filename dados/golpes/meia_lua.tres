@@ -1,0 +1,23 @@
+[gd_resource type="Resource" script_class="DadosPoder" format=3]
+
+[ext_resource type="Script" path="res://jogo/regras/dados/dados_poder.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+nome = &"meia_lua"
+titulo = "MEIA-LUA"
+preparo = 17
+ativo = 5
+recuperacao = 17
+dano = 130.0
+arremesso = Vector2(9, 7)
+pausa_impacto = 8
+alcance = 0.9
+altura = 1.35
+raio = 1.5
+avanco = 1.0
+recarga = 360
+corpo_a_corpo = true
+cancela_em = 364
+bot_ate = 2.4
+bot_combo = true

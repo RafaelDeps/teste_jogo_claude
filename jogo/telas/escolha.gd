@@ -3,7 +3,7 @@ extends Control
 ## Tela de escolha: primeiro o lutador do jogador, depois um por vaga do formato. Passar por um cartao ja
 ## mostra o lutador se mexendo; confirmar escolhe.
 
-const LUTADORES: Array[String] = ["elementos", "tinta", "arsenal", "apostador", "invocadora", "dj", "ronin", "campea", "entregadora", "medica", "sucateiro"]
+const LUTADORES: Array[String] = ["elementos", "tinta", "arsenal", "apostador", "invocadora", "dj", "ronin", "campea", "entregadora", "medica", "sucateiro", "capoeirista"]
 const SURPRESA := "surpresa"
 const PASSIVAS := {
 	&"ar": ["PÉ DE VENTO", "Tem um terceiro pulo."],
@@ -15,6 +15,7 @@ const PASSIVAS := {
 	&"plateia": ["PLATEIA", "Quem ela joga derruba quem\nestiver no caminho, e o muro dói mais."],
 	&"diagnostico": ["DIAGNÓSTICO", "Bate mais forte em quem\njá está envenenado."],
 	&"ferro_velho": ["FERRO-VELHO", "Apanhou forte? Cai sucata dele,\ne o ímã pode chamar de volta."],
+	&"ginga": ["GINGA", "Cada golpe diferente que acerta\ndeixa o próximo mais forte."],
 	&"embalo": ["EMBALO", "Correr sem parar enche o embalo:\no próximo golpe sai mais rápido e mais forte."],
 	&"coleira": ["COLEIRA", "Com uma fera solta,\ntudo recarrega mais rápido."],
 }
@@ -25,6 +26,8 @@ const LUGARES := {
 }
 ## Mais do que isto, os cartoes viram duas fileiras.
 const POR_FILEIRA := 5
+## Quanto da largura da tela os cartoes podem ocupar.
+const LARGO := 1840.0
 ## Quanto a tela mostra a escolha pronta antes da luta, em segundos.
 const FESTA := 0.9
 
@@ -283,9 +286,9 @@ func _montar_tela() -> void:
 	for nome: String in LUTADORES + [SURPRESA]:
 		var dados: DadosLutador = null if nome == SURPRESA else load(LutaVisao.LUTADORES % nome)
 		var b := Estilo.botao((dados.nome if dados else nome).to_upper())
-		b.custom_minimum_size = Vector2(336, 86) if quantos <= POR_FILEIRA else Vector2(270, 66)
+		b.custom_minimum_size = Vector2(336, 86) if quantos <= POR_FILEIRA else Vector2(minf(270.0, (LARGO - 26.0 * (fila.columns - 1)) / fila.columns), 66)
 		if quantos > POR_FILEIRA:
-			b.add_theme_font_size_override("font_size", 28)
+			b.add_theme_font_size_override("font_size", 26)
 		b.focus_entered.connect(olhar.bind(nome))
 		b.pressed.connect(confirmar.bind(nome))
 		fila.add_child(b)

@@ -49,7 +49,7 @@ static func _voar(luta: Luta, e: Efeito) -> bool:
 	var dono := luta.lutadores[e.dono]
 	Efeitos.ferir_quebraveis(luta, dono, e.posicao, e.raio, e.golpe.dano, e)
 	for alvo in luta.inimigos_perto(dono, e.posicao):
-		if not alvo.vulneravel(luta.gerais) or not Efeitos.toca(luta.gerais, e.posicao, e.raio, alvo):
+		if not alvo.vulneravel(luta.gerais) or KitCapoeirista.escapa(alvo) or not Efeitos.toca(luta.gerais, e.posicao, e.raio, alvo):
 			continue
 		var rumo := Alvo.plano(e.velocidade).normalized()
 		if Combate.atingir(luta, dono, alvo, e.golpe, e.posicao, rumo, e.golpe.dano) == Combate.Resultado.APARADO:
@@ -144,7 +144,7 @@ static func _voltar(luta: Luta, e: Efeito) -> bool:
 		return _pousar(luta, e)
 	Efeitos.ferir_quebraveis(luta, dono, e.posicao, e.raio, e.golpe.dano, e)
 	for alvo in luta.inimigos_perto(dono, e.posicao):
-		if alvo.indice in e.feridos or not alvo.vulneravel(luta.gerais) or not Efeitos.toca(luta.gerais, e.posicao, e.raio, alvo):
+		if alvo.indice in e.feridos or not alvo.vulneravel(luta.gerais) or KitCapoeirista.escapa(alvo) or not Efeitos.toca(luta.gerais, e.posicao, e.raio, alvo):
 			continue
 		e.feridos.append(alvo.indice)
 		if Combate.atingir(luta, dono, alvo, e.golpe, e.posicao, Alvo.plano(e.velocidade).normalized(), e.golpe.dano) == Combate.Resultado.APARADO:

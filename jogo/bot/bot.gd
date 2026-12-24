@@ -213,6 +213,13 @@ func _fugir_de_efeito(luta: Luta, eu: Lutador, c: Comando) -> bool:
 			c.apertar(Comando.Acao.DASH)
 		return true
 	var falta := BotPoderes.tiro_chega_em(luta, eu, dados.atraso)
+	var giro := BotPoderes.giro_pronto(luta, eu, falta)
+	if giro != Comando.Acao.NENHUMA and luta.passo - _perigo_lido >= PASSOS_GUARDA:
+		_perigo_lido = luta.passo
+		if _sorte(dados.poder) and not _sorte(dados.erro):
+			c.mover = Vector2(eu.direcao.x, eu.direcao.z)
+			_apertar_e_replanejar(c, giro)
+			return true
 	if falta < 0 or falta > luta.gerais.defesa_perfeita - 2 or _guardando > 0 or eu.no_ar():
 		return false
 	if luta.passo - _perigo_lido < PASSOS_GUARDA:
@@ -237,7 +244,7 @@ func _sair_da_area(luta: Luta, eu: Lutador, c: Comando) -> bool:
 		_area_ignorada = _sorte(dados.erro)
 	if _area_ignorada:
 		return false
-	var fora := Vector2(eu.posicao.x - area.posicao.x, eu.posicao.z - area.posicao.z)
+	var fora := BotPoderes.saida(luta, eu, area)
 	c.mover = fora.normalized() if fora.length() > 0.1 else Vector2(_lado, 0)
 	if eu.cargas_dash > 0 and BotPoderes.pede_dash(luta, eu, area):
 		c.apertar(Comando.Acao.DASH)

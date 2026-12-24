@@ -143,6 +143,8 @@ static func agir(luta: Luta, l: Lutador) -> void:
 			KitSucateiro.puxar(luta, l, p)
 		&"blindagem":
 			KitSucateiro.blindar(luta, l, p)
+		&"au":
+			KitCapoeirista.au(luta, l, p)
 
 
 ## Primeiro passo depois do preparo.

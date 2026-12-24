@@ -2,7 +2,7 @@ extends GdUnitTestSuite
 ## Status proprios de cada lutador (007).
 
 const A := Comando.Acao
-const TODOS := ["elementos", "tinta", "arsenal", "apostador", "invocadora", "dj", "ronin", "campea", "entregadora", "medica", "sucateiro"]
+const TODOS := ["elementos", "tinta", "arsenal", "apostador", "invocadora", "dj", "ronin", "campea", "entregadora", "medica", "sucateiro", "capoeirista"]
 
 
 func test_vida_do_round_segue_o_fator_e_o_desempate_e_igual_para_todos() -> void:

@@ -1,0 +1,22 @@
+[gd_resource type="Resource" script_class="DadosPoder" format=3]
+
+[ext_resource type="Script" path="res://jogo/regras/dados/dados_poder.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+nome = &"rasteira"
+titulo = "RASTEIRA"
+preparo = 11
+ativo = 4
+recuperacao = 13
+dano = 95.0
+arremesso = Vector2(2.5, 7.5)
+pausa_impacto = 5
+alcance = 0.0
+altura = 0.35
+raio = 1.75
+recarga = 240
+corpo_a_corpo = true
+cancela_em = 462
+bot_ate = 2.3
+bot_combo = true

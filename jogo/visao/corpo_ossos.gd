@@ -6,7 +6,7 @@ extends RefCounted
 const COR := "res://arte/texturas/lutadores/%s_cor.png"
 const RELEVO := "res://arte/texturas/lutadores/%s_relevo.png"
 ## Quanto a arena clareia a textura de quem veste claro; os outros usam o valor do desenho.
-const GANHO := { "tinta": 1.45, "elementos": 1.5, "arsenal": 1.5, "invocadora": 1.55, "dj": 1.5, "ronin": 1.5, "campea": 1.5, "entregadora": 1.5, "medica": 1.5, "sucateiro": 1.5 }
+const GANHO := { "tinta": 1.45, "elementos": 1.5, "arsenal": 1.5, "invocadora": 1.55, "dj": 1.5, "ronin": 1.5, "campea": 1.5, "entregadora": 1.5, "medica": 1.5, "sucateiro": 1.5, "capoeirista": 1.5 }
 ## Perna mais grossa que a comum empurra o pano para mais longe.
 const GROSSO := { "elementos": 1.35 }
 ## As poses foram feitas para um corpo destas medidas.
@@ -28,7 +28,7 @@ const LADOS: Array[String] = ["e", "d"]
 ## Tudo que balanca: comeco do nome dos ossos, onde prende, quanto volta sozinho e, se nao puder ir longe, ate
 ## onde a ponta sai do lugar. Cada lutador traz so os seus.
 const PANOS := [["saia_", "quadril", 0.35, INF], ["cauda_", "quadril", 0.3, INF], ["capa_", "peito", 0.6, INF],
-	["mecha_", "cabeca", 0.7, 0.07], ["barba_", "cabeca", 0.6, 0.06], ["tranca_", "cabeca", 0.35, 0.09], ["trancao_", "peito", 0.3, 0.13],
+	["mecha_", "cabeca", 0.7, 0.07], ["dread_", "cabeca", 0.7, 0.045], ["barba_", "cabeca", 0.6, 0.06], ["tranca_", "cabeca", 0.35, 0.09], ["trancao_", "peito", 0.3, 0.13],
 	["cabaca_", "quadril", 0.35, 0.06], ["dados_", "quadril", 0.04, INF], ["ponta_", "quadril", 0.35, 0.16], ["vareta_", "peito", 0.55, 0.16],
 	["soroe_", "peito", 0.22, 0.13], ["sorod_", "peito", 0.26, 0.11]]
 

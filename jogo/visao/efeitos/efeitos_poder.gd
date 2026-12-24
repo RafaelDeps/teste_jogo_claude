@@ -33,6 +33,7 @@ const DESENHOS := {
 	&"fumaca": preload("res://jogo/visao/efeitos/medica/fumaca_visao.gd"),
 	&"porta": preload("res://jogo/visao/efeitos/sucateiro/sucata_visao.gd"),
 	&"prensa": preload("res://jogo/visao/efeitos/sucateiro/prensa_visao.gd"),
+	&"roda": preload("res://jogo/visao/efeitos/capoeirista/roda_visao.gd"),
 }
 ## Quantos de cada ja nascem prontos, para nada travar no meio da luta.
 const PRONTOS := 2
@@ -50,7 +51,7 @@ var _ativos := {}
 var _saindo: Array[EfeitoVisao] = []
 var _kits := { &"elementos": ElementosVisao.new(), &"tinta": TintaVisao.new(), &"arsenal": ArsenalVisao.new(), &"apostador": ApostadorVisao.new(),
 		&"invocadora": InvocadoraVisao.new(), &"dj": DjVisao.new(), &"ronin": RoninVisao.new(), &"campea": CampeaVisao.new(),
-		&"entregadora": EntregadoraVisao.new(), &"medica": MedicaVisao.new(), &"sucateiro": SucateiroVisao.new(), &"condicoes": condicoes }
+		&"entregadora": EntregadoraVisao.new(), &"medica": MedicaVisao.new(), &"sucateiro": SucateiroVisao.new(), &"capoeirista": CapoeiristaVisao.new(), &"condicoes": condicoes }
 var _tempo := 0.0
 var _luta: Luta
 
