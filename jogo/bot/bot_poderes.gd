@@ -61,10 +61,10 @@ static func rumo_pela_tinta(luta: Luta, eu: Lutador) -> Vector2:
 	return Vector2.ZERO
 
 
-## Torreta do inimigo ja vista que esta mais perto do que ele.
+## Torreta ou fera do inimigo ja vista que esta mais perto do que ele.
 static func torreta_no_caminho(luta: Luta, eu: Lutador, distancia: float, atraso: int) -> Efeito:
 	for e in luta.efeitos:
-		if e.tipo == Efeito.Tipo.TORRETA and luta.ameaca(e, eu) and e.idade >= atraso:
+		if e.quebravel() and luta.ameaca(e, eu) and e.idade >= atraso:
 			if _plano(e.posicao - eu.posicao).length() < distancia + 0.5:
 				return e
 	return null
@@ -106,6 +106,9 @@ static func pede_dash(luta: Luta, eu: Lutador, area: Efeito) -> bool:
 static func tiro_chega_em(luta: Luta, eu: Lutador, atraso: int) -> int:
 	var menor := -1
 	for e in luta.efeitos:
+		var bote := _bote_chega_em(luta, eu, e, atraso)
+		if bote >= 0 and (menor < 0 or bote < menor):
+			menor = bote
 		if e.tipo != Efeito.Tipo.RAJADA or e.golpe.continuo or not luta.ameaca(e, eu) or e.idade < atraso:
 			continue
 		var ate := _plano(eu.posicao - e.posicao)
@@ -120,6 +123,16 @@ static func tiro_chega_em(luta: Luta, eu: Lutador, atraso: int) -> int:
 		if menor < 0 or falta < menor:
 			menor = falta
 	return menor
+
+
+## Passos ate a fera que ja avisou morder, ou -1. O atraso conta do aviso.
+static func _bote_chega_em(luta: Luta, eu: Lutador, e: Efeito, atraso: int) -> int:
+	if e.tipo != Efeito.Tipo.FERA or e.fase != KitInvocadora.AVISO or e.na_fase < atraso or not luta.ameaca(e, eu):
+		return -1
+	var bote := e.golpe.filho
+	if _plano(eu.posicao - e.posicao).length() > bote.distancia + bote.raio + luta.gerais.raio_corpo:
+		return -1
+	return bote.preparo - e.na_fase
 
 
 static func _na_faixa(p: DadosPoder, distancia: float) -> bool:

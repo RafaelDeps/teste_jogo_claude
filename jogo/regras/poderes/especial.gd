@@ -53,6 +53,9 @@ static func agir(luta: Luta, l: Lutador) -> void:
 		&"roubo":
 			KitApostador.roubar(luta, l)
 			return
+		&"fera_unica":
+			KitInvocadora.atravessar(luta, l, p, batida)
+			return
 	var alvo := luta.inimigo_de(l)
 	if alvo.estado == Lutador.Estado.DERROTADO:
 		return

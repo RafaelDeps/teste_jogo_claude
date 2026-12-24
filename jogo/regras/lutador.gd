@@ -91,6 +91,17 @@ var queima_intervalo := 0
 var queima_dano := 0.0
 var queima_de := 0
 
+## Condicoes: ver condicoes.gd.
+var lento := 0
+var lento_fator := 1.0
+var veneno_vezes := 0
+var veneno_falta := 0
+var veneno_intervalo := 0
+var veneno_dano := 0.0
+var veneno_de := 0
+var marca := 0
+var marca_de := 0
+
 var acertos_recebidos := 0
 var passos_preso := 0
 ## Quem acertou por ultimo.
@@ -155,4 +166,5 @@ func resumo() -> int:
 			indice_leve, proximo_leve, ja_acertou, conectou, prendeu, pulos_restantes, cargas_dash, recarga_dash, recargas,
 			comando_guardado, passos_guardado, dado_guardado, passos_dado, mira, passos_sem_defender, janela_parry, segurava_defesa, parry_livre, preso_na_defesa,
 			recuo, passos_recuo, destino, emergiu, ultima_arma, passos_arma, queima_vezes, queima_falta, acertos_recebidos, passos_preso, bateu_no_muro, imune,
-			corrente_usada, rumo_corrente, janela_corrente, guardados, pressa, pressa_fator, vida_maxima, alvo, solto, olhar, queima_de, preso_por, chao, seguro])
+			corrente_usada, rumo_corrente, janela_corrente, guardados, pressa, pressa_fator, vida_maxima, alvo, solto, olhar, queima_de, preso_por, chao, seguro,
+			lento, lento_fator, veneno_vezes, veneno_falta, veneno_dano, veneno_de, marca, marca_de])

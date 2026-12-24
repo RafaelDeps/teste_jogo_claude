@@ -8,7 +8,8 @@ pasta, lutas, so = pathlib.Path(sys.argv[1]), int(sys.argv[2]), sys.argv[3]
 ruim = False
 dano = collections.Counter()
 rounds_de = collections.Counter()
-for par in ("elementos-tinta", "elementos-arsenal", "tinta-arsenal", "elementos-apostador", "tinta-apostador", "arsenal-apostador"):
+vitorias, lutou = collections.Counter(), collections.Counter()
+for par in sorted({a.name.rsplit("-", 1)[0] for a in pasta.glob("*.txt")}):
     if so not in par:
         continue
     a, b = par.split("-")
@@ -38,8 +39,12 @@ for par in ("elementos-tinta", "elementos-arsenal", "tinta-arsenal", "elementos-
     rounds_de[b] += len(rounds)
     bom = max(taxa, 100 - taxa) <= 60 and 30 <= media <= 75
     ruim |= not bom
+    vitorias[a] += ganhou[a]
+    vitorias[b] += ganhou[b]
+    lutou[a] += n
+    lutou[b] += n
     print(f"{a} {taxa:.0f}% x {100 - taxa:.0f}% {b} (±{erro:.0f}) em {n} | round medio {media:.1f} s | {'ok' if bom else 'FORA DA META'}")
-for quem in ("elementos", "tinta", "arsenal", "apostador"):
+for quem in rounds_de:
     itens = sorted(((v / max(1, rounds_de[quem]), k.split(":")[1]) for k, v in dano.items() if k.startswith(quem + ":")), reverse=True)
-    print(f"{quem}: {sum(v for v, _ in itens):.0f} por round | " + ", ".join(f"{k} {v:.0f}" for v, k in itens))
+    print(f"{quem} vence {100 * vitorias[quem] / max(1, lutou[quem]):.0f}%: {sum(v for v, _ in itens):.0f} por round | " + ", ".join(f"{k} {v:.0f}" for v, k in itens))
 sys.exit(ruim)

@@ -14,7 +14,15 @@ processos=$(($(nproc) - 1))
 saida="$(mktemp -d)"
 trap 'rm -rf "$saida"' EXIT
 godot --headless --path . --import >/dev/null 2>&1
-for par in "elementos tinta" "elementos arsenal" "tinta arsenal" "elementos apostador" "tinta apostador" "arsenal apostador"; do
+# Os pares do comeco ficam na ordem em que nasceram, para o arquivo guardado continuar comparavel.
+pares=("elementos tinta" "elementos arsenal" "tinta arsenal" "elementos apostador" "tinta apostador" "arsenal apostador")
+antes=(elementos tinta arsenal apostador)
+for novo in invocadora dj ronin campea entregadora medica; do
+	[ -f "dados/lutadores/$novo.tres" ] || continue
+	for a in "${antes[@]}"; do pares+=("$a $novo"); done
+	antes+=("$novo")
+done
+for par in "${pares[@]}"; do
 	[[ "$par" == *"$so"* ]] || continue
 	for ((i = 0; i < lutas; i += pedaco)); do
 		echo "$par $nivel $i $((lutas - i < pedaco ? lutas - i : pedaco))"

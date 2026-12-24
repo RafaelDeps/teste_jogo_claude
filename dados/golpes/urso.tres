@@ -1,0 +1,27 @@
+[gd_resource type="Resource" script_class="DadosPoder" format=3]
+
+[ext_resource type="Script" path="res://jogo/regras/dados/dados_poder.gd" id="1"]
+[ext_resource type="Resource" path="res://dados/golpes/patada_urso.tres" id="2"]
+
+[resource]
+script = ExtResource("1")
+nome = &"urso"
+titulo = "URSO DE GELO"
+preparo = 16
+ativo = 1
+recuperacao = 14
+dano = 0.0
+atordoamento = 1
+alcance = 1.8
+altura = 1.0
+raio = 0.9
+recarga = 1080
+distancia = 2.2
+velocidade_tiro = 4.2
+efeito_passos = 540
+efeito_raio = 0.9
+efeito_vida = 120.0
+cancela_em = 492
+bot_de = 1.5
+bot_ate = 9.0
+filho = ExtResource("2")

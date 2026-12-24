@@ -2,7 +2,10 @@ class_name Efeito
 extends RefCounted
 ## Algo que um poder deixou na arena: tiro, pedra, poca, lata ou torreta.
 
-enum Tipo { POCA, LATA, RAJADA, PEDRA, TORRETA, DADO, EXPLOSAO, BURACO }
+enum Tipo { POCA, LATA, RAJADA, PEDRA, TORRETA, DADO, EXPLOSAO, BURACO, FERA, TRAVESSIA }
+
+## O que fica na arena com vida propria e o inimigo pode quebrar.
+const QUEBRAVEIS := [Tipo.TORRETA, Tipo.FERA]
 
 var tipo: Tipo
 var dono: int
@@ -24,20 +27,32 @@ var numero := 0
 var parado := false
 var tocou := false
 var espera := 0
-## So na torreta.
+## So no que se quebra.
 var vida := 0.0
 ## Ultima acao que feriu a torreta.
 var golpeada_na := -1
+## So nas feras: ver KitInvocadora.
+var fase := 0
+var na_fase := 0
+var direcao := Vector3.FORWARD
+var de := Vector3.ZERO
+var destino := Vector3.ZERO
+## Quem este efeito ja feriu, quando so pode ferir cada um uma vez.
+var feridos := PackedInt32Array()
 
 
-func _init(t: Tipo, de: int, g: DadosPoder, onde: Vector3, r: float, passos: int) -> void:
+func _init(t: Tipo, quem: int, g: DadosPoder, onde: Vector3, r: float, passos: int) -> void:
 	tipo = t
-	dono = de
+	dono = quem
 	golpe = g
 	posicao = onde
 	raio = r
 	passos_restantes = passos
 
 
+func quebravel() -> bool:
+	return tipo in QUEBRAVEIS
+
+
 func resumo() -> int:
-	return hash([tipo, dono, posicao, velocidade, raio, passos_restantes, salva, devolvido, acertou, vida, numero, parado, tocou, espera])
+	return hash([tipo, dono, posicao, velocidade, raio, passos_restantes, salva, devolvido, acertou, vida, numero, parado, tocou, espera, fase, na_fase, direcao, destino, feridos])

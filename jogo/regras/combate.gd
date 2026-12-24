@@ -26,6 +26,8 @@ static func contar(luta: Luta, l: Lutador) -> void:
 			l.cargas_dash += 1
 			l.recarga_dash = g.dash_recarga if l.cargas_dash < g.dash_cargas else 0
 	Poder.recarregar(l)
+	if l.dados.passiva == &"coleira" and luta.passo % KitInvocadora.COLEIRA == 0 and KitInvocadora.dela(luta, l.indice):
+		Poder.recarregar(l)
 	l.pressa = maxi(0, l.pressa - 1)
 	l.preso_na_defesa = maxi(0, l.preso_na_defesa - 1)
 	l.passos_arma = maxi(0, l.passos_arma - 1)
@@ -105,7 +107,7 @@ static func acertar(luta: Luta) -> void:
 	var acertos: Array = []
 	for l in luta.lutadores:
 		if l.golpe_ativo() and _pela_area(l.golpe_atual):
-			Efeitos.ferir_torretas(luta, l, _centro(l), l.golpe_atual.raio, l.golpe_atual.dano)
+			Efeitos.ferir_quebraveis(luta, l, _centro(l), l.golpe_atual.raio, l.golpe_atual.dano)
 		if l.golpe_ativo() and not l.ja_acertou and _pela_area(l.golpe_atual):
 			for alvo in luta.inimigos_de(l):
 				if alvo.vulneravel(luta.gerais) and _alcanca(luta.gerais, l, alvo):
@@ -139,6 +141,8 @@ static func atingir(luta: Luta, de: Lutador, em: Lutador, golpe: DadosGolpe, pon
 	Especial.por_dano(de, em, real)
 	luta.avisar(Evento.Tipo.ACERTO, de.indice, ponto, real, golpe.nome, em.indice)
 	Provocacao.interromper(luta, em)
+	if golpe is DadosPoder:
+		Condicoes.do_golpe(golpe, de, em)
 	if golpe.arremessa() and ultima:
 		em.mudar(Lutador.Estado.ARREMESSADO)
 		em.velocidade = rumo * golpe.arremesso.x + Vector3.UP * golpe.arremesso.y

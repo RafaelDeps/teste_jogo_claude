@@ -25,7 +25,7 @@ static func escopeta(luta: Luta, l: Lutador, p: DadosPoder) -> void:
 	l.passos_recuo = Movimento.PASSOS_RECUO
 	luta.avisar(Evento.Tipo.EFEITO_NASCEU, l.indice, l.posicao + l.direcao * 0.9 + Vector3.UP * p.altura, p.distancia, p.nome)
 	var cano := l.posicao + Vector3.UP * p.altura
-	Efeitos.ferir_torretas(luta, l, l.posicao + l.direcao * p.distancia / 2.0, p.distancia / 2.0, p.dano)
+	Efeitos.ferir_quebraveis(luta, l, l.posicao + l.direcao * p.distancia / 2.0, p.distancia / 2.0, p.dano)
 	for alvo in luta.inimigos_de(l):
 		var ate := alvo.posicao - l.posicao
 		var longe := ate.length()

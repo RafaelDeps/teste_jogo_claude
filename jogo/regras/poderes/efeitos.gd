@@ -70,20 +70,25 @@ static func dentro(g: DadosGerais, onde: Vector3) -> Vector3:
 static func alvo_mais_perto(luta: Luta, l: Lutador) -> Vector3:
 	var alvo := luta.inimigo_de(l).posicao
 	var perto := minf(ALCANCE_DA_TORRETA, l.posicao.distance_to(alvo))
+	# Uma fera colada nao rouba o golpe de quem ja alcanca o inimigo.
+	var ao_alcance := l.posicao.distance_to(alvo) < ALCANCE_DA_TORRETA
 	for e in luta.efeitos:
-		if e.tipo == Efeito.Tipo.TORRETA and luta.ameaca(e, l) and l.posicao.distance_to(e.posicao) < perto:
+		if not e.quebravel() or (e.tipo == Efeito.Tipo.FERA and ao_alcance):
+			continue
+		if luta.ameaca(e, l) and l.posicao.distance_to(e.posicao) < perto:
 			return e.posicao
 	return alvo
 
 
-## Fere as torretas do inimigo que a area toca, uma vez por acao.
-static func ferir_torretas(luta: Luta, de: Lutador, onde: Vector3, raio: float, dano: float) -> void:
+## Fere as torretas e feras do inimigo que a area toca, uma vez por acao, ou uma vez por `com`, se o golpe vem de um efeito.
+static func ferir_quebraveis(luta: Luta, de: Lutador, onde: Vector3, raio: float, dano: float, com: Efeito = null) -> void:
+	var vez := de.acao if com == null else hash([com.get_instance_id(), com.fase, com.idade - com.na_fase])
 	for e: Efeito in luta.efeitos:
-		if e.tipo != Efeito.Tipo.TORRETA or not luta.ameaca(e, de) or e.golpeada_na == de.acao:
+		if not e.quebravel() or not luta.ameaca(e, de) or e.golpeada_na == vez:
 			continue
 		if Vector2(onde.x - e.posicao.x, onde.z - e.posicao.z).length() > raio + e.raio or absf(onde.y - e.posicao.y) - raio > 1.2:
 			continue
-		e.golpeada_na = de.acao
+		e.golpeada_na = vez
 		e.vida -= dano
 		luta.avisar(Evento.Tipo.ACERTO, de.indice, e.posicao + Vector3.UP * 0.7, dano, &"na_torreta")
 
@@ -112,6 +117,10 @@ static func avancar(luta: Luta) -> void:
 				continua = KitApostador.explosao(luta, e)
 			Efeito.Tipo.BURACO:
 				continua = KitApostador.buraco(luta, e)
+			Efeito.Tipo.FERA:
+				continua = KitInvocadora.fera(luta, e)
+			Efeito.Tipo.TRAVESSIA:
+				continua = KitInvocadora.travessia(luta, e)
 		if not continua or e.passos_restantes <= 0:
 			luta.efeitos.erase(e)
 			luta.avisar(Evento.Tipo.EFEITO_ACABOU, e.dono, e.posicao, e.raio, &"poca" if e.tipo == Efeito.Tipo.POCA else e.golpe.nome)
@@ -133,7 +142,7 @@ static func _tiro(luta: Luta, e: Efeito) -> bool:
 		return false
 	var dono := luta.lutadores[e.dono]
 	for t in luta.efeitos:
-		if t.tipo == Efeito.Tipo.TORRETA and luta.ameaca(t, dono) and t.posicao.distance_to(_ponto_do_tiro(e, t.posicao) - Vector3.UP * 0.7) < t.raio + e.raio:
+		if t.quebravel() and luta.ameaca(t, dono) and t.posicao.distance_to(_ponto_do_tiro(e, t.posicao) - Vector3.UP * 0.7) < t.raio + e.raio:
 			t.vida -= e.golpe.dano / e.golpe.batidas
 			luta.avisar(Evento.Tipo.ACERTO, e.dono, e.posicao, e.golpe.dano / e.golpe.batidas, &"na_torreta")
 			return false
@@ -211,7 +220,7 @@ static func _lata(luta: Luta, e: Efeito) -> void:
 		return
 	var dono := luta.lutadores[e.dono]
 	pintar(luta, e.dono, e.golpe, e.posicao, e.golpe.efeito_raio)
-	ferir_torretas(luta, dono, e.posicao, e.raio, e.golpe.dano)
+	ferir_quebraveis(luta, dono, e.posicao, e.raio, e.golpe.dano)
 	for alvo in luta.inimigos_perto(dono, e.posicao):
 		if not alvo.vulneravel(g) or not toca(g, e.posicao, e.raio, alvo):
 			continue
@@ -239,7 +248,7 @@ static func _pedra(luta: Luta, e: Efeito) -> bool:
 		if r == Combate.Resultado.ACERTOU and dono.golpe_atual == e.golpe:
 			dono.conectou = true
 	if e.acertou:
-		ferir_torretas(luta, dono, e.posicao, e.raio, e.golpe.dano)
+		ferir_quebraveis(luta, dono, e.posicao, e.raio, e.golpe.dano)
 	return true
 
 

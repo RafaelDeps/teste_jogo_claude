@@ -1,0 +1,27 @@
+[gd_resource type="Resource" script_class="DadosPoder" format=3]
+
+[ext_resource type="Script" path="res://jogo/regras/dados/dados_poder.gd" id="1"]
+[ext_resource type="Resource" path="res://dados/golpes/mordida_lobo.tres" id="2"]
+
+[resource]
+script = ExtResource("1")
+nome = &"lobo"
+titulo = "LOBO DE RAIO"
+preparo = 14
+ativo = 1
+recuperacao = 12
+dano = 0.0
+atordoamento = 1
+alcance = 1.4
+altura = 0.7
+raio = 0.5
+recarga = 840
+distancia = 6.0
+velocidade_tiro = 9.5
+efeito_passos = 420
+efeito_raio = 0.6
+efeito_vida = 70.0
+cancela_em = 492
+bot_de = 2.0
+bot_ate = 14.0
+filho = ExtResource("2")

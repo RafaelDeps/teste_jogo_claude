@@ -13,7 +13,7 @@ static func mover(luta: Luta, l: Lutador, c: Comando) -> void:
 	match l.estado:
 		Lutador.Estado.LIVRE:
 			var passos := g.passos_aceleracao_ar if l.no_ar() else g.passos_aceleracao
-			var alvo := Vector3(c.mover.x, 0, c.mover.y) * g.velocidade * KitTinta.ritmo(luta, l)
+			var alvo := Vector3(c.mover.x, 0, c.mover.y) * g.velocidade * KitTinta.ritmo(luta, l) * Condicoes.ritmo(l)
 			if l.pressa > 0:
 				alvo *= l.pressa_fator
 			plano = plano.move_toward(alvo, g.velocidade / passos)

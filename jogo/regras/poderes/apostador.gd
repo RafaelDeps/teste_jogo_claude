@@ -133,7 +133,7 @@ static func _dado_de(d: DadosLutador) -> DadosDado:
 static func explosao(luta: Luta, e: Efeito) -> bool:
 	if e.idade <= e.golpe.preparo:
 		return true
-	Efeitos.ferir_torretas(luta, luta.lutadores[e.dono], e.posicao, e.raio, e.golpe.dano)
+	Efeitos.ferir_quebraveis(luta, luta.lutadores[e.dono], e.posicao, e.raio, e.golpe.dano)
 	for alvo in luta.inimigos_perto(luta.lutadores[e.dono], e.posicao):
 		var fora := _plano(alvo.posicao - e.posicao)
 		if fora.length() <= e.raio + luta.gerais.raio_corpo and absf(alvo.posicao.y - e.posicao.y) <= e.golpe.altura and alvo.vulneravel(luta.gerais):

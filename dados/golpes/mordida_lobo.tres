@@ -1,0 +1,21 @@
+[gd_resource type="Resource" script_class="DadosPoder" format=3]
+
+[ext_resource type="Script" path="res://jogo/regras/dados/dados_poder.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+nome = &"mordida_lobo"
+titulo = "MORDIDA"
+preparo = 16
+ativo = 12
+recuperacao = 48
+dano = 34.0
+atordoamento = 16
+empurrao = 0.3
+pausa_impacto = 3
+alcance = 0.0
+altura = 0.7
+raio = 0.7
+distancia = 3.0
+velocidade_tiro = 17.0
+bot_ate = 3.0

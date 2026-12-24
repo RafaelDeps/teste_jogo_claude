@@ -7,13 +7,13 @@ textures, **d** poses, effects, sounds and scenes, **e** captures and local comm
 
 ## Phase 1: Foundational
 
-- [ ] T001 Tests in testes/regras/test_condicoes.gd and jogo/regras/condicoes.gd: slow, poison, mark, credit, end of round
+- [X] T001 Tests in testes/regras/test_condicoes.gd and jogo/regras/condicoes.gd: slow, poison, mark, credit, end of round
 - [ ] T002 Selection screen for more fighters in jogo/telas/escolha.gd, tests first
 
 ## Phase 2: Fighters
 
-- [ ] T003 [US1] Invocadora **a**: testes/regras/test_invocadora.gd, jogo/regras/poderes/invocadora.gd, dados/
-- [ ] T004 [US1] Invocadora **b**
+- [X] T003 [US1] Invocadora **a**: testes/regras/test_invocadora.gd, jogo/regras/poderes/invocadora.gd, dados/
+- [X] T004 [US1] Invocadora **b**
 - [ ] T005 [US1] Invocadora **c**: arte/modelos/lutadores/invocadora/, with wolf, bear and storm beast
 - [ ] T006 [US1] Invocadora **d**: jogo/visao/efeitos/invocadora/
 - [ ] T007 [US1] Invocadora **e**

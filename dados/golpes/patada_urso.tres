@@ -1,0 +1,22 @@
+[gd_resource type="Resource" script_class="DadosPoder" format=3]
+
+[ext_resource type="Script" path="res://jogo/regras/dados/dados_poder.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+nome = &"patada_urso"
+titulo = "PATADA"
+preparo = 22
+ativo = 6
+recuperacao = 60
+dano = 46.0
+atordoamento = 20
+empurrao = 0.8
+pausa_impacto = 5
+alcance = 0.9
+altura = 1.0
+raio = 1.4
+distancia = 2.6
+lento_passos = 90
+lento_fator = 0.65
+bot_ate = 3.0

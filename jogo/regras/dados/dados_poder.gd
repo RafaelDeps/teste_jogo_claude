@@ -36,6 +36,13 @@ const AVISO_MINIMO := 8
 @export var queima_dano := 0.0
 @export var queima_vezes := 0
 @export var queima_intervalo := 0
+@export_group("Condicoes")
+@export var lento_passos := 0
+@export_range(0.55, 1.0) var lento_fator := 1.0
+@export var veneno_dano := 0.0
+@export var veneno_vezes := 0
+@export var veneno_intervalo := 0
+@export var marca_passos := 0
 @export_group("Efeito deixado")
 @export var efeito_passos := 0
 @export var efeito_raio := 0.0

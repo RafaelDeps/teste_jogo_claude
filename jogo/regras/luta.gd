@@ -63,6 +63,7 @@ func avancar_todos(comandos: Array[Comando]) -> void:
 		Combate.acertar(self)
 		for l in lutadores:
 			Combate.queimar(self, l)
+			Condicoes.avancar(self, l)
 	partida.avancar(self)
 
 

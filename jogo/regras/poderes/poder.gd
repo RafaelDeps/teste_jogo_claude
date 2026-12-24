@@ -98,6 +98,10 @@ static func agir(luta: Luta, l: Lutador) -> void:
 			KitApostador.cartas(luta, l, p)
 		&"corte":
 			KitApostador.corte(luta, l, p)
+		&"lanca_osso":
+			KitInvocadora.lanca(luta, l, p)
+		&"lobo", &"urso":
+			KitInvocadora.chamar(luta, l, p)
 
 
 ## Primeiro passo depois do preparo.
@@ -108,4 +112,6 @@ static func na_hora(l: Lutador, p: DadosPoder) -> bool:
 static func _condicao(luta: Luta, l: Lutador, p: DadosPoder) -> bool:
 	if p.nome == &"mergulho":
 		return KitTinta.mais_perto(luta, l.indice, l.posicao) != null
+	if p.nome in [&"lobo", &"urso"]:
+		return KitInvocadora.dela(luta, l.indice, p.nome) == null
 	return true
