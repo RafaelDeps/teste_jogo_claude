@@ -24,7 +24,7 @@ O melhor exemplo para copiar é o mais novo: `capoeirista/` ou `medica/`. Antes 
 - No Blender a frente é **−Y** e **+X é a esquerda da pessoa** (`.L`). O modelo gira meia volta ao sair, e +X vira o lado `e` do jogo.
 - Ângulos das fotos: 0 frente, 90 lado esquerdo dela, −60 direito, 180 costas.
 - Escala da saída: 0,93 (`ESCALA` em `oficina/jogo.py`).
-- Hoje cada lutador tem 60 a 71 mil triângulos com as armas. A 009 pede no máximo 32 mil. O peso real de cada um sai em `python3 -I ferramentas/contar_triangulos.py`.
+- **Limite: 32 mil triângulos por lutador, com as armas; armas até 4 mil.** `test_peso.gd` acusa quem passar. O peso de cada um sai em `python3 -I ferramentas/contar_triangulos.py`.
 
 ## Fotos para conferir
 
@@ -79,6 +79,22 @@ O melhor exemplo para copiar é o mais novo: `capoeirista/` ou `medica/`. Antes 
 - Risquinho escuro que não existe na malha é sombra falsa do Cycles, já tratada em `pintura.py`.
 - Roupa clara estoura no jogo: ajustar o ganho em `GANHO`, em `corpo_ossos.gd`.
 - **Importação da pintura:** copiar os `[params]` de `arte/texturas/lutadores/tinta_cor.png.import` (e `tinta_relevo`). No formato padrão cada lutador trava o jogo por 0,3 s. O teste `test_peso.gd` acusa.
+
+## Menos triângulos sem ninguém notar (009)
+
+Os doze foram de 60 a 71 mil para menos de 32 mil. Quem faz é `enxuga()`, em `oficina/jogo.py`; `malhas(..., total=)` já chama. Ordem que funcionou:
+
+1. **Juntar todas as peças e tirar a face presa entre camadas**, que nenhum raio de 6 cm alcança. Rende só de 1 a 3%, mas é de graça.
+2. **Reduzir tudo junto, não peça por peça.** O Blender escolhe sozinho onde sobra detalhe.
+3. **Não mexer em rosto, olho, sobrancelha, máscara e armas.** O rosto é o que o jogador reconhece. Arma pequena cortada junto com o corpo virava 300 triângulos.
+4. A pintura e o relevo são gravados de novo a partir do `pronto.blend`, e devolvem o detalhe que saiu da malha.
+
+- O `total` de cada `leve.py` é o do corpo **sem** as armas que ficam em outro arquivo. Se passar, diminuir o `total` ou o tamanho da arma no `ALVO`.
+- **Ponto perdido:** reduzir deixa vértice sem face, e a caixa da arma fica com 20 m e a origem errada. Apagar vértice solto (já está em `enxuga`; há teste).
+- **Pele furando o pano na cava:** depois de reduzir, cada ponto muda de lugar e o peso antigo não serve mais. Na Tinta os pesos são calculados de novo no lugar novo, com média em volta do ponto (`macio`). Só mudar o peso não estraga a pintura já gravada: dá para usar `-- semtextura`, desde que as posições e o mapa da pintura saiam iguais.
+- O que muda quando se olha de muito perto: aba de chapéu, capuz e peças redondas ficam um pouco mais retas.
+- Conferir com fotos do corpo, costas, rosto e 5 poses, antes e depois: `fotografar.gd` e `lado_a_lado.py` ([ferramentas.md](ferramentas.md)). Buraco só aparece nas poses de braço aberto.
+- Voltar um modelo antigo: `arte/modelos/guardados/LEIA-ME.md`.
 
 ## Armadilhas do Blender por script
 

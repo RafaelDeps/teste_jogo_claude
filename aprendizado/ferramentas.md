@@ -8,7 +8,9 @@
 | Abrir direto numa luta | `godot --path . -s ferramentas/experimentar.gd -- sombra elementos facil` |
 | Importar depois de criar arquivo | `godot --headless --path . --import` |
 | Fotos do jogo | `godot --path . --disable-vsync --windowed --resolution 960x540 -s ferramentas/capturar.gd -- build/cap lutador <id>` |
-| Fotos iguais, para antes e depois | `ferramentas/fotografar.gd` e `aprendizado/scripts/cmpfotos.py pasta_a pasta_b` |
+| Fotos iguais, para antes e depois | `ferramentas/fotografar.gd` (com `poses`, `feras` ou `volta`, que dá a volta em cada mapa) |
+| Juntar antes e depois numa imagem | `python3 -I ferramentas/lado_a_lado.py ANTES DEPOIS NOME SAIDA.jpg [corpo, rosto, poses ou fera]` |
+| Diferença em número | `aprendizado/scripts/cmpfotos.py pasta_a pasta_b` |
 
 Cada ferramenta explica o próprio uso nas primeiras linhas do arquivo.
 
@@ -27,6 +29,7 @@ Cada ferramenta explica o próprio uso nas primeiras linhas do arquivo.
 ## Cuidados
 
 - **Não mexer em arquivo do projeto enquanto um teste ou torneio longo roda nele.** Usar uma cópia. Já perdi 2.500 partidas assim.
+- `./testar.sh` recebe o caminho simples (`testes/visao/test_peso.gd`). Com `res://` na frente roda 0 testes.
 - Não rodar Blender gravando textura junto com a Godot importando.
 - Medição de energia e de quadros roda sozinha.
 - Com a tela apagada ou bloqueada, a Godot congela com sincronia vertical: usar `--disable-vsync`.

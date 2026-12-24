@@ -1,9 +1,12 @@
 extends SceneTree
 ## Fotos sempre iguais dos lutadores (rosto, corpo e distancia de luta) e dos mapas, para comparar antes e depois.
-## Uso: godot --path . -s ferramentas/fotografar.gd -- PASTA [lutadores] [mapas] [so=NOME]
+## Uso: godot --path . -s ferramentas/fotografar.gd -- PASTA [lutadores] [poses] [feras] [mapas] [volta] [so=NOME]
+##   volta: cada mapa parado, sem chuva nem lutadores, visto de 40 lugares da arena
+##   poses: tambem as costas e o corpo em golpes, no pulo e com os bracos no alto, onde a malha mais dobra
 
 const TAMANHO := Vector2i(1280, 960)
 ## De onde se ve cada um: nome, distancia, altura do alvo e abertura da lente.
+const POSES := ["GUARDA", "DASH", "SUBINDO", "VITORIA", "VOANDO"]
 const VISTAS := [["rosto", 1.5, 1.5, 24.0], ["corpo", 3.6, 0.95, 38.0], ["luta", 7.5, 1.0, 50.0]]
 
 var _pasta := ""
@@ -23,8 +26,12 @@ func _initialize() -> void:
 			so = a.trim_prefix("so=")
 	if "lutadores" in args:
 		await _lutadores(so)
+	if "feras" in args:
+		await _feras()
 	if "mapas" in args:
 		await _mapas(so)
+	if "volta" in args:
+		await _volta(so)
 	_camera.free()
 	quit()
 
@@ -53,6 +60,45 @@ func _lutadores(so: String) -> void:
 			_camera.fov = v[3]
 			_camera.look_at_from_position(alvo + Vector3(0, 0.1, v[1]), alvo)
 			await _foto("%s_%s" % [nome, v[0]])
+		if "poses" in OS.get_cmdline_user_args():
+			await _poses(b, nome)
+		b.free()
+	arena.free()
+	root.remove_child(_camera)
+
+
+func _poses(b: LutadorVisao, nome: String) -> void:
+	_camera.fov = 38.0
+	_camera.look_at_from_position(Vector3(0, 1.05, 3.6), Vector3(0, 0.95, 0))
+	b.rotation.y += PI
+	await _foto(nome + "_costas")
+	b.rotation.y -= PI
+	var todas: Dictionary = (load("res://jogo/visao/poses.gd") as Script).get_script_constant_map()
+	for qual: String in POSES:
+		b.rotation.y = 0.7 if qual == "GUARDA" else (PI + 0.5)
+		for i in 40:
+			b.corpo.posar(Poses.completa(todas[qual]), false)
+			b.corpo.balancar(i / 60.0, 1.0 / 60.0)
+		await _foto("%s_pose_%s" % [nome, qual.to_lower()])
+
+
+func _feras() -> void:
+	var arena: ArenaVisao = load("res://jogo/visao/arena.tscn").instantiate()
+	root.add_child(arena)
+	arena.alvos = [Vector3.ZERO, Vector3.RIGHT]
+	root.add_child(_camera)
+	_camera.make_current()
+	_camera.fov = 45.0
+	for qual: String in ["lobo", "urso", "unica"]:
+		var b := Bicho.new(qual)
+		root.add_child(b)
+		for i in 20:
+			b.andar(8.0, 1.0 / 60.0)
+		var longe := 6.5 if qual == "unica" else 4.0
+		for lado: Array in [["frente", 0.6], ["costas", 3.7]]:
+			b.rotation.y = PI + lado[1]
+			_camera.look_at_from_position(Vector3(0, longe * 0.4, longe), Vector3(0, longe * 0.2, 0))
+			await _foto("%s_%s" % [qual, lado[0]])
 		b.free()
 	arena.free()
 	root.remove_child(_camera)
@@ -70,6 +116,29 @@ func _mapas(so: String) -> void:
 		cena.camera.make_current()
 		await create_timer(0.5).timeout
 		await _foto("mapa_" + (nome if nome else "coliseu"))
+		cena.free()
+
+
+func _volta(so: String) -> void:
+	Engine.time_scale = 0.0
+	root.add_child(_camera)
+	_camera.fov = 75.0
+	_camera.make_current()
+	for nome in Mapas.ORDEM:
+		if not nome or (so and nome != so):
+			continue
+		var dados: DadosMapa = load("res://dados/mapas/%s.tres" % nome)
+		var cena: Node3D = (load(dados.cena) as PackedScene).instantiate()
+		if cena.has_node("Clima"):
+			cena.get_node("Clima").free()
+		root.add_child(cena)
+		for i in 40:
+			# Espalha por igual em posicao, altura e rumo, sempre os mesmos.
+			var onde := Vector3(fmod(i * 0.618, 1.0) * 1.8 - 0.9, 0, fmod(i * 0.383, 1.0) * 1.8 - 0.9) * Vector3(dados.limite.x, 0, dados.limite.y)
+			onde.y = [1.2, 2.4, 4.5, 8.0][i % 4]
+			_camera.position = onde
+			_camera.rotation = Vector3([0.1, -0.1, -0.25, -0.45][i % 4], i * 2.4, 0)
+			await _foto("volta_%s_%02d" % [nome, i])
 		cena.free()
 
 

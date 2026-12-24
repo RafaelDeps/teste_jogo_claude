@@ -14,7 +14,7 @@ def dono(o):
     if n.startswith("bt_"): return "bota",True
     if n=="risco": return min(GRANDES,key=lambda h:GRANDES[h].find(m)[2]),False
     return JUNTA.get(n,n),n not in("joelheira",)
-ALVO={"olho":160,"cabelo":6200,"regata":2300,"calca":5200,"cinto":3600,"avental":5600,"alca":2600,"bota":5600,"luva":3300,"bone":2600,"ima":8200,"bateria":3000,"cabo":2400,"pneu":5200,"solta_porta":2300,"solta_chapa":1300,"solta_prensa":4600}
+ALVO={"olho":160,"cabelo":6200,"regata":2300,"calca":5200,"cinto":3600,"avental":5600,"alca":2600,"bota":5600,"luva":3300,"bone":2600,"ima":8200,"bateria":3000,"cabo":2400,"pneu":5200,"solta_porta":1300,"solta_chapa":800,"solta_prensa":1800}
 def pesos(g,c):
     k=lado(c)
     if g.startswith("solta") or g=="bateria": return {"peito":1}
@@ -41,7 +41,7 @@ def corpo_(b):
     bm=bmesh.new(); bm.from_mesh(b.data); a,m=C.J("antebraco.L"),C.J("mao.L"); e=(m-a)/(m-a).length_squared; bmesh.ops.delete(bm,geom=[v for v in bm.verts if v.co.x>.27 and (v.co-a).dot(e)>.82],context='VERTS'); bm.to_mesh(b.data); bm.free()
     cob=[(arvore_de(L.grupos["bone"]),.03,lambda c:c.z>1.72),(arvore_de(L.grupos["regata"]),.03,lambda c:c.z<ZP and abs(c.x)<.24),(arvore_de(L.grupos["bota"],L.grupos["calca"]),.06,lambda c:c.z<ZC)]
     pele_leve(b,[(rosto,4000),(lambda c:not rosto(c),3000)],cob)
-L.malhas({"corpo":corpo_},{"avental":1})
+L.malhas({"corpo":corpo_},{"avental":1},total=31800,rosto=rosto,inteiros=("solta_porta","solta_chapa","solta_prensa"))
 L.uvs({"olho":2.0,"cabelo":.8,"regata":.8,"calca":.75,"cinto":.8,"avental":.95,"alca":.7,"bota":.75,"luva":.9,"bone":1.3,"ima":1.0,"bateria":.9,"cabo":.55,"pneu":.75,"solta_porta":.52,"solta_chapa":.62,"solta_prensa":.42},lambda c:(2.7 if c.y<.02 else 1.0) if c.z>1.50 else 1.0)
 L.grava()
 # ---------- pecas soltas, com a origem no meio e a frente para a frente do jogo

@@ -179,4 +179,4 @@ m.ar = dict(ambient_light_color=(.52, .54, .86), ambient_light_energy=.62, fog_e
             glow_enabled="true", glow_intensity=.5, glow_bloom=.03, glow_hdr_threshold=1.0)
 m.sol = dict(rumo=(-42, 112, 0), light_color=(.78, .84, 1.0), light_energy=.9)
 m.clima = "petalas"
-m.grava()
+m.grava(limpa=True)

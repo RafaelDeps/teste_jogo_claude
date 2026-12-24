@@ -5,7 +5,7 @@ print=functools.partial(print,flush=True)
 from mathutils import Vector, Matrix
 from mathutils.kdtree import KDTree
 P=os.path.dirname(os.path.abspath(__file__))+"/"; sys.path.insert(0,P)
-from tintas import ASP, pintar
+sys.path.append(P+"../oficina"); from tintas import ASP, pintar; import jogo as oficina
 SEM="semtextura" in sys.argv; LADO=2048; ESCALA=.93
 sc=bpy.context.scene; t0=time.time()
 def suave(a,b,v):
@@ -146,6 +146,13 @@ for g,os_ in grupos.items():
         bm=bmesh.new(); bm.from_mesh(b_.data)
         for e in bm.edges: e.smooth=not(len(e.link_faces)==2 and e.calc_face_angle(0)>math.radians(40))
         bm.to_mesh(b_.data); bm.free()
+baixos=oficina.enxuga(baixos,31800,fixas=("mascara",))
+for b_ in baixos:
+    if b_["n"] in("corpo","casaco","colete","calca","luva","saia","manto"):      # pele e pano pesam pela mesma conta, no lugar novo de cada ponto
+        b_.vertex_groups.clear()
+        for v in b_.data.vertices:
+            for k,x in pesos(b_["n"],v.co,v.co).items(): (b_.vertex_groups.get(k) or b_.vertex_groups.new(name=k)).add([v.index],x,'REPLACE')
+    oficina.acerta_dados(b_,ASP)
 tris=0
 for b_ in baixos: b_.data.calc_loop_triangles(); tris+=len(b_.data.loop_triangles)
 print("LEVE triangulos",tris,"tempo",round(time.time()-t0))

@@ -23,6 +23,7 @@ Um lutador inteiro antes de começar o próximo. Só criar com spec, e spec quem
 
 - [ ] seguir [modelar-lutadores.md](modelar-lutadores.md); na pasta nova, criar `.gdignore`
 - [ ] pinturas importadas no formato certo
+- [ ] no máximo 32 mil triângulos com as armas ([como](modelar-lutadores.md#menos-triângulos-sem-ninguém-notar-009)); `test_peso.gd` confere
 
 ## 4. No jogo
 

@@ -33,6 +33,7 @@ class Mapa:
         s.no = "fixo"          # em qual objeto as pecas entram
         s.onde = (0, 0, 0)     # deslocamento e giro das pecas seguintes
         s.giro = 0.0
+        s.leve = False
         s.marca = (0, 0)       # UV das pecas sem figura; o desenho que anda ou roda usa para saber de onde parte
         random.seed(semente)
         bpy.ops.wm.read_factory_settings(use_empty=True)
@@ -45,6 +46,14 @@ class Mapa:
         s.tintas[nome] = dict(cor=(1, 1, 1), cor2=(1, 1, 1), padrao=0, arte=nome, **mais)
 
     # ---- desenho ------------------------------------------------------
+    def lados(s, n, r, p=None):
+        """Mapa `leve`: peca fina de poucos lados, que na distancia da luta e o mesmo risco. Fora da arena, menos ainda."""
+        if not s.leve: return n
+        if p and r <= .24:
+            p = soma(gira(p, s.giro), s.onde)
+            if s.no == "fixo" and max(abs(p[0]) - s.limite[0], abs(p[2]) - s.limite[1]) > 2: return 3
+        return min(n, 3 if r <= .035 else 4 if r <= .1 else 6 if r <= .2 else 8 if r <= .4 else n)
+
     def poe(s, mat, vs, fs, uvs=None):
         assert mat in s.tintas, "tinta sem nome: " + mat
         v, f, u = s.malhas.setdefault((s.no, mat), ([], [], []))
@@ -65,7 +74,7 @@ class Mapa:
         s.poe(mat, vs, [(0, 1, 2, 3), (7, 6, 5, 4), (4, 5, 1, 0), (5, 6, 2, 1), (6, 7, 3, 2), (7, 4, 0, 3)])
 
     def cilindro(s, mat, c, r, h, lados=16, r2=None, tampa=True, giro=0.0):
-        r2 = r if r2 is None else r2
+        r2 = r if r2 is None else r2; lados = s.lados(lados, max(r, r2))
         vs = [(c[0] + math.cos(a) * r, c[1], c[2] + math.sin(a) * r) for a in (giro + TAU * i / lados for i in range(lados))]
         vs += [(c[0] + math.cos(a) * r2, c[1] + h, c[2] + math.sin(a) * r2) for a in (giro + TAU * i / lados for i in range(lados))]
         n = lados
@@ -76,7 +85,7 @@ class Mapa:
 
     def tubo(s, mat, pontos, r, lados=6, fecha=False):
         """Cano que passa pelos pontos."""
-        vs, n = [], len(pontos)
+        vs, n, lados = [], len(pontos), s.lados(lados, r, pontos[0])
         for i, p in enumerate(pontos):
             a = pontos[i - 1] if i or fecha else p
             b = pontos[(i + 1) % n] if i < n - 1 or fecha else p
@@ -86,13 +95,13 @@ class Mapa:
         for i in range(n if fecha else n - 1):
             a, b = i * lados, (i + 1) % n * lados
             fs += [(a + j, a + (j + 1) % lados, b + (j + 1) % lados, b + j) for j in range(lados)]
-        if not fecha:
+        if not fecha and not (s.leve and r <= .1):      # ponta de fio nao se ve
             fs += [tuple(reversed(range(lados))), tuple(range((n - 1) * lados, n * lados))]
         s.poe(mat, vs, fs)
 
     def rolo(s, mat, pontos, raios, lados=8):
         """Cano de grossura que muda. Cada raio e um numero, ou (de lado, de alto) para achatar."""
-        vs, n = [], len(pontos)
+        vs, n = [], len(pontos); lados = s.lados(lados, max(max(r) if isinstance(r, tuple) else r for r in raios) * .8, pontos[-1])
         for i, p in enumerate(pontos):
             d = unit(menos(pontos[min(i + 1, n - 1)], pontos[max(i - 1, 0)])); l = unit(cruz(d, (0, 1, 0) if abs(d[1]) < .95 else (0, 0, 1))); k = cruz(l, d)
             a, b = raios[i] if isinstance(raios[i], tuple) else (raios[i],) * 2
@@ -117,7 +126,7 @@ class Mapa:
         """Letras de frente para +z antes do giro, com o meio em `c`. `em_pe`, uma embaixo da outra."""
         linhas = "\n".join(frase) if em_pe else frase
         k = bpy.data.curves.new("t", "FONT"); k.body = linhas; k.font = bpy.data.fonts.load(fonte, check_existing=True)
-        k.align_x, k.align_y, k.space_line, k.resolution_u, k.extrude = "CENTER", "CENTER", .82, 2, fundo / 2 / alt
+        k.align_x, k.align_y, k.space_line, k.resolution_u, k.extrude = "CENTER", "CENTER", .82, 1 if s.leve and alt < 1.3 else 2, fundo / 2 / alt
         o = bpy.data.objects.new("t", k); bpy.context.collection.objects.link(o); bpy.context.view_layer.update()
         m = bpy.data.meshes.new_from_object(o)
         s.poe(mat, [soma(gira(vezes(v.co, alt), giro), c) for v in m.vertices], [tuple(p.vertices) for p in m.polygons])
@@ -162,7 +171,7 @@ class Mapa:
                 ("Shader", "jogo/visao/shaders/ceu_mapa.gdshader"), ("Shader", "jogo/visao/shaders/contorno.gdshader"), ("Script", "jogo/visao/clima.gd")]):
             t += '[ext_resource type="%s" path="res://%s" id="%d"]\n' % (tipo, onde, i + 1)
         t += '\n[sub_resource type="ShaderMaterial" id="ceu"]\nshader = ExtResource("4")\n' + "".join("shader_parameter/%s = %s\n" % (k, val(x)) for k, x in s.ceu.items())
-        t += '\n[sub_resource type="Sky" id="sky"]\nsky_material = SubResource("ceu")\nprocess_mode = 1\n'
+        t += '\n[sub_resource type="Sky" id="sky"]\nsky_material = SubResource("ceu")\nprocess_mode = 2\n'
         ar = dict(background_mode=2, sky='SubResource("sky")', ambient_light_source=2, reflected_light_source=1); ar.update(s.ar)
         t += '\n[sub_resource type="Environment" id="ambiente"]\n' + "".join("%s = %s\n" % (k, val(x)) for k, x in ar.items())
         t += '\n[sub_resource type="ShaderMaterial" id="traco"]\nrender_priority = -10\nshader = ExtResource("5")\n\n[sub_resource type="QuadMesh" id="quadro"]\n'
@@ -177,7 +186,53 @@ class Mapa:
             t += '\n[node name="Clima" type="Node3D" parent="."]\nscript = ExtResource("6")\ntipo = "%s"\n' % s.clima
         with open(os.path.join(RAIZ, "jogo", "visao", "mapas", s.nome + ".tscn"), "w") as a: a.write(t)
 
-    def grava(s, cena=None):
+    def limpa(s):
+        """Tira a face que nenhum lugar da arena ve: fundo de caixa no chao, tampa enterrada, costas do que fica na borda. Fica o que o
+        sol ilumina perto da luta, senao a sombra fura. O que se mexe nao e tocado."""
+        from mathutils import Vector
+        from mathutils.bvhtree import BVHTree
+        parada = lambda no, t: no == "fixo" and not any(k in t for k in ("anda", "roda_ritmo", "em_pe", "feito", "arte"))
+        vs, fs = [], []
+        for (no, mat), (v, f, u) in s.malhas.items():
+            if parada(no, s.tintas[mat]):
+                fs += [tuple(i + len(vs) for i in x) for x in f]; vs += v
+        arvore = BVHTree.FromPolygons(vs, fs); sorte = random.Random(3); x, z = s.limite
+        olhos = [Vector((x * (-1 + (i + sorte.random()) / 4.5), y + sorte.uniform(-.3, .3), z * (-1 + (j + sorte.random()) / 4)))
+                 for y in ([-3.0] if not s.tem_chao else []) + [.5, 1.8, 3.5, 6.0, 10.0, s.alto + 2] for i in range(9) for j in range(8)]
+        sorte.shuffle(olhos)
+        def livre(k, d, longe):
+            # O jogo nao desenha as costas de uma face (e os canos sao desenhados pelo lado de dentro): so tapa quem esta virado para o olho.
+            while longe > .01:
+                onde, n, _, dist = arvore.ray_cast(k, d, longe)
+                if onde is None: return True
+                if n.dot(d) > 1e-5: return False
+                k = onde + d * .002; longe -= dist + .002
+            return True
+        a, b = (math.radians(g) for g in s.sol.get("rumo", (-46, 55, 0))[:2])
+        sol = -Vector(gira((0, math.sin(a), -math.cos(a)), b)); antes = depois = 0
+        for (no, mat), (v, f, u) in s.malhas.items():
+            antes += sum(len(q) - 2 for q in f)
+            if parada(no, s.tintas[mat]):
+                sombra = not s.tintas[mat].get("sem_sombra"); fica = []
+                for q in f:
+                    ps = [Vector(v[i]) for i in q]; c = sum(ps, Vector()) / len(ps); n = Vector()
+                    for i in range(len(ps)): n += (ps[i] - c).cross(ps[(i + 1) % len(ps)] - c)
+                    if n.length < 1e-9: continue
+                    n.normalize(); lado = max((k - c).length for k in ps); m = min(6, 1 + int(lado / .8))
+                    pontos = [c + n * .004] + [c + (k - c) * (.94 * (i + 1) / m) + n * .004 for k in ps for i in range(m)]
+                    if sombra and n.dot(sol) > 0 and abs(c.x) < x + 14 and abs(c.z) < z + 14 and any(livre(k, sol, 80) for k in pontos):
+                        fica.append(q); continue
+                    for o in olhos:
+                        if n.dot(o - c) > -lado * .02 and any(livre(k, (o - k).normalized(), (o - k).length) for k in pontos):
+                            fica.append(q); break
+                usados = sorted({i for q in fica for i in q}); novo = {i: k for k, i in enumerate(usados)}
+                s.malhas[(no, mat)] = ([v[i] for i in usados], [tuple(novo[i] for i in q) for q in fica], [u[i] for i in usados])
+            depois += sum(len(q) - 2 for q in s.malhas[(no, mat)][1])
+        s.malhas = {k: x for k, x in s.malhas.items() if x[1]}
+        print("LIMPA", s.nome, "de", antes, "ficou", depois)
+
+    def grava(s, cena=None, limpa=False):
+        if limpa: s.limpa()
         faces = 0
         for (no, mat), (v, f, u) in s.malhas.items():
             m = bpy.data.meshes.new(no + "__" + mat)

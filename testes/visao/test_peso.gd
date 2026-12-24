@@ -34,3 +34,34 @@ func test_as_pinturas_ja_vem_prontas_para_a_placa() -> void:
 			assert_bool(c.get_value("params", "compress/high_quality")).override_failure_message(nome).is_true()
 			assert_bool(c.get_value("params", "mipmaps/generate")).override_failure_message(nome).is_true()
 			assert_int(c.get_value("params", "compress/normal_map")).override_failure_message(nome).is_equal(1 if "_relevo" in nome else 0)
+
+
+## Limites de specs/009-otimizacao/data-model.md. Quem passar deles pesa em toda sombra e em todo contorno.
+func test_nenhum_lutador_passa_do_limite_de_triangulos(nome: String, test_parameters := [["apostador"], ["tinta"], ["elementos"], ["arsenal"], ["invocadora"], ["dj"], ["ronin"], ["campea"], ["entregadora"], ["medica"], ["sucateiro"], ["capoeirista"]]) -> void:
+	var caminho := "res://arte/modelos/lutadores/%s" % nome
+	var armas := _triangulos(caminho + "_armas.glb") if ResourceLoader.exists(caminho + "_armas.glb") else 0
+	assert_int(_triangulos(caminho + ".glb") + armas).is_between(20000, 32000)
+	assert_int(armas).is_less_equal(4000)
+
+
+func test_feras_efeitos_e_mapas_cabem_no_limite(nome: String, limite: int, test_parameters := [["efeitos/feras", 40000], ["efeitos/efeitos", 14000], ["mapas/parque", 25000], ["mapas/drive_in", 25000], ["mapas/porto", 25000], ["mapas/telhados_japao", 25000], ["mapas/telhados_cidade", 17000]]) -> void:
+	assert_int(_triangulos("res://arte/modelos/%s.glb" % nome)).is_between(5000, limite)
+
+
+## Ponto perdido fora do modelo estraga a caixa que a camera e a sombra usam, e a origem das armas.
+func test_nenhuma_arma_tem_ponto_perdido() -> void:
+	for nome: String in ["arsenal", "campea", "capoeirista", "dj", "entregadora", "invocadora", "medica", "ronin", "sucateiro"]:
+		for malha: MeshInstance3D in _malhas("res://arte/modelos/lutadores/%s_armas.glb" % nome):
+			assert_float(malha.mesh.get_aabb().size.length()).override_failure_message("%s %s" % [nome, malha.name]).is_less(2.5)
+
+
+func _malhas(caminho: String) -> Array[Node]:
+	return (auto_free((load(caminho) as PackedScene).instantiate()) as Node).find_children("*", "MeshInstance3D", true, false)
+
+
+func _triangulos(caminho: String) -> int:
+	var n := 0
+	for malha: MeshInstance3D in _malhas(caminho):
+		for i in malha.mesh.get_surface_count():
+			n += (malha.mesh.surface_get_arrays(i)[Mesh.ARRAY_INDEX] as PackedInt32Array).size() / 3
+	return n

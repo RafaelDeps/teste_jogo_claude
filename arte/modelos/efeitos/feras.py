@@ -21,7 +21,7 @@ def tubo(pts,raios,f,n=12,m=12,chato=1.0):
     for i,p in enumerate(c):
         T=(c[min(n,i+1)]-c[max(0,i-1)]).normalized(); u=i/n*(len(raios)-1); k=min(int(u),len(raios)-2); r=raios[k]+(raios[k+1]-raios[k])*suave(0,1,u-k); A.append(anel(base(p,T,(1,0,0)),r*chato,r,m))
     return cor(loft("t",A,"x",tampa=True),f)
-def tufo(p,n,rumo,comp,larg,tons,aceso=0.0,seg=4,m=5,grosso=.55):
+def tufo(p,n,rumo,comp,larg,tons,aceso=0.0,seg=3,m=4,grosso=.55):
     """Lasca de pelo: larga perto da base, ponta fina, tomba para `rumo`. tons: base e ponta."""
     d=(n*.55+rumo*.8).normalized(); e=(n*.05+rumo).normalized(); c=curva([p-n*larg*.35,p+d*comp*.5,p+d*comp*.55+e*comp*.5],seg); A=[]
     for i,q in enumerate(c):
@@ -167,6 +167,17 @@ G=Matrix.Rotation(math.pi,4,'Z')
 for n,o in partes.items():
     o.data.transform(G); o.location=G@o.location; o.data.materials.clear(); bm=bmesh.new(); bm.from_mesh(o.data); bmesh.ops.triangulate(bm,faces=bm.faces); bmesh.ops.dissolve_degenerate(bm,dist=.0005,edges=bm.edges); bm.to_mesh(o.data); bm.free(); o.data.validate(clean_customdata=False); ca=o.data.color_attributes; ca.active_color=ca["Cor"]; ca.render_color_index=0
     while o.data.uv_layers: o.data.uv_layers.remove(o.data.uv_layers[0])
+# Tronco e pernas quase somem debaixo do pelo: o que nao se ve sai, e o resto encolhe onde faz menos falta.
+from mathutils.bvhtree import BVHTree
+def enxuga(o,alvo):
+    bm=bmesh.new(); bm.from_mesh(o.data); bm.normal_update(); bvh=BVHTree.FromBMesh(bm); raios=[(0,0)]+[(a,k*math.tau/n) for a,n in((.45,5),(.9,7),(1.25,9)) for k in range(n)]; vista=set()
+    for f in bm.faces:
+        n=f.normal; u=n.orthogonal().normalized(); w=n.cross(u); p=f.calc_center_median()+n*.0008
+        if any(bvh.ray_cast(p,n*math.cos(a)+(u*math.cos(q)+w*math.sin(q))*math.sin(a),.12)[0] is None for a,q in raios): vista.add(f)
+    antes=len(bm.faces); bmesh.ops.delete(bm,geom=[f for f in bm.faces if f not in vista],context='FACES'); n=len(bm.faces); bm.to_mesh(o.data); bm.free()
+    if n>antes*alvo: m=o.modifiers.new("d",'DECIMATE'); m.ratio=antes*alvo/n; ativo(o); bpy.ops.object.modifier_apply(modifier="d")
+    o.data.validate(clean_customdata=False)
+for n,o in partes.items(): enxuga(o,.63 if "tronco" in n or "coxa" in n else .735)
 import collections; q=collections.Counter()
 for n,o in partes.items(): q[n.split("_")[0]]+=len(o.data.polygons)
 print("FERAS",dict(q)); ativo(partes["coleira"]); [o.select_set(True) for o in partes.values()]

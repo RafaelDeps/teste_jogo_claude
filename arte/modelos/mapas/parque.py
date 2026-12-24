@@ -3,7 +3,7 @@ import math, os, random, sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from oficina import *
 
-m = Mapa("parque", "Parque Abandonado", (23, 20), [(-4.2, 0, 8.6), (4.4, 0, 8.6), (-17.5, 0, 7.5), (1.5, 0, -14.5), (18.8, 0, 3.2), (0, 0, 13.0)], tem_chao=True, alto=13.0, semente=11)
+m = Mapa("parque", "Parque Abandonado", (23, 20), [(-4.2, 0, 8.6), (4.4, 0, 8.6), (-17.5, 0, 7.5), (1.5, 0, -14.5), (18.8, 0, 3.2), (0, 0, 13.0)], tem_chao=True, alto=13.0, semente=11); m.leve = True
 m.tinta("chao", (.44, .42, .38), (.34, .35, .29), 6); m.tinta("mato", (.30, .38, .17), (.22, .30, .14), 9); m.tinta("capim", (.42, .50, .20), (.30, .39, .16), 9); m.tinta("capim2", (.60, .57, .24), (.46, .45, .20), 9)
 m.tinta("ferrugem", (.50, .24, .13), (.36, .16, .11), 5); m.tinta("ferro", (.20, .18, .20)); m.tinta("ferro2", (.33, .30, .31), (.42, .22, .13), 1)
 m.tinta("rosa", (.86, .40, .42), (.70, .34, .34), 1); m.tinta("verde", (.24, .56, .50), (.18, .42, .38), 1); m.tinta("creme", (.90, .82, .62), (.72, .62, .44), 1); m.tinta("amarelo", (.88, .64, .20), (.66, .42, .15), 1); m.tinta("vermelho", (.70, .17, .15), (.50, .12, .12), 1)
@@ -29,7 +29,7 @@ def tufo(x, z, r=.5, n=7, y=0.0):
 
 
 def lampadas(pts, acesas=.45, r=.09):
-    for p in pts: m.cilindro(random.choice(("lampada", "lampada_falha", "lampada_pisca")) if random.random() < acesas else "apagada", p, r, r * 1.6, 6)
+    for p in pts: m.cilindro(random.choice(("lampada", "lampada_falha", "lampada_pisca")) if random.random() < acesas else "apagada", p, r, r * 1.6, 5)
 
 
 def varal(a, b, n, cai, bandeira=False):
@@ -55,7 +55,7 @@ for i in range(26):
 # ---- carrossel ----------------------------------------------------------------
 CX, CZ, GIRA = -9.5, -4.0, .42
 p = m.bloco((CX, 0, CZ), (11.6, .42, 11.6), redondo=True, gira=GIRA); m.no = "movel%d" % p
-m.cilindro("vermelho", (0, 0, 0), 5.8, .3, 36); m.cilindro("tabua", (0, .3, 0), 5.8, .12, 36)
+m.cilindro("vermelho", (0, 0, 0), 5.8, .3, 28); m.cilindro("tabua", (0, .3, 0), 5.8, .12, 28)
 for i in range(18):
     a = TAU * i / 18; m.caixa("ouro", gira((0, .06, 5.79), a), (.5, .2, .06), a)
 m.cilindro("creme", (0, .42, 0), 1.35, 3.7, 12)
@@ -71,8 +71,8 @@ def gomos(raio, r2, y, h, n=16):
         q = lambda r, t, yy: (math.cos(t) * r, yy, math.sin(t) * r)
         m.poe("vermelho" if i % 2 else "creme", [q(raio, a, y), q(raio, b, y), q(r2, b, y + h), q(r2, a, y + h)], [(3, 2, 1, 0)])
 for k, (r, y, h) in enumerate(((6.1, 4.1, .5), (4.3, 4.6, .55), (2.4, 5.15, .6))):
-    m.cilindro("tabua2", (0, y, 0), r - .06, h - .02, 32); gomos(r, r - .05, y, h, 24)
-    m.tubo("ouro", [(math.cos(TAU * i / 32) * r, y + h, math.sin(TAU * i / 32) * r) for i in range(32)], .07, 5, True)
+    m.cilindro("tabua2", (0, y, 0), r - .06, h - .02, 24); gomos(r, r - .05, y, h, 24)
+    m.tubo("ouro", [(math.cos(TAU * i / 24) * r, y + h, math.sin(TAU * i / 24) * r) for i in range(24)], .07, 4, True)
 for i in range(24):
     # Babado em bico, com lampadas mortas.
     a = TAU * i / 24; b = TAU * (i + 1) / 24; q = lambda t, yy, r=6.12: (math.cos(t) * r, yy, math.sin(t) * r)
@@ -90,7 +90,7 @@ def cavalo(a, r, y, cor, crina, cela):
     m.rolo(cor, [(0, .80, -.62), (0, .76, -.82), (0, .60, -1.06)], [(.09, .11), (.10, .12), (.055, .065)], 8)
     for s in (-1, 1): m.rolo(cor, [(s * .06, .86, -.64), (s * .07, 1.02, -.62)], [.04, .008], 5)
     for s, z, z2, z3, y2 in ((-1, -.42, -.80, -.62, -.18), (1, -.42, -.70, -.86, -.32), (-1, .50, .72, .96, -.30), (1, .50, .60, .80, -.42)):
-        m.rolo(cor, [(s * .13, -.06, z), (s * .13, y2, z2), (s * .13, y2 - .30, z3)], [.095, .055, .04], 6); m.rolo("preto", [(s * .13, y2 - .30, z3), (s * .13, y2 - .42, z3 + (.02 if z < 0 else .05))], [.05, .065], 6)
+        m.rolo(cor, [(s * .13, -.06, z), (s * .13, y2, z2), (s * .13, y2 - .30, z3)], [.095, .055, .04], 5); m.rolo("preto", [(s * .13, y2 - .30, z3), (s * .13, y2 - .42, z3 + (.02 if z < 0 else .05))], [.05, .065], 5)
     m.rolo(crina, [(0, .92, -.58), (0, .66, -.50), (0, .34, -.36)], [(.03, .08), (.035, .12), (.03, .06)], 6); m.rolo(crina, [(0, .12, .60), (0, .06, .82), (0, -.34, .92)], [.05, .09, .02], 6)
     m.rolo(cela, [(0, .20, .22), (0, .20, 0), (0, .24, -.18)], [(.22, .13), (.25, .10), (.20, .15)], 10); m.rolo("ouro", [(0, .30, -.40), (0, -.18, -.40)], [(.24, .03), (.25, .03)], 8)
     m.tubo("ouro", [(0, .42 - y, -.02), (0, 4.1 - y, -.02)], .045, 6)
@@ -130,7 +130,7 @@ m.tubo("ferrugem", [(BX - 6, 4.5, BZ - .4), (BX - 5.6, 3.4, BZ + 2.4), (BX - 5.9
 
 def carrinho(x, z, g, cor, y=.32):
     m.onde, m.giro = (x, y, z), g
-    n = 14; oval = lambda rx, rz, yy: [(math.cos(TAU * i / n) * rx, yy, math.sin(TAU * i / n) * rz) for i in range(n)]
+    n = 10; oval = lambda rx, rz, yy: [(math.cos(TAU * i / n) * rx, yy, math.sin(TAU * i / n) * rz) for i in range(n)]
     def aro(mat, a, b): m.poe(mat, a + b, [(i, i + n, (i + 1) % n + n, (i + 1) % n) for i in range(n)])
     aro("preto", oval(.86, 1.2, .08), oval(.90, 1.24, .34)); aro("preto", oval(.90, 1.24, .34), oval(.76, 1.08, .40)); aro(cor, oval(.76, 1.08, .36), oval(.68, .98, .72)); m.poe(cor, oval(.68, .98, .72), [tuple(reversed(range(n)))])
     m.caixa("preto", (0, .66, .1), (.92, .1, .9)); m.caixa("vermelho" if cor != "vermelho" else "creme", (0, .62, .62), (.96, .62, .22), topo=(.86, .7))
@@ -187,7 +187,7 @@ m.luz((-14.5, 2.4, 13.6), (1, .72, .34), 1.8, 7); m.luz((2.6, 2.4, 15.4), (1, .7
 # Cabine da roda-gigante caida no meio do parque.
 def cabine(cor, c, r=1.0):
     m.cilindro(cor, soma(c, (0, -1.75 * r, 0)), .55 * r, .3 * r, 10, r2=1.0 * r); m.cilindro(cor, soma(c, (0, -1.45 * r, 0)), 1.0 * r, .55 * r, 10, tampa=False); m.cilindro("cabine_ferro" if cor.startswith("cabine") else "preto", soma(c, (0, -.92 * r, 0)), .94 * r, .03, 10)
-    for i in range(4): a = TAU * i / 4 + .4; m.tubo("cabine_ferro" if cor.startswith("cabine") else "ferro", [soma(c, (math.cos(a) * .92 * r, -.95 * r, math.sin(a) * .92 * r)), soma(c, (math.cos(a) * .85 * r, 0, math.sin(a) * .85 * r))], .05 * r, 5)
+    for i in range(4): a = TAU * i / 4 + .4; m.tubo("cabine_ferro" if cor.startswith("cabine") else "ferro", [soma(c, (math.cos(a) * .92 * r, -.95 * r, math.sin(a) * .92 * r)), soma(c, (math.cos(a) * .85 * r, 0, math.sin(a) * .85 * r))], .05 * r, 4)
     m.cilindro(cor, c, 1.12 * r, .42 * r, 10, r2=.12 * r)
 cabine("rosa", (3.8, 2.05, -3.0), 1.15); m.bloco((3.8, 0, -3.0), (2.2, 1.15, 2.2), redondo=True); m.bloco((3.8, 2.02, -3.0), (2.4, .4, 2.4), redondo=True)
 # Carrinho de algodao-doce, latas, bancos e postes.
@@ -223,10 +223,10 @@ m.cerca(tapume)
 for z in (RZ - 1.6, RZ + 1.6):
     for s in (-1, 1): m.tubo("ferrugem", [(RX + s * 6.0, -.5, z + (z - RZ)), (RX, RY, z)], .34, 6)
     m.tubo("ferro", [(RX - 3.1, RY * .5, z + (z - RZ) * .5), (RX + 3.1, RY * .5, z + (z - RZ) * .5)], .16, 5)
-m.tubo("ferro", [(RX, RY, RZ - 2.2), (RX, RY, RZ + 2.2)], .5, 10)
+m.tubo("ferro", [(RX, RY, RZ - 2.2), (RX, RY, RZ + 2.2)], .5, 6)
 n = 14
 for z in (RZ - 1.1, RZ + 1.1):
-    for r, g in ((RR, .16), (RR * .82, .10), (RR * .22, .2)): m.tubo("roda_rosa" if r == RR else "roda_ferrugem", [(RX + math.cos(TAU * i / 42) * r, RY + math.sin(TAU * i / 42) * r, z) for i in range(42)], g, 5, True)
+    for r, g, k in ((RR, .16, 28), (RR * .82, .10, 28), (RR * .22, .2, 14)): m.tubo("roda_rosa" if r == RR else "roda_ferrugem", [(RX + math.cos(TAU * i / k) * r, RY + math.sin(TAU * i / k) * r, z) for i in range(k)], g, 4, True)
     for i in range(n):
         a, b = TAU * i / n, TAU * (i + .5) / n; o = lambda r, t: (RX + math.cos(t) * r, RY + math.sin(t) * r, z)
         m.tubo("roda_ferro", [o(1.2, a), o(RR, a)], .09, 4); m.tubo("roda_ferro", [o(RR * .82, a), o(RR, b), o(RR * .82, TAU * (i + 1) / n)], .06, 4)
@@ -263,7 +263,7 @@ for ini, fim in ((0, 40), (44, 64)):
 # ---- o palhaco da entrada ----------------------------------------------------------------------
 PX, PZ = -28.5, 9.0; g = TAU / 4 + .12
 F = lambda x, y, z=0: soma(gira((x, y, z), g), (PX, 6.6, PZ))
-def disco(mat, x, y, rx, ry, z, fundo=.25, n=24): m.prisma(mat, [(math.cos(TAU * i / n) * rx, math.sin(TAU * i / n) * ry) for i in range(n)], fundo, F(x, y, z), g)
+def disco(mat, x, y, rx, ry, z, fundo=.25, n=0): n = n or (24 if rx > 2 else 16); m.prisma(mat, [(math.cos(TAU * i / n) * rx, math.sin(TAU * i / n) * ry) for i in range(n)], fundo, F(x, y, z), g)
 disco("ferro", 0, 0, 5.1, 5.3, -.3, .4); disco("pele", 0, 0, 4.9, 5.1, 0, .4)
 for s in (-1, 1):
     for i in range(6): a = .15 + i * .32; disco("cabelo", s * (4.4 + .5 * math.cos(a)), .2 + i * .82, 1.35, 1.25, -.1 - i * .03, .7, 11)
@@ -276,13 +276,13 @@ for i in range(9):
     if i in (2, 6): continue
     x = -2.4 + i * .6; y = -2.12 - .06 * (4 - abs(i - 4)); m.prisma("branco", [(x - .26, y - .72 + abs(i - 4) * .06), (x + .26, y - .72 + abs(i - 4) * .06), (x + .28, y + .12), (x - .28, y + .12)], .16, F(0, 0, .55), g)
 m.prisma("listra2", [(-2.6, 4.4), (2.6, 4.4), (.5, 9.4), (.1, 9.4)], .5, F(0, 0, .1), g); disco("ouro", .3, 9.6, .62, .62, .1, .6, 12)
-for x in (-6.4, 6.4): m.caixa("listra", menos(F(x, 0), (0, 7.0, 0)), (1.4, 11.5, 1.4), g); m.cilindro("ouro", F(x, 4.5), 1.0, 1.4, 10, r2=.1)
+for x in (-6.4, 6.4): m.caixa("listra", menos(F(x, 0), (0, 7.0, 0)), (1.4, 11.5, 1.4), g); m.cilindro("ouro", F(x, 4.5), 1.0, 1.4, 8, r2=.1)
 for x in (-3, 3): m.tubo("ferro", [F(x, 0, -.6), menos(F(x, 0, -3), (0, 7, 0))], .2, 5)
 m.luz(F(0, 0, 4.4), (1, .62, .3), 3.0, 11)
 
 # ---- fundo: tenda de circo, arvores secas e morros ------------------------------------------------
 def tenda(x, z, r, h):
-    n = 20
+    n = 16
     for i in range(n):
         a, b = TAU * i / n, TAU * (i + 1) / n; q = lambda rr, t, y: (x + math.cos(t) * rr, y, z + math.sin(t) * rr); k = "vermelho" if i % 2 else "creme"
         m.poe(k, [q(r, a, -.5), q(r, b, -.5), q(r, b, h * .42), q(r, a, h * .42)], [(3, 2, 1, 0)]); m.poe(k, [q(r * 1.06, a, h * .40), q(r * 1.06, b, h * .40), q(r * .45, b, h * .66), q(r * .45, a, h * .66)], [(3, 2, 1, 0)]); m.poe(k, [q(r * .45, a, h * .66), q(r * .45, b, h * .66), (x, h, z)], [(2, 1, 0)])
@@ -306,4 +306,4 @@ m.clima = "cinzas"
 for c, t in [((6.4, 0, -13.45), (.9, 1.0, .7)),
     ((15.9, .3, -2.6), (1.9, .62, .7))]:
     m.bloco(c, t)
-m.grava()
+m.grava(limpa=True)

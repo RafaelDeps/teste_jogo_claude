@@ -3,7 +3,7 @@ import math, os, random, sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from oficina import *
 
-m = Mapa("drive_in", "Drive-in do Deserto", (24, 20), [(-4.4, 0, 4.6), (4.4, 0, 4.6), (-19.5, 0, 1.6), (-1.0, 0, -14.8), (20.0, 0, 3.0), (6.5, 0, 15.6)], tem_chao=True, alto=13.0, semente=4)
+m = Mapa("drive_in", "Drive-in do Deserto", (24, 20), [(-4.4, 0, 4.6), (4.4, 0, 4.6), (-19.5, 0, 1.6), (-1.0, 0, -14.8), (20.0, 0, 3.0), (6.5, 0, 15.6)], tem_chao=True, alto=13.0, semente=4); m.leve = True
 m.tinta("areia", (.88, .55, .32), (.78, .45, .27), 7); m.tinta("patio", (.66, .43, .32), (.57, .36, .28), 6); m.tinta("faixa", (.93, .80, .60), (.80, .62, .45), 1)
 m.tinta("pedra", (.72, .33, .22), (.58, .25, .19), 1); m.tinta("pedra2", (.80, .42, .26), (.66, .31, .21), 1); m.tinta("mesa", (.66, .28, .28), (.54, .22, .26), 1, escala=2.0, sem_sombra=True); m.tinta("mesa2", (.52, .24, .32), (.45, .20, .30), 1, sem_sombra=True)
 m.tinta("cacto", (.27, .46, .26), (.20, .36, .22), 5); m.tinta("espinho", (.93, .82, .58)); m.tinta("flor", (.92, .25, .42)); m.tinta("mato", (.72, .56, .28), (.58, .42, .22), 9)
@@ -226,4 +226,4 @@ for c, t in [((-12.2, 0, 16.8), (.9, 1.9, 1.0)),
     ((-11.4, 0, 19.6), (1.3, 1.1, .9)),
     ((5.0, 0, 19.9), (4.0, 1.5, .6))]:
     m.bloco(c, t)
-m.grava()
+m.grava(limpa=True)

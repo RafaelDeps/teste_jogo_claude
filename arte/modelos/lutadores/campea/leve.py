@@ -21,7 +21,7 @@ def dono(o):
     if n=="ilhos": return "bota",False
     if n=="risco": return min(GRANDES,key=lambda h:GRANDES[h].find(m)[2]),False
     return JUNTA.get(n,n),True
-ALVO={"olho":300,"malha":6200,"debrum":3400,"bota":5200,"cadarco":3600,"sola":1500,"estrela":1300,"joelheira":1600,"punho":1100,"cotoveleira":1000,"fitacrepe":2400,"cinto":8200,"cabelo":4300,"tranca":7600,"argola":260}
+ALVO={"olho":300,"malha":6200,"debrum":3400,"bota":5200,"cadarco":3600,"sola":1500,"estrela":1300,"joelheira":1600,"punho":1100,"cotoveleira":1000,"fitacrepe":2400,"cinto":3900,"cabelo":4300,"tranca":7600,"argola":260}
 def pesos(g,c):
     """Longe do meio do corpo, uma coxa nunca puxa a pele da outra."""
     q=pesos_(g,c); outro="_"+("d" if lado(c)=="e" else "e")
@@ -48,7 +48,7 @@ rosto=lambda c:c.z>1.80 and abs(c.x)<.15
 def corpo_(b):
     cob=[(arvore_de(L.grupos["cabelo"]),.02,lambda c:c.z>2.0),(arvore_de(L.grupos["malha"]),.012,lambda c:abs(c.x)<.34 and c.z<1.7),(arvore_de(L.grupos["joelheira"]),.05,lambda c:c.z<.75),(arvore_de(L.grupos["cotoveleira"]),.035,lambda c:c.x>.3),(arvore_de(L.grupos["punho"]),.03,lambda c:c.x>.4),(arvore_de(L.grupos["fitacrepe"]),.012,lambda c:abs(c.x)>.4)]
     pele_leve(b,[(rosto,4200),(lambda c:not rosto(c) and abs(c.x)>.50,2600),(lambda c:not rosto(c) and abs(c.x)<=.50,4600)],cob)
-L.malhas({"corpo":corpo_})
+L.malhas({"corpo":corpo_},total=31800,rosto=rosto,inteiros=("cinto",))
 L.uvs({"olho":2.0,"malha":1.1,"cabelo":.8,"tranca":.8,"cinto":1.7,"bota":.9,"cadarco":.6,"sola":.6,"debrum":.7,"fitacrepe":.8,"estrela":.9,"argola":.6},lambda c:(2.8 if c.y<.02 else 1.2) if c.z>1.80 else 1.0)
 # ---------- o cinturao sai antes, solto; a origem fica no osso do quadril
 o=L.copia("cinto"); o.vertex_groups.clear(); o.name=o.data.name="cinturao"; o.data.transform(Matrix.Scale(ESCALA,4)@Matrix.Rotation(math.pi,4,'Z')@Matrix.Translation(-C.J("quadril")))

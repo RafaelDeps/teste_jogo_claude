@@ -173,6 +173,42 @@ def alisa_pesos(o,voltas,raio=.035):
     o.vertex_groups.clear()
     for i,r in enumerate(w):
         for k,x in norma(r).items(): (o.vertex_groups.get(k) or o.vertex_groups.new(name=k)).add([i],x,'REPLACE')
+def enxuga(baixos,total,rosto=lambda c:False,inteiros=(),fixas=("olho","sobrancelha")):
+    """Leva o corpo a `total` triangulos: sai o que nunca aparece, preso entre duas camadas, e o resto encolhe junto, cada peca
+    perdendo onde faz menos falta. O rosto e as pecas `fixas` nao mudam. `inteiros`: armas e pecas que tambem
+    aparecem sozinhas e maiores; o tamanho delas e o do ALVO."""
+    gs=[b["n"] for b in baixos]
+    for i,b in enumerate(baixos): a=b.data.attributes.new("grupo",'INT','FACE'); a.data.foreach_set("value",[i]*len(b.data.polygons))
+    J=junta(*baixos); bm=bmesh.new(); bm.from_mesh(J.data); bmesh.ops.triangulate(bm,faces=bm.faces); bm.normal_update(); bm.faces.ensure_lookup_table(); cam=bm.faces.layers.int["grupo"]
+    fixa=lambda f:gs[f[cam]] in fixas or gs[f[cam]] in inteiros or (gs[f[cam]]=="corpo" and rosto(f.calc_center_median()))
+    bvh=BVHTree.FromBMesh(bm); RAIOS=[(0,0)]+[(a,k*math.tau/n) for a,n in((.45,5),(.9,7),(1.25,9)) for k in range(n)]; antes=len(bm.faces); vista=set()
+    for f in bm.faces:
+        if fixa(f): vista.add(f); continue
+        n=f.normal; u=n.orthogonal().normalized(); w=n.cross(u); p=f.calc_center_median()+n*.0008
+        if any(bvh.ray_cast(p,n*math.cos(a)+(u*math.cos(q)+w*math.sin(q))*math.sin(a),.06)[0] is None for a,q in RAIOS): vista.add(f)
+    for _ in range(2): vista|={g for f in vista for v in f.verts for g in v.link_faces}
+    bmesh.ops.delete(bm,geom=[f for f in bm.faces if f not in vista],context='FACES'); visiveis=len(bm.faces)
+    for v in bm.verts: v.select_set(False)
+    for f in bm.faces: f.select_set(False)
+    bm.select_mode={'VERT'}; presos={v for f in bm.faces if fixa(f) for v in f.verts}; livres=[f for f in bm.faces if not any(v in presos for v in f.verts)]
+    for f in livres: f.select_set(True)
+    soltos=len(livres); bm.to_mesh(J.data); bm.free(); ativo(J); bpy.ops.object.mode_set(mode='EDIT'); bpy.ops.mesh.select_mode(type='VERT')
+    bpy.ops.mesh.decimate(ratio=min(1,max(.02,(total-(visiveis-soltos))/soltos))); bpy.ops.object.mode_set(mode='OBJECT'); limpa_fiapo(J,.0004)
+    print("ENXUGA de",antes,"aparecem",visiveis,"nao mudam",visiveis-soltos,"ficou",tris(J)); novos=[]
+    for i,g in enumerate(gs):
+        b=J.copy(); b.data=J.data.copy(); sc.collection.objects.link(b); b.name="leve_"+g; b["n"]=g; bm=bmesh.new(); bm.from_mesh(b.data); cam=bm.faces.layers.int["grupo"]
+        bmesh.ops.delete(bm,geom=[f for f in bm.faces if f[cam]!=i],context='FACES'); bmesh.ops.delete(bm,geom=[v for v in bm.verts if not v.link_faces],context='VERTS')      # ponto perdido estraga a origem da arma
+        bm.faces.layers.int.remove(cam); bm.to_mesh(b.data); bm.free(); novos.append(b)
+    bpy.data.objects.remove(J); tempo("ENXUGA pronto"); return novos
+def acerta_dados(b,asp,sem_cor=()):
+    """Depois do enxuga: ate quatro ossos por ponto, somando um, e o material de cada face escrito de novo."""
+    nomes=[g.name for g in b.vertex_groups]; w=[{nomes[g.group]:g.weight for g in v.groups} for v in b.data.vertices]; b.vertex_groups.clear()
+    for i,r in enumerate(w):
+        for k,x in norma(r).items(): (b.vertex_groups.get(k) or b.vertex_groups.new(name=k)).add([i],x,'REPLACE')
+    at=b.data.color_attributes["Dados"]
+    for p in b.data.polygons:
+        n=re.sub(r"\.\d+$","",b.data.materials[p.material_index].name) if b.data.materials else "couro"; ru,me,_=asp[n]
+        for li in p.loop_indices: at.data[li].color=(me,ru,1.0 if n=="aceso" else 0.0,0.0 if n in sem_cor else 1.0)
 class Lutador:
     """dono(o) -> (grupo, tem_malha). alvo: triangulos de cada grupo. pesos(grupo, ponto) -> ossos."""
     def __init__(s,nome_,pasta,corpo,dono,alvo,pesos,asp,sem_cor=("pele","olho"),quinas=(),soltas=()):
@@ -182,13 +218,17 @@ class Lutador:
             g,tem=dono(o); (s.grupos if tem else s.so_cor).setdefault(g,[]).append(o)
         for g in s.so_cor:
             if g not in s.grupos: raise SystemExit("so cor sem grupo: "+g)
-    def malhas(s,especial=None,alisa=None):
+    def malhas(s,especial=None,alisa=None,total=None,rosto=None,inteiros=()):
         for g,os_ in s.grupos.items():
             c=[]
             for o in os_: x=o.copy(); x.data=o.data.copy(); sc.collection.objects.link(x); c.append(x)
             b=junta(*c); b.name="leve_"+g; b["n"]=g
             if especial and g in especial: especial[g](b)
             elif g in s.alvo: decima(b,s.alvo[g]/tris(b)); limpa_fiapo(b,.0004)
+            s.baixos.append(b)
+        if total: s.baixos=enxuga(s.baixos,total,rosto,inteiros)
+        for b in s.baixos:
+            g=b["n"]
             # Peca recortada do manequim traz os pesos dele: comeca do zero.
             b.vertex_groups.clear(); bm=bmesh.new(); bm.from_mesh(b.data)
             while bm.verts.layers.deform: bm.verts.layers.deform.remove(bm.verts.layers.deform[0])
@@ -204,7 +244,6 @@ class Lutador:
             for p in b.data.polygons:
                 ru,me,_,n=mats[p.material_index]
                 for li in p.loop_indices: at.data[li].color=(me,ru,1.0 if n.startswith("aceso") else 0.0,0.0 if n in s.sem_cor else 1.0)
-            s.baixos.append(b)
         q={b["n"]:tris(b) for b in s.baixos}; print("LEVE por grupo",q); tempo("LEVE triangulos",sum(q.values()))
     def uvs(s,fator,do_corpo):
         """Uma UV so. fator: pixels a mais por grupo; do_corpo(centro da ilha) idem para a pele."""

@@ -24,6 +24,17 @@ Números completos em [medidas.md](../specs/009-otimizacao/medidas.md). Máquina
 - O preparo dos desenhos vale por computador e refaz quando o jogo ou o driver muda. Leva uns 47 s, e a barra ainda para por até 4 s de cada vez.
 - Desenhar de novo cada poder antes de cada luta não mudou nada e custava 3 s: foi tirado.
 
+## Código do desenho (entrega 2 da 009)
+
+Medido com `medir_partes.gd` numa luta de 4: de 6,56 para 4,32 ms por quadro.
+
+- **Pano e cabelo** eram o mais caro. Calcular uma vez o que é comum ao corpo inteiro e pular o empurrão das pernas para tira longe delas.
+- **Painel da luta:** cada pedaço se desenha sozinho, só quando o valor dele muda. Antes tudo era desenhado de novo a cada quadro.
+- **Poderes:** só o kit de quem está na luta é atualizado.
+- **Ossos:** procurar por nome uma vez e guardar o número.
+- Não rendeu: guardar contas da câmera (0,246 para 0,247 ms). Foi desfeito.
+- Prova de que nada mudou: comparar a posição de todos os ossos e as fotos do painel, antes e depois.
+
 ## Medir
 
 | Quero saber | Comando |
@@ -31,6 +42,7 @@ Números completos em [medidas.md](../specs/009-otimizacao/medidas.md). Máquina
 | Energia, temperatura, processador | `ferramentas/energia.gd` |
 | Engasgadas do menu ao fim da luta | `ferramentas/passeio.gd` (`frio` = computador novo; `partida=N` = uma inteira) |
 | Tempo de quadro ou de resposta | `ferramentas/medir_quadros.gd` |
+| Quanto cada parte do nosso código custa | `ferramentas/medir_partes.gd` |
 | Triângulos | `python3 -I ferramentas/contar_triangulos.py` |
 
 - Sozinho na máquina, na tomada, com a janela na frente.

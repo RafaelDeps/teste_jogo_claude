@@ -24,7 +24,7 @@ def dono(o):
     if n=="corda":
         z=[v.co.z for v in o.data.vertices]; return ("cinta" if max(z)<1.32 else "cordao"),True
     return JUNTA.get(n,n),True
-ALVO={"olho":300,"quimono":5400,"hakama":6600,"debrum":3600,"faixa":2700,"tira":2300,"cinta":1500,"cordao":1300,"bainha":1300,"ombreira":3200,"chapeu":3700,"bracadeira":1900,"atadura":2600,"polaina":1700,"sola":3200,"cabelo":5300,"barba":3200,"espada":1500,"lamina":330}
+ALVO={"olho":300,"quimono":5400,"hakama":6600,"debrum":3600,"faixa":2700,"tira":2300,"cinta":1500,"cordao":1300,"bainha":1300,"ombreira":3200,"chapeu":3700,"bracadeira":1900,"atadura":2600,"polaina":1700,"sola":3200,"cabelo":5300,"barba":3200,"espada":1200,"lamina":330}
 def pesos(g,c):
     k=lado(c)
     if g in("espada","lamina"): return {"mao_d":1}
@@ -61,7 +61,7 @@ def tira_(b):
 def pesa_tira(c):
     i=min(range(len(PT)),key=lambda i:min((c-p).length for p in PT[i])+.0*i); t=suave(PT[i][0].z+.01,PT[i][0].z-.05,c.z); return em_gomos({"quadril":1},[(f"ponta_{i}_",1,na_fila(c,PT[i]),2)],t)
 _p=pesos; L.pesos=lambda g,c:pesa_tira(c) if g=="tira" else _p(g,c)
-L.malhas({"corpo":corpo_,"tira":tira_},{"quimono":2,"hakama":2})
+L.malhas({"corpo":corpo_,"tira":tira_},{"quimono":2,"hakama":2},total=31800,rosto=rosto,inteiros=("espada","lamina"))
 L.uvs({"olho":2.0,"quimono":1.1,"hakama":.85,"cabelo":.8,"barba":.9,"chapeu":1.05,"espada":1.5,"lamina":.5,"ombreira":1.0,"atadura":.9,"sola":.7,"polaina":.6},lambda c:(2.8 if c.y<.02 else 1.2) if c.z>1.58 else 1.1)
 # ---------- a espada sai antes: na mao ela e uma peca a parte
 Q=Matrix([sc["quadro_espada"][i*4:i*4+4] for i in range(4)]); pecas=[]

@@ -24,7 +24,7 @@ def dono(o):
     if n=="tira": return ("joelheira" if m.z<.75 else "luva"),True
     return JUNTA.get(n,n),True
 JUNTA={"vivo":"regata","bolso":"calca2","botao":"calca2","remendo":"calca2","barra":"calca2","manga":"no","friso":"mascara","visor":"mascara","pivo":"mascara","cinta":"mascara","cano_luva":"luva","debrum":"luva","fivela":"luva","solda":"soqueira","porca":"soqueira","gola_bota":"bota","lingua":"bota","biqueira":"bota","vira":"solado","salto":"solado","sola_frente":"solado","ilhos":"cadarco"}
-ALVO={"olho":900,"cabelo":10500,"mascara":2600,"regata":1900,"calca":5000,"calca2":1500,"rolo":2000,"aba":1900,"no":1700,"joelheira":700,"luva":5200,"soqueira":900,"bota":4600,"solado":800,"cadarco":1500,"suporte":2600,"correia":900,"escopeta":2400,"marreta":2300,"torreta":2400}
+ALVO={"olho":900,"cabelo":10500,"mascara":2600,"regata":1900,"calca":5000,"calca2":1500,"rolo":2000,"aba":1900,"no":1700,"joelheira":700,"luva":5200,"soqueira":900,"bota":4600,"solado":800,"cadarco":1500,"suporte":2600,"correia":900,"escopeta":1000,"marreta":1000,"torreta":1000}
 def pesos(g,c):
     k=lado(c)
     if g in ARMAS: return {"arma_"+g:1}
@@ -50,7 +50,7 @@ rosto=lambda c:c.z>1.48 and abs(c.x)<.12
 def corpo_(b):
     cob=[(arvore_de(L.grupos["regata"]),.014,lambda c:c.z<1.56 and abs(c.x)<.17),(arvore_de(L.grupos["luva"]),.05,lambda c:abs(c.x)>.30 and c.z<1.20),(arvore_de(L.grupos["mascara"]),.03,lambda c:c.z>1.74)]
     pele_leve(b,[(rosto,5000),(lambda c:not rosto(c),1700)],cob)
-L.malhas({"corpo":corpo_})
+L.malhas({"corpo":corpo_},total=28900,rosto=rosto,inteiros=ARMAS)
 L.uvs({"olho":2.4,"mascara":1.7,"regata":1.2,"torreta":1.6,"marreta":1.35,"escopeta":1.35,"solado":.5,"cadarco":.7,"suporte":.9,"cabelo":.8,"calca":.95},lambda c:(2.6 if c.y<.02 else 1.4) if c.z>1.53 else 1.1)
 L.grava()
 

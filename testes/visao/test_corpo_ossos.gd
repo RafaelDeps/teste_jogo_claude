@@ -49,7 +49,7 @@ func test_todo_lutador_tem_modelo_novo_com_esqueleto() -> void:
 func test_a_malha_cabe_no_orcamento_e_tem_textura(nome: String, test_parameters := [["apostador"], ["tinta"], ["elementos"], ["arsenal"], ["invocadora"], ["dj"], ["ronin"], ["campea"], ["entregadora"], ["medica"], ["sucateiro"], ["capoeirista"]]) -> void:
 	_montar(nome)
 	var malha := _boneco.corpo.malha.mesh
-	assert_int(malha.get_faces().size() / 3).is_less(65000)
+	assert_int(malha.get_faces().size() / 3).is_less(32000)
 	assert_int(malha.get_surface_count()).is_equal(1)
 	var material := _boneco.corpo.malha.material_override as ShaderMaterial
 	assert_object(material.get_shader_parameter("cor")).is_not_null()

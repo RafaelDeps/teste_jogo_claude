@@ -4,7 +4,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from oficina import *
 
 AGUA = -2.6
-m = Mapa("porto", "Porto na Chuva", (25, 21), [(-4.4, 0, 12.6), (4.4, 0, 12.6), (-20.6, 0, 2.0), (0, .55, -15.0), (21.0, 0, 3.4), (1.0, 0, 18.4)], tem_chao=False, queda=-5.0, alto=14.0, semente=9)
+m = Mapa("porto", "Porto na Chuva", (25, 21), [(-4.4, 0, 12.6), (4.4, 0, 12.6), (-20.6, 0, 2.0), (0, .55, -15.0), (21.0, 0, 3.4), (1.0, 0, 18.4)], tem_chao=False, queda=-5.0, alto=14.0, semente=9); m.leve = True
 AM, CI = (1, .72, .26), (.30, .85, 1)
 m.tinta("cais", (.31, .35, .40), (.24, .27, .33), 6, molhado=.8, luz_a=AM, luz_b=CI); m.tinta("muro", (.38, .40, .42), (.28, .30, .33), 1); m.tinta("faixa", (.88, .66, .14), (.10, .10, .12), 10, escala=.7); m.tinta("tinta", (.80, .64, .22), (.52, .45, .28), 1)
 m.tinta("agua", (.05, .13, .18), (.08, .20, .25), 7, molhado=.55, luz_a=AM, luz_b=CI, escala=2.0)
@@ -196,4 +196,4 @@ for c, t in [((-24.85, 0, -2.6), (.5, 2.9, 4.4)),
     ((8.5, .55, -12.0), (.8, 1.1, .6)),
     ((18.0, 0, 16.1), (.9, 2.5, 6.0))]:
     m.bloco(c, t)
-m.grava()
+m.grava(limpa=True)

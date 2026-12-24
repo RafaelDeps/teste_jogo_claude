@@ -55,7 +55,7 @@ def corpo_(b):
     tira_pele(b,de("manto"),lambda c,n:9 if c.x>.12 and no_braco(c)>.55 else (.022 if c.x>.10 else .055))
     cob=[(arvore_de(L.grupos["faixa_cintura"]),.05,lambda c:c.z<1.2 and abs(c.x)<.24),(arvore_de(L.grupos["calca"]),.06,lambda c:c.z<1.1 and abs(c.x)<.30),(arvore_de(L.grupos["faixa_canela"]),.03,lambda c:.1<c.z<.42),(arvore_de(L.grupos["faixa_braco"]),.02,lambda c:c.x<-.34),(arvore_de(L.grupos["pedra"]),.04,lambda c:c.x<0 and c.z<.2)]
     pele_leve(b,[(rosto,6800),(lambda c:not rosto(c),5200)],cob)
-L.malhas({"corpo":corpo_},{"manto":4})
+L.malhas({"corpo":corpo_},{"manto":4},total=31800,rosto=rosto)
 L.uvs({"olho":2.4,"manto":1.35,"saia":1.0,"calca":.85,"pedra":.8,"corda":.8,"faixa_canela":.85,"chinelo":.7,"barba":.9},lambda c:(2.6 if c.y<.02 else 1.5) if c.z>1.55 else 1.25)
 L.grava()
 L.textura([("corpo",),("olho","manto"),("cabelo","calca"),("barba","saia"),("tranca","faixa_cintura"),("corda","faixa_braco","faixa_canela"),("cabaca","tira","chinelo"),("sobrancelha","pedra")],functools.partial(tinta.pintar,ASP,SUJO,VERT,PANO),extra=("marca",("corpo",)))

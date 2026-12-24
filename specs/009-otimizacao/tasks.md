@@ -85,11 +85,11 @@ per minute.
 
 ### Code, only where it pays (delivery 2)
 
-- [ ] T028 [US2] Measure the processor per piece of the frame in a fight of 4 and list the largest in `specs/009-otimizacao/medidas.md` (R6)
-- [ ] T029 [US2] `jogo/visao/painel.gd`: redraw only what changed; same pictures in `testes/visao/test_painel.gd`; measure and undo if there is no gain
-- [ ] T030 [US2] `jogo/visao/pano_ossos.gd`: same movement with less work, existing cloth tests untouched; measure and undo if there is no gain
-- [ ] T031 [US2] The next largest of T028 in `jogo/visao/`, one at a time, same rule; stop when the next one is worth less than 0.1 ms
-- [ ] T032 [US2] Run `./testar.sh` and `ferramentas/passeio.gd -- todos` again and write the total gain in `specs/009-otimizacao/medidas.md`. Commit only with the user's ok
+- [X] T028 [US2] Measure the processor per piece of the frame in a fight of 4 and list the largest in `specs/009-otimizacao/medidas.md` (R6)
+- [X] T029 [US2] `jogo/visao/painel.gd`: redraw only what changed; same pictures in `testes/visao/test_painel.gd`; measure and undo if there is no gain
+- [X] T030 [US2] `jogo/visao/pano_ossos.gd`: same movement with less work, existing cloth tests untouched; measure and undo if there is no gain
+- [X] T031 [US2] The next largest of T028 in `jogo/visao/`, one at a time, same rule; stop when the next one is worth less than 0.1 ms
+- [X] T032 [US2] Run `./testar.sh` and `ferramentas/passeio.gd -- todos` again and write the total gain in `specs/009-otimizacao/medidas.md`. Commit only with the user's ok
 
 ---
 
@@ -99,27 +99,27 @@ per minute.
 
 **Independent Test**: `ferramentas/contar_triangulos.py` with every line within the limit; before and after pictures equal at fight distance.
 
-- [ ] T033 [US3] **User**: receives the list of models to be replaced and the numbers of R7 in `specs/009-otimizacao/research.md` (almost no gain in heat or hitches) and says whether to go on (FR-011)
-- [ ] T034 [US3] Copy the approved `.glb` files and paintings of fighters, weapons, beasts and four maps to `arte/modelos/lutadores/guardados/` and `arte/modelos/guardados/`, with a note on how to bring them back; confirm that the store ignores both
-- [ ] T035 [US3] Add to `testes/visao/test_peso.gd` failing tests with the limits of the table "Polygon budget" in [data-model.md](data-model.md) (FR-008, FR-009)
-- [ ] T036 [US3] Create `ferramentas/comparar_modelos.gd`: old and new side by side at fight distance, full body and face, same pose and light, to `docs/capturas/009/`
-- [ ] T037 [US3] First fighter, the Capoeirista (one of the heaviest): lower the budget in `arte/modelos/lutadores/capoeirista/leve.py`, first what is hidden, inner sides and flat areas (FR-014), face untouched, relief baked again from `pronto.blend`; export body and weapons
-- [ ] T038 [US3] Check it: cloth and joints in `testes/visao/test_capoeirista_visao.gd` and `testes/visao/test_corpo_ossos.gd`, all moves captured without holes, face equal (FR-010). If 32 thousand breaks the look, the look wins and the user is told
-- [ ] T039 [US3] **User**: sees before and after of the Capoeirista in `docs/capturas/009/` and approves. The others wait for this
-- [ ] T040 [P] [US3] Same recipe and check: Campeã, DJ and Ronin in `arte/modelos/lutadores/{campea,dj,ronin}/leve.py`
-- [ ] T041 [P] [US3] Same recipe and check: Entregadora, Invocadora, Médica and Sucateiro in `arte/modelos/lutadores/{entregadora,invocadora,medica,sucateiro}/leve.py`
-- [ ] T042 [P] [US3] Same recipe and check: Elementalista, Tinta, Arsenal and Sombra in `arte/modelos/lutadores/{elementos_v2,tinta_v2,arsenal_v2,apostador_v2}/leve.py`
-- [ ] T043 [P] [US3] Beasts within the limit in `arte/modelos/efeitos/feras.py`; `testes/visao/test_feras.gd` passing; before and after
-- [ ] T044 [P] [US3] Park, drive-in, port and Japanese roofs within the limit in `arte/modelos/mapas/{parque,drive_in,porto,telhados_japao}.py`; `testes/telas/test_mapas.gd` passing, same floor and gaps; before and after
-- [ ] T045 [US3] Import, run `./testar.sh`, `ferramentas/contar_triangulos.py`, the walk and the energy (duel, 4, four copies of the heaviest) and write in `specs/009-otimizacao/medidas.md` (SC-004)
-- [ ] T046 [US3] **User**: checks all models together; a refused one comes back whole from `guardados/`. Commit only with their ok
+- [X] T033 [US3] **User**: receives the list of models to be replaced and the numbers of R7 in `specs/009-otimizacao/research.md` (almost no gain in heat or hitches) and says whether to go on (FR-011). Answer of 2026-12-24: go on, and they test everything together at the end, so T039 no longer stops the work
+- [X] T034 [US3] Copy the approved `.glb` files and paintings of fighters, weapons, beasts and four maps to `arte/modelos/lutadores/guardados/` and `arte/modelos/guardados/`, with a note on how to bring them back; confirm that the store ignores both. Done with a note instead of copies: the old files are in commit `483061a`, and `arte/modelos/guardados/LEIA-ME.md` says how to bring them back
+- [X] T035 [US3] Add to `testes/visao/test_peso.gd` failing tests with the limits of the table "Polygon budget" in [data-model.md](data-model.md) (FR-008, FR-009)
+- [X] T036 [US3] Create `ferramentas/comparar_modelos.gd`: old and new side by side at fight distance, full body and face, same pose and light, to `docs/capturas/009/`. Done as new modes of `ferramentas/fotografar.gd` plus `ferramentas/lado_a_lado.py`
+- [X] T037 [US3] First fighter, the Capoeirista (one of the heaviest): lower the budget in `arte/modelos/lutadores/capoeirista/leve.py`, first what is hidden, inner sides and flat areas (FR-014), face untouched, relief baked again from `pronto.blend`; export body and weapons
+- [X] T038 [US3] Check it: cloth and joints in `testes/visao/test_capoeirista_visao.gd` and `testes/visao/test_corpo_ossos.gd`, all moves captured without holes, face equal (FR-010). If 32 thousand breaks the look, the look wins and the user is told
+- [X] T039 [US3] **User**: sees before and after of the Capoeirista in `docs/capturas/009/` and approves. The others wait for this. Waived by the user on 2026-12-24: sees everything together in T046
+- [X] T040 [P] [US3] Same recipe and check: Campeã, DJ and Ronin in `arte/modelos/lutadores/{campea,dj,ronin}/leve.py`
+- [X] T041 [P] [US3] Same recipe and check: Entregadora, Invocadora, Médica and Sucateiro in `arte/modelos/lutadores/{entregadora,invocadora,medica,sucateiro}/leve.py`
+- [X] T042 [P] [US3] Same recipe and check: Elementalista, Tinta, Arsenal and Sombra in `arte/modelos/lutadores/{elementos_v2,tinta_v2,arsenal_v2,apostador_v2}/leve.py`
+- [X] T043 [P] [US3] Beasts within the limit in `arte/modelos/efeitos/feras.py`; `testes/visao/test_feras.gd` passing; before and after
+- [X] T044 [P] [US3] Park, drive-in, port and Japanese roofs within the limit in `arte/modelos/mapas/{parque,drive_in,porto,telhados_japao}.py`; `testes/telas/test_mapas.gd` passing, same floor and gaps; before and after
+- [X] T045 [US3] Import, run `./testar.sh`, `ferramentas/contar_triangulos.py`, the walk and the energy (duel, 4, four copies of the heaviest) and write in `specs/009-otimizacao/medidas.md` (SC-004)
+- [X] T046 [US3] **User**: checks all models together; a refused one comes back whole from `guardados/`. Commit only with their ok
 
 ---
 
 ## Phase 6: Polish
 
-- [ ] T047 Go through [quickstart.md](quickstart.md) from beginning to end and complete the before and after table in `specs/009-otimizacao/medidas.md`
-- [ ] T048 [P] Write in `docs/` how a new painting and a new fighter must enter the game (format, triangle limit, `leve.py`), so that the problem does not return
+- [X] T047 Go through [quickstart.md](quickstart.md) from beginning to end and complete the before and after table in `specs/009-otimizacao/medidas.md`
+- [X] T048 [P] Write in `docs/` how a new painting and a new fighter must enter the game (format, triangle limit, `leve.py`), so that the problem does not return
 - [ ] T049 **User**: plays for 15 minutes and answers about fans, hitches and look (SC-007), written in `specs/009-otimizacao/medidas.md`. Final commit and push only with their ok
 
 ---

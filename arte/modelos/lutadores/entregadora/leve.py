@@ -22,7 +22,7 @@ def dono(o):
     if n in RASOS: return JUNTA[n],False
     if n=="faixa" or (n not in JUNTA and n not in("corta","short","blusa","meia","joelheira","patim","cadarco","luva","capacete","oculos","cabelo","mochila","alca","vareta","corpo","olho","pochete")): return "short",False
     return JUNTA.get(n,n),True
-ALVO={"olho":160,"corta":10700,"blusa":1500,"short":3600,"meia":2300,"joelheira":3300,"patim":5200,"cadarco":2000,"chassi":3000,"roda":3000,"luva":1900,"capacete":3400,"oculos":2000,"cabelo":5900,"pochete":1500,"mochila":5200,"alca":1500,"vareta":620}
+ALVO={"olho":160,"corta":10700,"blusa":1500,"short":3600,"meia":2300,"joelheira":3300,"patim":5200,"cadarco":2000,"chassi":3000,"roda":3000,"luva":1900,"capacete":3400,"oculos":2000,"cabelo":5900,"pochete":1500,"mochila":2200,"alca":1500,"vareta":620}
 def pesos(g,c):
     k=lado(c)
     if g=="mochila": return {"peito":1}
@@ -49,7 +49,7 @@ rosto=lambda c:c.z>1.58 and abs(c.x)<.13
 def corpo_(b):
     cob=[(arvore_de(L.grupos["capacete"]),.035,lambda c:c.z>1.77),(arvore_de(L.grupos["blusa"]),.03,lambda c:c.z<1.50 and abs(c.x)<.2),(arvore_de(L.grupos["corta"]),.07,lambda c:abs(c.x)>.12 and 1.15<c.z<1.55),(arvore_de(L.grupos["short"]),.02,lambda c:.88<c.z<1.12),(arvore_de(L.grupos["meia"]),.02,lambda c:c.z<.50)]
     pele_leve(b,[(rosto,3600),(lambda c:not rosto(c),2300)],cob)
-L.malhas({"corpo":corpo_},{"corta":1})
+L.malhas({"corpo":corpo_},{"corta":1},total=29700,rosto=rosto,inteiros=("mochila",))
 L.uvs({"olho":2.0,"corta":.95,"blusa":.7,"short":.9,"meia":.8,"joelheira":1.0,"patim":1.0,"cadarco":.6,"chassi":.7,"roda":.7,"luva":.9,"capacete":1.2,"oculos":1.6,"cabelo":.8,"pochete":1.1,"mochila":1.0,"alca":.8,"vareta":.6},lambda c:(2.7 if c.y<.02 else 1.2) if c.z>1.58 else 1.0)
 L.grava()
 # ---------- a mochila solta, de pe, com a origem no meio

@@ -16,7 +16,7 @@ def dono(o):
     n=nome(o); m=centro(o)
     if n=="risco": return min(GRANDES,key=lambda h:GRANDES[h].find(m)[2]),False
     return JUNTA.get(n,n),n not in RASOS
-ALVO={"olho":160,"cabelo":5000,"blusa":1300,"calca":1700,"jaleco":8600,"aba":6400,"cinto":2300,"bota":4600,"luva":4200,"suporte":3900,"bolsa":3400,"tubinho":1000,"mangueira":1500,"injetor":3000,"bandoleira":4900,"alca":700,"mascara":1300,"espelho":1800,"solta_seringa":900,"solta_frasco":1300}
+ALVO={"olho":160,"cabelo":5000,"blusa":1300,"calca":1700,"jaleco":8600,"aba":6400,"cinto":2300,"bota":4600,"luva":4200,"suporte":3900,"bolsa":3400,"tubinho":1000,"mangueira":1500,"injetor":3000,"bandoleira":4900,"alca":700,"mascara":1300,"espelho":1800,"solta_seringa":900,"solta_frasco":1000}
 def pesos(g,c):
     k=lado(c)
     if g.startswith("solta"): return {"peito":1}
@@ -53,7 +53,7 @@ def corpo_(b):
     bmesh.ops.delete(bm,geom=q,context='VERTS'); bm.to_mesh(b.data); bm.free()
     cob=[(arvore_de(L.grupos["cabelo"]),.025,lambda c:c.z>1.80 or(c.y>.03 and c.z>1.66)),(arvore_de(L.grupos["blusa"]),.03,lambda c:c.z<1.56 and abs(c.x)<.2),(arvore_de(L.grupos["jaleco"]),.07,lambda c:abs(c.x)>.12 and c.z<1.58),(arvore_de(L.grupos["luva"]),.02,lambda c:abs(c.x)>.30 and c.z<1.12)]
     pele_leve(b,[(rosto,4000),(lambda c:not rosto(c),1300)],cob)
-L.malhas({"corpo":corpo_},{"jaleco":2})
+L.malhas({"corpo":corpo_},{"jaleco":2},total=31800,rosto=rosto,inteiros=("solta_seringa","solta_frasco"))
 L.uvs({"olho":2.0,"jaleco":1.05,"aba":1.0,"blusa":.8,"calca":.6,"cabelo":.8,"cinto":.9,"bota":.8,"luva":.9,"suporte":1.0,"bolsa":1.3,"tubinho":.5,"mangueira":.6,"injetor":1.1,"bandoleira":1.0,"alca":.7,"mascara":1.4,"espelho":1.3,"solta_seringa":1.2,"solta_frasco":1.2},lambda c:(2.7 if c.y<.02 else 1.0) if c.z>1.60 else 1.0)
 L.grava()
 # ---------- pecas soltas, com a origem no meio; a seringa aponta para a frente do jogo

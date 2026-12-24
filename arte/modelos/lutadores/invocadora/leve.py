@@ -19,7 +19,7 @@ def dono(o):
     if n=="brilho": return "olho",False
     if n=="risco": return min(GRANDES,key=lambda h:GRANDES[h].find(m)[2]),False
     return JUNTA.get(n,n),True
-ALVO={"olho":900,"cabelo":7600,"tranca":2600,"sobrancelha":380,"la":900,"calca":1900,"casaco":5000,"aba":4000,"gola":5200,"pelo_barra":7000,"pelo_frente":4200,"pelo_punho":2700,"pelo_bota":2700,"cinto":1000,"coleira":2200,"bota":3600,"faixa_mao":900,"lanca":1250,"lanca2":1100,"correia":500,"conta":560}
+ALVO={"olho":900,"cabelo":7600,"tranca":2600,"sobrancelha":380,"la":900,"calca":1900,"casaco":5000,"aba":4000,"gola":5200,"pelo_barra":7000,"pelo_frente":4200,"pelo_punho":2700,"pelo_bota":2700,"cinto":1000,"coleira":2200,"bota":3600,"faixa_mao":900,"lanca":900,"lanca2":1100,"correia":500,"conta":560}
 sem_cabeca=lambda w:norma({("peito" if k=="cabeca" else k):x+(w.get("peito",0) if k=="cabeca" else 0) for k,x in w.items() if not(k=="peito" and "cabeca" in w)})
 def pesos(g,c):
     k=lado(c)
@@ -46,7 +46,7 @@ rosto=lambda c:c.z>1.60 and abs(c.x)<.14
 def corpo_(b):
     cob=[(arvore_de(L.grupos["casaco"]),.07,lambda c:abs(c.x)>.10 and c.z<1.60),(arvore_de(L.grupos["la"]),.03,lambda c:c.z<1.60 and abs(c.x)<.17),(arvore_de(L.grupos["cabelo"]),.02,lambda c:c.z>1.80)]
     pele_leve(b,[(rosto,4700),(lambda c:not rosto(c),1900)],cob)
-L.malhas({"corpo":corpo_},{"casaco":2})
+L.malhas({"corpo":corpo_},{"casaco":2},total=31000,rosto=rosto,inteiros=("lanca",))
 L.uvs({"olho":2.4,"casaco":1.2,"aba":1.1,"la":1.0,"calca":.6,"gola":.7,"pelo_barra":.62,"pelo_frente":.62,"pelo_punho":.62,"pelo_bota":.55,"lanca":1.6,"lanca2":.8,"coleira":1.2,"cabelo":.8},lambda c:(2.6 if c.y<.02 else 1.2) if c.z>1.6 else 1.1)
 L.grava()
 # ---------- na mao: ponta para -Y do jogo; origem onde ela segura

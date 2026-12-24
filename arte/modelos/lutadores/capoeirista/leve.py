@@ -24,7 +24,7 @@ def dono(o):
     if n.startswith("b_"): return "berimbau",True
     if n=="risco": return min(GRANDES,key=lambda h:GRANDES[h].find(m)[2]),False
     return JUNTA.get(n,n),True
-ALVO={"olho":360,"cabelo":11800,"anel_c":2300,"lenco":1900,"calca":6600,"colete":4300,"corda":6400,"pontas":4200,"conta":2300,"pulso":2700,"tornozelo":1900,"alca":1200,"caxixi":1700,"berimbau":6000}
+ALVO={"olho":360,"cabelo":11800,"anel_c":2300,"lenco":1900,"calca":6600,"colete":4300,"corda":6400,"pontas":4200,"conta":2300,"pulso":2700,"tornozelo":1900,"alca":1200,"caxixi":1700,"berimbau":2200}
 def pesos(g,c):
     k=lado(c)
     if g=="berimbau": return {"arma_berimbau":1}
@@ -57,7 +57,7 @@ rosto=lambda c:c.z>1.56 and abs(c.x)<.14
 def corpo_(b):
     cob=[(arvore_de(L.grupos["cabelo"]),.03,lambda c:c.z>1.80),(arvore_de(L.grupos["colete"]),.035,lambda c:c.z>ZC+.05 and abs(c.x)<.2)]
     pele_leve(b,[(rosto,3600),(lambda c:not rosto(c),5600)],cob)
-L.malhas({"corpo":corpo_},{"colete":2})
+L.malhas({"corpo":corpo_},{"colete":2},total=29700,rosto=rosto,inteiros=("berimbau",))
 L.uvs({"olho":2.0,"cabelo":.62,"anel_c":.6,"lenco":1.0,"calca":.95,"colete":1.15,"corda":.70,"pontas":.60,"conta":.8,"pulso":.9,"tornozelo":.8,"alca":.8,"caxixi":.9,"berimbau":.9},lambda c:(2.5 if c.y<.02 else 1.0) if c.z>1.55 else 1.15)
 L.grava()
 # ---------- na mao: ponta para -Y do jogo; origem onde ele segura

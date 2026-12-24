@@ -5,7 +5,7 @@ print=functools.partial(print,flush=True)
 from mathutils import Vector, Matrix
 from mathutils.kdtree import KDTree
 P=os.path.dirname(os.path.abspath(__file__))+"/"; sys.path.insert(0,P)
-from tintas import ASP, pintar
+sys.path.append(P+"../oficina"); from tintas import ASP, pintar; import jogo as oficina
 SEM="semtextura" in sys.argv; LADO=2048; ESCALA=.93
 sc=bpy.context.scene; t0=time.time()
 def suave(a,b,v):
@@ -183,6 +183,22 @@ for g,os_ in grupos.items():
         bm=bmesh.new(); bm.from_mesh(b_.data)
         for e in bm.edges: e.smooth=not(len(e.link_faces)==2 and e.calc_face_angle(0)>math.radians(40))
         bm.to_mesh(b_.data); bm.free()
+baixos=oficina.enxuga(baixos,31800,lambda c:c.z>1.53 and abs(c.x)<.13)
+def macio(g,c):
+    """Media dos pesos em volta do ponto: na cava, com poucos pontos, a conta crua muda demais de um para o outro e a pele fura o pano."""
+    q=.032*suave(1.10,1.20,c.z)*suave(.33,.27,abs(c.x)); r={}
+    if q<.001: return pesos(g,c,c)
+    # A beirada do pano debaixo do braco pesa como a pele logo ao lado, que e quem ela encosta.
+    if g in("fraque","fiapo"): c=c+Vector((math.copysign(.005,c.x)*suave(.155,.18,abs(c.x))*suave(1.42,1.36,c.z),0,0))
+    for d in [Vector()]+[Vector(e)*q for e in((1,0,0),(-1,0,0),(0,1,0),(0,-1,0),(0,0,1),(0,0,-1))]:
+        for k,x in pesos(g,c+d,c).items(): r[k]=r.get(k,0)+x
+    return norma(r)
+for b_ in baixos:
+    if b_["n"] in("corpo","fraque","fiapo","regata","lapela","calca"):      # pele e pano pesam pela mesma conta, no lugar novo de cada ponto
+        b_.vertex_groups.clear()
+        for v in b_.data.vertices:
+            for k,x in macio(b_["n"],v.co).items(): (b_.vertex_groups.get(k) or b_.vertex_groups.new(name=k)).add([v.index],x,'REPLACE')
+    oficina.acerta_dados(b_,ASP,("pele","olho"))
 tris=0
 for b_ in baixos: b_.data.calc_loop_triangles(); tris+=len(b_.data.loop_triangles)
 print("LEVE por peca",{b_["n"]:len(b_.data.loop_triangles) for b_ in baixos}); print("LEVE triangulos",tris,"tempo",round(time.time()-t0))

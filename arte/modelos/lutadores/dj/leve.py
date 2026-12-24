@@ -11,7 +11,7 @@ def dono(o):
     n=nome(o); m=centro(o)
     if n=="risco": return min(GRANDES,key=lambda h:GRANDES[h].find(m)[2]),False
     return JUNTA.get(n,n),True
-ALVO={"olho":160,"camisa":1300,"calca":4600,"cos":1100,"jaqueta":12600,"gola":4000,"corrente":2200,"tenis":6900,"cabelo":5600,"oculos":2300,"fone":4600,"prato":3000,"luva":1700,"mochila":5800,"alca":600,"cabo":900}
+ALVO={"olho":160,"camisa":1300,"calca":4600,"cos":1100,"jaqueta":12600,"gola":4000,"corrente":2200,"tenis":6900,"cabelo":5600,"oculos":2300,"fone":4600,"prato":3000,"luva":1700,"mochila":2200,"alca":600,"cabo":900}
 def pesos(g,c):
     k=lado(c)
     if g in("mochila",): return {"peito":1}
@@ -40,7 +40,7 @@ rosto=lambda c:c.z>1.60 and abs(c.x)<.14
 def corpo_(b):
     cob=[(arvore_de(L.grupos["cabelo"]),.03,lambda c:c.z>1.80),(arvore_de(L.grupos["camisa"]),.03,lambda c:c.z<1.545 and abs(c.x)<.2),(arvore_de(L.grupos["jaqueta"]),.07,lambda c:abs(c.x)>.13 and 1.15<c.z<1.60)]
     pele_leve(b,[(rosto,3500),(lambda c:not rosto(c),1700)],cob)
-L.malhas({"corpo":corpo_},{"jaqueta":2})
+L.malhas({"corpo":corpo_},{"jaqueta":2},total=29700,rosto=rosto,inteiros=("mochila",))
 L.uvs({"olho":.3,"jaqueta":.95,"camisa":1.2,"calca":.95,"cabelo":.8,"oculos":2.0,"fone":1.2,"prato":1.3,"mochila":1.05,"corrente":.8,"tenis":.9,"gola":.8},lambda c:(2.6 if c.y<.02 else 1.2) if c.z>1.6 else 1.1)
 L.grava()
 # ---------- caixa de som do chao: o mesmo paredao, maior, de pe e com a frente para a frente do jogo
