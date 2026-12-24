@@ -1,0 +1,33 @@
+[gd_resource type="Resource" script_class="DadosLutador" format=3]
+
+[ext_resource type="Script" path="res://jogo/regras/dados/dados_lutador.gd" id="s"]
+[ext_resource type="Script" path="res://jogo/regras/dados/dados_golpe.gd" id="g"]
+[ext_resource type="Script" path="res://jogo/regras/dados/dados_poder.gd" id="p"]
+[ext_resource type="Resource" path="res://dados/golpes/leve_1.tres" id="leve_1"]
+[ext_resource type="Resource" path="res://dados/golpes/leve_2.tres" id="leve_2"]
+[ext_resource type="Resource" path="res://dados/golpes/leve_3.tres" id="leve_3"]
+[ext_resource type="Resource" path="res://dados/golpes/leve_4.tres" id="leve_4"]
+[ext_resource type="Resource" path="res://dados/golpes/pesado.tres" id="pesado"]
+[ext_resource type="Resource" path="res://dados/golpes/aereo.tres" id="aereo"]
+[ext_resource type="Resource" path="res://dados/golpes/porta.tres" id="porta"]
+[ext_resource type="Resource" path="res://dados/golpes/ima.tres" id="ima"]
+[ext_resource type="Resource" path="res://dados/golpes/blindagem.tres" id="blindagem"]
+[ext_resource type="Resource" path="res://dados/golpes/prensa.tres" id="prensa"]
+
+[resource]
+script = ExtResource("s")
+nome = "Sucateiro"
+em_teste = true
+cor = Color(0.95, 0.55, 0.12, 1)
+cor_alternativa = Color(0.3, 0.7, 0.95, 1)
+pulos = 2
+fator_vida = 1.12
+fator_velocidade = 0.87
+fator_dano = 0.95
+fator_dash = 1.25
+leves = Array[ExtResource("g")]([ExtResource("leve_1"), ExtResource("leve_2"), ExtResource("leve_3"), ExtResource("leve_4")])
+pesado = ExtResource("pesado")
+aereo = ExtResource("aereo")
+poderes = Array[ExtResource("p")]([ExtResource("porta"), ExtResource("ima"), ExtResource("blindagem")])
+passiva = &"ferro_velho"
+especial = ExtResource("prensa")

@@ -257,7 +257,8 @@ func _no_alto(sim: bool) -> void:
 
 ## Corpo de perto, entrada, provocacao, vitoria e a tela de escolha com ele dos dois lados.
 func _conjunto_visual(pasta: String) -> void:
-	LutaVisao.escolhidos = ["apostador", "tinta"]
+	var nome: String = OS.get_cmdline_user_args()[2] if OS.get_cmdline_user_args().size() > 2 else "apostador"
+	LutaVisao.escolhidos.assign([nome, "tinta" if nome != "tinta" else "apostador"])
 	await _modelo(pasta + "/modelo.png")
 	_cena.comecar(3)
 	_cena.abertura.comecar()
@@ -291,9 +292,9 @@ func _conjunto_visual(pasta: String) -> void:
 	tela.manual = true
 	root.add_child(tela)
 	await _esperar_tela(20)
-	tela.confirmar("apostador")
+	tela.confirmar(nome)
 	await _esperar_tela(25)
-	tela.olhar("apostador")
+	tela.olhar(nome)
 	await _esperar_tela(25)
 	await _folha(pasta + "/escolha.png")
 

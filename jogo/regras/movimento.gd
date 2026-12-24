@@ -43,6 +43,7 @@ static func mover(luta: Luta, l: Lutador, c: Comando) -> void:
 	l.posicao += l.velocidade / PASSOS_POR_SEGUNDO
 	if not luta.efeitos.is_empty():
 		l.posicao += KitApostador.puxao(luta, l) / PASSOS_POR_SEGUNDO
+	l.posicao += KitSucateiro.arrastar(l)
 
 
 ## Avanco de uma arma durante o golpe, ou coice depois do tiro.

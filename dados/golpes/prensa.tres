@@ -1,0 +1,24 @@
+[gd_resource type="Resource" script_class="DadosPoder" format=3]
+
+[ext_resource type="Script" path="res://jogo/regras/dados/dados_poder.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+nome = &"prensa"
+titulo = "PRENSA"
+preparo = 24
+ativo = 6
+recuperacao = 20
+dano = 340.0
+atordoamento = 30
+arremesso = Vector2(9, 9)
+pausa_impacto = 10
+aparavel = false
+alcance = 0.5
+altura = 2.4
+raio = 2.4
+distancia = 30.0
+estopim = 62
+batidas = 1
+bot_de = 0.0
+bot_ate = 12.0

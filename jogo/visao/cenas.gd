@@ -6,7 +6,7 @@ extends RefCounted
 const ENTRADA := &"entrada"
 const PROVOCACAO := &"provocacao"
 const VITORIA := &"vitoria"
-const FRASES := { "elementos": "Quatro de uma vez", "tinta": "Essa parede é minha", "arsenal": "Trouxe tudo", "apostador": "A casa sempre perde", "invocadora": "Senta. Fica. Morde", "dj": "Aumenta o grave", "ronin": "Meia espada já basta", "campea": "Vem buscar o cinturão", "entregadora": "Chegou antes do prazo", "medica": "Vai arder só um pouquinho" }
+const FRASES := { "elementos": "Quatro de uma vez", "tinta": "Essa parede é minha", "arsenal": "Trouxe tudo", "apostador": "A casa sempre perde", "invocadora": "Senta. Fica. Morde", "dj": "Aumenta o grave", "ronin": "Meia espada já basta", "campea": "Vem buscar o cinturão", "entregadora": "Chegou antes do prazo", "medica": "Vai arder só um pouquinho", "sucateiro": "Tudo tem conserto. Você, não" }
 ## De quanto em quanto tempo a vitoria se repete.
 const VOLTA := 1.2
 const QUEDA := 0.36
@@ -174,6 +174,27 @@ const TABELA := {
 		&"vitoria": [
 			[0.0, { "tronco": Vector3(0.06, -0.2, 0.05), "cabeca": Vector3(0.05, 0.15, 0.12), "mao_d": Vector3(0.3, 1.42, -0.48), "mao_e": Vector3(-0.4, 1.0, 0.05), "dedos_d": 0.7, "dedos_e": 0.5, "pe_e": Vector3(-0.12, 0.12, -0.12), "pe_d": Vector3(0.2, 0.12, 0.08) }],
 			[0.6, { "tronco": Vector3(0.14, -0.2, 0.05), "cabeca": Vector3(0.18, 0.15, 0.12), "mao_d": Vector3(0.32, 1.82, -0.42), "mao_e": Vector3(-0.4, 1.0, 0.05), "dedos_d": 0.7, "dedos_e": 0.5, "pe_e": Vector3(-0.12, 0.12, -0.12), "pe_d": Vector3(0.2, 0.12, 0.08) }],
+		],
+	},
+	"sucateiro": {
+		# Cai pesado, da dois tapas na barriga e liga o ima no alto.
+		&"entrada": [
+			[0.0, { "tronco": Vector3(-0.1, 0, 0), "mao_e": Vector3(-0.8, 1.6, 0.1), "mao_d": Vector3(0.8, 1.6, 0.1), "pe_e": Vector3(-0.25, 0.3, -0.2), "pe_d": Vector3(0.27, 0.35, 0.1) }],
+			[0.36, { "quadril": Vector3(0, -0.45, 0.05), "tronco": Vector3(-0.55, 0.2, 0), "cabeca": Vector3(0.4, 0, 0), "mao_e": Vector3(-0.75, 0.8, -0.1), "mao_d": Vector3(0.65, 0.6, -0.4), "pe_e": Vector3(-0.42, 0.12, -0.2), "pe_d": Vector3(0.44, 0.12, 0.15) }],
+			[0.7, { "tronco": Vector3(0.2, 0.1, 0), "cabeca": Vector3(0.0, 0, 0), "mao_e": Vector3(-0.3, 1.1, -0.62), "mao_d": Vector3(0.6, 0.95, 0.05), "pe_e": Vector3(-0.3, 0.12, -0.05), "pe_d": Vector3(0.32, 0.12, 0.05), "dedos_e": -0.4 }],
+			[0.82, { "tronco": Vector3(0.25, 0.1, 0), "cabeca": Vector3(0.0, 0, 0), "mao_e": Vector3(-0.14, 1.1, -0.47), "mao_d": Vector3(0.6, 0.95, 0.05), "pe_e": Vector3(-0.3, 0.12, -0.05), "pe_d": Vector3(0.32, 0.12, 0.05), "dedos_e": -0.4 }],
+			[1.05, { "tronco": Vector3(0.12, -0.25, 0), "cabeca": Vector3(0.1, 0.2, 0), "mao_e": Vector3(-0.5, 0.98, 0.0), "mao_d": Vector3(0.45, 1.95, -0.2), "pe_e": Vector3(-0.3, 0.12, -0.05), "pe_d": Vector3(0.32, 0.12, 0.05), "dedos_e": 0.6 }],
+		],
+		# Alisa o bigode e balanca a cabeca: isso ai nao vale nada.
+		&"provocacao": [
+			[0.0, { "tronco": Vector3(0.12, 0.25, 0), "cabeca": Vector3(-0.05, -0.2, 0.08), "mao_e": Vector3(0.12, 1.2, -0.44), "mao_d": Vector3(0.6, 0.9, 0.05), "pe_e": Vector3(-0.28, 0.12, -0.1), "pe_d": Vector3(0.3, 0.12, 0.1), "dedos_e": 0.7 }],
+			[0.24, { "tronco": Vector3(0.12, 0.25, 0), "cabeca": Vector3(-0.05, 0.05, -0.08), "mao_e": Vector3(-0.08, 1.22, -0.44), "mao_d": Vector3(0.6, 0.9, 0.05), "pe_e": Vector3(-0.28, 0.12, -0.1), "pe_d": Vector3(0.3, 0.12, 0.1), "dedos_e": 0.7 }],
+			[0.46, { "tronco": Vector3(0.12, 0.25, 0), "cabeca": Vector3(-0.05, -0.4, 0.08), "mao_e": Vector3(-0.5, 1.3, -0.4), "mao_d": Vector3(0.6, 0.9, 0.05), "pe_e": Vector3(-0.28, 0.12, -0.1), "pe_d": Vector3(0.3, 0.12, 0.1), "dedos_e": -0.5 }],
+		],
+		# Gargalhada de mao na barriga, ima apoiado no ombro.
+		&"vitoria": [
+			[0.0, { "quadril": Vector3(0, -0.02, 0), "tronco": Vector3(0.1, 0.1, 0), "cabeca": Vector3(0.15, 0, 0), "mao_e": Vector3(-0.16, 1.08, -0.5), "mao_d": Vector3(0.52, 1.75, -0.2), "pe_e": Vector3(-0.3, 0.12, -0.05), "pe_d": Vector3(0.32, 0.12, 0.05), "dedos_e": -0.3 }],
+			[0.6, { "quadril": Vector3(0, -0.08, 0.04), "tronco": Vector3(0.34, 0.1, 0), "cabeca": Vector3(0.4, 0, 0), "mao_e": Vector3(-0.16, 1.1, -0.5), "mao_d": Vector3(0.58, 1.95, -0.05), "pe_e": Vector3(-0.3, 0.12, -0.05), "pe_d": Vector3(0.32, 0.12, 0.05), "dedos_e": -0.3 }],
 		],
 	},
 	"entregadora": {

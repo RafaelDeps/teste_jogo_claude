@@ -12,11 +12,12 @@ const NOMES := ["impacto_leve", "impacto_pesado", "defesa", "defesa_perfeita", "
 		"saque", "aparo", "meialua", "milcortes", "bainha",
 		"agarra", "couro", "corrida", "pisao", "cravada", "plateia", "sineta",
 		"neon", "fita", "bipes", "pino", "volta", "zunido", "interfone", "buzina",
-		"seringa", "vidro", "gas", "batimento", "ferveu", "valvula", "peteleco"]
+		"seringa", "vidro", "gas", "batimento", "ferveu", "valvula", "peteleco",
+		"porta", "lataria", "ima", "chapas", "chapa", "prensa", "guincho"]
 ## Quantas gravacoes cada som repetido tem; o resto tem uma.
 const VERSOES := { "impacto_leve": 4, "impacto_pesado": 3, "vento": 3, "defesa": 3, "spray": 3, "tirinho": 3, "dash": 2, "pulo": 2, "carta": 3 }
 ## Som de cada poder ao sair, ou ao nascer na arena.
-const DO_PODER := { &"fogo": "fogo", &"agua": "agua", &"mergulho": "mergulho", &"marreta": "jato", &"torreta": "engate", &"lobo": "sino", &"urso": "sino", &"scratch": "scratch", &"investida": "corrida", &"rastro": "neon", &"encomenda": "vento", &"seringa": "seringa", &"frasco": "vento" }
+const DO_PODER := { &"fogo": "fogo", &"agua": "agua", &"mergulho": "mergulho", &"marreta": "jato", &"torreta": "engate", &"lobo": "sino", &"urso": "sino", &"scratch": "scratch", &"investida": "corrida", &"rastro": "neon", &"encomenda": "vento", &"seringa": "seringa", &"frasco": "vento", &"porta": "porta", &"ima": "ima" }
 const AO_NASCER := { &"terra_subiu": "terra", &"rajada": "spray", &"escopeta": "tiro", &"tiro_torreta": "tirinho", &"borbulha": "mergulho", &"cartas": "carta", &"corte": "corte",
 		&"dado": "rola", &"buraco_negro": "buraco",
 		&"lanca_osso": "lanca", &"lobo": "lobo", &"urso": "urso", &"mordida_lobo": "mordida", &"patada_urso": "patada", &"fera_unica": "fera",
@@ -24,7 +25,8 @@ const AO_NASCER := { &"terra_subiu": "terra", &"rajada": "spray", &"escopeta": "
 		&"saque": "saque", &"contra_corte": "aparo", &"crescente": "meialua", &"mil_cortes": "milcortes",
 		&"pisao": "dash",
 		&"grudou": "fita", &"caiu": "bipes", &"atalho": "pino", &"retorno": "volta", &"expressa": "zunido",
-		&"fumaca": "vidro", &"injetou": "batimento", &"gas": "gas", &"estourou": "ferveu" }
+		&"fumaca": "vidro", &"injetou": "batimento", &"gas": "gas", &"estourou": "ferveu",
+		&"porta": "lataria", &"sucata_volta": "lataria", &"chapas": "chapas" }
 ## Som extra quando o poder toca alguem.
 const NO_CONTATO := { &"cartas": "sombra", &"corte": "sombra", &"leque_dado": "sombra", &"buraco_negro": "sombra", &"arremesso": "plateia" }
 ## O que se ouve quando o numero age. O 6 tem o som do buraco nascendo, e o 5 o da explosao.
@@ -94,16 +96,16 @@ func reagir(e: Evento, camera: CameraLuta) -> void:
 			if e.nome in [&"lata", &"torreta", &"explosao_sombra", &"caixa_som", &"encomenda"] or (e.nome == &"explosao_tinta" and randf() < 0.3):
 				_tocar("estouro", 0.0)
 				camera.tremer(0.6)
-			elif e.nome in [&"pisao", &"cravada"]:
+			elif e.nome in [&"pisao", &"cravada", &"prensa"]:
 				_tocar(e.nome, 0.0)
-				camera.tremer(1.0 if e.nome == &"cravada" else 0.7)
+				camera.tremer(0.7 if e.nome == &"pisao" else 1.0)
 		Evento.Tipo.CUROU:
 			_tocar("cura", -13.0 if e.nome == &"fumaca" else -4.0)
 		Evento.Tipo.AGARROU:
 			_tocar("agarra", 0.0)
 			camera.tremer(0.35)
 		Evento.Tipo.AGUENTOU:
-			_tocar("couro", 0.0)
+			_tocar("chapa" if e.nome == &"chapa" else "couro", 0.0)
 		Evento.Tipo.DADO_PAROU:
 			_tocar("parou", -4.0)
 		Evento.Tipo.DADO_RESOLVEU:
@@ -119,7 +121,7 @@ func reagir(e: Evento, camera: CameraLuta) -> void:
 			if e.quem == 0:
 				_tocar("negado", -8.0)
 		Evento.Tipo.ESPECIAL_SAIU:
-			_tocar({ &"roubo": "roubo", &"drop": "mudo", &"mil_cortes": "bainha", &"cravada": "sineta", &"expressa": "interfone", &"overdose": "valvula" }.get(e.nome, "especial"), 1.0)
+			_tocar({ &"roubo": "roubo", &"drop": "mudo", &"mil_cortes": "bainha", &"cravada": "sineta", &"expressa": "interfone", &"overdose": "valvula", &"prensa": "guincho" }.get(e.nome, "especial"), 1.0)
 			if e.nome == &"fera_unica":
 				_tocar("assobio", 0.0)
 			elif e.nome == &"cravada":
@@ -200,6 +202,12 @@ func entrar(boneco: LutadorVisao) -> void:
 			_tocar("impacto_leve", -6.0)
 		elif boneco.passou(Cenas.ENTRADA, 1.15):
 			_tocar("peteleco", 0.0)
+	elif boneco.kit == "sucateiro":
+		if boneco.passou(Cenas.ENTRADA, Cenas.QUEDA):
+			_tocar("pisao", -2.0)
+			_tocar("lataria", 0.0)
+		elif boneco.passou(Cenas.ENTRADA, 1.1):
+			_tocar("ima", -2.0)
 	elif boneco.passou(Cenas.ENTRADA, Cenas.QUEDA):
 		_tocar("terra", 1.0)
 		_tocar("fogo" if boneco.kit == "elementos" else "impacto_pesado", 0.0)

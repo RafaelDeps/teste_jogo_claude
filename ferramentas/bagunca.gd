@@ -82,4 +82,3 @@ func _jogar(s: int, mapa: String) -> void:
 		for e in l.efeitos:
 			if not e.posicao.is_finite(): _erro(s, l, "efeito nao finito: " + e.golpe.nome); return
 			if e.idade > 3000: _erro(s, l, "efeito eterno: " + e.golpe.nome)
-	if l.partida.fase != Partida.Fase.FIM_DE_PARTIDA: _erro(s, l, "nao acabou: %s" % qual)

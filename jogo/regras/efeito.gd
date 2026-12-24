@@ -2,7 +2,7 @@ class_name Efeito
 extends RefCounted
 ## Algo que um poder deixou na arena: tiro, pedra, poca, lata ou torreta.
 
-enum Tipo { POCA, LATA, RAJADA, PEDRA, TORRETA, DADO, EXPLOSAO, BURACO, FERA, TRAVESSIA, ANEL, ECO, CAIXA, ONDA, TRILHA, PACOTE, ATALHO, FRASCO, NUVEM }
+enum Tipo { POCA, LATA, RAJADA, PEDRA, TORRETA, DADO, EXPLOSAO, BURACO, FERA, TRAVESSIA, ANEL, ECO, CAIXA, ONDA, TRILHA, PACOTE, ATALHO, FRASCO, NUVEM, SUCATA, PRENSA }
 
 ## O que fica na arena com vida propria e o inimigo pode quebrar.
 const QUEBRAVEIS := [Tipo.TORRETA, Tipo.FERA, Tipo.CAIXA]
@@ -31,7 +31,7 @@ var espera := 0
 var vida := 0.0
 ## Ultima acao que feriu a torreta.
 var golpeada_na := -1
-## So nas feras: ver KitInvocadora.
+## Em que parte da vida dele esta, para feras, pacotes e sucata.
 var fase := 0
 var na_fase := 0
 var direcao := Vector3.FORWARD

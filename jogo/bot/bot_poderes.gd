@@ -28,6 +28,8 @@ static func servir(luta: Luta, eu: Lutador, distancia: float, em_combo: bool, rn
 		var alcanca := p.bot_combo if em_combo else _na_faixa(p, distancia)
 		if p.nome == &"atalho" and KitEntregadora.marca_de(luta, eu.indice):
 			alcanca = vale_voltar(luta, eu)
+		if p.nome == &"ima" and not em_combo:
+			alcanca = alcanca or sucata_no_caminho(luta, eu)
 		if alcanca and Poder.pode(luta, eu, acao):
 			opcoes.append(acao)
 	if opcoes.is_empty():
@@ -45,6 +47,16 @@ static func socorro(luta: Luta, eu: Lutador) -> Array[int]:
 			if x != eu and not luta.hostis(eu, x) and x.de_pe() and x.vida < x.vida_maxima * FERIDO and eu.posicao.distance_to(x.posicao) < p.distancia * 0.8:
 				return [x.indice, Comando.Acao.PODER_1 + i]
 	return []
+
+
+## Chamando agora, alguma peca dele passa por dentro do inimigo?
+static func sucata_no_caminho(luta: Luta, eu: Lutador) -> bool:
+	var ele := luta.inimigo_de(eu)
+	var largo := luta.gerais.raio_corpo + FOLGA * 2.0
+	for e in KitSucateiro.no_chao(luta, eu.indice):
+		if _plano(Geometry3D.get_closest_point_to_segment(ele.posicao, eu.posicao, e.posicao) - ele.posicao).length() < largo:
+			return true
+	return false
 
 
 ## Marca no chao: vale voltar se o corte pega o inimigo, ou se ela esta para sumir.
@@ -118,6 +130,8 @@ static func area_perigosa(luta: Luta, eu: Lutador, atraso: int) -> Efeito:
 		var longe := _plano(eu.posicao - e.posicao).length()
 		if e.tipo == Efeito.Tipo.PACOTE and e.fase == KitEntregadora.Pacote.NO_CHAO and longe < e.golpe.filho.raio + luta.gerais.raio_corpo + FOLGA:
 			return e
+		if e.tipo == Efeito.Tipo.PRENSA and e.idade > KitSucateiro.SEGUE and longe < e.raio + luta.gerais.raio_corpo + FOLGA:
+			return e
 		if e.tipo == Efeito.Tipo.EXPLOSAO and longe < e.raio + luta.gerais.raio_corpo + FOLGA:
 			return e
 		if e.tipo == Efeito.Tipo.NUVEM and longe < e.raio + FOLGA and KitMedica.na_nuvem(luta, e, eu):
@@ -134,6 +148,8 @@ static func pede_dash(luta: Luta, eu: Lutador, area: Efeito) -> bool:
 		return false
 	if area.tipo == Efeito.Tipo.BURACO:
 		return longe < PERTO_DO_BURACO
+	if area.tipo == Efeito.Tipo.PRENSA:
+		return area.raio + luta.gerais.raio_corpo + FOLGA - longe > area.passos_restantes * eu.corrida(luta.gerais) / Movimento.PASSOS_POR_SEGUNDO
 	if area.tipo == Efeito.Tipo.PACOTE:
 		return area.golpe.filho.raio + luta.gerais.raio_corpo + FOLGA - longe > area.passos_restantes * eu.corrida(luta.gerais) / Movimento.PASSOS_POR_SEGUNDO
 	var falta := area.raio + luta.gerais.raio_corpo + FOLGA - longe
@@ -153,7 +169,7 @@ static func tiro_chega_em(luta: Luta, eu: Lutador, atraso: int) -> int:
 			if e.fase == KitEntregadora.Pacote.GRUDADO and e.numero == eu.indice and luta.ameaca(e, eu) and (menor < 0 or e.passos_restantes < menor):
 				menor = e.passos_restantes
 			continue
-		if not e.tipo in [Efeito.Tipo.RAJADA, Efeito.Tipo.ONDA, Efeito.Tipo.PACOTE] or e.golpe.continuo or not luta.ameaca(e, eu) or e.idade < atraso or eu.indice in e.feridos:
+		if not e.tipo in [Efeito.Tipo.RAJADA, Efeito.Tipo.ONDA, Efeito.Tipo.PACOTE, Efeito.Tipo.SUCATA] or e.golpe.continuo or not luta.ameaca(e, eu) or e.idade < atraso or eu.indice in e.feridos:
 			continue
 		var ate := _plano(eu.posicao - e.posicao)
 		var rumo := _plano(e.velocidade)

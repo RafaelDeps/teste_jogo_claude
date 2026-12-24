@@ -6,7 +6,7 @@ extends RefCounted
 const COR := "res://arte/texturas/lutadores/%s_cor.png"
 const RELEVO := "res://arte/texturas/lutadores/%s_relevo.png"
 ## Quanto a arena clareia a textura de quem veste claro; os outros usam o valor do desenho.
-const GANHO := { "tinta": 1.45, "elementos": 1.5, "arsenal": 1.5, "invocadora": 1.55, "dj": 1.5, "ronin": 1.5, "campea": 1.5, "entregadora": 1.5, "medica": 1.5 }
+const GANHO := { "tinta": 1.45, "elementos": 1.5, "arsenal": 1.5, "invocadora": 1.55, "dj": 1.5, "ronin": 1.5, "campea": 1.5, "entregadora": 1.5, "medica": 1.5, "sucateiro": 1.5 }
 ## Perna mais grossa que a comum empurra o pano para mais longe.
 const GROSSO := { "elementos": 1.35 }
 ## As poses foram feitas para um corpo destas medidas.

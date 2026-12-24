@@ -1,0 +1,20 @@
+[gd_resource type="Resource" script_class="DadosPoder" format=3]
+
+[ext_resource type="Script" path="res://jogo/regras/dados/dados_poder.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+nome = &"sucata_volta"
+titulo = ""
+preparo = 8
+ativo = 1
+recuperacao = 1
+dano = 58.0
+atordoamento = 20
+empurrao = 1.4
+levanta = 3.0
+pausa_impacto = 4
+altura = 0.9
+raio = 0.5
+velocidade_tiro = 20.0
+bot_ate = 1.0

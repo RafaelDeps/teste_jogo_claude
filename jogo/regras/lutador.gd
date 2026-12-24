@@ -63,6 +63,14 @@ var segurando := -1
 var preso_a := -1
 var jogado_por := -1
 var couro := false
+## Sucata em volta dele: quantos golpes ainda leva, por quanto tempo, e a ultima acao que bateu nela. Ver KitSucateiro.
+var chapas := 0
+var chapas_passos := 0
+var chapa_vez := 0
+var chapa_passo := -1000
+## Puxado pelo ima: passos que faltam e metros por passo.
+var arrasto := 0
+var arrasto_por_passo := Vector3.ZERO
 ## Direcao pedida neste passo, para mirar um arremesso.
 var pedido := Vector2.ZERO
 ## Numero da acao, para um golpe nao ferir a mesma torreta duas vezes.
@@ -211,4 +219,4 @@ func resumo() -> int:
 			comando_guardado, passos_guardado, dado_guardado, passos_dado, mira, passos_sem_defender, janela_parry, segurava_defesa, parry_livre, preso_na_defesa,
 			recuo, passos_recuo, destino, emergiu, ultima_arma, passos_arma, queima_vezes, queima_falta, acertos_recebidos, passos_preso, bateu_no_muro, imune,
 			corrente_usada, rumo_corrente, janela_corrente, guardados, pressa, pressa_fator, vida_maxima, alvo, solto, olhar, queima_de, preso_por, chao, seguro,
-			feridos, corte_em, fio, embalo, trilha, firme, blindado, segurando, preso_a, jogado_por, couro, pedido, lento, lento_fator, veneno_vezes, veneno_falta, veneno_dano, veneno_de, marca, marca_de])
+			feridos, corte_em, fio, embalo, trilha, firme, blindado, segurando, preso_a, jogado_por, couro, pedido, lento, lento_fator, veneno_vezes, veneno_falta, veneno_dano, veneno_de, marca, marca_de, chapas, chapas_passos, chapa_vez, chapa_passo, arrasto, arrasto_por_passo])

@@ -1,0 +1,6 @@
+"""Receitas de cor do Sucateiro. nome: (aspereza, metal, forca da borda clara)"""
+ASP={"pele":(.50,0,.10),"olho":(.12,0,0),"cabelo":(.60,0,.15),"regata":(.88,0,.30),"calca":(.86,0,.45),"remendo":(.70,0,.50),"borracha":(.42,0,.55),"borracha2":(.50,0,.50),"couro":(.60,0,.55),"couro2":(.62,0,.55),"sola":(.75,0,.40),"corda":(.90,0,.40),"metal":(.40,1,.70),"ferro":(.42,1,.75),"ferro2":(.55,1,.70),"cobre":(.34,1,.60),"laranja":(.48,.2,.75),"preto":(.50,.1,.60),"bone":(.80,0,.45),"tela":(.90,0,.30),"creme":(.80,0,.35),"plastico":(.42,0,.55),"vermelho":(.40,0,.45),"cabo":(.45,0,.30),"pneu":(.82,0,.50),"aceso":(.4,0,0),"costura":(.9,0,0),"lataria":(.38,.35,.55),"cromo":(.18,1,.60),"vidro":(.08,.2,.30),"farol":(.10,.2,.30)}
+T_=(.075,.050,.032,1); F_=(.17,.060,.022,1)
+SUJO={"regata":(T_,.55,1.15),"calca":(T_,.55,.45),"remendo":(T_,.4,.5),"borracha":(T_,.30,.75),"couro":(T_,.45,.25),"couro2":(T_,.45,.25),"sola":(T_,.6,.03),"bone":(T_,.40,1.72),"creme":(T_,.40,1.72),"laranja":(F_,.50,.95),"preto":(F_,.35,.95),"ferro":(F_,.50,1.1),"ferro2":(F_,.55,1.1),"plastico":(T_,.4,1.2),"pneu":(T_,.5,1.4),"cromo":(F_,.35,.3)}
+VERT=("pele","olho","cabelo","lataria","regata","farol")   # cor pintada por vertice
+PANO=("regata","calca","remendo","bone","tela","creme")

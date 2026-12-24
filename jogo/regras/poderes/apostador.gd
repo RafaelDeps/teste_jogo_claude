@@ -178,7 +178,7 @@ static func puxao(luta: Luta, l: Lutador) -> Vector3:
 ## Fim do round: o que ainda ia acontecer nao acontece mais.
 static func recolher(luta: Luta) -> void:
 	for e: Efeito in luta.efeitos.duplicate():
-		if e.tipo in [Efeito.Tipo.DADO, Efeito.Tipo.EXPLOSAO, Efeito.Tipo.BURACO]:
+		if e.tipo in [Efeito.Tipo.DADO, Efeito.Tipo.EXPLOSAO, Efeito.Tipo.BURACO, Efeito.Tipo.PRENSA]:
 			luta.efeitos.erase(e)
 
 

@@ -598,6 +598,56 @@ def peteleco(_):
     return sala(junta(0.4, *[(metal(0.2, f, 26, (1, 2.4, 4.6)), 0.7, i * 0.11) for i, f in enumerate((2450, 2510))]), 0.16, 0.3)
 
 
+def lata(f, dura=0.5, pressa=11):
+    """Chapa grande: parciais tortas que batem umas nas outras, com um tranco de lata solta."""
+    treme = 1 + 0.35 * np.sin(TAU * 23 * tempo(dura)) * np.exp(-tempo(dura) * 6)
+    return metal(dura, f, pressa, (1, 1.47, 2.09, 2.56, 3.91, 5.32)) * treme
+
+
+def porta(_):
+    """Porta arrancada e arremessada: rangido curto, tranco e o ar cortado."""
+    range_ = np.tanh(2.5 * sobe(0.1, 310, 620) * (0.6 + 0.4 * np.sin(TAU * 61 * tempo(0.1)))) * onda(0.1, 0.7)
+    return sala(junta(0.6, (faixa(range_, 300, 4000), 0.35), (lata(210, 0.35, 15), 0.5, 0.08), (varre_chiado(0.4, 500, 1700, 0.6) * onda(0.4, 0.35), 0.9, 0.09)), 0.14, 0.3)
+
+
+def lataria(_):
+    """Lataria batendo e quicando uma vez."""
+    return sala(junta(0.8, (desce(0.15, 190, 70) * cai(0.15, 28), 0.7), (lata(265, 0.55, 12), 0.7), (chiado(0.06, 900, 7000) * cai(0.06, 60), 0.9), (lata(330, 0.35, 19), 0.35, 0.17), (pedacos(0.4, 10, 1500, 6000), 0.3, 0.1)), 0.16, 0.4)
+
+
+def ima(_):
+    """Eletroima ligando: estalo, zumbido grosso que sobe e o ferro respondendo."""
+    d = 0.6
+    t = tempo(d)
+    zumbe = np.tanh(2.2 * (np.sin(TAU * np.cumsum(58 + 60 * t / d) / TAXA * 2) + 0.5 * np.sin(TAU * np.cumsum(58 + 60 * t / d) / TAXA * 6))) * onda(d, 0.55)
+    return sala(junta(0.75, (chiado(0.02, 1500, 9000) * cai(0.02, 120), 1.0), (faixa(zumbe, 80, 2600), 0.7), (varre_chiado(d, 3800, 900, 0.4) * onda(d, 0.7), 0.35), (pedacos(0.5, 14, 2500, 8000), 0.25, 0.08)), 0.14, 0.35)
+
+
+def chapas(_):
+    """Tres chapas chegando, uma atras da outra."""
+    return sala(junta(0.8, *[(lata(f, 0.4, 16), 0.6, 0.11 * i) for i, f in enumerate((290, 350, 420))], *[(chiado(0.04, 1200, 8000) * cai(0.04, 80), 0.7, 0.11 * i) for i in range(3)]), 0.15, 0.35)
+
+
+def chapa(_):
+    """Golpe que morre na lata: sino feio e curto."""
+    return sala(junta(0.55, (lata(480, 0.5, 13), 0.9), (chiado(0.05, 1500, 10000) * cai(0.05, 70), 1.1), (desce(0.12, 240, 90) * cai(0.12, 32), 0.7)), 0.15, 0.35)
+
+
+def prensa(_):
+    """Duas toneladas de lata no chao: tranco grave, amasso e pedacos soltos."""
+    amassa = np.tanh(4 * chiado(0.6, 150, 1800) * (0.55 + 0.45 * np.sign(np.sin(TAU * 17 * tempo(0.6))))) * cai(0.6, 7)
+    return sala(junta(1.5, (desce(1.1, 105, 27, 16) * cai(1.1, 4.5), 1.2), (amassa, 0.6), (chiado(0.1, 700, 9000) * cai(0.1, 35), 1.1), (lata(118, 1.0, 6), 0.6), (lata(226, 0.6, 10), 0.35, 0.05), (pedacos(1.2, 40, 800, 6000), 0.5, 0.1), (lata(410, 0.3, 20), 0.2, 0.42)), 0.24, 0.8)
+
+
+def guincho(_):
+    """Assobio de dois dedos e o guindaste respondendo la em cima."""
+    a = junta(0.4, (sobe(0.16, 1500, 2500) * onda(0.16, 0.6), 1.0), (sobe(0.2, 2300, 1700) * onda(0.2, 0.3), 1.0, 0.18))
+    d = 0.55
+    t = tempo(d)
+    motor = np.tanh(2 * np.sin(TAU * np.cumsum(46 + 26 * t / d) / TAXA * 2)) * (0.7 + 0.3 * np.sin(TAU * 13 * t)) * onda(d, 0.6)
+    return sala(junta(1.0, (a, 0.45), (faixa(motor, 70, 1800), 0.8, 0.36), (metal(0.4, 540, 12, (1, 1.5, 2.7)), 0.3, 0.4), (varre_chiado(0.4, 1800, 700, 0.3) * onda(0.4), 0.3, 0.4)), 0.18, 0.5)
+
+
 # som: (receita, versoes, forca em dB dos 50 ms mais altos, para o volume de cada um na luta continuar o mesmo)
 SONS = {
     "impacto_leve": (leve, 4, -9.0),
@@ -674,6 +724,13 @@ SONS = {
     "ferveu": (ferveu, 1, -6.0),
     "valvula": (valvula, 1, -9.0),
     "peteleco": (peteleco, 1, -15.0),
+    "porta": (porta, 1, -11.0),
+    "lataria": (lataria, 1, -10.0),
+    "ima": (ima, 1, -10.0),
+    "chapas": (chapas, 1, -11.0),
+    "chapa": (chapa, 1, -8.0),
+    "prensa": (prensa, 1, -3.8),
+    "guincho": (guincho, 1, -9.0),
 }
 
 

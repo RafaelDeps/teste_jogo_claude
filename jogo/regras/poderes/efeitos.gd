@@ -167,6 +167,10 @@ static func avancar(luta: Luta) -> void:
 				continua = KitMedica.frasco(luta, e)
 			Efeito.Tipo.NUVEM:
 				continua = KitMedica.nuvem(luta, e)
+			Efeito.Tipo.SUCATA:
+				continua = KitSucateiro.sucata(luta, e)
+			Efeito.Tipo.PRENSA:
+				continua = KitSucateiro.prensa(luta, e)
 		if not continua or e.passos_restantes <= 0:
 			luta.efeitos.erase(e)
 			luta.avisar(Evento.Tipo.EFEITO_ACABOU, e.dono, e.posicao, e.raio, &"poca" if e.tipo == Efeito.Tipo.POCA else e.golpe.nome)

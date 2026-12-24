@@ -1,0 +1,24 @@
+[gd_resource type="Resource" script_class="DadosPoder" format=3]
+
+[ext_resource type="Script" path="res://jogo/regras/dados/dados_poder.gd" id="1"]
+[ext_resource type="Resource" path="res://dados/golpes/sucata_volta.tres" id="2"]
+
+[resource]
+script = ExtResource("1")
+nome = &"ima"
+titulo = "ÍMÃ"
+preparo = 12
+ativo = 4
+recuperacao = 14
+dano = 18.0
+atordoamento = 1
+alcance = 0.6
+altura = 1.2
+raio = 0.4
+recarga = 300
+distancia = 5.5
+efeito_raio = 2.6
+cancela_em = 268
+bot_de = 1.5
+bot_ate = 5.0
+filho = ExtResource("2")

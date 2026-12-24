@@ -31,6 +31,7 @@ static func contar(luta: Luta, l: Lutador) -> void:
 	l.pressa = maxi(0, l.pressa - 1)
 	l.fio = maxi(0, l.fio - 1)
 	l.firme = maxi(0, l.firme - 1)
+	KitSucateiro.contar(l)
 	l.preso_na_defesa = maxi(0, l.preso_na_defesa - 1)
 	l.passos_arma = maxi(0, l.passos_arma - 1)
 	l.janela_parry = maxi(0, l.janela_parry - 1)
@@ -140,6 +141,8 @@ static func atingir(luta: Luta, de: Lutador, em: Lutador, golpe: DadosGolpe, pon
 		if not em.no_ar():
 			_defender(luta, de, em, golpe, ponto, rumo, dano)
 			return Resultado.DEFENDIDO
+	if KitSucateiro.segurou(luta, de, em, golpe, ponto):
+		return Resultado.DEFENDIDO
 	dano *= KitRonin.gastar_fio(de, golpe) * KitEntregadora.gastar(de, golpe) * KitMedica.diagnostico(de, em, golpe)
 	em.preso_por = de.indice
 	if primeira:
@@ -148,6 +151,7 @@ static func atingir(luta: Luta, de: Lutador, em: Lutador, golpe: DadosGolpe, pon
 	em.vida = maxf(0.0, em.vida - real)
 	Especial.por_dano(de, em, real)
 	luta.avisar(Evento.Tipo.ACERTO, de.indice, ponto, real, golpe.nome, em.indice)
+	KitSucateiro.ferro_velho(luta, em, golpe, real, rumo)
 	Provocacao.interromper(luta, em)
 	if golpe is DadosPoder:
 		Condicoes.do_golpe(golpe, de, em)

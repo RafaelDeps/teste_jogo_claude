@@ -31,12 +31,14 @@ const DESENHOS := {
 	&"seringa": preload("res://jogo/visao/efeitos/medica/seringa_visao.gd"),
 	&"frasco": preload("res://jogo/visao/efeitos/medica/frasco_visao.gd"),
 	&"fumaca": preload("res://jogo/visao/efeitos/medica/fumaca_visao.gd"),
+	&"porta": preload("res://jogo/visao/efeitos/sucateiro/sucata_visao.gd"),
+	&"prensa": preload("res://jogo/visao/efeitos/sucateiro/prensa_visao.gd"),
 }
 ## Quantos de cada ja nascem prontos, para nada travar no meio da luta.
 const PRONTOS := 2
 ## Dos dados, o bastante para seis deles darem o mesmo resultado.
 const PRONTOS_DE := { &"rajada": 12, &"tiro_torreta": 12, &"cartas": 12, &"dado": 9, &"leque_dado": 72, &"explosao_sombra": 6, &"buraco_negro": 6,
-		&"lobo": 1, &"urso": 1, &"fera_unica": 1, &"drop": 3 }
+		&"lobo": 1, &"urso": 1, &"fera_unica": 1, &"drop": 3, &"porta": 6 }
 
 var baforadas := Baforadas.new()
 var condicoes := CondicoesVisao.new()
@@ -48,7 +50,7 @@ var _ativos := {}
 var _saindo: Array[EfeitoVisao] = []
 var _kits := { &"elementos": ElementosVisao.new(), &"tinta": TintaVisao.new(), &"arsenal": ArsenalVisao.new(), &"apostador": ApostadorVisao.new(),
 		&"invocadora": InvocadoraVisao.new(), &"dj": DjVisao.new(), &"ronin": RoninVisao.new(), &"campea": CampeaVisao.new(),
-		&"entregadora": EntregadoraVisao.new(), &"medica": MedicaVisao.new(), &"condicoes": condicoes }
+		&"entregadora": EntregadoraVisao.new(), &"medica": MedicaVisao.new(), &"sucateiro": SucateiroVisao.new(), &"condicoes": condicoes }
 var _tempo := 0.0
 var _luta: Luta
 

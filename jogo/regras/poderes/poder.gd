@@ -137,6 +137,12 @@ static func agir(luta: Luta, l: Lutador) -> void:
 			KitMedica.jogar(luta, l, p)
 		&"adrenalina":
 			KitMedica.injetar(luta, l, p)
+		&"porta":
+			KitSucateiro.jogar(luta, l, p)
+		&"ima":
+			KitSucateiro.puxar(luta, l, p)
+		&"blindagem":
+			KitSucateiro.blindar(luta, l, p)
 
 
 ## Primeiro passo depois do preparo.
