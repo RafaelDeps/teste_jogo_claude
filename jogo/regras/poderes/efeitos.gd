@@ -128,6 +128,8 @@ static func avancar(luta: Luta) -> void:
 				continua = KitDj.eco(luta, e)
 			Efeito.Tipo.CAIXA:
 				continua = KitDj.caixa(luta, e)
+			Efeito.Tipo.ONDA:
+				continua = KitRonin.onda(luta, e)
 		if not continua or e.passos_restantes <= 0:
 			luta.efeitos.erase(e)
 			luta.avisar(Evento.Tipo.EFEITO_ACABOU, e.dono, e.posicao, e.raio, &"poca" if e.tipo == Efeito.Tipo.POCA else e.golpe.nome)
@@ -149,20 +151,20 @@ static func _tiro(luta: Luta, e: Efeito) -> bool:
 		return false
 	var dono := luta.lutadores[e.dono]
 	for t in luta.efeitos:
-		if t.quebravel() and luta.ameaca(t, dono) and t.posicao.distance_to(_ponto_do_tiro(e, t.posicao) - Vector3.UP * 0.7) < t.raio + e.raio:
+		if t.quebravel() and luta.ameaca(t, dono) and t.posicao.distance_to(ponto_do_tiro(e, t.posicao) - Vector3.UP * 0.7) < t.raio + e.raio:
 			var dano := e.golpe.dano / e.golpe.batidas * dono.dados.fator_dano
 			t.vida -= dano
 			luta.avisar(Evento.Tipo.ACERTO, e.dono, e.posicao, dano, &"na_torreta")
 			return false
 	for alvo in luta.inimigos_perto(dono, e.posicao):
-		if alvo.vulneravel(g) and toca(g, _ponto_do_tiro(e, alvo.posicao), e.raio, alvo):
+		if alvo.vulneravel(g) and toca(g, ponto_do_tiro(e, alvo.posicao), e.raio, alvo):
 			return _chegou(luta, e, dono, alvo)
 	return true
 
 
 ## O tiro encostou em `alvo`. Falso se ele acaba aqui.
 static func _chegou(luta: Luta, e: Efeito, dono: Lutador, alvo: Lutador) -> bool:
-	var ponto := _ponto_do_tiro(e, alvo.posicao)
+	var ponto := ponto_do_tiro(e, alvo.posicao)
 	if e.golpe.limite > 0 and e.salva.size() > e.golpe.limite:
 		return true
 	if e.golpe.continuo and alvo.estado != Lutador.Estado.DEFENDENDO:
@@ -195,7 +197,7 @@ static func _chegou(luta: Luta, e: Efeito, dono: Lutador, alvo: Lutador) -> bool
 
 
 ## Um tiro largo pega em qualquer ponto da lamina: o mais perto do alvo.
-static func _ponto_do_tiro(e: Efeito, alvo: Vector3) -> Vector3:
+static func ponto_do_tiro(e: Efeito, alvo: Vector3) -> Vector3:
 	if e.golpe.meia_largura <= 0.0:
 		return e.posicao
 	var lado := Vector3(-e.velocidade.z, 0, e.velocidade.x).normalized()

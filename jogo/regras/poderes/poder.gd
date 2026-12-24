@@ -108,6 +108,10 @@ static func agir(luta: Luta, l: Lutador) -> void:
 			KitDj.scratch(luta, l, p)
 		&"caixa_som":
 			KitDj.plantar(luta, l, p)
+		&"saque", &"contra_corte":
+			KitRonin.saque(luta, l, p)
+		&"crescente":
+			KitRonin.crescente(luta, l, p)
 
 
 ## Primeiro passo depois do preparo.
@@ -122,4 +126,6 @@ static func _condicao(luta: Luta, l: Lutador, p: DadosPoder) -> bool:
 		return KitInvocadora.dela(luta, l.indice, p.nome) == null
 	if p.nome == &"caixa_som":
 		return KitDj.dele(luta, l.indice) == null
+	if p.nome == &"postura":
+		return not l.no_ar()
 	return true

@@ -1,0 +1,26 @@
+[gd_resource type="Resource" script_class="DadosPoder" format=3]
+
+[ext_resource type="Script" path="res://jogo/regras/dados/dados_poder.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+nome = &"crescente"
+titulo = "CRESCENTE"
+preparo = 16
+ativo = 2
+recuperacao = 18
+dano = 52.0
+atordoamento = 20
+empurrao = 0.6
+levanta = 3.0
+pausa_impacto = 4
+alcance = 0.9
+altura = 1.0
+raio = 0.45
+meia_largura = 1.0
+recarga = 390
+distancia = 9.0
+velocidade_tiro = 17.0
+cancela_em = 268
+bot_de = 2.5
+bot_ate = 9.0

@@ -26,6 +26,8 @@ const AVISO_MINIMO := 8
 @export var dano_minimo := 0.0
 ## Metros que o golpe empurra quem usa. Negativo recua.
 @export var impulso := 0.0
+## Enquanto corre, passa por dentro dos corpos.
+@export var atravessa := false
 ## Nao prende nem arremessa: so tira vida.
 @export var continuo := false
 ## Passos entre sair da mao e explodir.

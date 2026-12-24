@@ -8,7 +8,8 @@ const NOMES := ["impacto_leve", "impacto_pesado", "defesa", "defesa_perfeita", "
 		"spray", "estouro", "mergulho", "tiro", "jato", "engate", "tirinho", "carregou", "corrente",
 		"carta", "sombra", "corte", "rola", "parou", "azar", "pressa", "cura", "buraco", "roubo", "queda",
 		"lanca", "sino", "lobo", "urso", "mordida", "patada", "assobio", "fera",
-		"grave", "scratch", "caixa", "batida", "mudo", "drop"]
+		"grave", "scratch", "caixa", "batida", "mudo", "drop",
+		"saque", "aparo", "meialua", "milcortes", "bainha"]
 ## Quantas gravacoes cada som repetido tem; o resto tem uma.
 const VERSOES := { "impacto_leve": 4, "impacto_pesado": 3, "vento": 3, "defesa": 3, "spray": 3, "tirinho": 3, "dash": 2, "pulo": 2, "carta": 3 }
 ## Som de cada poder ao sair, ou ao nascer na arena.
@@ -16,7 +17,8 @@ const DO_PODER := { &"fogo": "fogo", &"agua": "agua", &"mergulho": "mergulho", &
 const AO_NASCER := { &"terra_subiu": "terra", &"rajada": "spray", &"escopeta": "tiro", &"tiro_torreta": "tirinho", &"borbulha": "mergulho", &"cartas": "carta", &"corte": "corte",
 		&"dado": "rola", &"buraco_negro": "buraco",
 		&"lanca_osso": "lanca", &"lobo": "lobo", &"urso": "urso", &"mordida_lobo": "mordida", &"patada_urso": "patada", &"fera_unica": "fera",
-		&"grave": "grave", &"batida_caixa": "batida", &"caixa_som": "caixa", &"drop": "drop" }
+		&"grave": "grave", &"batida_caixa": "batida", &"caixa_som": "caixa", &"drop": "drop",
+		&"saque": "saque", &"contra_corte": "aparo", &"crescente": "meialua", &"mil_cortes": "milcortes" }
 ## Som extra quando o poder toca alguem.
 const NO_CONTATO := { &"cartas": "sombra", &"corte": "sombra", &"leque_dado": "sombra", &"buraco_negro": "sombra" }
 ## O que se ouve quando o numero age. O 6 tem o som do buraco nascendo, e o 5 o da explosao.
@@ -97,7 +99,7 @@ func reagir(e: Evento, camera: CameraLuta) -> void:
 			if e.quem == 0:
 				_tocar("negado", -8.0)
 		Evento.Tipo.ESPECIAL_SAIU:
-			_tocar({ &"roubo": "roubo", &"drop": "mudo" }.get(e.nome, "especial"), 1.0)
+			_tocar({ &"roubo": "roubo", &"drop": "mudo", &"mil_cortes": "bainha" }.get(e.nome, "especial"), 1.0)
 			if e.nome == &"fera_unica":
 				_tocar("assobio", 0.0)
 		Evento.Tipo.CAIU:
@@ -152,6 +154,11 @@ func entrar(boneco: LutadorVisao) -> void:
 			_tocar("grave", 2.0)
 		elif boneco.passou(Cenas.ENTRADA, 0.85):
 			_tocar("scratch", -2.0)
+	elif boneco.kit == "ronin":
+		if boneco.passou(Cenas.ENTRADA, Cenas.QUEDA):
+			_tocar("terra", -6.0)
+		elif boneco.passou(Cenas.ENTRADA, 1.05):
+			_tocar("saque", -2.0)
 	elif boneco.passou(Cenas.ENTRADA, Cenas.QUEDA):
 		_tocar("terra", 1.0)
 		_tocar("fogo" if boneco.kit == "elementos" else "impacto_pesado", 0.0)

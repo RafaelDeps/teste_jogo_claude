@@ -35,6 +35,7 @@ static func comecar(luta: Luta, l: Lutador, p: DadosPoder) -> void:
 	l.mudar(Lutador.Estado.EM_ESPECIAL, p.duracao())
 	l.golpe_atual = p
 	l.prendeu = false
+	l.passos_recuo = 0
 	luta.avisar(Evento.Tipo.ESPECIAL_SAIU, l.indice, l.posicao, p.dano, p.nome)
 
 
@@ -60,6 +61,9 @@ static func agir(luta: Luta, l: Lutador) -> void:
 			return
 		&"drop":
 			KitDj.estourar(luta, l, p, batida)
+			return
+		&"mil_cortes":
+			KitRonin.mil_cortes(luta, l, p, batida)
 			return
 	var alvo := luta.inimigo_de(l)
 	if alvo.estado == Lutador.Estado.DERROTADO:

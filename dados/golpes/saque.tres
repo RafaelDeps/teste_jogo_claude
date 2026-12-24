@@ -1,0 +1,26 @@
+[gd_resource type="Resource" script_class="DadosPoder" format=3]
+
+[ext_resource type="Script" path="res://jogo/regras/dados/dados_poder.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+nome = &"saque"
+titulo = "SAQUE"
+preparo = 13
+ativo = 8
+recuperacao = 17
+dano = 96.0
+atordoamento = 26
+empurrao = 0.3
+levanta = 4.0
+pausa_impacto = 7
+alcance = 0.0
+altura = 1.0
+raio = 0.85
+recarga = 300
+distancia = 6.5
+atravessa = true
+cancela_em = 268
+bot_de = 2.0
+bot_ate = 6.0
+bot_combo = true

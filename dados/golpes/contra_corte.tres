@@ -1,0 +1,23 @@
+[gd_resource type="Resource" script_class="DadosPoder" format=3]
+
+[ext_resource type="Script" path="res://jogo/regras/dados/dados_poder.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+nome = &"contra_corte"
+titulo = "CONTRA-CORTE"
+preparo = 8
+ativo = 8
+recuperacao = 14
+dano = 140.0
+atordoamento = 0
+arremesso = Vector2(11, 8)
+pausa_impacto = 10
+aparavel = false
+alcance = 0.0
+altura = 1.0
+raio = 1.0
+distancia = 6.5
+atravessa = true
+cancela_em = 268
+bot_ate = 6.0

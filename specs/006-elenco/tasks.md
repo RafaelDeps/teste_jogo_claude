@@ -19,8 +19,8 @@ textures, **d** poses, effects, sounds and scenes, **e** captures and local comm
 - [X] T007 [US1] Invocadora **e**
 - [X] T008 [US2] DJ **a** and **b**
 - [X] T009 [US2] DJ **c**, **d** and **e**
-- [ ] T010 [US3] Ronin **a** and **b**
-- [ ] T011 [US3] Ronin **c**, **d** and **e**
+- [X] T010 [US3] Ronin **a** and **b**
+- [X] T011 [US3] Ronin **c**, **d** and **e**
 - [ ] T012 [US4] Campea **a** and **b**
 - [ ] T013 [US4] Campea **c**, **d** and **e**
 - [ ] T014 [US5] Entregadora **a** and **b**

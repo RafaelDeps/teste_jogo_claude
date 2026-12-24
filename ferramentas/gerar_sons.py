@@ -398,6 +398,48 @@ def drop(_):
     return sala(junta(1.1, (bumbo(1.0, 34, 3.6), 1.3), (chiado(0.25, 200, 6000) * cai(0.25, 15), 0.9), (corneta, 0.4, 0.02)), 0.18, 0.5)
 
 
+def aco(dura, base, pressa):
+    """Fio de lamina cantando: parciais tortos e muito agudos."""
+    return metal(dura, base, pressa, (1, 1.34, 2.09, 2.83, 3.77))
+
+
+def saque(_):
+    """A espada raspa a boca da bainha e ja passou."""
+    raspa = varre_chiado(0.09, 2500, 9000, 0.35) * onda(0.09, 0.85)
+    return sala(junta(0.75, (raspa, 0.8), (varre_chiado(0.24, 7500, 900, 0.5) * onda(0.24, 0.12), 1.1, 0.07), (aco(0.6, 2350, 7), 0.34, 0.07),
+                      (desce(0.2, 300, 70) * cai(0.2, 18), 0.6, 0.07)), 0.2, 0.5)
+
+
+def aparo(_):
+    """Aco contra aco, e a resposta no mesmo folego."""
+    return sala(junta(0.8, (chiado(0.05, 2500, 12000) * cai(0.05, 70), 1.0), (aco(0.7, 1720, 6), 0.5), (varre_chiado(0.2, 6500, 800, 0.5) * onda(0.2, 0.2), 1.0, 0.09),
+                      (desce(0.25, 240, 55) * cai(0.25, 14), 0.8, 0.1)), 0.2, 0.55)
+
+
+def meialua(_):
+    """Luz girando no ar: um assobio que vai e um que volta."""
+    t = tempo(0.7)
+    pulsa = 0.6 + 0.4 * np.sin(TAU * 13 * t)
+    return sala(junta(0.75, (varre_chiado(0.7, 900, 3600, 0.4) * onda(0.7, 0.25) * pulsa, 0.9), (sobe(0.7, 420, 880) * onda(0.7, 0.2) * pulsa, 0.35),
+                      (aco(0.5, 1980, 9), 0.2)), 0.18, 0.5)
+
+
+def milcortes(_):
+    """Uma passada, silencio, e os cortes chegando atrasados um atras do outro."""
+    partes = [(varre_chiado(0.3, 8000, 700, 0.5) * onda(0.3, 0.1), 1.2), (aco(0.9, 2100, 4.5), 0.35)]
+    for i in range(13):
+        k = sorte.uniform(0.8, 1.3)
+        partes.append((varre_chiado(0.09, 8000 * k, 2600 * k, 0.4) * onda(0.09, 0.3), 0.55 + 0.04 * i, 0.16 + 0.04 * i + sorte.uniform(0, 0.015)))
+        partes.append((aco(0.2, 2300 * k, 20), 0.12, 0.17 + 0.04 * i))
+    return sala(junta(1.1, *partes), 0.2, 0.5)
+
+
+def bainha(_):
+    """A guarda encosta na boca da bainha: um toque seco de madeira e metal."""
+    return sala(junta(0.3, (varre_chiado(0.1, 6000, 2500, 0.35) * onda(0.1, 0.8), 0.35), (desce(0.1, 900, 420) * cai(0.1, 55), 1.0, 0.1),
+                      (chiado(0.02, 1500, 8000) * cai(0.02, 160), 0.9, 0.1), (aco(0.18, 1500, 24), 0.25, 0.1)), 0.16, 0.4)
+
+
 # som: (receita, versoes, forca em dB dos 50 ms mais altos, para o volume de cada um na luta continuar o mesmo)
 SONS = {
     "impacto_leve": (leve, 4, -9.0),
@@ -447,6 +489,11 @@ SONS = {
     "batida": (batida, 1, -9.5),
     "mudo": (mudo, 1, -9.0),
     "drop": (drop, 1, -4.5),
+    "saque": (saque, 1, -9.0),
+    "aparo": (aparo, 1, -7.5),
+    "meialua": (meialua, 1, -11.0),
+    "milcortes": (milcortes, 1, -8.0),
+    "bainha": (bainha, 1, -11.0),
 }
 
 

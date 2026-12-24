@@ -65,6 +65,8 @@ var _area_ignorada := false
 var _anel_lido := -1
 var _estouro_lido := -1
 var _estouro_ignorado := false
+var _guarda_lida := -1
+var _guarda_ignorada := false
 
 
 func _init(d: DadosBot, semente: int) -> void:
@@ -107,7 +109,9 @@ func _escolher(luta: Luta, eu: Lutador) -> Comando:
 		_guardando -= 1
 		c.defender = true
 		return c
-	if _responder_ataque(eu, alvo, rumo, c):
+	if _respeitar_guarda(luta, eu, rumo, c):
+		return c
+	if _responder_ataque(luta, eu, alvo, rumo, c):
 		return c
 	_ler_sinal(eu, alvo, rumo.length())
 	_passos_plano -= 1
@@ -252,6 +256,9 @@ func _fugir_do_estouro(luta: Luta, eu: Lutador, c: Comando) -> bool:
 		return false
 	var fora := Vector2(eu.posicao.x - ele.posicao.x, eu.posicao.z - ele.posicao.z)
 	c.mover = fora.normalized() if fora.length() > 0.1 else Vector2(_lado, 0)
+	if (ele.golpe_atual as DadosPoder).nome in BotPoderes.LINHAS:
+		var lado := Vector2(-ele.direcao.z, ele.direcao.x)
+		c.mover = lado if lado.dot(fora) >= 0.0 else -lado
 	if eu.cargas_dash > 0 and not eu.no_ar():
 		c.apertar(Comando.Acao.DASH)
 	return true
@@ -321,7 +328,21 @@ func _emendar(luta: Luta, eu: Lutador, rumo: Vector2, c: Comando) -> void:
 		c.apertar(Comando.Acao.PESADO)
 
 
-func _responder_ataque(eu: Lutador, alvo: Vista, rumo: Vector2, c: Comando) -> bool:
+## Inimigo esperando o golpe para devolver: anda em volta ate a postura acabar. Uma chance de cair nela por postura.
+func _respeitar_guarda(luta: Luta, eu: Lutador, rumo: Vector2, c: Comando) -> bool:
+	if not BotPoderes.em_guarda(luta, eu, dados.atraso) or rumo.length() > MEDIO:
+		return false
+	var nasceu := luta.passo - luta.inimigo_de(eu).passos_no_estado
+	if nasceu != _guarda_lida:
+		_guarda_lida = nasceu
+		_guarda_ignorada = _sorte(dados.erro)
+	if _guarda_ignorada:
+		return false
+	c.mover = rumo.normalized().orthogonal() * _lado
+	return true
+
+
+func _responder_ataque(luta: Luta, eu: Lutador, alvo: Vista, rumo: Vector2, c: Comando) -> bool:
 	if alvo.estado != Lutador.Estado.ATACANDO or alvo.inicio == _ataque_respondido:
 		return false
 	if rumo.length() > alvo.alcance or eu.estado != Lutador.Estado.LIVRE:
@@ -330,6 +351,10 @@ func _responder_ataque(eu: Lutador, alvo: Vista, rumo: Vector2, c: Comando) -> b
 	if _sorte(dados.erro):
 		return false
 	var falta := alvo.preparo + 1 - alvo.passos - dados.atraso
+	var guarda := BotPoderes.guarda_pronta(luta, eu, falta)
+	if guarda != Comando.Acao.NENHUMA and _sorte(dados.poder):
+		c.apertar(guarda)
+		return true
 	if falta > 0 and alvo.aparavel and not eu.no_ar() and _sorte(dados.defesa_perfeita):
 		_guardando = falta + 3
 		_tentando_parry = true

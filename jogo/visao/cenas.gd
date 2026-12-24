@@ -6,7 +6,7 @@ extends RefCounted
 const ENTRADA := &"entrada"
 const PROVOCACAO := &"provocacao"
 const VITORIA := &"vitoria"
-const FRASES := { "elementos": "Quatro de uma vez", "tinta": "Essa parede é minha", "arsenal": "Trouxe tudo", "apostador": "A casa sempre perde", "invocadora": "Senta. Fica. Morde", "dj": "Aumenta o grave" }
+const FRASES := { "elementos": "Quatro de uma vez", "tinta": "Essa parede é minha", "arsenal": "Trouxe tudo", "apostador": "A casa sempre perde", "invocadora": "Senta. Fica. Morde", "dj": "Aumenta o grave", "ronin": "Meia espada já basta" }
 ## De quanto em quanto tempo a vitoria se repete.
 const VOLTA := 1.2
 const QUEDA := 0.36
@@ -115,6 +115,26 @@ const TABELA := {
 			[0.9, { "quadril": Vector3(0, 0.03, 0), "tronco": Vector3(0.12, -0.2, 0), "cabeca": Vector3(0.2, 0, 0.1), "mao_e": Vector3(-0.45, 2.1, -0.05), "mao_d": Vector3(0.45, 2.1, -0.05), "dedos_d": -0.6, "dedos_e": -0.6 }],
 		],
 	},
+	"ronin": {
+		# Cai agachado com a mao no punho; levanta sem pressa e so entao tira a espada.
+		&"entrada": [
+			[0.0, { "tronco": Vector3(-0.3, 0.3, 0), "mao_d": Vector3(-0.1, 1.01, -0.42), "mao_e": Vector3(-0.27, 0.93, -0.2), "pe_e": Vector3(-0.2, 0.45, -0.2), "pe_d": Vector3(0.2, 0.25, 0.2), "dedos_d": 1.0 }],
+			[0.36, { "quadril": Vector3(0, -0.46, 0), "tronco": Vector3(-0.65, 0.5, 0), "cabeca": Vector3(-0.25, 0, 0), "mao_d": Vector3(-0.12, 0.57, -0.41), "mao_e": Vector3(-0.27, 0.52, -0.22), "pe_e": Vector3(-0.35, 0.12, 0.35), "pe_d": Vector3(0.35, 0.12, -0.4), "dedos_d": 1.0 }],
+			[0.8, { "quadril": Vector3(0, -0.06, 0), "tronco": Vector3(-0.05, 0.5, 0), "cabeca": Vector3(-0.1, -0.35, 0), "mao_d": Vector3(-0.12, 1.02, -0.41), "mao_e": Vector3(-0.27, 0.93, -0.2), "dedos_d": 1.0 }],
+			[1.05, { "tronco": Vector3(0.05, -0.55, 0), "cabeca": Vector3(0.05, 0.45, 0), "mao_d": Vector3(0.75, 1.2, -0.35), "mao_e": Vector3(-0.32, 0.95, -0.05), "pe_e": Vector3(-0.22, 0.12, -0.25), "dedos_d": 1.0 }],
+		],
+		# Espada na bainha e um bocejo.
+		&"provocacao": [
+			[0.0, { "tronco": Vector3(0.05, 0.2, 0), "mao_d": Vector3(-0.12, 1.01, -0.41), "mao_e": Vector3(-0.27, 0.93, -0.2), "dedos_d": 1.0 }],
+			[0.2, { "quadril": Vector3(0.04, -0.03, 0.03), "tronco": Vector3(0.28, -0.15, 0.05), "cabeca": Vector3(0.35, 0.1, 0.15), "mao_d": Vector3(0.12, 1.27, -0.22), "mao_e": Vector3(-0.32, 0.9, 0.05), "dedos_d": -0.4 }],
+			[0.62, { "quadril": Vector3(0.04, -0.05, 0), "tronco": Vector3(-0.05, -0.2, 0), "cabeca": Vector3(0.0, 0.1, -0.1), "mao_d": Vector3(0.24, 1.1, -0.38), "mao_e": Vector3(-0.32, 0.9, 0.05), "dedos_d": 0.4 }],
+		],
+		# Espada guardada, uma reverencia.
+		&"vitoria": [
+			[0.0, { "tronco": Vector3(-0.08, 0.1, 0), "cabeca": Vector3(0.05, 0, 0), "mao_d": Vector3(0.27, 0.86, -0.1), "mao_e": Vector3(-0.32, 0.92, -0.1), "pe_e": Vector3(-0.14, 0.12, -0.03), "pe_d": Vector3(0.14, 0.12, 0.03), "dedos_d": 0.1 }],
+			[0.6, { "quadril": Vector3(0, -0.02, 0.08), "tronco": Vector3(-0.55, 0.1, 0), "cabeca": Vector3(-0.2, 0, 0), "mao_d": Vector3(0.27, 0.84, -0.22), "mao_e": Vector3(-0.32, 0.9, -0.15), "pe_e": Vector3(-0.14, 0.12, -0.03), "pe_d": Vector3(0.14, 0.12, 0.03), "dedos_d": 0.1 }],
+		],
+	},
 	"invocadora": {
 		# Cai agachada, crava a lanca e levanta sem pressa.
 		&"entrada": [
@@ -171,3 +191,8 @@ static func arma(kit: String, cena: StringName) -> String:
 	if cena not in [ENTRADA, VITORIA]:
 		return ""
 	return { "arsenal": "marreta", "invocadora": "lanca" }.get(kit, "")
+
+
+## Quem tem espada a guarda enquanto provoca e comemora, e entra com a mao no punho.
+static func na_bainha(cena: StringName, t: float) -> bool:
+	return cena in [PROVOCACAO, VITORIA] or (cena == ENTRADA and t < 1.05)

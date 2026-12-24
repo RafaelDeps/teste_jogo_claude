@@ -8,6 +8,8 @@ const PERTO_DA_TINTA := 5.0
 const BEIRA_DO_BURACO := 0.8
 const PERTO_DO_BURACO := 2.8
 const ESTOUROS := [&"drop"]
+## Especiais em linha reta: sai para o lado.
+const LINHAS := [&"mil_cortes"]
 
 
 ## Poder pronto que serve para essa distancia, ou NENHUMA. Se houver varios, sorteia.
@@ -112,7 +114,7 @@ static func tiro_chega_em(luta: Luta, eu: Lutador, atraso: int) -> int:
 			menor = bote
 		if e.tipo == Efeito.Tipo.ECO and e.numero == eu.indice and luta.ameaca(e, eu) and e.idade >= atraso and (menor < 0 or e.passos_restantes < menor):
 			menor = e.passos_restantes
-		if e.tipo != Efeito.Tipo.RAJADA or e.golpe.continuo or not luta.ameaca(e, eu) or e.idade < atraso:
+		if not e.tipo in [Efeito.Tipo.RAJADA, Efeito.Tipo.ONDA] or e.golpe.continuo or not luta.ameaca(e, eu) or e.idade < atraso or eu.indice in e.feridos:
 			continue
 		var ate := _plano(eu.posicao - e.posicao)
 		var rumo := _plano(e.velocidade)
@@ -144,12 +146,36 @@ static func anel_chegando(luta: Luta, eu: Lutador, atraso: int, passos: int) -> 
 ## Inimigo preparando um estouro em volta dele, com este bot dentro.
 static func estouro_perto(luta: Luta, eu: Lutador, atraso: int) -> Lutador:
 	for x in luta.inimigos_de(eu):
-		if x.estado != Lutador.Estado.EM_ESPECIAL or x.passos_no_estado < atraso or not (x.golpe_atual as DadosPoder).nome in ESTOUROS:
+		if x.estado != Lutador.Estado.EM_ESPECIAL or x.passos_no_estado < atraso or not (x.golpe_atual as DadosPoder).nome in ESTOUROS + LINHAS:
 			continue
 		var p := x.golpe_atual as DadosPoder
+		if p.nome in LINHAS:
+			if x.passos_no_estado <= p.preparo and perto_da_linha(eu, x, p.raio + luta.gerais.raio_corpo + FOLGA):
+				return x
+			continue
 		if x.passos_no_estado <= p.preparo + p.batidas * p.intervalo and _plano(eu.posicao - x.posicao).length() < p.distancia + 1.0:
 			return x
 	return null
+
+
+static func perto_da_linha(eu: Lutador, x: Lutador, largo: float) -> bool:
+	return absf(_plano(eu.posicao - x.posicao).cross(x.direcao).y) < largo
+
+
+## Inimigo ja visto numa postura que devolve golpes: melhor nao bater.
+static func em_guarda(luta: Luta, eu: Lutador, atraso: int) -> bool:
+	var x := luta.inimigo_de(eu)
+	return x.golpe_atual != null and x.golpe_atual.nome == &"postura" and x.passos_no_estado >= atraso and x.passos_no_estado <= x.golpe_atual.preparo + x.golpe_atual.ativo
+
+
+## Postura propria pronta para receber um golpe que ainda demora `falta` passos, ou NENHUMA.
+static func guarda_pronta(luta: Luta, eu: Lutador, falta: int) -> Comando.Acao:
+	for i in eu.dados.poderes.size():
+		var p := eu.dados.poderes[i]
+		var acao := (Comando.Acao.PODER_1 + i) as Comando.Acao
+		if p.nome == &"postura" and falta >= p.preparo - 2 and Poder.pode(luta, eu, acao):
+			return acao
+	return Comando.Acao.NENHUMA
 
 
 ## Passos ate a fera que ja avisou morder, ou -1. O atraso conta do aviso.

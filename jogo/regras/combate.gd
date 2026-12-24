@@ -29,6 +29,7 @@ static func contar(luta: Luta, l: Lutador) -> void:
 	if l.dados.passiva == &"coleira" and luta.passo % KitInvocadora.COLEIRA == 0 and KitInvocadora.dela(luta, l.indice):
 		Poder.recarregar(l)
 	l.pressa = maxi(0, l.pressa - 1)
+	l.fio = maxi(0, l.fio - 1)
 	l.preso_na_defesa = maxi(0, l.preso_na_defesa - 1)
 	l.passos_arma = maxi(0, l.passos_arma - 1)
 	l.janela_parry = maxi(0, l.janela_parry - 1)
@@ -125,6 +126,8 @@ static func fator(g: DadosGerais, acertos: int) -> float:
 static func atingir(luta: Luta, de: Lutador, em: Lutador, golpe: DadosGolpe, ponto: Vector3, rumo: Vector3,
 		dano: float, primeira := true, ultima := true) -> Resultado:
 	luta.pausa = maxi(luta.pausa, golpe.pausa_impacto)
+	if KitRonin.segurou(luta, de, em, golpe):
+		return Resultado.DEFENDIDO
 	dano *= de.dados.fator_dano * KitDj.ritmo(luta, de, golpe)
 	if em.estado == Lutador.Estado.DEFENDENDO:
 		if em.janela_parry > 0 and golpe.aparavel:
@@ -134,6 +137,7 @@ static func atingir(luta: Luta, de: Lutador, em: Lutador, golpe: DadosGolpe, pon
 		if not em.no_ar():
 			_defender(luta, de, em, golpe, ponto, rumo, dano)
 			return Resultado.DEFENDIDO
+	dano *= KitRonin.gastar_fio(de, golpe)
 	em.preso_por = de.indice
 	if primeira:
 		em.acertos_recebidos += 1
@@ -249,6 +253,8 @@ static func golpear(luta: Luta, l: Lutador, golpe: DadosGolpe) -> void:
 	l.golpe_atual = golpe
 	l.ja_acertou = false
 	l.conectou = false
+	l.feridos.clear()
+	l.corte_em = -1
 	luta.avisar(Evento.Tipo.GOLPE_INICIOU, l.indice, l.posicao, golpe.dano)
 
 
@@ -306,6 +312,7 @@ static func _premiar_parry(luta: Luta, l: Lutador) -> void:
 	l.janela_parry = g.defesa_perfeita
 	l.parry_livre = true
 	Especial.ganhar(l, g.parry_especial)
+	KitRonin.acender(l)
 	if l.cargas_dash < g.dash_cargas:
 		l.cargas_dash += 1
 		if l.cargas_dash == g.dash_cargas:

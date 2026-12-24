@@ -46,6 +46,12 @@ var emergiu := false
 ## Troca quente: ultima arma que acertou e quanto tempo ela ainda vale.
 var ultima_arma := &""
 var passos_arma := 0
+## Quem a acao de agora ja feriu, para golpes que passam por varios.
+var feridos := PackedInt32Array()
+## Contra-corte: em quem ele vai. -1 e o alvo de sempre.
+var corte_em := -1
+## Lamina acesa por um parry: passos que faltam. Ver KitRonin.
+var fio := 0
 ## Numero da acao, para um golpe nao ferir a mesma torreta duas vezes.
 var acao := 0
 
@@ -171,6 +177,12 @@ func vulneravel(g: DadosGerais) -> bool:
 	return true
 
 
+## Correndo por dentro dos outros no meio de um golpe?
+func atravessando() -> bool:
+	var p := golpe_atual as DadosPoder
+	return p != null and p.atravessa and passos_recuo > 0
+
+
 func golpe_ativo() -> bool:
 	return (estado == Estado.ATACANDO and passos_no_estado > golpe_atual.preparo
 			and passos_no_estado <= golpe_atual.preparo + golpe_atual.ativo)
@@ -182,4 +194,4 @@ func resumo() -> int:
 			comando_guardado, passos_guardado, dado_guardado, passos_dado, mira, passos_sem_defender, janela_parry, segurava_defesa, parry_livre, preso_na_defesa,
 			recuo, passos_recuo, destino, emergiu, ultima_arma, passos_arma, queima_vezes, queima_falta, acertos_recebidos, passos_preso, bateu_no_muro, imune,
 			corrente_usada, rumo_corrente, janela_corrente, guardados, pressa, pressa_fator, vida_maxima, alvo, solto, olhar, queima_de, preso_por, chao, seguro,
-			lento, lento_fator, veneno_vezes, veneno_falta, veneno_dano, veneno_de, marca, marca_de])
+			feridos, corte_em, fio, lento, lento_fator, veneno_vezes, veneno_falta, veneno_dano, veneno_de, marca, marca_de])

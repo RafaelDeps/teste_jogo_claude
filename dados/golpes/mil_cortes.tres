@@ -1,0 +1,25 @@
+[gd_resource type="Resource" script_class="DadosPoder" format=3]
+
+[ext_resource type="Script" path="res://jogo/regras/dados/dados_poder.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+nome = &"mil_cortes"
+titulo = "MIL CORTES"
+preparo = 32
+ativo = 62
+recuperacao = 18
+dano = 330.0
+atordoamento = 30
+arremesso = Vector2(4, 9)
+pausa_impacto = 12
+aparavel = false
+alcance = 0.0
+altura = 1.0
+raio = 1.2
+distancia = 9.0
+batidas = 2
+intervalo = 52
+atravessa = true
+cancela_em = 0
+bot_ate = 7.5
