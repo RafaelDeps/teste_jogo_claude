@@ -11,7 +11,7 @@ Lutadores, armas, arena, efeitos dos poderes, telas e golpes marcantes são feit
 | Sons da luta | `arte/sons/*.wav` | Criados do zero neste projeto por `ferramentas/gerar_sons.py` | Próprio |
 | Opções de trilha (veludo, soda, beco) | `arte/sons/musica/*.wav` | Compostas neste projeto por `ferramentas/gerar_musica.py`; o usuário ainda não escolheu | Próprio |
 | Som de cada mapa e da queda | `arte/sons/ambiente/*.wav`, `arte/sons/queda.wav` | Criados do zero neste projeto por `ferramentas/gerar_ambiente.py` | Próprio |
-| Mapas (modelos, cartazes, letreiros e céus) | `arte/modelos/mapas/`, `jogo/visao/mapas/`, `jogo/visao/shaders/{lugar,ceu_mapa,chuva,vapor}.gdshader` | Feitos neste projeto pelos scripts ao lado; as letras dos letreiros usam a fonte DejaVu Sans Bold (licença livre) convertida em malha | Próprio |
+| Mapas (modelos, cartazes, letreiros e céus) | `arte/modelos/mapas/`, `jogo/visao/mapas/`, `jogo/visao/shaders/{lugar,ceu_mapa,chuva,vapor,filme,facho}.gdshader` | Feitos neste projeto pelos scripts ao lado; as letras dos letreiros usam a fonte DejaVu Sans Bold (licença livre) convertida em malha | Próprio |
 | Arena | `arte/modelos/arena/arena.glb` | Feita neste projeto por `arena.py` | Próprio |
 | Conceitos dos lutadores | `docs/conceito/{elementos,tinta,arsenal}_01.png` | Gerados por IA no Antigravity em 2026-12-22 | Referência interna; conferir os termos do serviço antes de publicar |
 | Ideias de novos lutadores | `docs/conceito/{rampa,grave,breu,polo,naipe}_{01,02}.png` | Gerados por IA no Antigravity em 2026-12-22 e 23 | Referência interna; conferir os termos do serviço antes de publicar |

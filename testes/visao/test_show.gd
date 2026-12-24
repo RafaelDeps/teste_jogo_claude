@@ -118,6 +118,22 @@ func test_nocaute_e_so_para_quem_zerou_a_vida() -> void:
 	assert_str(_cena.letreiros.final).is_equal("TEMPO!")
 
 
+## O ultimo golpe pegou em quem ganhou, e o veneno derrubou o outro depois.
+func test_quem_cai_pelo_veneno_tambem_e_nocaute() -> void:
+	_cena._reagir(Evento.new(Evento.Tipo.ACERTO, 1, Vector3.ZERO, 50.0, &"pesado", 0))
+	_cena.luta.lutadores[1].vida = 0.0
+	_cena._reagir(Evento.new(Evento.Tipo.PARTIDA_ACABOU, 0))
+	assert_str(_cena.letreiros.final).is_equal("K.O.!")
+	assert_int(_cena.golpe_final._caido).is_equal(1)
+
+
+## O fogo pode derrubar alguem no mesmo passo em que o especial dele sai.
+func test_especial_de_quem_caiu_no_mesmo_passo_nao_quebra_a_tela() -> void:
+	_cena.luta.lutadores[1].mudar(Lutador.Estado.DERROTADO)
+	_cena._reagir(Evento.new(Evento.Tipo.ESPECIAL_SAIU, 1, Vector3.ZERO, 0.0, _cena.luta.lutadores[1].dados.especial.nome))
+	assert_float(_cena.painel._especial_idade).is_greater(1.0)
+
+
 func test_recomecar_guarda_as_armas_que_estavam_na_mao() -> void:
 	var c := Comando.new()
 	c.apertar(Comando.Acao.PODER_2)

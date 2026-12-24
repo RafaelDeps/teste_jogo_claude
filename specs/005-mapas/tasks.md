@@ -18,9 +18,9 @@
 ## Phase 3: User Story 3 - The other four
 
 - [X] T008 [US3] Japanese roofs
-- [ ] T009 [US3] Abandoned park
-- [ ] T010 [US3] Desert drive-in
-- [ ] T011 [US3] Port in the rain
+- [X] T009 [US3] Abandoned park
+- [X] T010 [US3] Desert drive-in
+- [X] T011 [US3] Port in the rain
 - [X] T012 [US3] Ambient sound per map
 
 ## Phase 4: Polish

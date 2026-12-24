@@ -1,0 +1,48 @@
+[gd_resource type="Resource" script_class="TintasMapa" format=3]
+
+[ext_resource type="Script" path="res://jogo/visao/tintas_mapa.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+tintas = {
+"cais": {"cor": Color(0.31, 0.35, 0.4, 1), "cor2": Color(0.24, 0.27, 0.33, 1), "padrao": 6, "molhado": 0.8, "luz_a": Color(1.0, 0.72, 0.26, 1), "luz_b": Color(0.3, 0.85, 1.0, 1)},
+"muro": {"cor": Color(0.38, 0.4, 0.42, 1), "cor2": Color(0.28, 0.3, 0.33, 1), "padrao": 1},
+"faixa": {"cor": Color(0.88, 0.66, 0.14, 1), "cor2": Color(0.1, 0.1, 0.12, 1), "padrao": 10, "escala": 0.7},
+"tinta": {"cor": Color(0.8, 0.64, 0.22, 1), "cor2": Color(0.52, 0.45, 0.28, 1), "padrao": 1},
+"agua": {"cor": Color(0.05, 0.13, 0.18, 1), "cor2": Color(0.08, 0.2, 0.25, 1), "padrao": 7, "molhado": 0.55, "luz_a": Color(1.0, 0.72, 0.26, 1), "luz_b": Color(0.3, 0.85, 1.0, 1), "escala": 2.0},
+"laranja": {"cor": Color(0.8, 0.34, 0.13, 1), "cor2": Color(0.46, 0.2, 0.12, 1), "padrao": 5, "sorteio": 0.0},
+"laranja_liso": {"cor": Color(0.656, 0.2788, 0.1066, 1), "cor2": Color(0.368, 0.16, 0.096, 1), "padrao": 1},
+"azul": {"cor": Color(0.15, 0.33, 0.52, 1), "cor2": Color(0.38, 0.24, 0.18, 1), "padrao": 5, "sorteio": 0.13},
+"azul_liso": {"cor": Color(0.123, 0.2706, 0.4264, 1), "cor2": Color(0.304, 0.192, 0.144, 1), "padrao": 1},
+"vinho": {"cor": Color(0.52, 0.15, 0.18, 1), "cor2": Color(0.34, 0.15, 0.13, 1), "padrao": 5, "sorteio": 0.26},
+"vinho_liso": {"cor": Color(0.4264, 0.123, 0.1476, 1), "cor2": Color(0.272, 0.12, 0.104, 1), "padrao": 1},
+"verde": {"cor": Color(0.17, 0.43, 0.36, 1), "cor2": Color(0.36, 0.25, 0.17, 1), "padrao": 5, "sorteio": 0.39},
+"verde_liso": {"cor": Color(0.1394, 0.3526, 0.2952, 1), "cor2": Color(0.288, 0.2, 0.136, 1), "padrao": 1},
+"cinza": {"cor": Color(0.55, 0.58, 0.6, 1), "cor2": Color(0.45, 0.29, 0.2, 1), "padrao": 5, "sorteio": 0.52},
+"cinza_liso": {"cor": Color(0.451, 0.4756, 0.492, 1), "cor2": Color(0.36, 0.232, 0.16, 1), "padrao": 1},
+"ocre": {"cor": Color(0.76, 0.56, 0.18, 1), "cor2": Color(0.45, 0.27, 0.14, 1), "padrao": 5, "sorteio": 0.65},
+"ocre_liso": {"cor": Color(0.6232, 0.4592, 0.1476, 1), "cor2": Color(0.36, 0.216, 0.112, 1), "padrao": 1},
+"dentro": {"cor": Color(0.17, 0.15, 0.17, 1), "cor2": Color(0.12, 0.1, 0.13, 1), "padrao": 5},
+"tabua": {"cor": Color(0.45, 0.34, 0.26, 1), "cor2": Color(0.33, 0.25, 0.21, 1), "padrao": 4, "molhado": 0.4, "luz_a": Color(1.0, 0.72, 0.26, 1), "luz_b": Color(0.3, 0.85, 1.0, 1)},
+"ferro": {"cor": Color(0.17, 0.18, 0.22, 1), "cor2": Color(0.119, 0.126, 0.154, 1), "padrao": 0},
+"ferro2": {"cor": Color(0.32, 0.34, 0.38, 1), "cor2": Color(0.4, 0.24, 0.16, 1), "padrao": 1},
+"preto": {"cor": Color(0.06, 0.06, 0.09, 1), "cor2": Color(0.042, 0.042, 0.063, 1), "padrao": 0},
+"amarelo": {"cor": Color(0.9, 0.62, 0.1, 1), "cor2": Color(0.62, 0.36, 0.14, 1), "padrao": 1},
+"branco": {"cor": Color(0.86, 0.87, 0.84, 1), "cor2": Color(0.66, 0.62, 0.56, 1), "padrao": 1},
+"casco": {"cor": Color(0.4, 0.13, 0.14, 1), "cor2": Color(0.28, 0.12, 0.12, 1), "padrao": 1},
+"casco2": {"cor": Color(0.13, 0.16, 0.22, 1), "cor2": Color(0.26, 0.17, 0.15, 1), "padrao": 1},
+"corda": {"cor": Color(0.7, 0.58, 0.38, 1), "cor2": Color(0.52, 0.42, 0.28, 1), "padrao": 0},
+"lona": {"cor": Color(0.2, 0.4, 0.5, 1), "cor2": Color(0.15, 0.31, 0.41, 1), "padrao": 1},
+"rede": {"cor": Color(0.36, 0.48, 0.34, 1), "cor2": Color(0.2, 0.24, 0.22, 1), "padrao": 11},
+"luz": {"cor": Color(1.0, 0.84, 0.46, 1), "cor2": Color(0.7, 0.588, 0.322, 1), "padrao": 0, "brilho": 1.7, "sem_sombra": true},
+"luz_falha": {"cor": Color(1.0, 0.8, 0.4, 1), "cor2": Color(0.7, 0.56, 0.28, 1), "padrao": 0, "brilho": 1.7, "pisca": 2.0, "sorteio": 0.5, "sem_sombra": true},
+"luz_vermelha": {"cor": Color(1.0, 0.12, 0.1, 1), "cor2": Color(0.7, 0.084, 0.07, 1), "padrao": 0, "brilho": 1.8, "pisca": 1.0, "sorteio": 0.3, "sem_sombra": true},
+"luz_verde": {"cor": Color(0.2, 1.0, 0.55, 1), "cor2": Color(0.14, 0.7, 0.385, 1), "padrao": 0, "brilho": 1.6, "sem_sombra": true},
+"neon": {"cor": Color(0.3, 0.85, 1.0, 1), "cor2": Color(0.21, 0.595, 0.7, 1), "padrao": 0, "brilho": 1.5, "sem_sombra": true},
+"janela": {"cor": Color(1.0, 0.78, 0.42, 1), "cor2": Color(0.65, 0.46, 0.26, 1), "padrao": 1, "brilho": 0.9},
+"navio": {"cor": Color(0.09, 0.12, 0.18, 1), "cor2": Color(1.0, 0.75, 0.4, 1), "padrao": 8, "brilho": 1.0, "escala": 0.75, "sorteio": 0.6, "sem_sombra": true},
+"longe": {"cor": Color(0.1, 0.15, 0.21, 1), "cor2": Color(0.07, 0.105, 0.147, 1), "padrao": 0, "sem_sombra": true},
+"cidade": {"cor": Color(0.08, 0.11, 0.17, 1), "cor2": Color(1.0, 0.74, 0.4, 1), "padrao": 8, "brilho": 0.9, "escala": 1.3, "sorteio": 0.2, "sem_sombra": true},
+"facho": {"cor": Color(1.0, 0.72, 0.26, 1), "cor2": Color(1.0, 0.72, 0.26, 1), "feito": "facho", "sem_sombra": true, "forca": 0.085},
+"facho2": {"cor": Color(0.75, 0.9, 1.0, 1), "cor2": Color(1.0, 0.72, 0.26, 1), "feito": "facho", "sem_sombra": true, "forca": 0.07},
+}

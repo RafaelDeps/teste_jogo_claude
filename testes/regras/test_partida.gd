@@ -39,6 +39,23 @@ func test_vida_zero_da_o_round_e_o_proximo_comeca_limpo() -> void:
 	assert_float(l.lutadores[0].posicao.distance_to(l.lutadores[1].posicao)).is_equal_approx(6.0, 0.01)
 
 
+func test_o_dado_pedido_num_round_nao_sai_no_seguinte() -> void:
+	var l := AjudaLuta.luta()
+	l.lutadores[0].dado_guardado = Comando.Acao.PODER_1
+	l.lutadores[0].passos_dado = 5
+	l.partida.preparar_round(l)
+	assert_int(l.lutadores[0].dado_guardado).is_equal(Comando.Acao.NENHUMA)
+	assert_int(l.lutadores[0].passos_dado).is_equal(0)
+
+
+## O veneno derrubou o outro enquanto ele estava debaixo da tinta: quem ganhou tem que aparecer.
+func test_quem_ganha_mergulhado_volta_a_aparecer() -> void:
+	var l := AjudaLuta.luta()
+	l.lutadores[0].mudar(Lutador.Estado.MERGULHADO)
+	_nocautear(l, 1)
+	assert_int(l.lutadores[0].estado).is_equal(Lutador.Estado.LIVRE)
+
+
 func test_quem_faz_2_rounds_vence_a_partida() -> void:
 	var l := AjudaLuta.luta()
 	_nocautear(l, 1)

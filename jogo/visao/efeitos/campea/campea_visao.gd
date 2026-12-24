@@ -153,6 +153,8 @@ func _segurar(l: Lutador, luta: Luta, boneco: LutadorVisao) -> void:
 func _marcar(luta: Luta, e: Evento) -> void:
 	var l := luta.lutadores[e.quem]
 	var d := _delas[e.quem]
+	if not l.golpe_atual is DadosPoder:
+		return
 	d.aviso.marcar((l.golpe_atual as DadosPoder).raio, casa.cores[e.quem])
 	d.aviso.global_position = Vector3(e.posicao.x, l.chao if l.chao != Mapa.VAZIO else e.posicao.y, e.posicao.z) + Alvo.plano(l.velocidade).normalized() * e.forca + Vector3.UP * 0.04
 	d.voa = KitCampea.voo(luta, l, l.velocidade.y)

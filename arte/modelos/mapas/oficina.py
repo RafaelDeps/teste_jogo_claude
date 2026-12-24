@@ -33,6 +33,7 @@ class Mapa:
         s.no = "fixo"          # em qual objeto as pecas entram
         s.onde = (0, 0, 0)     # deslocamento e giro das pecas seguintes
         s.giro = 0.0
+        s.marca = (0, 0)       # UV das pecas sem figura; o desenho que anda ou roda usa para saber de onde parte
         random.seed(semente)
         bpy.ops.wm.read_factory_settings(use_empty=True)
 
@@ -50,7 +51,7 @@ class Mapa:
         n = len(v)
         v += [soma(gira(p, s.giro), s.onde) for p in vs]
         f += [tuple(i + n for i in x) for x in fs]
-        u += uvs or [(0, 0)] * len(vs)
+        u += uvs or [s.marca] * len(vs)
 
     def caixa(s, mat, c, t, giro=0.0, topo=None, tomba=0.0, rampa=0.0):
         """`c` e o meio da base; `topo` encolhe o tampo (x, z); `tomba` inclina para o lado x."""
@@ -88,6 +89,16 @@ class Mapa:
         if not fecha:
             fs += [tuple(reversed(range(lados))), tuple(range((n - 1) * lados, n * lados))]
         s.poe(mat, vs, fs)
+
+    def rolo(s, mat, pontos, raios, lados=8):
+        """Cano de grossura que muda. Cada raio e um numero, ou (de lado, de alto) para achatar."""
+        vs, n = [], len(pontos)
+        for i, p in enumerate(pontos):
+            d = unit(menos(pontos[min(i + 1, n - 1)], pontos[max(i - 1, 0)])); l = unit(cruz(d, (0, 1, 0) if abs(d[1]) < .95 else (0, 0, 1))); k = cruz(l, d)
+            a, b = raios[i] if isinstance(raios[i], tuple) else (raios[i],) * 2
+            vs += [soma(p, soma(vezes(l, math.cos(t) * a), vezes(k, math.sin(t) * b))) for t in (TAU * j / lados for j in range(lados))]
+        fs = [(i * lados + j, i * lados + (j + 1) % lados, (i + 1) * lados + (j + 1) % lados, (i + 1) * lados + j) for i in range(n - 1) for j in range(lados)]
+        s.poe(mat, vs, fs + [tuple(reversed(range(lados))), tuple(range((n - 1) * lados, n * lados))])
 
     def prisma(s, mat, contorno, fundo, c, giro=0.0):
         """Desenho de pontos (x, y), em sentido anti-horario visto de frente (+z), com grossura `fundo`."""
@@ -135,6 +146,13 @@ class Mapa:
     def tambor(s, mat, c, d, h, lados=20):
         s.cilindro(mat, c, d / 2, h, lados)
         return s.bloco(c, (d, h, d), redondo=True)
+
+    def cerca(s, desenha, alto=2.6):
+        """Volta inteira do lugar. A borda ja e parede; o bloco faz a camera parar antes dela. `desenha(meio, comprimento, giro)`."""
+        x, z = s.limite
+        for c, comp, g in (((0, 0, -z), 2 * x, 0), ((0, 0, z), 2 * x, math.pi), ((-x, 0, 0), 2 * z, TAU / 4), ((x, 0, 0), 2 * z, -TAU / 4)):
+            fora = gira((0, 0, -.25), g)
+            s.bloco(soma(c, fora), (comp + 1, alto, .5), g); desenha(c, comp, g)
 
     # ---- saida --------------------------------------------------------
     def _cena(s, pasta, num, v3, cor):

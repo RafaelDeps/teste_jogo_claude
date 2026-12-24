@@ -19,6 +19,10 @@ uniform float com_arte = 0.0;
 // Transito ao longe: cada peca anda por este vetor por segundo e volta ao comeco. UV.x diz de onde ela parte.
 uniform vec3 anda = vec3(0.0);
 uniform float volta = 100.0;
+// Roda-gigante: gira em volta deste ponto, no plano x-y. Com `em_pe` a peca acompanha sem tombar, e UV diz onde ela pendura.
+uniform vec3 roda = vec3(0.0);
+uniform float roda_ritmo = 0.0;
+uniform float em_pe = 0.0;
 
 varying vec3 lugar;
 varying vec3 face;
@@ -57,6 +61,17 @@ void vertex() {
 	if (dot(anda, anda) > 0.0) {
 		float v = length(anda);
 		VERTEX += anda / v * (mod(UV.x * volta + TIME * v, volta) - volta * 0.5);
+	}
+	if (roda_ritmo != 0.0) {
+		float a = TIME * roda_ritmo;
+		mat2 vira = mat2(vec2(cos(a), sin(a)), vec2(-sin(a), cos(a)));
+		if (em_pe > 0.5) {
+			vec2 onde = vec2(UV.x, 1.0 - UV.y);
+			VERTEX.xy += vira * onde - onde;
+		} else {
+			VERTEX.xy = roda.xy + vira * (VERTEX.xy - roda.xy);
+			NORMAL.xy = vira * NORMAL.xy;
+		}
 	}
 }
 
@@ -163,12 +178,12 @@ void fragment() {
 		vec2 casa = floor(p * 1.6);
 		vec2 pingo = fract(p * 1.6) - 0.5 - (vec2(sorte(casa), sorte(casa + 9.0)) - 0.5) * 0.5;
 		float vez = fract(TIME * 1.3 + sorte(casa + 4.0));
-		float roda = step(abs(length(pingo) - vez * 0.32), 0.022) * (1.0 - vez) * clamp(1.4 - fwidth(p.x) * 9.0, 0.0, 1.0);
+		float aro = step(abs(length(pingo) - vez * 0.32), 0.022) * (1.0 - vez) * clamp(1.4 - fwidth(p.x) * 9.0, 0.0, 1.0);
 		vec3 r = reflect(olho, normalize(vec3((ruido(p * 3.0 + TIME) - 0.5) * 0.12, 1.0, (ruido(p * 3.0 - TIME) - 0.5) * 0.12)));
 		float raso = pow(1.0 - clamp(-olho.y, 0.0, 1.0), 2.0);
 		c *= mix(0.82, 0.5, poca);
 		solta = letreiros(r) * mix(0.10, 0.75, poca) * mix(0.25, 1.0, raso) * molhado;
-		solta += vec3(0.5, 0.6, 0.8) * roda * mix(0.0, 0.42, poca) * molhado;
+		solta += vec3(0.5, 0.6, 0.8) * aro * mix(0.0, 0.42, poca) * molhado;
 	}
 	ALBEDO = c;
 	EMISSION = c * brilho * liga * (padrao == 8 ? acende : 1.0) + solta;

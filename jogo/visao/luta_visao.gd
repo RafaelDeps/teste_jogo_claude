@@ -378,13 +378,16 @@ func _reagir(e: Evento) -> void:
 			_seguido = 0
 		Evento.Tipo.PARTIDA_ACABOU:
 			if roteiro.is_null():
-				golpe_final.comecar(quem_venceu(e.quem), _ultimo_a_cair)
-				letreiros.acabar("K.O.!" if luta.lutadores[_ultimo_a_cair].vida <= 0.0 else "TEMPO!")
+				var caido := _quem_caiu(e.quem)
+				golpe_final.comecar(quem_venceu(e.quem), caido)
+				letreiros.acabar("K.O.!" if luta.lutadores[caido].vida <= 0.0 else "TEMPO!")
 		Evento.Tipo.ESPECIAL_SAIU:
-			camera.destacar(luta.lutadores[e.quem].golpe_atual.preparo / 60.0)
-			painel.anunciar_especial(luta.lutadores[e.quem].golpe_atual.titulo, painel.cores[e.quem])
+			var p := luta.lutadores[e.quem].golpe_atual as DadosPoder
+			if p:
+				camera.destacar(p.preparo / 60.0)
+				painel.anunciar_especial(p.titulo, painel.cores[e.quem])
 	match e.tipo:
-		Evento.Tipo.ACERTO, Evento.Tipo.DEFENDIDO, Evento.Tipo.DANO_CONTINUO:
+		Evento.Tipo.ACERTO:
 			if e.em >= 0:
 				_ultimo_a_cair = e.em
 				bonecos[e.em].brilhar(1.0)
@@ -398,6 +401,16 @@ func quem_venceu(time: int) -> int:
 		if l.time == time and l.vida > 0.0:
 			return l.indice
 	return 0
+
+
+## Do outro time, quem levou o ultimo golpe; se ele ainda esta de pe, alguem que caiu de outro jeito.
+func _quem_caiu(vencedor: int) -> int:
+	var melhor := _ultimo_a_cair
+	if luta.lutadores[melhor].time == vencedor or luta.lutadores[melhor].vida > 0.0:
+		for l in luta.lutadores:
+			if l.time != vencedor and (l.vida <= 0.0 or luta.lutadores[melhor].time == vencedor):
+				melhor = l.indice
+	return melhor
 
 
 ## Letreiro preso a um ponto da arena, se esse ponto estiver na frente da camera.

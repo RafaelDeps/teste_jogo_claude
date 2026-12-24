@@ -28,6 +28,7 @@ func preparar_round(luta: Luta) -> void:
 	passos_na_fase = 0
 	luta.pausa = 0
 	luta.efeitos.clear()
+	luta.rastro.clear()
 	while vitorias.size() < luta.quantos_times():
 		vitorias.append(0)
 	_por_no_lugar(luta)
@@ -44,6 +45,8 @@ func preparar_round(luta: Luta) -> void:
 		l.pressa = 0
 		l.vida_maxima = l.vida
 		l.comando_guardado = Comando.Acao.NENHUMA
+		l.dado_guardado = Comando.Acao.NENHUMA
+		l.passos_dado = 0
 		l.passos_sem_defender = NUNCA_DEFENDEU
 		l.janela_parry = 0
 		l.parry_livre = false
@@ -144,6 +147,9 @@ func _conferir(luta: Luta) -> void:
 	var ganhou := _quem_guardou_mais(luta)
 	for l in luta.lutadores:
 		l.comando_guardado = Comando.Acao.NENHUMA
+		if l.estado == Lutador.Estado.MERGULHADO:
+			# Ninguem mais o tiraria de baixo da tinta.
+			l.mudar(Lutador.Estado.LIVRE)
 	passos_na_fase = 0
 	levou_o_round = ganhou
 	fase = Fase.FIM_DE_ROUND

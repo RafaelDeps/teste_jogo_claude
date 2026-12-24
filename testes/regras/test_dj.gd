@@ -136,6 +136,21 @@ func test_longe_do_drop_nada_acontece() -> void:
 	assert_float(l.lutadores[1].vida).is_equal(1000.0)
 
 
+## O que gravou num round nao pode puxar ninguem para la no seguinte.
+func test_scratch_no_comeco_do_round_nao_leva_para_o_round_passado() -> void:
+	var l := AjudaLuta.luta_com("dj", 6.0)
+	AjudaLuta.passar(l, 200, null, AjudaLuta.pedir(A.NENHUMA, Vector2(1, 0)))
+	l.lutadores[0].vida = 0.0
+	AjudaLuta.passar(l, 1)
+	AjudaLuta.ate(l, 300, func() -> bool: return l.partida.fase == Partida.Fase.LUTANDO)
+	var comecou := l.lutadores[1].posicao
+	l.lutadores[0].posicao = comecou + Vector3(0, 0, 5)
+	AjudaLuta.passar(l, 5)
+	l.avancar(AjudaLuta.pedir(A.PODER_2), AjudaLuta.pedir())
+	AjudaLuta.ate(l, 60, func() -> bool: return _eco(l) != null)
+	assert_float(_eco(l).posicao.distance_to(comecou)).is_less(0.5)
+
+
 func _soco_no_passo(passo: int) -> float:
 	var l := AjudaLuta.luta_com("dj", 1.5)
 	l.passo = passo

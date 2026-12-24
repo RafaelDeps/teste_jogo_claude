@@ -33,6 +33,8 @@ func _ready() -> void:
 			_moveis[i].append(malha)
 		if tintas.tintas[partes[1]].has("anda"):
 			malha.extra_cull_margin = 400.0
+		if tintas.tintas[partes[1]].has("roda_ritmo"):
+			malha.extra_cull_margin = 30.0
 		if tintas.tintas[partes[1]].get("sem_sombra", false):
 			malha.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 
