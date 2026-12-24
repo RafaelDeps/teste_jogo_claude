@@ -40,6 +40,7 @@ class Vista:
 	var preparo := 0
 	var alcance := 0.0
 	var aparavel := true
+	var agarra := false
 	## Passo da luta em que o estado comecou: diferencia um golpe do outro.
 	var inicio := -1
 
@@ -63,6 +64,7 @@ var _perigo_lido := -1
 var _area_lida := -1
 var _area_ignorada := false
 var _anel_lido := -1
+var _pisao_lido := -100
 var _estouro_lido := -1
 var _estouro_ignorado := false
 var _guarda_lida := -1
@@ -98,6 +100,9 @@ func _escolher(luta: Luta, eu: Lutador) -> Comando:
 		return c
 	var alvo := visto()
 	var rumo := Vector2(alvo.posicao.x - eu.posicao.x, alvo.posicao.z - eu.posicao.z)
+	if eu.segurando >= 0:
+		c.mover = BotPoderes.rumo_do_arremesso(luta, eu)
+		return c
 	if eu.estado == Lutador.Estado.ATACANDO:
 		_emendar(luta, eu, rumo, c)
 		if c.acao == Comando.Acao.NENHUMA:
@@ -170,6 +175,7 @@ func _fotografar(inimigo: Lutador, passo: int) -> void:
 		var poder := inimigo.golpe_atual as DadosPoder
 		v.preparo = inimigo.golpe_atual.preparo
 		v.aparavel = inimigo.golpe_atual.aparavel
+		v.agarra = inimigo.golpe_atual.nome in BotPoderes.AGARRA
 		# O dado em si nao fere ninguem.
 		v.alcance = 0.0 if poder is DadosDado else maxf(ALCANCE_COMUM, poder.distancia if poder else 0.0)
 	v.inicio = passo - inimigo.passos_no_estado
@@ -182,7 +188,7 @@ func _fotografar(inimigo: Lutador, passo: int) -> void:
 func _fugir_de_efeito(luta: Luta, eu: Lutador, c: Comando) -> bool:
 	if eu.estado != Lutador.Estado.LIVRE:
 		return false
-	if _sair_da_area(luta, eu, c) or _pular_anel(luta, eu, c) or _fugir_do_estouro(luta, eu, c):
+	if _sair_da_area(luta, eu, c) or _pular_anel(luta, eu, c) or _pular_pisao(luta, eu, c) or _fugir_do_estouro(luta, eu, c):
 		return true
 	var pedra := BotPoderes.pedra_embaixo(luta, eu, dados.atraso)
 	if pedra:
@@ -238,6 +244,20 @@ func _pular_anel(luta: Luta, eu: Lutador, c: Comando) -> bool:
 	if anel == null or luta.passo - anel.idade == _anel_lido:
 		return false
 	_anel_lido = luta.passo - anel.idade
+	if _sorte(dados.erro):
+		return false
+	c.apertar(Comando.Acao.PULO)
+	return true
+
+
+## Ela cai batendo o pe: pula um instante antes. Uma tentativa por pisao.
+func _pular_pisao(luta: Luta, eu: Lutador, c: Comando) -> bool:
+	if eu.no_ar() or eu.pulos_restantes <= 0:
+		return false
+	var falta := BotPoderes.pisao_chega_em(luta, eu, dados.atraso)
+	if falta < 0 or falta > PASSOS_ANEL or luta.passo - _pisao_lido < 60:
+		return false
+	_pisao_lido = luta.passo
 	if _sorte(dados.erro):
 		return false
 	c.apertar(Comando.Acao.PULO)
@@ -350,6 +370,9 @@ func _responder_ataque(luta: Luta, eu: Lutador, alvo: Vista, rumo: Vector2, c: C
 	_ataque_respondido = alvo.inicio
 	if _sorte(dados.erro):
 		return false
+	if alvo.agarra:
+		_soltar_se(eu, rumo, c)
+		return true
 	var falta := alvo.preparo + 1 - alvo.passos - dados.atraso
 	var guarda := BotPoderes.guarda_pronta(luta, eu, falta)
 	if guarda != Comando.Acao.NENHUMA and _sorte(dados.poder):
@@ -371,6 +394,15 @@ func _responder_ataque(luta: Luta, eu: Lutador, alvo: Vista, rumo: Vector2, c: C
 		c.defender = true
 		return true
 	return false
+
+
+## Defender nao segura um agarrao: dash para longe, ou pula se nao tiver.
+func _soltar_se(eu: Lutador, rumo: Vector2, c: Comando) -> void:
+	c.mover = -rumo.normalized()
+	if eu.cargas_dash > 0 and not eu.no_ar():
+		c.apertar(Comando.Acao.DASH)
+	elif eu.pulos_restantes > 0:
+		c.apertar(Comando.Acao.PULO)
 
 
 ## Um dash ou um pulo para cima dele entrega o golpe que vem depois: da para aparar no palpite.

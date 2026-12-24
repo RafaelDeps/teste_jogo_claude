@@ -1,0 +1,21 @@
+[gd_resource type="Resource" script_class="DadosPoder" format=3]
+
+[ext_resource type="Script" path="res://jogo/regras/dados/dados_poder.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+nome = &"cravada"
+titulo = "GOLPE FINAL"
+preparo = 26
+ativo = 58
+recuperacao = 24
+dano = 350.0
+arremesso = Vector2(4, 8)
+pausa_impacto = 14
+aparavel = false
+alcance = 0.0
+altura = 1.0
+raio = 3.4
+distancia = 3.6
+dano_minimo = 110.0
+bot_ate = 3.2

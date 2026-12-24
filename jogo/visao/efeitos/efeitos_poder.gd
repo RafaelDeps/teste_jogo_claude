@@ -42,7 +42,7 @@ var _livres := {}
 var _ativos := {}
 var _saindo: Array[EfeitoVisao] = []
 var _kits := { &"elementos": ElementosVisao.new(), &"tinta": TintaVisao.new(), &"arsenal": ArsenalVisao.new(), &"apostador": ApostadorVisao.new(),
-		&"invocadora": InvocadoraVisao.new(), &"dj": DjVisao.new(), &"ronin": RoninVisao.new(), &"condicoes": condicoes }
+		&"invocadora": InvocadoraVisao.new(), &"dj": DjVisao.new(), &"ronin": RoninVisao.new(), &"campea": CampeaVisao.new(), &"condicoes": condicoes }
 var _tempo := 0.0
 var _luta: Luta
 

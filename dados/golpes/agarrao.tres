@@ -1,0 +1,23 @@
+[gd_resource type="Resource" script_class="DadosPoder" format=3]
+
+[ext_resource type="Script" path="res://jogo/regras/dados/dados_poder.gd" id="1"]
+[ext_resource type="Resource" path="res://dados/golpes/arremesso.tres" id="2"]
+
+[resource]
+script = ExtResource("1")
+nome = &"agarrao"
+titulo = "AGARRÃO"
+preparo = 12
+ativo = 5
+recuperacao = 18
+dano = 0.0
+atordoamento = 1
+aparavel = false
+alcance = 1.1
+altura = 1.0
+raio = 0.65
+recarga = 300
+avanco = 1.2
+bot_ate = 2.6
+bot_combo = true
+filho = ExtResource("2")

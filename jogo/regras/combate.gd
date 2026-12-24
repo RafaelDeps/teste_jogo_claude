@@ -38,6 +38,7 @@ static func contar(luta: Luta, l: Lutador) -> void:
 		l.passos_preso += 1
 	_escapar_no_limite(luta, l)
 	Corrente.contar(luta, l)
+	KitCampea.conferir(luta, l)
 	if l.duracao > 0 and l.passos_no_estado > l.duracao:
 		if l.estado == Lutador.Estado.ATACANDO and _e_leve(l) and l.indice_leve < l.dados.leves.size() - 1:
 			l.proximo_leve = l.indice_leve + 1
@@ -50,6 +51,7 @@ static func contar(luta: Luta, l: Lutador) -> void:
 
 static func decidir(luta: Luta, l: Lutador, c: Comando) -> void:
 	_ler_defesa(luta.gerais, l, c)
+	l.pedido = c.mover
 	if l.estado in [Lutador.Estado.LIVRE, Lutador.Estado.DEFENDENDO]:
 		if not l.solto:
 			Movimento.olhar_para(l, luta.inimigo_de(l).posicao)
@@ -148,8 +150,11 @@ static func atingir(luta: Luta, de: Lutador, em: Lutador, golpe: DadosGolpe, pon
 	Provocacao.interromper(luta, em)
 	if golpe is DadosPoder:
 		Condicoes.do_golpe(golpe, de, em)
+	if KitCampea.aguenta(luta, de, em):
+		return Resultado.ACERTOU
 	if golpe.arremessa() and ultima:
 		em.mudar(Lutador.Estado.ARREMESSADO)
+		KitCampea.jogou(de, em, golpe)
 		em.velocidade = rumo * golpe.arremesso.x + Vector3.UP * golpe.arremesso.y
 		return Resultado.ACERTOU
 	em.mudar(Lutador.Estado.ATORDOADO, golpe.atordoamento)

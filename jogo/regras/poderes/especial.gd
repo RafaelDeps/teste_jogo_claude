@@ -41,6 +41,9 @@ static func comecar(luta: Luta, l: Lutador, p: DadosPoder) -> void:
 
 static func agir(luta: Luta, l: Lutador) -> void:
 	var p := l.golpe_atual as DadosPoder
+	if p.nome == &"cravada":
+		KitCampea.cravar(luta, l, p)
+		return
 	var n := l.passos_no_estado - p.preparo - 1
 	if n < 0 and p.nome == &"drop":
 		KitDj.silencio(luta, l, p)

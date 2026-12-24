@@ -52,6 +52,8 @@ var _no_ar := false
 var _aparando := 0.0
 ## Tempo que falta do peteleco de esquerda que joga um dado no meio de outro golpe.
 var _jogando := 0.0
+## Como o corpo fica na mao de quem o segura.
+var _preso := {}
 
 
 ## `cor` marca o jogador no chao. `giro_cor` diferencia dois lutadores iguais.
@@ -115,6 +117,11 @@ func jogar_de_esquerda() -> void:
 	_jogando = DURA_O_PETELECO
 
 
+## Na mao de alguem. `quanto` leva do corpo solto ate a pose pedida.
+func prender(pose: Dictionary, quanto: float) -> void:
+	_preso = Poses.misturar(Poses.completa(Poses.VOANDO), Poses.completa(pose), quanto)
+
+
 ## Onde esta uma mao no mundo, para os efeitos sairem dela.
 func mao(direita: bool) -> Vector3:
 	return _onde("mao_d" if direita else "mao_e").origin
@@ -138,7 +145,7 @@ func mostrar(l: Lutador, posicao: Vector3, vencendo: bool, delta: float) -> void
 	position = posicao
 	var frente := Vector3(l.velocidade.x, 0, l.velocidade.z) if l.estado == E.DASH or _puxado_de_lado(l) else l.direcao
 	if frente.length() > 0.1:
-		rotation.y = lerp_angle(rotation.y, atan2(-frente.x, -frente.z), 1.0 - exp(-30.0 * delta))
+		rotation.y = lerp_angle(rotation.y, atan2(-frente.x, -frente.z), 1.0 - exp(-(90.0 if l.estado == E.AGARRADO or l.segurando >= 0 else 30.0) * delta))
 	var alvo := _escolher_pose(l, vencendo, delta) if cena == &"" else Cenas.pose(kit, cena, tempo_cena)
 	if cena != &"":
 		_pose.corpo = alvo.corpo
@@ -188,6 +195,8 @@ func _escolher_pose(l: Lutador, vencendo: bool, delta: float) -> Dictionary:
 			var tonto := Poses.completa(Poses.ATORDOADO)
 			tonto.quadril += Vector3(sin(_tempo * 70.0) * 0.04, 0, 0)
 			return tonto
+		E.AGARRADO:
+			return _preso if not _preso.is_empty() else Poses.completa(Poses.ATORDOADO)
 		E.ARREMESSADO:
 			var voa := Poses.completa(Poses.VOANDO)
 			voa.corpo = Vector3(l.passos_no_estado * 0.25, 0, 0)

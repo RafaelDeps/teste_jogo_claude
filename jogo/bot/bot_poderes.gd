@@ -3,13 +3,16 @@ extends RefCounted
 ## Leitura dos poderes para o bot: qual usar agora e do que fugir. Nao guarda nada nem altera a luta.
 
 const FOLGA := 0.25
+const LONGE_PARA_JOGAR := 6.0
 const PERTO_DA_TINTA := 5.0
 ## Parte do alcance do buraco em que vale fugir; mais para fora ele quase nao puxa.
 const BEIRA_DO_BURACO := 0.8
 const PERTO_DO_BURACO := 2.8
-const ESTOUROS := [&"drop"]
-## Especiais em linha reta: sai para o lado.
-const LINHAS := [&"mil_cortes"]
+const ESTOUROS := [&"drop", &"cravada"]
+## Em linha reta: sai para o lado.
+const LINHAS := [&"mil_cortes", &"investida"]
+## Defender nao adianta: so saindo de perto.
+const AGARRA := [&"agarrao"]
 
 
 ## Poder pronto que serve para essa distancia, ou NENHUMA. Se houver varios, sorteia.
@@ -143,10 +146,38 @@ static func anel_chegando(luta: Luta, eu: Lutador, atraso: int, passos: int) -> 
 	return null
 
 
+## Inimiga caindo de um pulo com o chao dela perto deste bot: em quantos passos bate, ou -1.
+static func pisao_chega_em(luta: Luta, eu: Lutador, atraso: int) -> int:
+	for x in luta.inimigos_de(eu):
+		if not KitCampea.pisando(x) or not x.no_ar() or x.velocidade.y > 0.0 or x.passos_no_estado < atraso:
+			continue
+		var falta := KitCampea.passos_ate_o_chao(luta, x)
+		var onde := x.posicao + _plano(x.velocidade) * falta / Movimento.PASSOS_POR_SEGUNDO
+		if _plano(eu.posicao - onde).length() < x.golpe_atual.raio + luta.gerais.raio_corpo + FOLGA:
+			return falta
+	return -1
+
+
+## Segurando alguem: para onde jogar. No meio de outro inimigo se houver um perto, senao no muro mais proximo.
+static func rumo_do_arremesso(luta: Luta, eu: Lutador) -> Vector2:
+	for x in luta.inimigos_de(eu):
+		var longe := _plano(x.posicao - eu.posicao).length()
+		if x.indice != eu.segurando and longe < LONGE_PARA_JOGAR:
+			return _direcao(eu.posicao, x.posicao)
+	if luta.config.mapa == null:
+		return _direcao(Vector3.ZERO, eu.posicao)
+	for metros: float in [2.0, 4.0, 6.0]:
+		for i in 8:
+			var rumo := Vector3.FORWARD.rotated(Vector3.UP, TAU * i / 8.0)
+			if Mapa.bate(luta, eu.posicao + rumo * metros + Vector3.UP, 0.1):
+				return Vector2(rumo.x, rumo.z)
+	return Vector2.ZERO
+
+
 ## Inimigo preparando um estouro em volta dele, com este bot dentro.
 static func estouro_perto(luta: Luta, eu: Lutador, atraso: int) -> Lutador:
 	for x in luta.inimigos_de(eu):
-		if x.estado != Lutador.Estado.EM_ESPECIAL or x.passos_no_estado < atraso or not (x.golpe_atual as DadosPoder).nome in ESTOUROS + LINHAS:
+		if not x.golpe_atual is DadosPoder or x.passos_no_estado < atraso or not x.golpe_atual.nome in ESTOUROS + LINHAS:
 			continue
 		var p := x.golpe_atual as DadosPoder
 		if p.nome in LINHAS:

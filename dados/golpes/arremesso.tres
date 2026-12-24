@@ -1,0 +1,22 @@
+[gd_resource type="Resource" script_class="DadosPoder" format=3]
+
+[ext_resource type="Script" path="res://jogo/regras/dados/dados_poder.gd" id="1"]
+[ext_resource type="Resource" path="res://dados/golpes/trombada.tres" id="2"]
+
+[resource]
+script = ExtResource("1")
+nome = &"arremesso"
+titulo = "ARREMESSO"
+preparo = 24
+ativo = 2
+recuperacao = 16
+dano = 150.0
+arremesso = Vector2(17, 4)
+pausa_impacto = 8
+aparavel = false
+alcance = 0.0
+altura = 1.2
+raio = 0.6
+cancela_em = 264
+bot_ate = 3.0
+filho = ExtResource("2")

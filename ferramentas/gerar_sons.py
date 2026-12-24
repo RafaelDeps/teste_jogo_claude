@@ -440,6 +440,59 @@ def bainha(_):
                       (chiado(0.02, 1500, 8000) * cai(0.02, 160), 0.9, 0.1), (aco(0.18, 1500, 24), 0.25, 0.1)), 0.16, 0.4)
 
 
+def agarra(_):
+    """Duas maos no corpo de alguem: tapa seco e o ar que sai do peito."""
+    return sala(junta(0.45, (chiado(0.05, 900, 7000) * cai(0.05, 65), 1.2), (chiado(0.05, 700, 5000) * cai(0.05, 65), 0.9, 0.035), (desce(0.3, 190, 60) * cai(0.3, 15), 1.0),
+                      (varre_chiado(0.28, 1500, 500, 0.6) * onda(0.28, 0.2), 0.55, 0.06)), 0.14, 0.35)
+
+
+def couro(_):
+    """O golpe bate e ela nao para: couro grosso e a placa do cinturao."""
+    return sala(junta(0.7, (desce(0.3, 210, 75) * cai(0.3, 16), 0.9), (chiado(0.07, 400, 3500) * cai(0.07, 45), 0.9), (metal(0.7, 640, 6.5, (1, 1.52, 2.41, 3.9)), 0.55)), 0.18, 0.45)
+
+
+def corrida(_):
+    """Passos pesados cada vez mais juntos."""
+    partes, t = [(varre_chiado(0.75, 350, 1500, 0.6) * onda(0.75, 0.85), 0.45)], 0.02
+    for i in range(6):
+        partes.append((desce(0.2, 150 + 8 * i, 48) * cai(0.2, 22), 0.75 + 0.06 * i, t))
+        partes.append((chiado(0.05, 500, 3500) * cai(0.05, 70), 0.5, t))
+        t += 0.15 - 0.012 * i
+    return sala(junta(0.85, *partes), 0.14, 0.35)
+
+
+def pisao(_):
+    """Dois pes, um chao."""
+    return sala(junta(1.0, (desce(0.9, 125, 30, 16) * cai(0.9, 5), 1.0), (np.tanh(3 * chiado(0.5, 70, 600) * cai(0.5, 9)), 0.7), (chiado(0.07, 900, 8000) * cai(0.07, 50), 1.1),
+                      (pedacos(0.9, 46, 350, 2600), 0.55, 0.05)), 0.2, 0.6)
+
+
+def cravada(_):
+    """O pisao com uma casa em cima, e a lona ecoando."""
+    return sala(junta(1.5, (desce(1.4, 160, 26, 11) * cai(1.4, 3.4), 1.0), (np.tanh(4 * chiado(0.8, 60, 700) * cai(0.8, 6)), 0.8), (chiado(0.09, 700, 9000) * cai(0.09, 40), 1.3),
+                      (desce(0.5, 95, 62, 9) * cai(0.5, 7), 0.5, 0.16), (pedacos(1.3, 70, 300, 3000), 0.55, 0.06)), 0.26, 0.9)
+
+
+def plateia(_):
+    """Muita gente ao mesmo tempo: vogais altas somadas ao chiado, com palmas."""
+    d = 1.5
+    t = tempo(d)
+    y = np.zeros(len(t))
+    for _ in range(46):
+        f = sorte.uniform(170, 420) * (1 + 0.10 * np.sin(np.pi * np.clip(t / d + sorte.uniform(-0.1, 0.1), 0, 1)))
+        fase = TAU * np.cumsum(f * (1 + 0.012 * np.sin(TAU * sorte.uniform(4, 7) * t + sorte.uniform(0, 6)))) / TAXA
+        y += sum(np.sin(fase * k) / k ** 0.7 for k in range(1, 9)) * sorte.uniform(0.4, 1)
+    voz = faixa(y, 480, 1500)
+    return sala(junta(d, (voz / np.abs(voz).max() * onda(d, 0.3), 0.8), (chiado(d, 600, 3800) * onda(d, 0.3), 0.6), (pedacos(d, 90, 900, 4200, 45), 0.25)), 0.25, 0.8)
+
+
+def sineta(_):
+    """Sineta de ringue: tres toques."""
+    toque = metal(0.9, 1180, 5.5, (1, 1.01, 2.72, 4.15, 5.9))
+    estalo = chiado(0.02, 2500, 11000) * cai(0.02, 150)
+    return sala(junta(1.2, *[(som, forca * 1.0, 0.15 * i) for i in range(3) for som, forca in ((toque, 0.5), (estalo, 0.6))]), 0.2, 0.7)
+
+
 # som: (receita, versoes, forca em dB dos 50 ms mais altos, para o volume de cada um na luta continuar o mesmo)
 SONS = {
     "impacto_leve": (leve, 4, -9.0),
@@ -494,6 +547,13 @@ SONS = {
     "meialua": (meialua, 1, -11.0),
     "milcortes": (milcortes, 1, -8.0),
     "bainha": (bainha, 1, -11.0),
+    "agarra": (agarra, 1, -8.0),
+    "couro": (couro, 1, -8.0),
+    "corrida": (corrida, 1, -8.5),
+    "pisao": (pisao, 1, -5.0),
+    "cravada": (cravada, 1, -3.8),
+    "plateia": (plateia, 1, -13.0),
+    "sineta": (sineta, 1, -11.0),
 }
 
 

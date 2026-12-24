@@ -1,0 +1,26 @@
+[gd_resource type="Resource" script_class="DadosPoder" format=3]
+
+[ext_resource type="Script" path="res://jogo/regras/dados/dados_poder.gd" id="1"]
+[ext_resource type="Resource" path="res://dados/golpes/parede.tres" id="2"]
+
+[resource]
+script = ExtResource("1")
+nome = &"investida"
+titulo = "INVESTIDA"
+preparo = 16
+ativo = 36
+recuperacao = 18
+dano = 66.0
+atordoamento = 20
+empurrao = 0.4
+levanta = 2.0
+pausa_impacto = 6
+alcance = 0.7
+altura = 1.0
+raio = 0.75
+recarga = 480
+distancia = 9.5
+impulso = 9.5
+bot_de = 3.0
+bot_ate = 9.0
+filho = ExtResource("2")

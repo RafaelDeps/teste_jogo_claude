@@ -21,8 +21,8 @@ textures, **d** poses, effects, sounds and scenes, **e** captures and local comm
 - [X] T009 [US2] DJ **c**, **d** and **e**
 - [X] T010 [US3] Ronin **a** and **b**
 - [X] T011 [US3] Ronin **c**, **d** and **e**
-- [ ] T012 [US4] Campea **a** and **b**
-- [ ] T013 [US4] Campea **c**, **d** and **e**
+- [X] T012 [US4] Campea **a** and **b**
+- [X] T013 [US4] Campea **c**, **d** and **e**
 - [ ] T014 [US5] Entregadora **a** and **b**
 - [ ] T015 [US5] Entregadora **c**, **d** and **e**
 - [ ] T016 [US6] Medica **a** and **b**

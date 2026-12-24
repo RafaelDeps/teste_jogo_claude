@@ -143,7 +143,7 @@ static func _quicar(luta: Luta, l: Lutador, normal: Vector3) -> void:
 		return
 	if l.estado == Lutador.Estado.ARREMESSADO and not l.bateu_no_muro:
 		l.bateu_no_muro = true
-		l.vida = maxf(0.0, l.vida - g.muro_dano)
+		l.vida = maxf(0.0, l.vida - g.muro_dano * KitCampea.muro(l))
 		var volta := Vector3(l.velocidade.x, 0, l.velocidade.z) - 2.0 * contra * normal
 		l.velocidade = volta * g.muro_volta + Vector3.UP * g.muro_subida
 		luta.avisar(Evento.Tipo.BATEU_NO_MURO, l.indice, l.posicao, contra)
@@ -158,7 +158,7 @@ static func _prender(g: DadosGerais, l: Lutador) -> void:
 	l.posicao.z = plano.y
 
 
-const ATRAVESSA := [Lutador.Estado.DASH, Lutador.Estado.DERROTADO, Lutador.Estado.MERGULHADO, Lutador.Estado.PUXADO]
+const ATRAVESSA := [Lutador.Estado.DASH, Lutador.Estado.DERROTADO, Lutador.Estado.MERGULHADO, Lutador.Estado.PUXADO, Lutador.Estado.AGARRADO]
 
 
 static func _separar(luta: Luta) -> void:

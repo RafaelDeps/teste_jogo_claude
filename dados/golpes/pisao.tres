@@ -1,0 +1,24 @@
+[gd_resource type="Resource" script_class="DadosPoder" format=3]
+
+[ext_resource type="Script" path="res://jogo/regras/dados/dados_poder.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+nome = &"pisao"
+titulo = "PISÃO"
+preparo = 10
+ativo = 48
+recuperacao = 16
+dano = 135.0
+arremesso = Vector2(2.5, 10)
+pausa_impacto = 10
+aparavel = false
+alcance = 0.0
+altura = 1.1
+raio = 3.0
+recarga = 400
+distancia = 7.0
+cancela_em = 264
+bot_de = 1.5
+bot_ate = 7.5
+bot_combo = true

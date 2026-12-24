@@ -191,6 +191,50 @@ const GOLPES := {
 				"pe_e": Vector3(-0.15, 0.12, 0.05), "pe_d": Vector3(0.15, 0.12, -0.08), "dedos_d": 1.0, "dedos_e": 0.9 },
 		],
 	},
+	# Bracos abertos de urso, e fecham na frente.
+	&"agarrao": {
+		"preparo": { "quadril": Vector3(0, -0.24, 0.08), "tronco": Vector3(-0.2, 0, 0), "cabeca": Vector3(0.1, 0, 0), "mao_e": Vector3(-0.95, 1.2, -0.2), "mao_d": Vector3(0.95, 1.2, -0.2),
+			"pe_e": Vector3(-0.32, 0.12, -0.3), "pe_d": Vector3(0.34, 0.12, 0.3), "dedos_e": -0.8, "dedos_d": -0.8 },
+		"acerto": [{ "quadril": Vector3(0, -0.28, -0.25), "tronco": Vector3(-0.45, 0, 0), "cabeca": Vector3(0.25, 0, 0), "mao_e": Vector3(-0.2, 1.08, -0.92), "mao_d": Vector3(0.2, 1.08, -0.92),
+			"pe_e": Vector3(-0.32, 0.12, -0.5), "pe_d": Vector3(0.32, 0.12, 0.42), "dedos_e": 0.5, "dedos_d": 0.5 }],
+	},
+	# O outro no alto da cabeca, as duas maos por baixo; depois o corpo todo joga.
+	&"arremesso": {
+		"preparo": { "quadril": Vector3(0, -0.06, 0), "tronco": Vector3(0.1, 0, 0), "cabeca": Vector3(0.12, 0, 0), "mao_e": Vector3(-0.42, 2.1, -0.02), "mao_d": Vector3(0.42, 2.1, -0.02),
+			"pe_e": Vector3(-0.32, 0.12, -0.1), "pe_d": Vector3(0.32, 0.12, 0.12), "dedos_e": -0.2, "dedos_d": -0.2 },
+		"acerto": [{ "quadril": Vector3(0, -0.24, -0.3), "tronco": Vector3(-0.75, 0, 0), "cabeca": Vector3(0.45, 0, 0), "mao_e": Vector3(-0.3, 1.2, -1.1), "mao_d": Vector3(0.3, 1.2, -1.1),
+			"pe_e": Vector3(-0.28, 0.12, -0.62), "pe_d": Vector3(0.3, 0.2, 0.55), "dedos_e": -0.9, "dedos_d": -0.9 }],
+	},
+	# Raspa o pe como touro e vai de ombro.
+	&"investida": {
+		"preparo": { "quadril": Vector3(0, -0.3, 0.2), "tronco": Vector3(-0.6, -0.35, 0), "cabeca": Vector3(0.45, 0.2, 0), "mao_e": Vector3(-0.45, 0.8, -0.35), "mao_d": Vector3(0.45, 0.95, 0.35),
+			"pe_e": Vector3(-0.25, 0.12, -0.35), "pe_d": Vector3(0.25, 0.3, 0.55), "dedos_e": 0.9, "dedos_d": 0.9 },
+		"acerto": [{ "quadril": Vector3(0, -0.24, -0.1), "tronco": Vector3(-0.75, -0.6, 0), "cabeca": Vector3(0.45, 0.45, 0), "mao_e": Vector3(-0.25, 1.05, -0.55), "mao_d": Vector3(0.5, 1.0, 0.25),
+			"dedos_e": 0.9, "dedos_d": 0.9 }],
+		"corre": true,
+	},
+	# Agacha, sobe com os joelhos no peito e cai com os dois pes.
+	&"pisao": {
+		"preparo": { "quadril": Vector3(0, -0.45, 0.05), "tronco": Vector3(-0.55, 0, 0), "cabeca": Vector3(0.4, 0, 0), "mao_e": Vector3(-0.5, 0.75, 0.45), "mao_d": Vector3(0.5, 0.75, 0.45),
+			"pe_e": Vector3(-0.3, 0.12, -0.1), "pe_d": Vector3(0.3, 0.12, 0.1) },
+		"acerto": [{ "quadril": Vector3(0, 0.05, 0), "tronco": Vector3(-0.35, 0, 0), "cabeca": Vector3(-0.1, 0, 0), "mao_e": Vector3(-0.75, 1.85, 0.05), "mao_d": Vector3(0.75, 1.85, 0.05),
+			"pe_e": Vector3(-0.22, 0.42, -0.3), "pe_d": Vector3(0.22, 0.42, -0.3), "punho_e": 1.2, "punho_d": 1.2 }],
+		"volta": { "quadril": Vector3(0, -0.46, 0.05), "tronco": Vector3(-0.6, 0, 0), "cabeca": Vector3(0.5, 0, 0), "mao_e": Vector3(-0.6, 0.55, -0.35), "mao_d": Vector3(0.6, 0.55, -0.35),
+			"pe_e": Vector3(-0.42, 0.12, -0.12), "pe_d": Vector3(0.42, 0.12, 0.05), "punho_e": 1.3, "punho_d": 1.3 },
+	},
+	# Chama a plateia; abraca o outro de cabeca para baixo, sobe, e cai sentada.
+	&"cravada": {
+		"preparo": { "quadril": Vector3(0, -0.02, 0), "tronco": Vector3(0.25, 0, 0), "cabeca": Vector3(0.3, 0, 0), "mao_e": Vector3(-0.85, 1.75, -0.05), "mao_d": Vector3(0.85, 1.75, -0.05),
+			"pe_e": Vector3(-0.3, 0.12, -0.12), "pe_d": Vector3(0.3, 0.12, 0.12), "dedos_e": -0.8, "dedos_d": -0.8 },
+		"acerto": [{ "quadril": Vector3(0, 0, 0), "tronco": Vector3(0.12, 0, 0), "cabeca": Vector3(0.1, 0, 0), "mao_e": Vector3(-0.2, 1.12, -0.72), "mao_d": Vector3(0.2, 1.12, -0.72),
+			"pe_e": Vector3(-0.2, 0.2, 0.2), "pe_d": Vector3(0.2, 0.32, 0.1), "dedos_e": 0.7, "dedos_d": 0.7 }],
+		"momentos": [[0.72, { "quadril": Vector3(0, -0.2, 0.1), "tronco": Vector3(-0.2, 0, 0), "cabeca": Vector3(-0.2, 0, 0), "mao_e": Vector3(-0.2, 1.05, -0.68), "mao_d": Vector3(0.2, 1.05, -0.68),
+			"pe_e": Vector3(-0.42, 0.45, -0.55), "pe_d": Vector3(0.42, 0.45, -0.55), "dedos_e": 0.7, "dedos_d": 0.7 }],
+			[0.88, { "quadril": Vector3(0, -0.52, 0.12), "tronco": Vector3(-0.3, 0, 0), "cabeca": Vector3(0.3, 0, 0), "mao_e": Vector3(-0.35, 0.6, -0.6), "mao_d": Vector3(0.35, 0.6, -0.6),
+			"pe_e": Vector3(-0.48, 0.12, -0.5), "pe_d": Vector3(0.48, 0.12, -0.5) }]],
+		"volta": { "quadril": Vector3(0, -0.3, 0.1), "tronco": Vector3(-0.1, 0, 0), "cabeca": Vector3(0.2, 0, 0), "mao_e": Vector3(-0.8, 1.5, -0.1), "mao_d": Vector3(0.8, 1.5, -0.1),
+			"pe_e": Vector3(-0.38, 0.12, -0.3), "pe_d": Vector3(0.38, 0.12, 0.2), "dedos_e": -0.8, "dedos_d": -0.8 },
+	},
 	# Coleira jogada por baixo, no chao.
 	&"lobo": {
 		"preparo": { "quadril": Vector3(0, -0.22, 0.05), "tronco": Vector3(-0.2, -0.8, 0), "mao_d": Vector3(0.45, 0.85, 0.35), "mao_e": Vector3(-0.35, 1.15, -0.45),
@@ -304,8 +348,50 @@ const COM_ESPADA := {
 			"pe_d": Vector3(0.2, 0.55, 0.3), "pe_e": Vector3(-0.2, 0.7, 0.1), "dedos_d": 1.0 }],
 	},
 }
+## Luta livre: tapa de mao aberta no peito, cotovelada, joelhada, bota na cara e o braco inteiro no pescoco.
+const NO_RINGUE := {
+	&"leve_1": {
+		"preparo": { "tronco": Vector3(0.1, -1.05, 0), "cabeca": Vector3(0, 0.5, 0), "mao_d": Vector3(0.8, 1.45, 0.35), "mao_e": Vector3(-0.2, 1.15, -0.5), "dedos_d": -0.6 },
+		"acerto": [{ "quadril": Vector3(0, -0.14, -0.18), "tronco": Vector3(-0.25, 0.85, 0), "cabeca": Vector3(0, -0.4, 0), "mao_d": Vector3(-0.1, 1.22, -1.15), "mao_e": Vector3(-0.5, 1.0, 0.25),
+			"pe_e": Vector3(-0.25, 0.12, -0.5), "pe_d": Vector3(0.28, 0.12, 0.38), "dedos_d": -0.4 }],
+	},
+	&"leve_2": {
+		"preparo": { "tronco": Vector3(-0.05, 1.0, 0), "cabeca": Vector3(0, -0.4, 0), "mao_e": Vector3(-0.6, 1.4, 0.35), "mao_d": Vector3(0.3, 1.1, -0.4), "dedos_e": 1.0 },
+		"acerto": [{ "quadril": Vector3(0, -0.16, -0.22), "tronco": Vector3(-0.35, -0.95, 0), "cabeca": Vector3(0, 0.5, 0), "mao_e": Vector3(0.15, 1.3, -1.1), "mao_d": Vector3(0.5, 1.0, 0.25),
+			"pe_d": Vector3(0.26, 0.12, -0.42), "pe_e": Vector3(-0.28, 0.12, 0.38), "dedos_e": 1.0 }],
+	},
+	&"leve_3": {
+		"preparo": { "quadril": Vector3(0, -0.18, 0.05), "tronco": Vector3(-0.2, 0.2, 0), "mao_e": Vector3(-0.3, 1.4, -0.75), "mao_d": Vector3(0.3, 1.4, -0.75), "pe_d": Vector3(0.24, 0.2, 0.45), "dedos_e": 0.6, "dedos_d": 0.6 },
+		"acerto": [{ "quadril": Vector3(0, 0.06, -0.25), "tronco": Vector3(0.2, -0.2, 0), "cabeca": Vector3(-0.1, 0, 0), "mao_e": Vector3(-0.3, 0.95, -0.45), "mao_d": Vector3(0.35, 0.95, -0.35),
+			"pe_d": Vector3(0.1, 0.75, -0.45), "pe_e": Vector3(-0.2, 0.12, 0.1), "dedos_e": 0.8, "dedos_d": 0.8 }],
+	},
+	&"leve_4": {
+		"preparo": { "quadril": Vector3(0, -0.05, 0.1), "tronco": Vector3(0.1, 0, 0), "pe_d": Vector3(0.18, 0.7, -0.15), "mao_e": Vector3(-0.5, 1.2, -0.3), "mao_d": Vector3(0.5, 1.2, -0.3) },
+		"acerto": [{ "quadril": Vector3(0, 0.02, -0.15), "tronco": Vector3(0.55, 0, 0), "cabeca": Vector3(-0.3, 0, 0), "pe_d": Vector3(0.05, 1.3, -1.1), "pe_e": Vector3(-0.2, 0.12, 0.05),
+			"mao_e": Vector3(-0.7, 1.15, 0.2), "mao_d": Vector3(0.7, 1.15, 0.25), "punho_e": 1.2, "punho_d": 1.2 }],
+	},
+	&"pesado": {
+		"preparo": { "quadril": Vector3(0, -0.12, 0.15), "tronco": Vector3(0.15, -1.2, 0), "cabeca": Vector3(0, 0.7, 0), "mao_d": Vector3(0.95, 1.45, 0.45), "mao_e": Vector3(-0.1, 1.2, -0.6),
+			"pe_e": Vector3(-0.28, 0.25, -0.35), "dedos_d": 1.0 },
+		"acerto": [{ "quadril": Vector3(0, -0.26, -0.3), "tronco": Vector3(-0.4, 0.8, 0), "cabeca": Vector3(0.1, -0.4, 0), "mao_d": Vector3(0.25, 1.3, -1.2), "mao_e": Vector3(-0.65, 1.1, 0.4),
+			"pe_e": Vector3(-0.28, 0.12, -0.62), "pe_d": Vector3(0.3, 0.12, 0.5), "punho_d": 1.7, "dedos_d": 1.0 }],
+	},
+	&"aereo": {
+		"preparo": { "tronco": Vector3(0.3, -0.6, 0), "cabeca": Vector3(-0.2, 0.3, 0), "mao_d": Vector3(0.35, 1.95, 0.1), "mao_e": Vector3(-0.6, 1.35, -0.2), "pe_d": Vector3(0.2, 0.55, 0.2), "pe_e": Vector3(-0.2, 0.5, 0.0), "dedos_d": 1.0 },
+		"acerto": [{ "corpo": Vector3(-0.8, 0, 0), "quadril": Vector3(0, 0.05, -0.1), "tronco": Vector3(-0.3, 0.7, 0), "cabeca": Vector3(0.5, -0.4, 0), "mao_d": Vector3(0.1, 1.05, -0.7), "mao_e": Vector3(-0.8, 1.3, 0.25),
+			"pe_d": Vector3(0.3, 0.3, 0.3), "pe_e": Vector3(-0.3, 0.4, 0.25), "punho_d": 1.4, "dedos_d": 1.0 }],
+	},
+}
 ## Quem troca golpes comuns pelos seus, pela passiva.
-const DE_QUEM := { &"fio": COM_ESPADA }
+const DE_QUEM := { &"fio": COM_ESPADA, &"plateia": NO_RINGUE }
+
+## Preso na mao de alguem: atravessado no alto da cabeca, dobrado no ombro, ou de cabeca para baixo.
+const NO_ALTO := { "corpo": Vector3(1.5, PI / 2, 0), "quadril": Vector3(0, -0.52, 0), "tronco": Vector3(0.25, 0, 0), "cabeca": Vector3(0.5, 0, 0), "mao_e": Vector3(-0.55, 1.75, 0.35), "mao_d": Vector3(0.6, 1.6, 0.3),
+	"pe_e": Vector3(-0.2, 0.3, 0.3), "pe_d": Vector3(0.22, 0.2, -0.15), "dedos_e": -0.6, "dedos_d": -0.6 }
+const NO_OMBRO := { "corpo": Vector3(-0.35, 0, 0), "quadril": Vector3(0, 0.22, 0.05), "tronco": Vector3(-1.1, 0, 0), "cabeca": Vector3(0.2, 0, 0.1), "mao_e": Vector3(-0.35, 0.95, -0.75), "mao_d": Vector3(0.35, 1.0, -0.75),
+	"pe_e": Vector3(-0.2, 0.3, -0.45), "pe_d": Vector3(0.2, 0.22, -0.3), "dedos_e": -0.6, "dedos_d": -0.6 }
+const DE_CABECA := { "corpo": Vector3(PI, 0, 0), "quadril": Vector3(0, 0.12, 0), "tronco": Vector3(0.1, 0, 0), "cabeca": Vector3(0.3, 0, 0), "mao_e": Vector3(-0.55, 1.5, -0.1), "mao_d": Vector3(0.55, 1.6, 0.1),
+	"pe_e": Vector3(-0.25, 0.25, 0.25), "pe_d": Vector3(0.25, 0.2, -0.2), "dedos_e": -0.6, "dedos_d": -0.6 }
 
 const DASH := { "quadril": Vector3(0, -0.2, 0), "corpo": Vector3(-0.75, 0, 0), "tronco": Vector3(-0.2, 0, 0), "cabeca": Vector3(-0.2, 0, 0),
 	"mao_e": Vector3(-0.42, 0.95, 0.5), "mao_d": Vector3(0.42, 0.95, 0.5), "pe_e": Vector3(-0.15, 0.2, 0.25), "pe_d": Vector3(0.15, 0.35, 0.05) }
@@ -351,6 +437,13 @@ static func golpe(l: Lutador) -> Dictionary:
 		# Quando ha menos poses do que batidas, elas se alternam.
 		i = i % batidas.size() if p.batidas > batidas.size() else mini(i, batidas.size() - 1)
 	var acerto := completa(batidas[i])
+	for m: Array in tabela.get("momentos", []):
+		if float(n - g.preparo) / g.ativo >= m[0]:
+			acerto = completa(m[1])
+	if tabela.has("corre") and n <= g.preparo + g.ativo:
+		var s := sin(n * 0.62)
+		acerto.pe_e = Vector3(-0.2, 0.12 + 0.3 * maxf(0.0, cos(n * 0.62)), -0.55 * s)
+		acerto.pe_d = Vector3(0.2, 0.12 + 0.3 * maxf(0.0, -cos(n * 0.62)), 0.55 * s)
 	var volta := clampf(float(n - g.preparo - g.ativo) / g.recuperacao, 0.0, 1.0)
 	if volta <= 0.0:
 		return acerto

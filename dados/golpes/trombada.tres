@@ -1,0 +1,18 @@
+[gd_resource type="Resource" script_class="DadosPoder" format=3]
+
+[ext_resource type="Script" path="res://jogo/regras/dados/dados_poder.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+nome = &"trombada"
+titulo = "PLATEIA"
+preparo = 8
+ativo = 2
+recuperacao = 2
+dano = 45.0
+arremesso = Vector2(7, 6)
+pausa_impacto = 8
+aparavel = false
+alcance = 0.0
+raio = 0.5
+bot_ate = 1.0

@@ -18,7 +18,7 @@ static func mover(luta: Luta, l: Lutador, c: Comando) -> void:
 				alvo *= l.pressa_fator
 			plano = plano.move_toward(alvo, l.corrida(g) / passos)
 		Lutador.Estado.ATACANDO:
-			if not l.no_ar():
+			if not l.no_ar() and not (KitCampea.pisando(l) and l.velocidade.y > 0.0):
 				var passos := l.golpe_atual.preparo + l.golpe_atual.ativo
 				var andando := l.passos_no_estado <= passos
 				plano = l.direcao * (l.golpe_atual.avanco * PASSOS_POR_SEGUNDO / passos if andando else 0.0)
@@ -93,11 +93,14 @@ static func olhar_para(l: Lutador, alvo: Vector3) -> void:
 
 
 static func _cair(g: DadosGerais, l: Lutador) -> void:
-	if l.estado in [Lutador.Estado.DASH, Lutador.Estado.PUXADO]:
+	if l.estado in [Lutador.Estado.DASH, Lutador.Estado.PUXADO, Lutador.Estado.AGARRADO]:
 		return
 	var parado := not l.no_ar() and l.velocidade.y <= 0.0
 	if parado and l.estado != Lutador.Estado.ARREMESSADO:
 		l.velocidade.y = 0.0
+		return
+	if KitCampea.pisando(l):
+		l.velocidade.y -= g.gravidade * KitCampea.peso(l) / PASSOS_POR_SEGUNDO
 		return
 	var flutua := l.no_ar() and l.estado in [Lutador.Estado.ATACANDO, Lutador.Estado.ATORDOADO]
 	l.velocidade.y -= g.gravidade * (g.gravidade_golpeando if flutua else 1.0) / PASSOS_POR_SEGUNDO

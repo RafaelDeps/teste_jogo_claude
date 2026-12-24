@@ -112,6 +112,14 @@ static func agir(luta: Luta, l: Lutador) -> void:
 			KitRonin.saque(luta, l, p)
 		&"crescente":
 			KitRonin.crescente(luta, l, p)
+		&"agarrao":
+			KitCampea.agarrar(luta, l, p)
+		&"arremesso":
+			KitCampea.arremessar(luta, l, p)
+		&"investida":
+			KitCampea.investir(luta, l, p)
+		&"pisao":
+			KitCampea.pisar(luta, l, p)
 
 
 ## Primeiro passo depois do preparo.

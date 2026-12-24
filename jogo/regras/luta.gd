@@ -64,6 +64,7 @@ func avancar_todos(comandos: Array[Comando]) -> void:
 			Poder.agir(self, lutadores[i])
 		Efeitos.avancar(self)
 		Combate.acertar(self)
+		KitCampea.plateia(self)
 		for l in lutadores:
 			Combate.queimar(self, l)
 			Condicoes.avancar(self, l)
