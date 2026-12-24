@@ -140,5 +140,5 @@ Not done again here: the walk of a new computer (`frio`), because the way of loa
 
 ## User check of deliveries 2 and 3 (T046), 2026-12-24
 
-Opened the game with the new models and allowed the commit and push, with no model refused. Said nothing yet about fans, hitches or how long
-they played, so T049 (SC-007) stays open.
+Opened the game with the new models and allowed the commit and push, with no model refused. Asked afterwards about the
+fans while playing: "Ficou boa" (T049, SC-007). They did not say for how long they played, and reported no hitches.

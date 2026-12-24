@@ -120,7 +120,7 @@ per minute.
 
 - [X] T047 Go through [quickstart.md](quickstart.md) from beginning to end and complete the before and after table in `specs/009-otimizacao/medidas.md`
 - [X] T048 [P] Write in `docs/` how a new painting and a new fighter must enter the game (format, triangle limit, `leve.py`), so that the problem does not return
-- [ ] T049 **User**: plays for 15 minutes and answers about fans, hitches and look (SC-007), written in `specs/009-otimizacao/medidas.md`. Final commit and push only with their ok
+- [X] T049 **User**: plays for 15 minutes and answers about fans, hitches and look (SC-007), written in `specs/009-otimizacao/medidas.md`. Final commit and push only with their ok
 
 ---
 

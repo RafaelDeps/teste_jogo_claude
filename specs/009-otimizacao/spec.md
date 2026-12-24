@@ -4,7 +4,7 @@
 
 **Created**: 2026-12-24
 
-**Status**: Draft
+**Status**: Done, accepted by the user on 2026-12-24
 
 **Input**: User description: "otimização do jogo, atualmente o jogo ao rodar usa muito do notebook, ao ponto que o notebook liga todas as
 suas ventoinhas parecendo que é um avião decolando, além disso o jogo dá umas engasgadas, vamos limitar o jogo para até 60 fps
