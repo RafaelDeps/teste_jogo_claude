@@ -20,10 +20,20 @@ static func ritmo(l: Lutador) -> float:
 static func envenenar(em: Lutador, de: Lutador, dano: float, vezes: int, intervalo: int) -> void:
 	if em.veneno_vezes <= 0:
 		em.veneno_falta = intervalo
+	em.veneno_dano = maxf(em.veneno_dano, dano) if em.veneno_vezes > 0 else dano
 	em.veneno_vezes = maxi(em.veneno_vezes, vezes)
-	em.veneno_dano = dano
 	em.veneno_intervalo = intervalo
 	em.veneno_de = de.indice
+
+
+## Devolve vida, sem passar da que ele tinha no comeco do round. Diz quanto voltou.
+static func curar(luta: Luta, de: Lutador, em: Lutador, quanto: float, nome: StringName) -> float:
+	var real := minf(quanto, em.vida_maxima - em.vida)
+	if real <= 0.0 or not em.de_pe():
+		return 0.0
+	em.vida += real
+	luta.avisar(Evento.Tipo.CUROU, de.indice, em.posicao + Vector3.UP, real, nome, em.indice)
+	return real
 
 
 static func marcar(em: Lutador, de: Lutador, passos: int) -> void:

@@ -3,7 +3,7 @@ extends Control
 ## Tela de escolha: primeiro o lutador do jogador, depois um por vaga do formato. Passar por um cartao ja
 ## mostra o lutador se mexendo; confirmar escolhe.
 
-const LUTADORES: Array[String] = ["elementos", "tinta", "arsenal", "apostador", "invocadora", "dj", "ronin", "campea", "entregadora"]
+const LUTADORES: Array[String] = ["elementos", "tinta", "arsenal", "apostador", "invocadora", "dj", "ronin", "campea", "entregadora", "medica"]
 const SURPRESA := "surpresa"
 const PASSIVAS := {
 	&"ar": ["PÉ DE VENTO", "Tem um terceiro pulo."],
@@ -13,6 +13,7 @@ const PASSIVAS := {
 	&"no_ritmo": ["NO RITMO", "Acerto na batida machuca mais.\nO anel no chão marca o tempo."],
 	&"fio": ["O FIO", "Aparou um golpe? A lâmina\nacende e o próximo bate mais."],
 	&"plateia": ["PLATEIA", "Quem ela joga derruba quem\nestiver no caminho, e o muro dói mais."],
+	&"diagnostico": ["DIAGNÓSTICO", "Bate mais forte em quem\njá está envenenado."],
 	&"embalo": ["EMBALO", "Correr sem parar enche o embalo:\no próximo golpe sai mais rápido e mais forte."],
 	&"coleira": ["COLEIRA", "Com uma fera solta,\ntudo recarrega mais rápido."],
 }

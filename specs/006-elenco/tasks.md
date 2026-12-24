@@ -25,8 +25,8 @@ textures, **d** poses, effects, sounds and scenes, **e** captures and local comm
 - [X] T013 [US4] Campea **c**, **d** and **e**
 - [X] T014 [US5] Entregadora **a** and **b**
 - [X] T015 [US5] Entregadora **c**, **d** and **e**
-- [ ] T016 [US6] Medica **a** and **b**
-- [ ] T017 [US6] Medica **c**, **d** and **e**
+- [x] T016 [US6] Medica **a** and **b**
+- [x] T017 [US6] Medica **c**, **d** and **e**
 
 ## Phase 3: Polish
 

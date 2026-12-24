@@ -175,8 +175,8 @@ def alisa_pesos(o,voltas,raio=.035):
         for k,x in norma(r).items(): (o.vertex_groups.get(k) or o.vertex_groups.new(name=k)).add([i],x,'REPLACE')
 class Lutador:
     """dono(o) -> (grupo, tem_malha). alvo: triangulos de cada grupo. pesos(grupo, ponto) -> ossos."""
-    def __init__(s,nome_,pasta,corpo,dono,alvo,pesos,asp,sem_cor=("pele","olho"),quinas=()):
-        s.n=nome_; s.p=pasta; s.c=corpo; s.asp=asp; s.grupos={}; s.so_cor={}; s.sem_cor=sem_cor; s.quinas=quinas; s.pesos=pesos; s.alvo=alvo; s.dono=dono; s.baixos=[]
+    def __init__(s,nome_,pasta,corpo,dono,alvo,pesos,asp,sem_cor=("pele","olho"),quinas=(),soltas=()):
+        s.soltas=soltas; s.n=nome_; s.p=pasta; s.c=corpo; s.asp=asp; s.grupos={}; s.so_cor={}; s.sem_cor=sem_cor; s.quinas=quinas; s.pesos=pesos; s.alvo=alvo; s.dono=dono; s.baixos=[]
         for o in list(sc.objects):
             if o.type!='MESH': continue
             g,tem=dono(o); (s.grupos if tem else s.so_cor).setdefault(g,[]).append(o)
@@ -244,7 +244,7 @@ class Lutador:
         tempo("GRAVOU",arquivo)
     def grava(s):
         """Junta, gira para a frente do jogo, amarra nos ossos e grava o glb."""
-        O=s.c.ossos; c=s.copia(); c.name="corpo"; G=Matrix.Scale(ESCALA,4)@Matrix.Rotation(math.pi,4,'Z'); c.data.transform(G)
+        O=s.c.ossos; c=s.copia(*[b["n"] for b in s.baixos if b["n"] not in s.soltas]); c.name="corpo"; G=Matrix.Scale(ESCALA,4)@Matrix.Rotation(math.pi,4,'Z'); c.data.transform(G)
         arm=bpy.data.armatures.new("esqueleto"); a=bpy.data.objects.new("esqueleto",arm); sc.collection.objects.link(a); ativo(a); bpy.ops.object.mode_set(mode='EDIT')
         for n,(p,_) in O.items(): e=arm.edit_bones.new(n); e.head=G@p; e.tail=e.head+Vector((0,0,.05))
         # Ossos longos apontam para a junta seguinte: assim podem esticar sem entortar.

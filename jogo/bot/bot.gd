@@ -31,6 +31,8 @@ const SORTE_DO_ALVO := 3.0
 ## Com quantos passos de antecedencia ele pula um anel.
 const PASSOS_ANEL := 8
 const PASSOS_NO_RASTRO := 40
+## De quanto em quanto tempo pensa em socorrer um aliado.
+const PASSOS_SOCORRO := 30
 
 
 class Vista:
@@ -67,6 +69,8 @@ var _area_ignorada := false
 var _anel_lido := -1
 var _pisao_lido := -100
 var _rastro_lido := -100
+var _socorrendo := -1
+var _socorro_lido := -100
 var _estouro_lido := -1
 var _estouro_ignorado := false
 var _guarda_lida := -1
@@ -90,6 +94,7 @@ func decidir(luta: Luta, i: int) -> Comando:
 	var c := _escolher(luta, eu)
 	c.alvo = alvo
 	_pular_rastro(luta, eu, c)
+	_socorrer(luta, eu, c)
 	Caminho.ajustar(luta, eu, c, _lado)
 	if c.defender and not eu.segurava_defesa and not _tentando_parry and _golpe_chegando(luta, eu):
 		# Defesa atrasada nao vira parry por sorte: senao o bot lento seria o melhor nisso.
@@ -276,6 +281,25 @@ func _pular_rastro(luta: Luta, eu: Lutador, c: Comando) -> void:
 	_rastro_lido = luta.passo
 	if not _sorte(dados.erro):
 		c.apertar(Comando.Acao.PULO)
+
+
+## Solta a mira do inimigo e atira o remedio no aliado, ate ele sair da mao.
+func _socorrer(luta: Luta, eu: Lutador, c: Comando) -> void:
+	if luta.lutadores.size() == 2:
+		return
+	if _socorrendo >= 0 and eu.estado != Lutador.Estado.ATACANDO:
+		_socorrendo = -1
+	if _socorrendo < 0:
+		if eu.estado != Lutador.Estado.LIVRE or c.defender or luta.passo - _socorro_lido < PASSOS_SOCORRO:
+			return
+		_socorro_lido = luta.passo
+		var quem := BotPoderes.socorro(luta, eu)
+		if quem.is_empty() or _sorte(dados.erro):
+			return
+		_socorrendo = quem[0]
+		c.apertar(quem[1] as Comando.Acao)
+	c.alvo = Comando.SOLTO
+	c.olhar = luta.lutadores[_socorrendo].posicao - eu.posicao
 
 
 func _fugir_do_estouro(luta: Luta, eu: Lutador, c: Comando) -> bool:

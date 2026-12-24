@@ -235,6 +235,36 @@ const GOLPES := {
 		"volta": { "quadril": Vector3(0, -0.3, 0.1), "tronco": Vector3(-0.1, 0, 0), "cabeca": Vector3(0.2, 0, 0), "mao_e": Vector3(-0.8, 1.5, -0.1), "mao_d": Vector3(0.8, 1.5, -0.1),
 			"pe_e": Vector3(-0.38, 0.12, -0.3), "pe_d": Vector3(0.38, 0.12, 0.2), "dedos_e": -0.8, "dedos_d": -0.8 },
 	},
+	# Arremesso de dardo, de braco esticado e corpo de lado.
+	&"seringa": {
+		"preparo": { "quadril": Vector3(0, -0.06, 0.1), "tronco": Vector3(0.12, -0.9, 0), "cabeca": Vector3(0, 0.8, 0), "mao_d": Vector3(0.42, 1.55, 0.25), "mao_e": Vector3(-0.2, 1.35, -0.7),
+			"pe_e": Vector3(-0.15, 0.12, -0.3), "pe_d": Vector3(0.2, 0.12, 0.35), "dedos_d": 0.8, "dedos_e": -0.3 },
+		"acerto": [{ "quadril": Vector3(0, -0.14, -0.22), "tronco": Vector3(-0.3, 0.8, 0), "cabeca": Vector3(0.1, -0.6, 0), "mao_d": Vector3(0.05, 1.4, -1.12), "mao_e": Vector3(-0.5, 0.95, 0.3),
+			"pe_e": Vector3(-0.15, 0.12, -0.5), "pe_d": Vector3(0.2, 0.28, 0.5), "dedos_d": -0.5 }],
+	},
+	# Por baixo, como quem solta um brinde.
+	&"frasco": {
+		"preparo": { "quadril": Vector3(0, -0.16, 0.08), "tronco": Vector3(-0.15, -0.7, 0), "cabeca": Vector3(0.1, 0.6, 0), "mao_d": Vector3(0.5, 0.75, 0.45), "mao_e": Vector3(-0.35, 1.3, -0.5),
+			"pe_e": Vector3(-0.18, 0.12, -0.35), "pe_d": Vector3(0.2, 0.12, 0.3), "dedos_d": 0.7 },
+		"acerto": [{ "quadril": Vector3(0, 0.0, -0.12), "tronco": Vector3(0.12, 0.4, 0), "cabeca": Vector3(0.15, -0.3, 0), "mao_d": Vector3(0.15, 1.75, -0.85), "mao_e": Vector3(-0.55, 1.0, 0.25),
+			"pe_e": Vector3(-0.15, 0.12, -0.4), "pe_d": Vector3(0.2, 0.25, 0.4), "dedos_d": -0.6 }],
+	},
+	# Crava a seringa na coxa e joga a cabeca para tras.
+	&"adrenalina": {
+		"preparo": { "quadril": Vector3(0, -0.08, 0), "tronco": Vector3(-0.15, 0.2, 0), "cabeca": Vector3(-0.3, 0, 0), "mao_d": Vector3(0.45, 1.6, -0.25), "mao_e": Vector3(-0.45, 1.0, -0.2),
+			"pe_e": Vector3(-0.2, 0.12, -0.15), "pe_d": Vector3(0.2, 0.12, 0.15), "dedos_d": 0.8 },
+		"acerto": [{ "quadril": Vector3(0, -0.18, 0), "tronco": Vector3(0.2, 0.1, 0), "cabeca": Vector3(0.45, 0, 0), "mao_d": Vector3(0.24, 0.88, -0.24), "mao_e": Vector3(-0.7, 1.15, 0.15),
+			"pe_e": Vector3(-0.3, 0.12, -0.2), "pe_d": Vector3(0.28, 0.12, 0.15), "dedos_d": 1.0, "dedos_e": -0.6 }],
+	},
+	# Abre a valvula das costas; o gas sai com os bracos abertos, e a mao fechada estoura todo o veneno.
+	&"overdose": {
+		"preparo": { "quadril": Vector3(0, -0.2, 0.05), "tronco": Vector3(-0.45, 0.3, 0), "cabeca": Vector3(0.35, -0.2, 0), "mao_d": Vector3(0.3, 1.5, 0.3), "mao_e": Vector3(-0.35, 1.0, -0.45),
+			"pe_e": Vector3(-0.24, 0.12, -0.25), "pe_d": Vector3(0.24, 0.12, 0.25), "dedos_e": -0.4 },
+		"acerto": [
+			{ "quadril": Vector3(0, -0.05, 0), "tronco": Vector3(0.3, 0, 0), "cabeca": Vector3(0.25, 0, 0), "mao_e": Vector3(-0.8, 1.6, -0.1), "mao_d": Vector3(0.8, 1.6, -0.1), "pe_e": Vector3(-0.28, 0.12, -0.1), "pe_d": Vector3(0.28, 0.12, 0.1), "dedos_e": -0.8, "dedos_d": -0.8 },
+			{ "quadril": Vector3(0, -0.12, -0.1), "tronco": Vector3(-0.1, 0.4, 0), "cabeca": Vector3(0.05, -0.3, 0), "mao_d": Vector3(0.12, 1.5, -0.85), "mao_e": Vector3(-0.5, 0.95, 0.25), "pe_e": Vector3(-0.2, 0.12, -0.35), "pe_d": Vector3(0.24, 0.12, 0.25), "dedos_d": 1.0 },
+		],
+	},
 	# Raspa uma roda no chao ate acender, e sai deslizando.
 	&"rastro": {
 		"preparo": { "quadril": Vector3(0, -0.26, 0.05), "tronco": Vector3(-0.45, -0.5, 0), "cabeca": Vector3(0.2, 0.4, 0), "mao_e": Vector3(-0.5, 1.05, -0.45), "mao_d": Vector3(0.6, 0.95, 0.4),
@@ -453,7 +483,36 @@ const NO_PATINS := {
 	},
 }
 ## Quem troca golpes comuns pelos seus, pela passiva.
-const DE_QUEM := { &"fio": COM_ESPADA, &"plateia": NO_RINGUE, &"embalo": NO_PATINS }
+## De agulha: estocadas com o injetor, tapa de costas de mao, salto da bota e a injecao com as duas maos.
+const NA_AGULHA := {
+	&"leve_1": {
+		"preparo": { "quadril": Vector3(0, -0.06, 0.06), "tronco": Vector3(0, -0.8, 0), "cabeca": Vector3(0, 0.6, 0), "mao_d": Vector3(0.42, 1.3, 0.25), "mao_e": Vector3(-0.25, 1.3, -0.5), "dedos_d": 0.9 },
+		"acerto": [{ "quadril": Vector3(0, -0.12, -0.2), "tronco": Vector3(-0.2, 0.8, 0), "cabeca": Vector3(0, -0.6, 0), "mao_d": Vector3(0.0, 1.32, -1.1), "mao_e": Vector3(-0.42, 1.05, 0.25),
+			"pe_e": Vector3(-0.15, 0.12, -0.42), "pe_d": Vector3(0.18, 0.2, 0.42), "dedos_d": 0.9 }],
+	},
+	&"leve_2": {
+		"preparo": { "quadril": Vector3(0, -0.06, 0), "tronco": Vector3(0, 0.9, 0), "cabeca": Vector3(0, -0.6, 0), "mao_e": Vector3(0.3, 1.4, -0.25), "mao_d": Vector3(0.4, 1.0, 0.2), "dedos_e": -0.2 },
+		"acerto": [{ "quadril": Vector3(0, -0.12, -0.2), "tronco": Vector3(-0.1, -0.7, 0), "cabeca": Vector3(0, 0.4, 0), "mao_e": Vector3(-0.12, 1.38, -1.08), "mao_d": Vector3(0.45, 1.0, 0.3),
+			"pe_d": Vector3(0.16, 0.12, -0.4), "pe_e": Vector3(-0.18, 0.2, 0.42), "dedos_e": -0.5 }],
+	},
+	&"leve_3": {
+		"preparo": { "quadril": Vector3(0, -0.05, 0.1), "tronco": Vector3(0.1, -0.3, 0), "mao_e": Vector3(-0.4, 1.2, -0.3), "mao_d": Vector3(0.45, 1.1, 0.1), "pe_d": Vector3(0.14, 0.75, -0.3), "pe_e": Vector3(-0.12, 0.12, 0.05) },
+		"acerto": [{ "quadril": Vector3(0, 0.0, -0.1), "tronco": Vector3(0.35, 0.2, 0), "cabeca": Vector3(-0.2, 0, 0), "mao_e": Vector3(-0.6, 1.1, 0.1), "mao_d": Vector3(0.6, 1.1, 0.2), "pe_d": Vector3(0.05, 1.0, -1.05), "pe_e": Vector3(-0.12, 0.12, 0.05) }],
+	},
+	&"leve_4": {
+		"preparo": { "quadril": Vector3(0, -0.3, 0.05), "tronco": Vector3(-0.4, -0.7, 0), "cabeca": Vector3(0.3, 0.5, 0), "mao_d": Vector3(0.45, 0.6, 0.2), "mao_e": Vector3(-0.3, 1.2, -0.45), "dedos_d": 0.9,
+			"pe_e": Vector3(-0.2, 0.12, -0.3), "pe_d": Vector3(0.22, 0.12, 0.25) },
+		"acerto": [{ "quadril": Vector3(0, 0.03, -0.2), "tronco": Vector3(0.2, 0.7, 0), "cabeca": Vector3(0.2, -0.5, 0), "mao_d": Vector3(0.05, 1.85, -0.85), "mao_e": Vector3(-0.5, 0.95, 0.3), "dedos_d": 0.9,
+			"pe_e": Vector3(-0.15, 0.12, -0.4), "pe_d": Vector3(0.2, 0.3, 0.45) }],
+	},
+	&"pesado": {
+		"preparo": { "quadril": Vector3(0, 0.02, 0.12), "tronco": Vector3(0.35, -0.3, 0), "cabeca": Vector3(-0.1, 0.2, 0), "mao_d": Vector3(0.2, 2.0, 0.05), "mao_e": Vector3(-0.05, 1.95, 0.0), "dedos_d": 1.0, "dedos_e": 1.0,
+			"pe_e": Vector3(-0.18, 0.3, -0.35), "pe_d": Vector3(0.2, 0.12, 0.3) },
+		"acerto": [{ "quadril": Vector3(0, -0.3, -0.3), "tronco": Vector3(-0.75, 0.2, 0), "cabeca": Vector3(0.4, -0.1, 0), "mao_d": Vector3(0.08, 0.95, -1.12), "mao_e": Vector3(-0.12, 1.02, -1.0), "dedos_d": 1.0, "dedos_e": 1.0,
+			"pe_e": Vector3(-0.2, 0.12, -0.6), "pe_d": Vector3(0.24, 0.25, 0.5) }],
+	},
+}
+const DE_QUEM := { &"fio": COM_ESPADA, &"plateia": NO_RINGUE, &"embalo": NO_PATINS, &"diagnostico": NA_AGULHA }
 
 ## Preso na mao de alguem: atravessado no alto da cabeca, dobrado no ombro, ou de cabeca para baixo.
 const NO_ALTO := { "corpo": Vector3(1.5, PI / 2, 0), "quadril": Vector3(0, -0.52, 0), "tronco": Vector3(0.25, 0, 0), "cabeca": Vector3(0.5, 0, 0), "mao_e": Vector3(-0.55, 1.75, 0.35), "mao_d": Vector3(0.6, 1.6, 0.3),

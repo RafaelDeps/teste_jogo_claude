@@ -1,0 +1,24 @@
+[gd_resource type="Resource" script_class="DadosPoder" format=3]
+
+[ext_resource type="Script" path="res://jogo/regras/dados/dados_poder.gd" id="1"]
+[ext_resource type="Resource" path="res://dados/golpes/fumaca.tres" id="2"]
+
+[resource]
+script = ExtResource("1")
+nome = &"frasco"
+titulo = "FRASCO"
+preparo = 12
+ativo = 2
+recuperacao = 14
+dano = 0.0
+atordoamento = 1
+alcance = 0.5
+altura = 1.5
+raio = 0.25
+recarga = 540
+distancia = 11.0
+estopim = 120
+cancela_em = 268
+bot_de = 1.5
+bot_ate = 10.0
+filho = ExtResource("2")

@@ -57,19 +57,8 @@ static func rajada(luta: Luta, l: Lutador, p: DadosPoder) -> void:
 
 ## A lata voa num arco e cai onde o inimigo estava.
 static func lata(luta: Luta, l: Lutador, p: DadosPoder) -> void:
-	if not Poder.na_hora(l, p):
-		return
-	var mao := l.posicao + l.direcao * p.alcance + Vector3.UP * p.altura
-	var ate := Alvo.lugar(luta, l, p.distancia) - l.posicao
-	var alvo := l.posicao + Vector3(ate.x, 0, ate.z).limit_length(p.distancia)
-	var e := Efeito.new(Efeito.Tipo.LATA, l.indice, p, mao, p.raio, p.estopim)
-	e.velocidade = Vector3(alvo.x - mao.x, 0, alvo.z - mao.z) * Movimento.PASSOS_POR_SEGUNDO / Efeitos.VOO_DA_LATA
-	var tempo := Efeitos.VOO_DA_LATA / Movimento.PASSOS_POR_SEGUNDO
-	var cai := 0.0
-	if luta.config.mapa:
-		cai = Mapa.apoio(luta, l, alvo, maxf(l.posicao.y, l.posicao.y + ate.y)).y
-	e.velocidade.y = (luta.gerais.gravidade * tempo * tempo / 2.0 + cai - mao.y) / tempo
-	Efeitos.criar(luta, e)
+	if Poder.na_hora(l, p):
+		Efeitos.lancar(luta, l, p, Efeito.Tipo.LATA)
 
 
 static func mergulhar(luta: Luta, l: Lutador, p: DadosPoder) -> void:

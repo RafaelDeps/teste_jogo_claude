@@ -10,7 +10,9 @@ const BEIRA_DO_BURACO := 0.8
 const PERTO_DO_BURACO := 2.8
 const PERTO_DO_RASTRO := 1.1
 const MARCA_SUMINDO := 50
-const ESTOUROS := [&"drop", &"cravada", &"expressa"]
+## Abaixo desta parte da vida um aliado merece remedio.
+const FERIDO := 0.75
+const ESTOUROS := [&"drop", &"cravada", &"expressa", &"overdose"]
 ## Em linha reta: sai para o lado.
 const LINHAS := [&"mil_cortes", &"investida"]
 ## Defender nao adianta: so saindo de perto.
@@ -31,6 +33,18 @@ static func servir(luta: Luta, eu: Lutador, distancia: float, em_combo: bool, rn
 	if opcoes.is_empty():
 		return Comando.Acao.NENHUMA
 	return opcoes[rng.randi_range(0, opcoes.size() - 1)] as Comando.Acao
+
+
+## Tiro que cura pronto e um aliado ferido no alcance: quem e, e qual botao. Vazio se nao ha.
+static func socorro(luta: Luta, eu: Lutador) -> Array[int]:
+	for i in eu.dados.poderes.size():
+		var p := eu.dados.poderes[i]
+		if p.cura <= 0.0 or not Poder.pode(luta, eu, (Comando.Acao.PODER_1 + i) as Comando.Acao):
+			continue
+		for x in luta.lutadores:
+			if x != eu and not luta.hostis(eu, x) and x.de_pe() and x.vida < x.vida_maxima * FERIDO and eu.posicao.distance_to(x.posicao) < p.distancia * 0.8:
+				return [x.indice, Comando.Acao.PODER_1 + i]
+	return []
 
 
 ## Marca no chao: vale voltar se o corte pega o inimigo, ou se ela esta para sumir.
@@ -106,6 +120,8 @@ static func area_perigosa(luta: Luta, eu: Lutador, atraso: int) -> Efeito:
 			return e
 		if e.tipo == Efeito.Tipo.EXPLOSAO and longe < e.raio + luta.gerais.raio_corpo + FOLGA:
 			return e
+		if e.tipo == Efeito.Tipo.NUVEM and longe < e.raio + FOLGA and KitMedica.na_nuvem(luta, e, eu):
+			return e
 		if e.tipo == Efeito.Tipo.BURACO and longe < e.golpe.distancia * BEIRA_DO_BURACO:
 			return e
 	return null
@@ -114,6 +130,8 @@ static func area_perigosa(luta: Luta, eu: Lutador, atraso: int) -> Efeito:
 ## Da para sair dela andando, ou so com um dash?
 static func pede_dash(luta: Luta, eu: Lutador, area: Efeito) -> bool:
 	var longe := _plano(eu.posicao - area.posicao).length()
+	if area.tipo == Efeito.Tipo.NUVEM:
+		return false
 	if area.tipo == Efeito.Tipo.BURACO:
 		return longe < PERTO_DO_BURACO
 	if area.tipo == Efeito.Tipo.PACOTE:

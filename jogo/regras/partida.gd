@@ -53,6 +53,8 @@ func preparar_round(luta: Luta) -> void:
 		l.fio = 0
 		l.embalo = 0
 		l.trilha = 0
+		l.firme = 0
+		l.blindado = -1
 		l.preso_na_defesa = 0
 		l.passos_recuo = 0
 		l.proximo_leve = 0

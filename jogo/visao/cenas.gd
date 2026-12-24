@@ -6,7 +6,7 @@ extends RefCounted
 const ENTRADA := &"entrada"
 const PROVOCACAO := &"provocacao"
 const VITORIA := &"vitoria"
-const FRASES := { "elementos": "Quatro de uma vez", "tinta": "Essa parede é minha", "arsenal": "Trouxe tudo", "apostador": "A casa sempre perde", "invocadora": "Senta. Fica. Morde", "dj": "Aumenta o grave", "ronin": "Meia espada já basta", "campea": "Vem buscar o cinturão", "entregadora": "Chegou antes do prazo" }
+const FRASES := { "elementos": "Quatro de uma vez", "tinta": "Essa parede é minha", "arsenal": "Trouxe tudo", "apostador": "A casa sempre perde", "invocadora": "Senta. Fica. Morde", "dj": "Aumenta o grave", "ronin": "Meia espada já basta", "campea": "Vem buscar o cinturão", "entregadora": "Chegou antes do prazo", "medica": "Vai arder só um pouquinho" }
 ## De quanto em quanto tempo a vitoria se repete.
 const VOLTA := 1.2
 const QUEDA := 0.36
@@ -152,6 +152,28 @@ const TABELA := {
 		&"vitoria": [
 			[0.0, { "quadril": Vector3(0, 0.02, 0), "tronco": Vector3(0.15, 0, 0), "cabeca": Vector3(0.25, 0, 0), "mao_e": Vector3(-0.24, 2.12, -0.12), "mao_d": Vector3(0.24, 2.12, -0.12), "pe_e": Vector3(-0.3, 0.12, -0.05), "pe_d": Vector3(0.3, 0.12, 0.05), "dedos_e": 0.7, "dedos_d": 0.7 }],
 			[0.6, { "quadril": Vector3(0, -0.1, 0), "tronco": Vector3(0.05, 0.3, 0), "cabeca": Vector3(0.15, -0.1, 0), "mao_e": Vector3(-0.24, 1.98, -0.25), "mao_d": Vector3(0.24, 1.98, -0.25), "pe_e": Vector3(-0.3, 0.12, -0.05), "pe_d": Vector3(0.3, 0.12, 0.05), "dedos_e": 0.7, "dedos_d": 0.7 }],
+		],
+	},
+	"medica": {
+		# Pousa ereta, no meio da fumaca, ergue a seringa contra a luz e da um peteleco nela.
+		&"entrada": [
+			[0.0, { "tronco": Vector3(-0.15, 0, 0), "mao_e": Vector3(-0.6, 1.3, 0.15), "mao_d": Vector3(0.6, 1.3, 0.15), "pe_e": Vector3(-0.14, 0.35, -0.1), "pe_d": Vector3(0.14, 0.2, 0.1) }],
+			[0.36, { "quadril": Vector3(0, -0.24, 0), "tronco": Vector3(-0.4, 0.15, 0), "cabeca": Vector3(-0.1, 0, 0), "mao_e": Vector3(-0.6, 0.8, 0.2), "mao_d": Vector3(0.55, 0.85, 0.15), "pe_e": Vector3(-0.2, 0.12, -0.2), "pe_d": Vector3(0.22, 0.12, 0.15) }],
+			[0.75, { "tronco": Vector3(0.08, -0.25, 0), "cabeca": Vector3(0.12, 0.1, 0.15), "mao_d": Vector3(0.2, 1.5, -0.45), "mao_e": Vector3(-0.42, 0.95, 0.1), "dedos_d": 0.8, "pe_e": Vector3(-0.14, 0.12, -0.1), "pe_d": Vector3(0.18, 0.12, 0.1) }],
+			[1.05, { "tronco": Vector3(0.08, -0.25, 0), "cabeca": Vector3(0.12, 0.1, 0.15), "mao_d": Vector3(0.2, 1.5, -0.45), "mao_e": Vector3(0.02, 1.62, -0.45), "dedos_d": 0.8, "dedos_e": 0.6, "pe_e": Vector3(-0.14, 0.12, -0.1), "pe_d": Vector3(0.18, 0.12, 0.1) }],
+			[1.15, { "tronco": Vector3(0.08, -0.25, 0), "cabeca": Vector3(0.12, 0.1, 0.15), "mao_d": Vector3(0.2, 1.5, -0.45), "mao_e": Vector3(0.1, 1.62, -0.48), "dedos_d": 0.8, "dedos_e": -0.5, "pe_e": Vector3(-0.14, 0.12, -0.1), "pe_d": Vector3(0.18, 0.12, 0.1) }],
+		],
+		# Chama com o dedo: proximo paciente. A seringa ja esta na outra mao.
+		&"provocacao": [
+			[0.0, { "tronco": Vector3(0.05, 0.35, 0), "cabeca": Vector3(0.05, -0.3, 0.18), "mao_e": Vector3(-0.2, 1.3, -0.62), "mao_d": Vector3(0.42, 1.3, -0.1), "dedos_e": -0.4, "dedos_d": 0.8, "pe_e": Vector3(-0.14, 0.12, -0.2), "pe_d": Vector3(0.18, 0.12, 0.12) }],
+			[0.28, { "tronco": Vector3(0.05, 0.35, 0), "cabeca": Vector3(0.1, -0.3, 0.18), "mao_e": Vector3(-0.2, 1.42, -0.48), "mao_d": Vector3(0.42, 1.3, -0.1), "dedos_e": 0.9, "dedos_d": 0.8, "pe_e": Vector3(-0.14, 0.12, -0.2), "pe_d": Vector3(0.18, 0.12, 0.12) }],
+			[0.46, { "tronco": Vector3(0.05, 0.35, 0), "cabeca": Vector3(0.05, -0.3, 0.18), "mao_e": Vector3(-0.2, 1.3, -0.62), "mao_d": Vector3(0.42, 1.3, -0.1), "dedos_e": -0.4, "dedos_d": 0.8, "pe_e": Vector3(-0.14, 0.12, -0.2), "pe_d": Vector3(0.18, 0.12, 0.12) }],
+			[0.64, { "tronco": Vector3(0.05, 0.35, 0), "cabeca": Vector3(0.1, -0.3, -0.12), "mao_e": Vector3(-0.2, 1.42, -0.48), "mao_d": Vector3(0.42, 1.3, -0.1), "dedos_e": 0.9, "dedos_d": 0.8, "pe_e": Vector3(-0.14, 0.12, -0.2), "pe_d": Vector3(0.18, 0.12, 0.12) }],
+		],
+		# Brinda com o frasco, a outra mao na cintura.
+		&"vitoria": [
+			[0.0, { "tronco": Vector3(0.06, -0.2, 0.05), "cabeca": Vector3(0.05, 0.15, 0.12), "mao_d": Vector3(0.3, 1.42, -0.48), "mao_e": Vector3(-0.4, 1.0, 0.05), "dedos_d": 0.7, "dedos_e": 0.5, "pe_e": Vector3(-0.12, 0.12, -0.12), "pe_d": Vector3(0.2, 0.12, 0.08) }],
+			[0.6, { "tronco": Vector3(0.14, -0.2, 0.05), "cabeca": Vector3(0.18, 0.15, 0.12), "mao_d": Vector3(0.32, 1.82, -0.42), "mao_e": Vector3(-0.4, 1.0, 0.05), "dedos_d": 0.7, "dedos_e": 0.5, "pe_e": Vector3(-0.12, 0.12, -0.12), "pe_d": Vector3(0.2, 0.12, 0.08) }],
 		],
 	},
 	"entregadora": {

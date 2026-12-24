@@ -1,0 +1,21 @@
+[gd_resource type="Resource" script_class="DadosPoder" format=3]
+
+[ext_resource type="Script" path="res://jogo/regras/dados/dados_poder.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+nome = &"adrenalina"
+titulo = "ADRENALINA"
+preparo = 10
+ativo = 2
+recuperacao = 8
+dano = 0.0
+atordoamento = 1
+alcance = 0.0
+recarga = 540
+distancia = 8.0
+efeito_passos = 210
+pressa_fator = 1.3
+cancela_em = 268
+bot_de = 2.0
+bot_ate = 14.0

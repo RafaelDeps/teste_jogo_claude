@@ -30,6 +30,7 @@ static func contar(luta: Luta, l: Lutador) -> void:
 		Poder.recarregar(l)
 	l.pressa = maxi(0, l.pressa - 1)
 	l.fio = maxi(0, l.fio - 1)
+	l.firme = maxi(0, l.firme - 1)
 	l.preso_na_defesa = maxi(0, l.preso_na_defesa - 1)
 	l.passos_arma = maxi(0, l.passos_arma - 1)
 	l.janela_parry = maxi(0, l.janela_parry - 1)
@@ -139,7 +140,7 @@ static func atingir(luta: Luta, de: Lutador, em: Lutador, golpe: DadosGolpe, pon
 		if not em.no_ar():
 			_defender(luta, de, em, golpe, ponto, rumo, dano)
 			return Resultado.DEFENDIDO
-	dano *= KitRonin.gastar_fio(de, golpe) * KitEntregadora.gastar(de, golpe)
+	dano *= KitRonin.gastar_fio(de, golpe) * KitEntregadora.gastar(de, golpe) * KitMedica.diagnostico(de, em, golpe)
 	em.preso_por = de.indice
 	if primeira:
 		em.acertos_recebidos += 1
@@ -150,7 +151,7 @@ static func atingir(luta: Luta, de: Lutador, em: Lutador, golpe: DadosGolpe, pon
 	Provocacao.interromper(luta, em)
 	if golpe is DadosPoder:
 		Condicoes.do_golpe(golpe, de, em)
-	if KitCampea.aguenta(luta, de, em):
+	if KitCampea.aguenta(luta, de, em) or KitMedica.aguenta(luta, de, em):
 		return Resultado.ACERTOU
 	if golpe.arremessa() and ultima:
 		em.mudar(Lutador.Estado.ARREMESSADO)
@@ -253,6 +254,7 @@ static func golpear(luta: Luta, l: Lutador, golpe: DadosGolpe) -> void:
 	Movimento.olhar_para(l, Alvo.do_golpe(luta, l) if not golpe is DadosPoder or (golpe as DadosPoder).corpo_a_corpo or not l.solto else Alvo.ponto(luta, l))
 	l.mudar(Lutador.Estado.ATACANDO, golpe.duracao())
 	l.passos_no_estado += KitEntregadora.adianta(golpe, l.embalo)
+	KitMedica.blindar(l, golpe)
 	l.passos_recuo = 0
 	l.emergiu = false
 	l.mira = l.direcao

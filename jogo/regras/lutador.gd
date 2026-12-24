@@ -55,6 +55,9 @@ var fio := 0
 ## Passos correndo sem parar, e passos que os patins ainda deixam rastro. Ver KitEntregadora.
 var embalo := 0
 var trilha := 0
+## Adrenalina guardada, em passos, e a acao que ela blindou. Ver KitMedica.
+var firme := 0
+var blindado := -1
 ## Agarrao: quem ele segura, quem o segura, quem o jogou por ultimo (-1 se ninguem) e se a armadura ja levou o golpe dela.
 var segurando := -1
 var preso_a := -1
@@ -208,4 +211,4 @@ func resumo() -> int:
 			comando_guardado, passos_guardado, dado_guardado, passos_dado, mira, passos_sem_defender, janela_parry, segurava_defesa, parry_livre, preso_na_defesa,
 			recuo, passos_recuo, destino, emergiu, ultima_arma, passos_arma, queima_vezes, queima_falta, acertos_recebidos, passos_preso, bateu_no_muro, imune,
 			corrente_usada, rumo_corrente, janela_corrente, guardados, pressa, pressa_fator, vida_maxima, alvo, solto, olhar, queima_de, preso_por, chao, seguro,
-			feridos, corte_em, fio, embalo, trilha, segurando, preso_a, jogado_por, couro, pedido, lento, lento_fator, veneno_vezes, veneno_falta, veneno_dano, veneno_de, marca, marca_de])
+			feridos, corte_em, fio, embalo, trilha, firme, blindado, segurando, preso_a, jogado_por, couro, pedido, lento, lento_fator, veneno_vezes, veneno_falta, veneno_dano, veneno_de, marca, marca_de])

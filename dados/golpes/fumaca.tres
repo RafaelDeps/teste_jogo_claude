@@ -1,0 +1,22 @@
+[gd_resource type="Resource" script_class="DadosPoder" format=3]
+
+[ext_resource type="Script" path="res://jogo/regras/dados/dados_poder.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+nome = &"fumaca"
+titulo = "FRASCO"
+preparo = 8
+ativo = 2
+recuperacao = 2
+dano = 0.0
+atordoamento = 1
+alcance = 0.0
+raio = 2.6
+intervalo = 30
+efeito_passos = 300
+cura = 22.0
+veneno_dano = 15.0
+veneno_vezes = 2
+veneno_intervalo = 30
+bot_ate = 1.0

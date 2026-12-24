@@ -68,6 +68,9 @@ static func agir(luta: Luta, l: Lutador) -> void:
 		&"drop":
 			KitDj.estourar(luta, l, p, batida)
 			return
+		&"overdose":
+			KitMedica.overdose(luta, l, p, batida)
+			return
 		&"mil_cortes":
 			KitRonin.mil_cortes(luta, l, p, batida)
 			return

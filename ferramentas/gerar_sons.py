@@ -553,6 +553,51 @@ def buzina(_):
     return sala(faixa(junta(0.4, (bi(0.09), 0.8), (bi(0.2), 0.8, 0.14)), 420, 5000), 0.16, 0.4)
 
 
+def seringa(_):
+    """Estalo do embolo e um assobio fino indo embora."""
+    d = 0.34
+    voa = np.sin(TAU * np.cumsum(np.geomspace(3100, 1500, int(d * TAXA))) / TAXA) * cai(d, 11, 0.01)
+    return sala(junta(0.42, (chiado(0.03, 2000, 9000) * cai(0.03, 90), 0.9), (metal(0.12, 1900, 34), 0.4), (voa, 0.28, 0.02), (varre_chiado(d, 5200, 1700, 0.35) * cai(d, 9, 0.02), 0.8, 0.01)), 0.12, 0.25)
+
+
+def vidro(_):
+    """Frasco quebrando no chao: baque curto, cacos e liquido."""
+    cacos = [(metal(0.35, f, 16 + i, (1, 2.32, 4.25, 6.63)), 0.34, 0.004 + i * 0.021) for i, f in enumerate((2350, 3180, 2790, 4100, 3520, 4700))]
+    return sala(junta(0.7, (desce(0.12, 260, 90) * cai(0.12, 32), 0.8), (chiado(0.09, 2500, 11000) * cai(0.09, 38), 1.0), *cacos, (gotas(0.5, 18, 500, 1400), 0.35, 0.08)), 0.16, 0.4)
+
+
+def gas(_):
+    """Chiado grosso de cilindro abrindo, que afina no fim."""
+    d = 0.9
+    t = tempo(d)
+    return sala(faixa(varre_chiado(d, 1400, 4200, 0.7) * (0.8 + 0.2 * np.sin(TAU * 21 * t)) * cai(d, 3.4, 0.03) + 0.4 * chiado(d, 250, 900) * cai(d, 6, 0.02), 200, 9000), 0.15, 0.4)
+
+
+def batimento(_):
+    """Picada e dois pares de batidas de coracao, o segundo mais rapido."""
+    bate = lambda f: desce(0.2, f, 44, 24) * cai(0.2, 17)
+    return sala(junta(0.95, (chiado(0.05, 1800, 7000) * cai(0.05, 60), 0.5), (bate(130), 1.0, 0.06), (bate(105), 0.75, 0.2), (bate(140), 1.1, 0.42), (bate(112), 0.85, 0.53),
+                      (sobe(0.5, 220, 660) * onda(0.5, 0.8), 0.12, 0.3)), 0.14, 0.4)
+
+
+def ferveu(_):
+    """O veneno estourando no corpo: bolhas que apertam e um baque molhado."""
+    return sala(junta(0.9, (gotas(0.3, 22, 260, 1100), 0.5), (desce(0.5, 210, 40, 18) * cai(0.5, 8), 1.1, 0.03), (np.tanh(3 * chiado(0.35, 200, 1700) * cai(0.35, 13)), 0.7, 0.03), (gotas(0.6, 20, 350, 900), 0.4, 0.14)), 0.2, 0.55)
+
+
+def valvula(_):
+    """Registro enferrujado girando duas vezes e a pressao subindo."""
+    def gira(d, f):
+        t = tempo(d)
+        return np.tanh(3 * np.sin(TAU * np.cumsum(f * (1 + 0.25 * np.sin(TAU * 7 * t))) / TAXA) * chiado(d, 20, 300) * 6) * onda(d, 0.6)
+    return sala(junta(1.0, (gira(0.2, 620), 0.5), (gira(0.26, 760), 0.6, 0.26), (metal(0.3, 540, 12), 0.5, 0.5), (varre_chiado(0.5, 700, 5200, 0.5) * onda(0.5, 0.9), 0.8, 0.46)), 0.2, 0.5)
+
+
+def peteleco(_):
+    """Unha no vidro, duas vezes."""
+    return sala(junta(0.4, *[(metal(0.2, f, 26, (1, 2.4, 4.6)), 0.7, i * 0.11) for i, f in enumerate((2450, 2510))]), 0.16, 0.3)
+
+
 # som: (receita, versoes, forca em dB dos 50 ms mais altos, para o volume de cada um na luta continuar o mesmo)
 SONS = {
     "impacto_leve": (leve, 4, -9.0),
@@ -622,6 +667,13 @@ SONS = {
     "zunido": (zunido, 1, -11.0),
     "interfone": (interfone, 1, -12.0),
     "buzina": (buzina, 1, -13.0),
+    "seringa": (seringa, 1, -12.0),
+    "vidro": (vidro, 1, -10.0),
+    "gas": (gas, 1, -12.0),
+    "batimento": (batimento, 1, -8.5),
+    "ferveu": (ferveu, 1, -6.0),
+    "valvula": (valvula, 1, -9.0),
+    "peteleco": (peteleco, 1, -15.0),
 }
 
 

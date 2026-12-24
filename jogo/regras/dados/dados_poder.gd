@@ -45,6 +45,10 @@ const AVISO_MINIMO := 8
 @export var veneno_vezes := 0
 @export var veneno_intervalo := 0
 @export var marca_passos := 0
+@export_group("Remedio")
+## Vida que devolve a quem e do time, e quanto a adrenalina acelera.
+@export var cura := 0.0
+@export var pressa_fator := 1.0
 @export_group("Efeito deixado")
 @export var efeito_passos := 0
 @export var efeito_raio := 0.0

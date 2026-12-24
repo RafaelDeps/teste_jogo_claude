@@ -93,7 +93,9 @@ func reagir(e: Evento, luta: Luta) -> void:
 			b.estourar(12, e.posicao, Vector3.UP * 0.2, 1.0, 6.0, CLARO, OURO, 0.09, 0.3)
 			casa.bonecos[e.quem].amassar(0.12)
 		Evento.Tipo.AGUENTOU:
-			b.estourar(22, e.posicao, Vector3.UP * 0.2, 1.2, 9.0, Color.WHITE, OURO, 0.1, 0.35)
+			# Quem aguenta por causa da adrenalina solta a cor do remedio, e nao a do ouro.
+			var cor := OURO if luta.lutadores[e.quem].dados.passiva == &"plateia" else MedicaVisao.ROSA
+			b.estourar(22, e.posicao, Vector3.UP * 0.2, 1.2, 9.0, Color.WHITE, cor, 0.1, 0.35)
 			casa.bonecos[e.quem].brilhar(0.8)
 		Evento.Tipo.EFEITO_NASCEU:
 			if e.nome == &"pisao":

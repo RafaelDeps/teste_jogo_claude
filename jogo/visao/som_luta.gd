@@ -11,18 +11,20 @@ const NOMES := ["impacto_leve", "impacto_pesado", "defesa", "defesa_perfeita", "
 		"grave", "scratch", "caixa", "batida", "mudo", "drop",
 		"saque", "aparo", "meialua", "milcortes", "bainha",
 		"agarra", "couro", "corrida", "pisao", "cravada", "plateia", "sineta",
-		"neon", "fita", "bipes", "pino", "volta", "zunido", "interfone", "buzina"]
+		"neon", "fita", "bipes", "pino", "volta", "zunido", "interfone", "buzina",
+		"seringa", "vidro", "gas", "batimento", "ferveu", "valvula", "peteleco"]
 ## Quantas gravacoes cada som repetido tem; o resto tem uma.
 const VERSOES := { "impacto_leve": 4, "impacto_pesado": 3, "vento": 3, "defesa": 3, "spray": 3, "tirinho": 3, "dash": 2, "pulo": 2, "carta": 3 }
 ## Som de cada poder ao sair, ou ao nascer na arena.
-const DO_PODER := { &"fogo": "fogo", &"agua": "agua", &"mergulho": "mergulho", &"marreta": "jato", &"torreta": "engate", &"lobo": "sino", &"urso": "sino", &"scratch": "scratch", &"investida": "corrida", &"rastro": "neon", &"encomenda": "vento" }
+const DO_PODER := { &"fogo": "fogo", &"agua": "agua", &"mergulho": "mergulho", &"marreta": "jato", &"torreta": "engate", &"lobo": "sino", &"urso": "sino", &"scratch": "scratch", &"investida": "corrida", &"rastro": "neon", &"encomenda": "vento", &"seringa": "seringa", &"frasco": "vento" }
 const AO_NASCER := { &"terra_subiu": "terra", &"rajada": "spray", &"escopeta": "tiro", &"tiro_torreta": "tirinho", &"borbulha": "mergulho", &"cartas": "carta", &"corte": "corte",
 		&"dado": "rola", &"buraco_negro": "buraco",
 		&"lanca_osso": "lanca", &"lobo": "lobo", &"urso": "urso", &"mordida_lobo": "mordida", &"patada_urso": "patada", &"fera_unica": "fera",
 		&"grave": "grave", &"batida_caixa": "batida", &"caixa_som": "caixa", &"drop": "drop",
 		&"saque": "saque", &"contra_corte": "aparo", &"crescente": "meialua", &"mil_cortes": "milcortes",
 		&"pisao": "dash",
-		&"grudou": "fita", &"caiu": "bipes", &"atalho": "pino", &"retorno": "volta", &"expressa": "zunido" }
+		&"grudou": "fita", &"caiu": "bipes", &"atalho": "pino", &"retorno": "volta", &"expressa": "zunido",
+		&"fumaca": "vidro", &"injetou": "batimento", &"gas": "gas", &"estourou": "ferveu" }
 ## Som extra quando o poder toca alguem.
 const NO_CONTATO := { &"cartas": "sombra", &"corte": "sombra", &"leque_dado": "sombra", &"buraco_negro": "sombra", &"arremesso": "plateia" }
 ## O que se ouve quando o numero age. O 6 tem o som do buraco nascendo, e o 5 o da explosao.
@@ -82,7 +84,9 @@ func reagir(e: Evento, camera: CameraLuta) -> void:
 				_tocar(AO_NASCER[e.nome], -10.0 if e.nome in [&"tiro_torreta", &"rajada"] else (-6.0 if e.nome == &"cartas" else 0.0))
 			if e.nome == &"grudou":
 				_tocar("bipes", -4.0)
-			if e.nome in [&"terra_subiu", &"escopeta", &"grave"]:
+			elif e.nome == &"fumaca":
+				_tocar("gas", -9.0)
+			if e.nome in [&"terra_subiu", &"escopeta", &"grave", &"estourou"]:
 				camera.tremer(0.5)
 			elif e.nome == &"drop":
 				camera.tremer(0.9)
@@ -93,6 +97,8 @@ func reagir(e: Evento, camera: CameraLuta) -> void:
 			elif e.nome in [&"pisao", &"cravada"]:
 				_tocar(e.nome, 0.0)
 				camera.tremer(1.0 if e.nome == &"cravada" else 0.7)
+		Evento.Tipo.CUROU:
+			_tocar("cura", -13.0 if e.nome == &"fumaca" else -4.0)
 		Evento.Tipo.AGARROU:
 			_tocar("agarra", 0.0)
 			camera.tremer(0.35)
@@ -113,7 +119,7 @@ func reagir(e: Evento, camera: CameraLuta) -> void:
 			if e.quem == 0:
 				_tocar("negado", -8.0)
 		Evento.Tipo.ESPECIAL_SAIU:
-			_tocar({ &"roubo": "roubo", &"drop": "mudo", &"mil_cortes": "bainha", &"cravada": "sineta", &"expressa": "interfone" }.get(e.nome, "especial"), 1.0)
+			_tocar({ &"roubo": "roubo", &"drop": "mudo", &"mil_cortes": "bainha", &"cravada": "sineta", &"expressa": "interfone", &"overdose": "valvula" }.get(e.nome, "especial"), 1.0)
 			if e.nome == &"fera_unica":
 				_tocar("assobio", 0.0)
 			elif e.nome == &"cravada":
@@ -188,6 +194,12 @@ func entrar(boneco: LutadorVisao) -> void:
 			_tocar("impacto_leve", -4.0)
 		elif boneco.passou(Cenas.ENTRADA, 0.85):
 			_tocar("buzina", -3.0)
+	elif boneco.kit == "medica":
+		if boneco.passou(Cenas.ENTRADA, Cenas.QUEDA):
+			_tocar("gas", -3.0)
+			_tocar("impacto_leve", -6.0)
+		elif boneco.passou(Cenas.ENTRADA, 1.15):
+			_tocar("peteleco", 0.0)
 	elif boneco.passou(Cenas.ENTRADA, Cenas.QUEDA):
 		_tocar("terra", 1.0)
 		_tocar("fogo" if boneco.kit == "elementos" else "impacto_pesado", 0.0)

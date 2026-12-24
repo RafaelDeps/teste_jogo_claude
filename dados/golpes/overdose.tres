@@ -1,0 +1,25 @@
+[gd_resource type="Resource" script_class="DadosPoder" format=3]
+
+[ext_resource type="Script" path="res://jogo/regras/dados/dados_poder.gd" id="1"]
+[ext_resource type="Resource" path="res://dados/golpes/gas.tres" id="2"]
+
+[resource]
+script = ExtResource("1")
+nome = &"overdose"
+titulo = "OVERDOSE"
+preparo = 30
+ativo = 50
+recuperacao = 20
+dano = 290.0
+arremesso = Vector2(5, 10)
+pausa_impacto = 12
+aparavel = false
+alcance = 0.0
+altura = 1.0
+raio = 1.0
+distancia = 6.5
+batidas = 2
+intervalo = 34
+cancela_em = 0
+bot_ate = 5.5
+filho = ExtResource("2")

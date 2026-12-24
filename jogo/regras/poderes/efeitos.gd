@@ -42,6 +42,21 @@ static func atirar(luta: Luta, l: Lutador, p: DadosPoder, tipo: Efeito.Tipo) -> 
 	return disparar(luta, l.indice, p, tipo, boca, mira if mira.length() > 0.1 else l.direcao)
 
 
+## Joga em arco ate o lugar do alvo, sem passar do alcance.
+static func lancar(luta: Luta, l: Lutador, p: DadosPoder, tipo: Efeito.Tipo) -> void:
+	var mao := l.posicao + l.direcao * p.alcance + Vector3.UP * p.altura
+	var ate := Alvo.lugar(luta, l, p.distancia) - l.posicao
+	var alvo := l.posicao + Vector3(ate.x, 0, ate.z).limit_length(p.distancia)
+	var e := Efeito.new(tipo, l.indice, p, mao, p.raio, p.estopim)
+	e.velocidade = Vector3(alvo.x - mao.x, 0, alvo.z - mao.z) * Movimento.PASSOS_POR_SEGUNDO / VOO_DA_LATA
+	var tempo := VOO_DA_LATA / Movimento.PASSOS_POR_SEGUNDO
+	var cai := 0.0
+	if luta.config.mapa:
+		cai = Mapa.apoio(luta, l, alvo, maxf(l.posicao.y, l.posicao.y + ate.y)).y
+	e.velocidade.y = (luta.gerais.gravidade * tempo * tempo / 2.0 + cai - mao.y) / tempo
+	criar(luta, e)
+
+
 static func disparar(luta: Luta, dono: int, p: DadosPoder, tipo: Efeito.Tipo, boca: Vector3, mira: Vector3) -> Efeito:
 	var e := Efeito.new(tipo, dono, p, boca, p.raio, _passos(p, p.distancia))
 	e.velocidade = mira.normalized() * p.velocidade_tiro
@@ -148,6 +163,10 @@ static func avancar(luta: Luta) -> void:
 				continua = KitEntregadora.pacote(luta, e)
 			Efeito.Tipo.ATALHO:
 				continua = KitEntregadora.marca(luta, e)
+			Efeito.Tipo.FRASCO:
+				continua = KitMedica.frasco(luta, e)
+			Efeito.Tipo.NUVEM:
+				continua = KitMedica.nuvem(luta, e)
 		if not continua or e.passos_restantes <= 0:
 			luta.efeitos.erase(e)
 			luta.avisar(Evento.Tipo.EFEITO_ACABOU, e.dono, e.posicao, e.raio, &"poca" if e.tipo == Efeito.Tipo.POCA else e.golpe.nome)
@@ -174,6 +193,8 @@ static func _tiro(luta: Luta, e: Efeito) -> bool:
 			t.vida -= dano
 			luta.avisar(Evento.Tipo.ACERTO, e.dono, e.posicao, dano, &"na_torreta")
 			return false
+	if e.golpe.cura > 0.0 and KitMedica.no_aliado(luta, e):
+		return false
 	for alvo in luta.inimigos_perto(dono, e.posicao):
 		if alvo.vulneravel(g) and toca(g, ponto_do_tiro(e, alvo.posicao), e.raio, alvo):
 			return _chegou(luta, e, dono, alvo)
@@ -234,23 +255,29 @@ static func devolver(luta: Luta, e: Efeito, novo: Lutador, atirou: Lutador) -> v
 	luta.avisar(Evento.Tipo.EFEITO_NASCEU, e.dono, e.posicao, e.raio, e.golpe.nome)
 
 
-## Voa em arco, para no chao e explode no fim do estopim.
-static func _lata(luta: Luta, e: Efeito) -> void:
-	var g := luta.gerais
+## Um passo do voo em arco. Verdadeiro se ja esta no chao.
+static func cair_em_arco(luta: Luta, e: Efeito) -> bool:
 	var chao := Mapa.chao(luta, e.posicao, e.posicao.y + maxf(0.0, -e.velocidade.y) / Movimento.PASSOS_POR_SEGUNDO)
 	if e.posicao.y > chao or e.velocidade.y > 0.0:
-		e.velocidade.y -= g.gravidade / Movimento.PASSOS_POR_SEGUNDO
+		e.velocidade.y -= luta.gerais.gravidade / Movimento.PASSOS_POR_SEGUNDO
 		e.posicao = Mapa.dentro(luta, e.posicao + e.velocidade / Movimento.PASSOS_POR_SEGUNDO)
 	if e.posicao.y <= chao:
 		e.posicao.y = chao
 		e.velocidade = Vector3.ZERO
+		return true
+	return false
+
+
+## Voa em arco, para no chao e explode no fim do estopim.
+static func _lata(luta: Luta, e: Efeito) -> void:
+	cair_em_arco(luta, e)
 	if e.passos_restantes > 0:
 		return
 	var dono := luta.lutadores[e.dono]
 	pintar(luta, e.dono, e.golpe, e.posicao, e.golpe.efeito_raio)
 	ferir_quebraveis(luta, dono, e.posicao, e.raio, e.golpe.dano)
 	for alvo in luta.inimigos_perto(dono, e.posicao):
-		if not alvo.vulneravel(g) or not toca(g, e.posicao, e.raio, alvo):
+		if not alvo.vulneravel(luta.gerais) or not toca(luta.gerais, e.posicao, e.raio, alvo):
 			continue
 		var fora := Vector3(alvo.posicao.x - e.posicao.x, 0, alvo.posicao.z - e.posicao.z)
 		var rumo := fora.normalized() if fora.length() > 0.05 else dono.direcao

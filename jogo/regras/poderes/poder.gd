@@ -130,6 +130,13 @@ static func agir(luta: Luta, l: Lutador) -> void:
 			KitEntregadora.marcar(luta, l, p)
 		&"retorno":
 			KitEntregadora.voltar(luta, l, p)
+		&"seringa":
+			if na_hora(l, p):
+				Efeitos.atirar(luta, l, p, Efeito.Tipo.RAJADA)
+		&"frasco":
+			KitMedica.jogar(luta, l, p)
+		&"adrenalina":
+			KitMedica.injetar(luta, l, p)
 
 
 ## Primeiro passo depois do preparo.

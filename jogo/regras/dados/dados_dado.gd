@@ -18,10 +18,7 @@ const MOSTRA_MINIMO := 24
 @export var azar_salto := 0.0
 @export var azar_passos := 0
 @export_group("2, pressa")
-@export var pressa_fator := 0.0
 @export var pressa_passos := 0
-@export_group("3, cura")
-@export var cura := 0.0
 @export_group("4, 5 e 6")
 @export var leque: DadosPoder
 @export var explosao: DadosPoder
