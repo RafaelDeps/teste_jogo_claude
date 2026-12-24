@@ -286,7 +286,7 @@ static func expressa(luta: Luta, l: Lutador, p: DadosPoder) -> void:
 		l.direcao = rumo.normalized() if rumo.length() > 0.05 else l.direcao
 		# Aqui o recuo guarda de onde ela saiu.
 		l.recuo = l.posicao
-		l.destino = Mapa.apoio(luta, l, alvo.posicao + l.direcao * PASSA, alvo.posicao.y)
+		l.destino = _do_outro_lado(luta, l, alvo)
 		luta.avisar(Evento.Tipo.EFEITO_NASCEU, l.indice, l.posicao, l.posicao.distance_to(l.destino), p.nome)
 	if k < CORRE:
 		l.posicao = l.recuo.lerp(l.destino, float(k + 1) / CORRE)
@@ -296,6 +296,17 @@ static func expressa(luta: Luta, l: Lutador, p: DadosPoder) -> void:
 	var passadas := p.batidas / quantos + (1 if vez % quantos < p.batidas % quantos else 0)
 	Efeitos.ferir_quebraveis(luta, l, l.posicao + Vector3.UP, p.raio, p.dano / passadas)
 	Combate.atingir(luta, l, alvo, p, alvo.posicao + Vector3.UP, l.direcao, p.dano / passadas, vez < quantos, vez + quantos >= p.batidas)
+
+
+## Logo depois do alvo, ou o mais longe que couber antes de uma parede: ela nunca para dentro de um bloco.
+static func _do_outro_lado(luta: Luta, l: Lutador, alvo: Lutador) -> Vector3:
+	if luta.config.mapa == null:
+		return Mapa.apoio(luta, l, alvo.posicao + l.direcao * PASSA, alvo.posicao.y)
+	for parte: float in [1.0, 0.75, 0.5, 0.25]:
+		var ate := Mapa.apoio(luta, l, alvo.posicao + l.direcao * PASSA * parte, alvo.posicao.y)
+		if _plano(ate, alvo.posicao) <= PASSA + 0.1 and Mapa.empurrar(luta, ate, luta.gerais.raio_corpo * 0.9, luta.gerais.altura_corpo)[1] == Vector3.ZERO:
+			return ate
+	return Mapa.apoio(luta, l, alvo.posicao, alvo.posicao.y)
 
 
 static func _do_rastro(l: Lutador) -> DadosPoder:

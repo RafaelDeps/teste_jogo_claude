@@ -244,6 +244,34 @@ func test_expressa_nao_pega_quem_saiu_de_perto_no_aviso() -> void:
 	assert_float(l.lutadores[1].vida).is_equal(1000.0)
 
 
+## O alvo esta encostado na fresta entre dois blocos: passar por ele acabaria dentro de um deles.
+func test_expressa_nunca_acaba_dentro_de_uma_parede() -> void:
+	var m := DadosMapa.new()
+	m.limite = Vector2(30, 30)
+	m.lugares = PackedVector3Array([Vector3(6, 0, 0), Vector3(1.3, 0, 0)])
+	for meia: Array in [[Vector3(-3, 0, -0.3), Vector3(6, 2.5, 2.4)], [Vector3(-3, 0, 1.0), Vector3(6, 2.5, 0.7)]]:
+		var b := BlocoMapa.new()
+		b.centro = meia[0]
+		b.tamanho = meia[1]
+		m.blocos.append(b)
+	var antes := AjudaLuta.luta_com("entregadora", 5.0)
+	antes.config.mapa = m
+	for z: float in [-0.6, 0.0, 0.5, 0.9]:
+		var l := Luta.new(antes.config, 1)
+		l.partida.fase = Partida.Fase.LUTANDO
+		l.lutadores[0].posicao = Vector3(5, 0, z)
+		l.lutadores[1].posicao = Vector3(0.55, 0, z)
+		l.lutadores[0].especial = 100.0
+		l.avancar(AjudaLuta.pedir(A.ESPECIAL), AjudaLuta.pedir())
+		for i in _esp(l).duracao() + 5:
+			l.avancar(AjudaLuta.pedir(), AjudaLuta.pedir())
+			var ela := l.lutadores[0]
+			if ela.posicao.distance_to(ela.destino) < 0.01 or i >= _esp(l).duracao():
+				var toque: Vector3 = Mapa.empurrar(l, ela.posicao, l.gerais.raio_corpo * 0.6, l.gerais.altura_corpo)[1]
+				assert_vector(toque).override_failure_message("z %.1f passo %d: parou em %s" % [z, i, ela.posicao]).is_equal(Vector3.ZERO)
+		assert_float(l.lutadores[1].vida).is_less(1000.0)
+
+
 func test_expressa_roubada_e_igual() -> void:
 	var l := AjudaLuta.luta_com_todos(["apostador", "entregadora"], [0, 1])
 	l.lutadores[0].posicao = Vector3(0, 0, 2)
