@@ -14,11 +14,13 @@ const PARTE_DO_PEITO := 0.6
 const FIRME := 0.8
 
 
-static func centro_de(b: BlocoMapa, passo: int) -> Vector3:
+static func centro_de(b: BlocoMapa, passo: float) -> Vector3:
+	if b.orbita:
+		return b.pivo + (b.centro - b.pivo).rotated(Vector3.UP, b.gira * passo / Movimento.PASSOS_POR_SEGUNDO)
 	return b.centro if b.periodo <= 0 else b.centro + b.balanca * sin(TAU * passo / b.periodo)
 
 
-static func giro_de(b: BlocoMapa, passo: int) -> float:
+static func giro_de(b: BlocoMapa, passo: float) -> float:
 	return b.giro if b.gira == 0.0 else b.giro + b.gira * passo / Movimento.PASSOS_POR_SEGUNDO
 
 
@@ -43,7 +45,7 @@ static func chao(luta: Luta, onde: Vector3, pes: float, folga := BEIRA) -> float
 	if m == null:
 		return 0.0
 	var melhor := 0.0 if m.tem_chao else VAZIO
-	for b in m.blocos:
+	for b in m.perto(onde):
 		if b.longe_de(onde, folga):
 			continue
 		var c := centro_de(b, luta.passo)
@@ -59,7 +61,7 @@ static func chao(luta: Luta, onde: Vector3, pes: float, folga := BEIRA) -> float
 
 
 static func bloco_do_chao(luta: Luta, onde: Vector3, alto: float) -> BlocoMapa:
-	for b in luta.config.mapa.blocos:
+	for b in luta.config.mapa.perto(onde):
 		if b.longe_de(onde, BEIRA):
 			continue
 		var p := local(b, luta.passo, onde)
@@ -73,7 +75,7 @@ static func bate(luta: Luta, onde: Vector3, folga := 0.0) -> bool:
 	var m := luta.config.mapa
 	if m.tem_chao and onde.y < folga:
 		return true
-	for b in m.blocos:
+	for b in m.perto(onde):
 		if b.longe_de(onde, folga):
 			continue
 		var p := local(b, luta.passo, onde)
@@ -87,7 +89,7 @@ static func empurrar(luta: Luta, onde: Vector3, raio: float, alto: float) -> Arr
 	var m := luta.config.mapa
 	var normal := Vector3.ZERO
 	var em: BlocoMapa = null
-	for b in m.blocos:
+	for b in m.perto(onde):
 		if b.longe_de(onde, raio):
 			continue
 		var c := centro_de(b, luta.passo)
@@ -137,7 +139,7 @@ static func _saida(b: BlocoMapa, p: Vector3, raio: float) -> Vector3:
 ## Fundo do bloco logo acima da cabeca, ou INF.
 static func teto(luta: Luta, onde: Vector3, alto: float) -> float:
 	var melhor := INF
-	for b in luta.config.mapa.blocos:
+	for b in luta.config.mapa.perto(onde):
 		if b.longe_de(onde, 0.0):
 			continue
 		var c := centro_de(b, luta.passo)

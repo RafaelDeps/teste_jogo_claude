@@ -1,0 +1,245 @@
+[gd_resource type="Resource" script_class="DadosMapa" format=3]
+
+[ext_resource type="Script" path="res://jogo/regras/dados/dados_mapa.gd" id="1"]
+[ext_resource type="Script" path="res://jogo/regras/dados/bloco_mapa.gd" id="2"]
+
+[sub_resource type="Resource" id="b0"]
+script = ExtResource("2")
+centro = Vector3(-9.0, -16.0, 2.0)
+tamanho = Vector3(24.0, 16.0, 20.0)
+
+[sub_resource type="Resource" id="b1"]
+script = ExtResource("2")
+centro = Vector3(13.5, -16.0, -5.5)
+tamanho = Vector3(15.0, 17.6, 17.0)
+
+[sub_resource type="Resource" id="b2"]
+script = ExtResource("2")
+centro = Vector3(13.3, -16.0, 12.0)
+tamanho = Vector3(15.4, 14.8, 12.0)
+
+[sub_resource type="Resource" id="b3"]
+script = ExtResource("2")
+centro = Vector3(-11.5, -16.0, -14.8)
+tamanho = Vector3(15.0, 18.8, 7.6)
+
+[sub_resource type="Resource" id="b4"]
+script = ExtResource("2")
+centro = Vector3(-21.0, 0.0, 2.0)
+tamanho = Vector3(0.32, 0.95, 20.0)
+
+[sub_resource type="Resource" id="b5"]
+script = ExtResource("2")
+centro = Vector3(-9.0, 0.0, 12.0)
+tamanho = Vector3(24.0, 0.95, 0.32)
+
+[sub_resource type="Resource" id="b6"]
+script = ExtResource("2")
+centro = Vector3(-19.8, 0.0, -8.0)
+tamanho = Vector3(2.4, 0.95, 0.32)
+
+[sub_resource type="Resource" id="b7"]
+script = ExtResource("2")
+centro = Vector3(3.0, 0.0, 4.95)
+tamanho = Vector3(0.32, 0.95, 4.9)
+
+[sub_resource type="Resource" id="b8"]
+script = ExtResource("2")
+centro = Vector3(21.0, 1.6, -5.5)
+tamanho = Vector3(0.32, 0.95, 17.0)
+
+[sub_resource type="Resource" id="b9"]
+script = ExtResource("2")
+centro = Vector3(13.5, 1.6, -14.0)
+tamanho = Vector3(15.0, 0.95, 0.32)
+
+[sub_resource type="Resource" id="b10"]
+script = ExtResource("2")
+centro = Vector3(18.5, 1.6, 3.0)
+tamanho = Vector3(5.0, 0.95, 0.32)
+
+[sub_resource type="Resource" id="b11"]
+script = ExtResource("2")
+centro = Vector3(6.0, 1.6, -11.5)
+tamanho = Vector3(0.32, 0.95, 5.0)
+
+[sub_resource type="Resource" id="b12"]
+script = ExtResource("2")
+centro = Vector3(21.0, -1.2, 12.0)
+tamanho = Vector3(0.32, 0.95, 12.0)
+
+[sub_resource type="Resource" id="b13"]
+script = ExtResource("2")
+centro = Vector3(13.3, -1.2, 18.0)
+tamanho = Vector3(15.4, 0.95, 0.32)
+
+[sub_resource type="Resource" id="b14"]
+script = ExtResource("2")
+centro = Vector3(5.6, -1.2, 15.2)
+tamanho = Vector3(0.32, 0.95, 5.6)
+
+[sub_resource type="Resource" id="b15"]
+script = ExtResource("2")
+centro = Vector3(-11.5, 2.8, -18.6)
+tamanho = Vector3(15.0, 0.95, 0.32)
+
+[sub_resource type="Resource" id="b16"]
+script = ExtResource("2")
+centro = Vector3(-19.0, 2.8, -14.8)
+tamanho = Vector3(0.32, 0.95, 7.6)
+
+[sub_resource type="Resource" id="b17"]
+script = ExtResource("2")
+centro = Vector3(-4.0, 2.8, -14.8)
+tamanho = Vector3(0.32, 0.95, 7.6)
+
+[sub_resource type="Resource" id="b18"]
+script = ExtResource("2")
+centro = Vector3(-16.6, 0.0, 7.6)
+tamanho = Vector3(4.3, 0.75, 4.3)
+redondo = true
+
+[sub_resource type="Resource" id="b19"]
+script = ExtResource("2")
+centro = Vector3(-16.6, 0.75, 7.6)
+tamanho = Vector3(3.7, 3.6, 3.7)
+redondo = true
+
+[sub_resource type="Resource" id="b20"]
+script = ExtResource("2")
+centro = Vector3(-16.6, 4.35, 7.6)
+tamanho = Vector3(2.6, 0.5, 2.6)
+redondo = true
+
+[sub_resource type="Resource" id="b21"]
+script = ExtResource("2")
+centro = Vector3(-17.4, 0.0, -4.7)
+tamanho = Vector3(4.2, 2.85, 3.4)
+
+[sub_resource type="Resource" id="b22"]
+script = ExtResource("2")
+centro = Vector3(-17.4, 2.85, -4.7)
+tamanho = Vector3(4.7, 0.25, 3.9)
+
+[sub_resource type="Resource" id="b23"]
+script = ExtResource("2")
+centro = Vector3(-9.0, 0.0, 5.0)
+tamanho = Vector3(5.4, 0.3, 3.4)
+
+[sub_resource type="Resource" id="b24"]
+script = ExtResource("2")
+centro = Vector3(-1.6, 0.0, 9.6)
+tamanho = Vector3(2.2, 1.15, 1.5)
+
+[sub_resource type="Resource" id="b25"]
+script = ExtResource("2")
+centro = Vector3(-4.6, 0.0, 9.6)
+tamanho = Vector3(2.2, 1.15, 1.5)
+
+[sub_resource type="Resource" id="b26"]
+script = ExtResource("2")
+centro = Vector3(-0.9, 0.0, -5.6)
+tamanho = Vector3(2.2, 1.15, 1.5)
+giro = 1.5708
+
+[sub_resource type="Resource" id="b27"]
+script = ExtResource("2")
+centro = Vector3(-7.2, 2.8, -15.8)
+tamanho = Vector3(2.2, 1.15, 1.5)
+giro = 1.5708
+
+[sub_resource type="Resource" id="b28"]
+script = ExtResource("2")
+centro = Vector3(-16.6, 2.8, -13.2)
+tamanho = Vector3(1.5, 1.1, 1.5)
+giro = 0.3
+
+[sub_resource type="Resource" id="b29"]
+script = ExtResource("2")
+centro = Vector3(-15.0, 2.8, -14.7)
+tamanho = Vector3(1.2, 0.9, 1.2)
+giro = -0.2
+
+[sub_resource type="Resource" id="b30"]
+script = ExtResource("2")
+centro = Vector3(9.2, 1.6, -11.2)
+tamanho = Vector3(1.9, 3.3, 1.9)
+
+[sub_resource type="Resource" id="b31"]
+script = ExtResource("2")
+centro = Vector3(18.2, 1.6, -1.2)
+tamanho = Vector3(3.6, 2.5, 3.6)
+
+[sub_resource type="Resource" id="b32"]
+script = ExtResource("2")
+centro = Vector3(17.6, 4.1, -1.2)
+tamanho = Vector3(5.0, 0.12, 4.0)
+
+[sub_resource type="Resource" id="b33"]
+script = ExtResource("2")
+centro = Vector3(14.6, 1.6, -11.6)
+tamanho = Vector3(2.2, 1.15, 1.5)
+
+[sub_resource type="Resource" id="b34"]
+script = ExtResource("2")
+centro = Vector3(18.9, 1.6, -9.4)
+tamanho = Vector3(1.3, 1.2, 2.4)
+giro = 0.15
+
+[sub_resource type="Resource" id="b35"]
+script = ExtResource("2")
+centro = Vector3(14.8, -1.2, 15.8)
+tamanho = Vector3(2.9, 0.5, 1.1)
+
+[sub_resource type="Resource" id="b36"]
+script = ExtResource("2")
+centro = Vector3(14.8, -1.2, 16.5)
+tamanho = Vector3(2.9, 1.05, 0.5)
+
+[sub_resource type="Resource" id="b37"]
+script = ExtResource("2")
+centro = Vector3(17.6, -1.2, 14.2)
+tamanho = Vector3(0.85, 0.95, 0.85)
+redondo = true
+
+[sub_resource type="Resource" id="b38"]
+script = ExtResource("2")
+centro = Vector3(8.6, -1.2, 15.4)
+tamanho = Vector3(1.4, 1.25, 1.4)
+giro = 0.25
+
+[sub_resource type="Resource" id="b39"]
+script = ExtResource("2")
+centro = Vector3(10.2, -1.2, 16.2)
+tamanho = Vector3(1.3, 0.95, 1.3)
+giro = -0.3
+
+[sub_resource type="Resource" id="b40"]
+script = ExtResource("2")
+centro = Vector3(8.9, 0.05, 15.5)
+tamanho = Vector3(1.1, 0.85, 1.1)
+giro = -0.2
+
+[sub_resource type="Resource" id="b41"]
+script = ExtResource("2")
+centro = Vector3(19.0, -1.2, 8.4)
+tamanho = Vector3(2.0, 1.2, 2.4)
+
+[sub_resource type="Resource" id="b42"]
+script = ExtResource("2")
+centro = Vector3(4.3, -1.4, 9.6)
+tamanho = Vector3(3.9, 0.2, 1.5)
+giro = 3.1416
+rampa = 1.2
+
+[resource]
+script = ExtResource("1")
+nome = "Telhados da Cidade"
+cena = "res://jogo/visao/mapas/telhados_cidade.tscn"
+blocos = Array[ExtResource("2")]([SubResource("b0"), SubResource("b1"), SubResource("b2"), SubResource("b3"), SubResource("b4"), SubResource("b5"), SubResource("b6"), SubResource("b7"), SubResource("b8"), SubResource("b9"), SubResource("b10"), SubResource("b11"), SubResource("b12"), SubResource("b13"), SubResource("b14"), SubResource("b15"), SubResource("b16"), SubResource("b17"), SubResource("b18"), SubResource("b19"), SubResource("b20"), SubResource("b21"), SubResource("b22"), SubResource("b23"), SubResource("b24"), SubResource("b25"), SubResource("b26"), SubResource("b27"), SubResource("b28"), SubResource("b29"), SubResource("b30"), SubResource("b31"), SubResource("b32"), SubResource("b33"), SubResource("b34"), SubResource("b35"), SubResource("b36"), SubResource("b37"), SubResource("b38"), SubResource("b39"), SubResource("b40"), SubResource("b41"), SubResource("b42")])
+tem_chao = false
+limite = Vector2(24.5, 21.5)
+altura_maxima = 13.0
+queda_altura = -7.0
+queda_dano = 60.0
+lugares = PackedVector3Array(-13.0, 0.0, -1.5, -4.5, 0.0, -1.5, -13.4, 0.0, 2.0, -11.0, 2.8, -13.6, 13.5, 1.6, -4.0, 12.5, -1.2, 11.0)

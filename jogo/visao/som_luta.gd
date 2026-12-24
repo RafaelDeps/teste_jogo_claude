@@ -6,7 +6,7 @@ const VOZES := 24
 const NOMES := ["impacto_leve", "impacto_pesado", "defesa", "defesa_perfeita", "muro", "dash", "pulo", "vento", "gongo",
 		"fogo", "agua", "terra", "especial", "negado",
 		"spray", "estouro", "mergulho", "tiro", "jato", "engate", "tirinho", "carregou", "corrente",
-		"carta", "sombra", "corte", "rola", "parou", "azar", "pressa", "cura", "buraco", "roubo"]
+		"carta", "sombra", "corte", "rola", "parou", "azar", "pressa", "cura", "buraco", "roubo", "queda"]
 ## Quantas gravacoes cada som repetido tem; o resto tem uma.
 const VERSOES := { "impacto_leve": 4, "impacto_pesado": 3, "vento": 3, "defesa": 3, "spray": 3, "tirinho": 3, "dash": 2, "pulo": 2, "carta": 3 }
 ## Som de cada poder ao sair, ou ao nascer na arena.
@@ -92,6 +92,8 @@ func reagir(e: Evento, camera: CameraLuta) -> void:
 				_tocar("negado", -8.0)
 		Evento.Tipo.ESPECIAL_SAIU:
 			_tocar("roubo" if e.nome == &"roubo" else "especial", 1.0)
+		Evento.Tipo.CAIU:
+			_tocar("queda", 0.0)
 		Evento.Tipo.ROUND_COMECOU, Evento.Tipo.ROUND_ACABOU:
 			_tocar("gongo", -2.0)
 

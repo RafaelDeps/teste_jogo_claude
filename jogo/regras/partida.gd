@@ -111,7 +111,7 @@ func _nos_lugares_do_mapa(luta: Luta) -> void:
 	fila.sort_custom(func(a: Lutador, b: Lutador) -> bool: return a.time < b.time if a.time != b.time else a.indice < b.indice)
 	for i in fila.size():
 		var l: Lutador = fila[i]
-		l.posicao = lugares[i if fila.size() == 2 else RODA_DO_MAPA[i]]
+		l.posicao = lugares[i if fila.size() == 2 else (i + 2 if lugares.size() >= 6 else RODA_DO_MAPA[i])]
 		l.chao = l.posicao.y
 		l.seguro = l.posicao
 	for l in luta.lutadores:

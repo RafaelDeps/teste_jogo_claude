@@ -122,4 +122,6 @@ func _vestir(dono: Transform3D, alvo: PackedVector3Array) -> void:
 		var k := mini(i, _pontos.size() - 2)
 		var antes := (volta.basis * (alvo[k + 1] - alvo[k])).normalized()
 		var agora := (volta.basis * (_pontos[k + 1] - _pontos[k])).normalized()
-		_corpo.por_solto(_nomes[i], Transform3D(Basis(Quaternion(antes, agora)) * _corpo.junta(_preso).basis.orthonormalized(), volta * _pontos[i]))
+		# Um pedaco amassado num ponto so fica no rumo que teria parado.
+		var torce := Quaternion(antes, agora) if antes != Vector3.ZERO and agora != Vector3.ZERO else Quaternion.IDENTITY
+		_corpo.por_solto(_nomes[i], Transform3D(Basis(torce) * _corpo.junta(_preso).basis.orthonormalized(), volta * _pontos[i]))

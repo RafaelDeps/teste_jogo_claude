@@ -31,6 +31,8 @@ func test_escolhe_o_seu_e_depois_o_do_bot() -> void:
 	assert_int(_tela.vez).is_equal(1)
 	assert_bool(_tela.pronta).is_false()
 	_tela.confirmar("arsenal")
+	assert_bool(_tela.no_mapa).is_true()
+	_tela.confirmar_mapa(Mapas.COLISEU)
 	assert_bool(_tela.pronta).is_true()
 	assert_array(LutaVisao.escolhidos).is_equal(["arsenal", "arsenal"])
 

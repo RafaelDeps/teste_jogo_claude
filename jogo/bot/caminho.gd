@@ -11,6 +11,9 @@ const DESCE := 5.0
 const DASH := 4.7
 const DESVIOS := [0.6, -0.6, 1.2, -1.2, 1.9, -1.9]
 const PULA_DE_NOVO := 1.5
+## Rumos e metros olhados ao procurar onde pousar.
+const RUMOS := 12
+const POUSA := 9.0
 
 
 static func ajustar(luta: Luta, eu: Lutador, c: Comando, lado: float) -> void:
@@ -36,23 +39,42 @@ static func ajustar(luta: Luta, eu: Lutador, c: Comando, lado: float) -> void:
 			_desviar(luta, eu, c, rumo, lado)
 
 
-## Sobre o vao, segue ate o chao mais perto; caindo, gasta o pulo e o dash para chegar.
+## Sobre o vao so importa pousar: escolhe onde, vai ate la, e caindo gasta o pulo e o dash.
 static func _no_ar(luta: Luta, eu: Lutador, c: Comando) -> void:
 	if eu.chao != Mapa.VAZIO and eu.posicao.y - eu.chao < DESCE:
 		return
 	var rumo := c.mover.normalized() if c.mover.length() > 0.1 else Vector2(eu.velocidade.x, eu.velocidade.z).normalized()
-	if rumo == Vector2.ZERO or _do_outro_lado(luta, eu.posicao, rumo, eu.posicao.y + 1.0) <= 0.0:
-		var volta := eu.seguro - eu.posicao
-		rumo = Vector2(volta.x, volta.z).normalized()
-	c.mover = rumo
-	if c.acao in [Comando.Acao.LEVE, Comando.Acao.PESADO, Comando.Acao.PROVOCAR]:
-		c.acao = Comando.Acao.NENHUMA
+	var ate := _pouso(luta, eu, rumo)
+	c.mover = ate.normalized()
+	c.acao = Comando.Acao.NENHUMA
+	c.defender = false
 	if eu.velocidade.y > PULA_DE_NOVO:
 		return
 	if eu.pulos_restantes > 0:
 		c.acao = Comando.Acao.PULO
-	elif eu.cargas_dash > 0 and eu.velocidade.y < 0.0 and eu.posicao.y > eu.seguro.y - 1.0:
+	elif eu.cargas_dash > 0 and eu.velocidade.y < 0.0 and ate.length() > PASSO:
 		c.acao = Comando.Acao.DASH
+
+
+## Daqui ate o melhor chao em volta: perto, e de preferencia para onde ele ja ia.
+static func _pouso(luta: Luta, eu: Lutador, rumo: Vector2) -> Vector2:
+	var alto := eu.posicao.y + (SOBE if eu.pulos_restantes > 0 else 0.4)
+	var melhor := INF
+	var volta := eu.seguro - eu.posicao
+	var ate := Vector2(volta.x, volta.z)
+	for q in RUMOS:
+		var para := Vector2.from_angle(q * TAU / RUMOS)
+		var longe := PASSO
+		while longe <= POUSA:
+			var y := Mapa.chao(luta, _ponto(eu.posicao, para, longe), alto, 0.0)
+			if y != Mapa.VAZIO and y > eu.posicao.y - DESCE:
+				var custo := longe + absf(para.angle_to(rumo)) * 1.2
+				if custo < melhor:
+					melhor = custo
+					ate = para * (longe + 0.4)
+				break
+			longe += PASSO * 1.5
+	return ate
 
 
 static func _passar_da_parede(luta: Luta, eu: Lutador, c: Comando, rumo: Vector2, lado: float) -> void:

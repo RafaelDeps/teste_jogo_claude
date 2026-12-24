@@ -28,6 +28,7 @@ func test_a_escolha_pede_um_lutador_por_vaga() -> void:
 			assert_bool(tela.pronta).is_false()
 			assert_int(tela.vez).is_equal(i)
 			tela.confirmar(Escolha.LUTADORES[i % 4])
+		tela.confirmar_mapa(Mapas.COLISEU)
 		assert_bool(tela.pronta).is_true()
 		assert_int(LutaVisao.escolhidos.size()).is_equal(n)
 

@@ -37,6 +37,9 @@ const MIRA_LONGE := 24.0
 
 ## Diz se um ponto esta dentro de algo solido. Sem ela, vale o muro do coliseu.
 var tapa := Callable()
+## Altura do chao debaixo do jogador, nos mapas com andares. A camera chega nela aos poucos.
+var piso := 0.0
+var _piso := 0.0
 var inclina := INCLINA_COMUM
 var solta := false
 var _misturando := 0.0
@@ -64,6 +67,7 @@ static func altura_do_cenario(r: float) -> float:
 func encaixar(jogador: Vector3, inimigo: Vector3, aspecto: float) -> void:
 	_jogador = jogador
 	_inimigo = inimigo
+	_piso = piso
 	giro = _giro_para(jogador, inimigo, giro)
 	_afastamento = _afastamento_ideal(aspecto)
 	_montar(_afastamento)
@@ -77,6 +81,7 @@ func atualizar(jogador: Vector3, inimigo: Vector3, delta: float, aspecto: float)
 	_inimigo = _inimigo.lerp(inimigo, segue)
 	_jogador.y = clampf(_jogador.y, jogador.y - ATRASO_ALTURA, jogador.y + ATRASO_ALTURA)
 	_inimigo.y = clampf(_inimigo.y, inimigo.y - ATRASO_ALTURA, inimigo.y + ATRASO_ALTURA)
+	_piso = lerpf(_piso, piso, 1.0 - exp(-5.0 * delta))
 	var falta := angle_difference(giro, _giro_para(jogador, inimigo, giro))
 	giro = wrapf(giro + clampf(falta * 12.0, -GIRO_MAXIMO, GIRO_MAXIMO) * delta, -PI, PI)
 	var ideal := _afastamento_ideal(aspecto)
@@ -90,6 +95,7 @@ func atualizar(jogador: Vector3, inimigo: Vector3, delta: float, aspecto: float)
 
 ## Sem inimigo travado: gira so com o mouse, em volta do jogador.
 func atualizar_solta(jogador: Vector3, delta: float, _aspecto: float) -> void:
+	_piso = piso
 	_mudar_modo(true, jogador)
 	_jogador = _jogador.lerp(jogador, 1.0 - exp(-22.0 * delta))
 	_jogador.y = clampf(_jogador.y, jogador.y - ATRASO_ALTURA * 3.0, jogador.y + ATRASO_ALTURA * 3.0)
@@ -204,7 +210,9 @@ func _lugar(afastamento: float) -> Vector3:
 	var desvio := lerpf(DESVIO_PERTO, DESVIO_LONGE, smoothstep(1.5, 7.0, entre))
 	var lado := Vector3(cos(giro), 0, -sin(giro))
 	var p := _jogador - _frente().rotated(Vector3.UP, desvio) * afastamento + lado * 0.4
-	p.y = _jogador.y * 0.6 + 1.9 + afastamento * 0.24
+	p.y = _piso + (_jogador.y - _piso) * 0.6 + 1.9 + afastamento * 0.24
+	if tapa.is_valid():
+		return p
 	var r := Vector2(p.x, p.z).length()
 	var livre := smoothstep(10.5, 12.0, r) * 3.05 + maxf(0.0, r - 12.6) * 0.6
 	p.y = maxf(p.y, livre)

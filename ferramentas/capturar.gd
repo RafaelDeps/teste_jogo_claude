@@ -391,6 +391,7 @@ func _conjunto_telas(pasta: String) -> void:
 	tela.confirmar("tinta")
 	await _esperar_tela(40)
 	tela.confirmar("arsenal")
+	tela.confirmar_mapa(Mapas.COLISEU)
 	await _folha(pasta + "/escolha.png")
 
 

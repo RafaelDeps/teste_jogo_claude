@@ -29,7 +29,7 @@ func _process(delta: float) -> void:
 func _girar(delta: float) -> void:
 	_tempo += delta
 	var a := _tempo * 0.14 + 0.6
-	var meio := (_luta.arena.alvos[0] + _luta.arena.alvos[1]) / 2.0 if _luta.arena.alvos.size() == 2 else Vector3.ZERO
+	var meio: Vector3 = (_luta.arena.alvos[0] + _luta.arena.alvos[1]) / 2.0 if _luta.arena.alvos.size() == 2 else Vector3.ZERO
 	var de := Vector3(cos(a), 0, sin(a)) * 8.2 + Vector3.UP * 2.0
 	# A luta fica na metade direita da tela, longe dos botoes.
 	var alvo := meio * 0.6 + Vector3.UP * 1.9

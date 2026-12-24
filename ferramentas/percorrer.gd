@@ -29,8 +29,11 @@ func _initialize() -> void:
 	await _tecla(KEY_ENTER)
 	await _espere(0.3)
 	await _tecla(KEY_ENTER)
-	await _espere(1.0)
-	_diz("escolher os dois leva a luta", current_scene is LutaVisao)
+	await _espere(0.3)
+	_diz("depois dos lutadores vem o mapa", (current_scene as Escolha).no_mapa)
+	await _tecla(KEY_ENTER)
+	await _espere(1.4)
+	_diz("escolher os dois e o mapa leva a luta", current_scene is LutaVisao)
 	if not current_scene is LutaVisao:
 		_fim()
 		return

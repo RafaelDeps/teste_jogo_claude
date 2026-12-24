@@ -207,3 +207,44 @@ func test_o_olhar_solto_passa_pelo_centro_da_tela() -> void:
 	# Com alguem debaixo da mira, o golpe converge nele.
 	var ele := c.posicao + c.frente() * 9.0 - Vector3.UP
 	assert_float(c.mirado(eu, [ele] as Array[Vector3]).distance_to(ele + Vector3.UP)).is_less(1.0)
+
+
+func test_num_mapa_a_camera_nao_conhece_o_muro_do_coliseu() -> void:
+	var c := CameraContas.new()
+	c.tapa = func(_p: Vector3) -> bool: return false
+	c.encaixar(Vector3(0, 0, 17), Vector3(0, 0, 11), ASPECTO)
+	for i in 120:
+		c.atualizar(Vector3(0, 0, 17), Vector3(0, 0, 11), DT, ASPECTO)
+	assert_float(c.posicao.y).is_less(3.6)
+	assert_float(c.posicao.z).is_greater(20.0)
+
+
+func test_no_alto_de_um_telhado_a_camera_fica_acima_do_jogador() -> void:
+	var altura := Vector3.UP * 6.0
+	var baixo := _no_telhado(Vector3.ZERO)
+	var alto := _no_telhado(altura)
+	assert_vector(alto.posicao - altura).is_equal_approx(baixo.posicao, Vector3.ONE * 0.02)
+
+
+func test_parede_atras_do_jogador_traz_a_camera_para_perto() -> void:
+	for solta: bool in [true, false]:
+		var c := CameraContas.new()
+		c.tapa = func(p: Vector3) -> bool: return p.z > 2.0
+		c.encaixar(Vector3.ZERO, Vector3(0, 0, -5), ASPECTO)
+		for i in 60:
+			if solta:
+				c.atualizar_solta(Vector3.ZERO, DT, ASPECTO)
+			else:
+				c.atualizar(Vector3.ZERO, Vector3(0, 0, -5), DT, ASPECTO)
+		assert_float(c.posicao.z).is_less_equal(2.0)
+		assert_bool(_na_tela(c, Vector3(0, 1, -5))).is_true()
+
+
+func _no_telhado(altura: Vector3) -> CameraContas:
+	var c := CameraContas.new()
+	c.tapa = func(_p: Vector3) -> bool: return false
+	c.piso = altura.y
+	c.encaixar(altura, altura + Vector3(0, 0, -5), ASPECTO)
+	for i in 180:
+		c.atualizar(altura, altura + Vector3(0, 0, -5), DT, ASPECTO)
+	return c

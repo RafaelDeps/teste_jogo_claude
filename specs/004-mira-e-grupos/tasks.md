@@ -36,7 +36,7 @@
 
 ## Phase 6: Polish
 
-- [ ] T018 500 matches per format in ferramentas/maratona.gd (SC-003, SC-005)
+- [X] T018 500 matches per format in ferramentas/torneio_grupo.sh (SC-003, SC-005)
 - [X] T019 Frames with 4 fighters under stress, walk through the game, captures
 - [X] T020 Suite, note in specs/004-mira-e-grupos/medicoes.md, local commit
 - [ ] T021 **GATE**: the user plays and approves

@@ -86,5 +86,12 @@ func _enquadrar() -> void:
 
 
 func _por_camera(de: Vector3, alvo: Vector3) -> void:
+	if cena.luta.config.mapa:
+		# Chega perto ate nada solido ficar no caminho.
+		var livre := 1.0
+		while livre > 0.3 and Mapa.bate(cena.luta, alvo.lerp(de, livre), 0.25):
+			livre -= 0.1
+		_camera.look_at_from_position(alvo.lerp(de, livre), alvo)
+		return
 	var plano := Vector2(de.x, de.z).limit_length(RAIO_MAXIMO)
 	_camera.look_at_from_position(Vector3(plano.x, maxf(0.4, de.y), plano.y), alvo)

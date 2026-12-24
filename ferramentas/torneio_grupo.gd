@@ -31,12 +31,15 @@ func _jogar(l: Luta, semente: int, nomes: Array[String], arg: PackedStringArray)
 	for i in nomes.size():
 		bots.append(Bot.new(load("res://dados/bot/medio.tres"), semente + i * 1000))
 	var quedas := 0
+	## Quem caiu andando, sem ter sido arremessado desde a ultima vez no chao.
+	var tropecos := 0
+	var jogado := []
+	jogado.resize(nomes.size())
+	jogado.fill(false)
 	var calmo := 0
 	var parados := 0
 	var fora := 0
 	var rounds := 0
-	var andou := PackedFloat32Array()
-	andou.resize(nomes.size())
 	while l.partida.fase != Partida.Fase.FIM_DE_PARTIDA and l.passo < PASSOS_MAXIMOS:
 		var cs: Array[Comando] = []
 		for i in nomes.size():
@@ -48,15 +51,20 @@ func _jogar(l: Luta, semente: int, nomes: Array[String], arg: PackedStringArray)
 				calmo = 0
 			if e.tipo == Evento.Tipo.CAIU:
 				quedas += 1
+				tropecos += 0 if jogado[e.quem] else 1
 			elif e.tipo == Evento.Tipo.ROUND_ACABOU:
 				rounds += 1
 		if calmo == PARADO:
 			parados += 1
 			print("PARADO %s %s %d passo %d: %s" % [arg[0], arg[1], semente, l.passo, l.lutadores.map(func(x: Lutador) -> String: return "%s %s %s" % [x.dados.nome, Lutador.Estado.keys()[x.estado], x.posicao])])
 		for x in l.lutadores:
+			if x.estado in [Lutador.Estado.ARREMESSADO, Lutador.Estado.PUXADO]:
+				jogado[x.indice] = true
+			elif not x.no_ar():
+				jogado[x.indice] = false
 			if not x.posicao.is_finite() or _fora(l, x):
 				fora += 1
-	print("GRUPO %s %s vencedor=%d rounds=%d quedas=%d parados=%d fora=%d segundos=%d preso=%d" % [arg[0], arg[1], l.partida.vencedor, rounds, quedas, parados, fora, l.passo / 60, 1 if l.partida.vencedor < 0 else 0])
+	print("GRUPO %s %s vencedor=%d rounds=%d quedas=%d tropecos=%d parados=%d fora=%d segundos=%d preso=%d" % [arg[0], arg[1], l.partida.vencedor, rounds, quedas, tropecos, parados, fora, l.passo / 60, 1 if l.partida.vencedor < 0 else 0])
 
 
 func _fora(l: Luta, x: Lutador) -> bool:

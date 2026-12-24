@@ -24,5 +24,5 @@ for a in glob.glob(sys.argv[1] + "/*.txt"):
             p = l.split(); f[p[1]].append({k: int(v) for k, v in (x.split("=") for x in p[3:])})
 for n, ps in f.items():
     v = collections.Counter(p["vencedor"] for p in ps); t = len(ps); s = sum(p["segundos"] for p in ps)
-    print(f"{n:6} {t} partidas | vence cada time: " + " ".join(f"{k}:{100*v[k]/t:.0f}%" for k in sorted(v)) + f" | {s/t:.0f} s por partida, round {s/max(1,sum(p['rounds'] for p in ps)):.0f} s | quedas {sum(p['quedas'] for p in ps)/s*60:.2f} por minuto | parados {sum(p['parados'] for p in ps)} fora {sum(p['fora'] for p in ps)} sem fim {sum(p['preso'] for p in ps)}")
+    print(f"{n:6} {t} partidas | vence cada time: " + " ".join(f"{k}:{100*v[k]/t:.0f}%" for k in sorted(v)) + f" | {s/t:.0f} s por partida, round {s/max(1,sum(p['rounds'] for p in ps)):.0f} s | quedas {sum(p['quedas'] for p in ps)/s*60:.2f} por minuto, sozinhos {sum(p['tropecos'] for p in ps)/s*60:.2f} | parados {sum(p['parados'] for p in ps)} fora {sum(p['fora'] for p in ps)} sem fim {sum(p['preso'] for p in ps)}")
 P

@@ -255,3 +255,36 @@ func _luta(blocos: Array, tem_chao: bool, semente := 1) -> Luta:
 ## Dois telhados de 12 por 10 com um vao de 4 metros no meio.
 func _telhados(semente := 1) -> Luta:
 	return _luta([_bloco(Vector3(0, -8, 7), Vector3(12, 8, 10)), _bloco(Vector3(0, -8, -7), Vector3(12, 8, 10))], false, semente)
+
+
+func test_luta_de_quatro_usa_os_lugares_dela_quando_o_mapa_tem() -> void:
+	var m := DadosMapa.new()
+	m.nome = "seis"
+	m.limite = Vector2(30, 30)
+	m.lugares = PackedVector3Array([Vector3(-3, 0, 0), Vector3(3, 0, 0), Vector3(-9, 0, 0), Vector3(0, 0, -9), Vector3(9, 0, 0), Vector3(0, 0, 9)])
+	for quantos: int in [2, 4]:
+		var c := ConfigLuta.new()
+		c.gerais = load("res://dados/geral.tres")
+		c.mapa = m
+		for i in quantos:
+			c.lutadores.append(load("res://dados/lutadores/tinta.tres"))
+		var l := Luta.new(c, 1)
+		for i in quantos:
+			assert_vector(l.lutadores[i].posicao).is_equal(m.lugares[i if quantos == 2 else i + 2])
+
+
+## A grade de blocos e so um atalho: o resultado tem que ser o de olhar todos.
+func test_a_grade_nao_esquece_nenhum_bloco() -> void:
+	for nome in Mapas.ORDEM:
+		var m := Mapas.carregar(nome)
+		if m == null:
+			continue
+		m.preparar()
+		var rng := RandomNumberGenerator.new()
+		rng.seed = 4
+		for i in 400:
+			var p := Vector3(rng.randf_range(-m.limite.x, m.limite.x), 0, rng.randf_range(-m.limite.y, m.limite.y))
+			var perto := m.perto(p)
+			for b in m.blocos:
+				if not b.longe_de(p, 1.0):
+					assert_bool(b in perto).is_true()

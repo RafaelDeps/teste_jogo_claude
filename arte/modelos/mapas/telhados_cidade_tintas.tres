@@ -1,0 +1,42 @@
+[gd_resource type="Resource" script_class="TintasMapa" format=3]
+
+[ext_resource type="Script" path="res://jogo/visao/tintas_mapa.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+tintas = {
+"piso": {"cor": Color(0.3, 0.29, 0.38, 1), "cor2": Color(0.22, 0.2, 0.3, 1), "padrao": 1, "molhado": 1.0},
+"piso2": {"cor": Color(0.33, 0.24, 0.3, 1), "cor2": Color(0.25, 0.17, 0.25, 1), "padrao": 6, "molhado": 1.0},
+"mureta": {"cor": Color(0.4, 0.36, 0.46, 1), "cor2": Color(0.3, 0.25, 0.36, 1), "padrao": 1},
+"lado": {"cor": Color(0.17, 0.13, 0.22, 1), "cor2": Color(1.0, 0.72, 0.35, 1), "padrao": 8, "brilho": 1.1, "sorteio": 0.3},
+"tijolo": {"cor": Color(0.45, 0.17, 0.17, 1), "cor2": Color(0.34, 0.12, 0.15, 1), "padrao": 2},
+"metal": {"cor": Color(0.36, 0.38, 0.47, 1), "cor2": Color(0.45, 0.22, 0.14, 1), "padrao": 5},
+"ferro": {"cor": Color(0.12, 0.11, 0.16, 1), "cor2": Color(0.084, 0.077, 0.112, 1), "padrao": 0},
+"caixa_dagua": {"cor": Color(0.44, 0.27, 0.2, 1), "cor2": Color(0.3, 0.17, 0.14, 1), "padrao": 4},
+"lona": {"cor": Color(0.62, 0.16, 0.2, 1), "cor2": Color(0.8, 0.66, 0.48, 1), "padrao": 10},
+"sofa": {"cor": Color(0.55, 0.1, 0.24, 1), "cor2": Color(0.42, 0.07, 0.2, 1), "padrao": 9},
+"plastico": {"cor": Color(0.1, 0.42, 0.46, 1), "cor2": Color(0.07, 0.3, 0.35, 1), "padrao": 0},
+"claraboia": {"cor": Color(0.95, 0.3, 0.62, 1), "cor2": Color(0.1, 0.08, 0.13, 1), "padrao": 11, "brilho": 0.0},
+"vidro": {"cor": Color(1.0, 0.36, 0.66, 1), "cor2": Color(0.7, 0.252, 0.462, 1), "padrao": 0, "brilho": 0.9},
+"noite": {"cor": Color(0.05, 0.04, 0.09, 1), "cor2": Color(0.035, 0.028, 0.063, 1), "padrao": 0},
+"aviso": {"cor": Color(0.95, 0.62, 0.06, 1), "cor2": Color(0.08, 0.07, 0.09, 1), "padrao": 10, "escala": 0.5},
+"neon_rosa": {"cor": Color(1.0, 0.08, 0.5, 1), "cor2": Color(0.7, 0.056, 0.35, 1), "padrao": 0, "brilho": 1.7, "sem_sombra": true},
+"neon_azul": {"cor": Color(0.05, 0.85, 1.0, 1), "cor2": Color(0.035, 0.595, 0.7, 1), "padrao": 0, "brilho": 1.7, "sem_sombra": true},
+"neon_ambar": {"cor": Color(1.0, 0.62, 0.08, 1), "cor2": Color(0.7, 0.434, 0.056, 1), "padrao": 0, "brilho": 1.7, "sem_sombra": true},
+"neon_verde": {"cor": Color(0.35, 1.0, 0.35, 1), "cor2": Color(0.245, 0.7, 0.245, 1), "padrao": 0, "brilho": 1.7, "sem_sombra": true},
+"neon_falha": {"cor": Color(1.0, 0.08, 0.5, 1), "cor2": Color(0.7, 0.056, 0.35, 1), "padrao": 0, "brilho": 1.7, "pisca": 2.0, "sorteio": 0.4, "sem_sombra": true},
+"neon_pisca": {"cor": Color(1.0, 0.62, 0.08, 1), "cor2": Color(0.7, 0.434, 0.056, 1), "padrao": 0, "brilho": 1.7, "pisca": 1.0, "sorteio": 0.7, "sem_sombra": true},
+"papel": {"cor": Color(0.93, 0.8, 0.55, 1), "cor2": Color(0.651, 0.56, 0.385, 1), "padrao": 0},
+"tinta_preta": {"cor": Color(0.07, 0.05, 0.09, 1), "cor2": Color(0.049, 0.035, 0.063, 1), "padrao": 0},
+"tinta_vermelha": {"cor": Color(0.8, 0.1, 0.13, 1), "cor2": Color(0.56, 0.07, 0.091, 1), "padrao": 0},
+"tinta_azul": {"cor": Color(0.06, 0.3, 0.4, 1), "cor2": Color(0.042, 0.21, 0.28, 1), "padrao": 0},
+"predio0": {"cor": Color(0.1, 0.07, 0.17, 1), "cor2": Color(1.0, 0.75, 0.38, 1), "padrao": 8, "brilho": 1.0, "sorteio": 0.1, "escala": 1, "sem_sombra": true},
+"predio1": {"cor": Color(0.13, 0.07, 0.16, 1), "cor2": Color(1.0, 0.55, 0.3, 1), "padrao": 8, "brilho": 1.0, "sorteio": 0.23, "escala": 1.3, "sem_sombra": true},
+"predio2": {"cor": Color(0.07, 0.08, 0.18, 1), "cor2": Color(0.55, 0.85, 1.0, 1), "padrao": 8, "brilho": 1.0, "sorteio": 0.36, "escala": 0.9, "sem_sombra": true},
+"predio3": {"cor": Color(0.15, 0.09, 0.15, 1), "cor2": Color(1.0, 0.8, 0.5, 1), "padrao": 8, "brilho": 1.0, "sorteio": 0.49, "escala": 1.6, "sem_sombra": true},
+"predio4": {"cor": Color(0.08, 0.06, 0.13, 1), "cor2": Color(0.9, 0.4, 0.8, 1), "padrao": 8, "brilho": 1.0, "sorteio": 0.62, "escala": 1.1, "sem_sombra": true},
+"carros_a": {"cor": Color(1.0, 0.25, 0.25, 1), "cor2": Color(0.7, 0.175, 0.175, 1), "padrao": 0, "brilho": 1.8, "sem_sombra": true, "anda": Vector3(26.0, 0.0, 0.0), "volta": 260.0},
+"carros_b": {"cor": Color(0.9, 0.95, 1.0, 1), "cor2": Color(0.63, 0.665, 0.7, 1), "padrao": 0, "brilho": 1.8, "sem_sombra": true, "anda": Vector3(-20.0, 0.0, 0.0), "volta": 260.0},
+"carros_c": {"cor": Color(1.0, 0.75, 0.3, 1), "cor2": Color(0.7, 0.525, 0.21, 1), "padrao": 0, "brilho": 1.6, "sem_sombra": true, "anda": Vector3(0.0, 0.0, 17.0), "volta": 240.0},
+"vapor": {"cor": Color(0.5, 0.38, 0.58, 1), "cor2": Color(0.3, 0.2, 0.38, 1), "padrao": 0, "feito": "vapor", "sem_sombra": true, "forca": 0.5},
+}

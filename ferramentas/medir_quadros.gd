@@ -96,8 +96,11 @@ func _forcar_efeitos() -> void:
 		l.especial = 100.0
 		l.recargas.fill(0)
 		if l.dados.passiva == &"tinta_fresca":
-			while _cena.luta.efeitos.filter(func(e: Efeito) -> bool: return e.tipo == Efeito.Tipo.POCA).size() < Efeitos.POCAS_MAXIMO:
-				Efeitos.pintar(_cena.luta, l.indice, l.dados.poderes[1], Vector3(randf_range(-7, 7), 0, randf_range(-7, 7)), 1.6)
+			# Em volta de quem pinta, para num mapa com vaos ainda achar chao.
+			for i in 60:
+				if _cena.luta.efeitos.filter(func(e: Efeito) -> bool: return e.tipo == Efeito.Tipo.POCA).size() >= Efeitos.POCAS_MAXIMO:
+					break
+				Efeitos.pintar(_cena.luta, l.indice, l.dados.poderes[1], l.posicao + Vector3(randf_range(-7, 7), 0, randf_range(-7, 7)), 1.6)
 	_forcar_dados()
 	for tipo: Evento.Tipo in [Evento.Tipo.ACERTO, Evento.Tipo.BATEU_NO_MURO, Evento.Tipo.DEFESA_PERFEITA]:
 		for i in 2:

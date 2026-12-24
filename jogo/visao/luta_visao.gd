@@ -7,6 +7,7 @@ const TELEPORTE := 3.0
 ## Quanto gira a cor do segundo quando os dois escolhem o mesmo lutador.
 const GIRO_DO_IGUAL := 0.38
 const LUTADORES := "res://dados/lutadores/%s.tres"
+const COLISEU := "res://jogo/visao/arena.tscn"
 ## Passos entre o fim e o menu, para um golpe apertado no susto nao escolher nada.
 const ESPERA_DO_FIM := 75
 
@@ -43,7 +44,8 @@ var _ultimo_a_cair := 1
 ## A camera segue este; quando o jogador cai, passa para quem esta de pe.
 var _seguido := 0
 
-@onready var arena: ArenaVisao = $Arena
+## ArenaVisao no coliseu, MapaVisao nos outros.
+@onready var arena: Node3D = $Arena
 @onready var camera: CameraLuta = $Camera
 @onready var efeitos: EfeitosImpacto = $Efeitos
 @onready var poderes: EfeitosPoder = $Poderes
@@ -92,6 +94,8 @@ func comecar(semente: int) -> void:
 		nomes.append(Escolha.LUTADORES.pick_random())
 	for nome in nomes:
 		c.lutadores.append(load(LUTADORES % nome))
+	c.mapa = Mapas.carregar(Mapas.COLISEU if demonstracao else mapa)
+	_por_lugar(c.mapa)
 	luta = Luta.new(c, semente)
 	bots.clear()
 	for i in range(1, nomes.size()):
@@ -110,7 +114,7 @@ func comecar(semente: int) -> void:
 		b.montar(nomes[i], cor, fposmod(GIRO_DO_IGUAL * repetido, 1.0))
 		bonecos.append(b)
 		_antes.append(luta.lutadores[i].posicao)
-	arena.alvos = _antes.slice(0, 2)
+	arena.alvos.assign(_antes.slice(0, 2))
 	painel.luta = luta
 	painel.cores = cores
 	poderes.limpar()
@@ -125,6 +129,25 @@ func comecar(semente: int) -> void:
 	_mouse(false)
 
 
+## Troca o cenario se o da luta for outro.
+func _por_lugar(m: DadosMapa) -> void:
+	var atual: DadosMapa = (arena as MapaVisao).dados if arena is MapaVisao else null
+	if atual == m:
+		return
+	remove_child(arena)
+	arena.queue_free()
+	arena = (load(m.cena if m else COLISEU) as PackedScene).instantiate()
+	if m:
+		(arena as MapaVisao).dados = m
+	add_child(arena)
+	move_child(arena, 0)
+	camera.contas.tapa = _tapado if m else Callable()
+
+
+func _tapado(ponto: Vector3) -> bool:
+	return Mapa.bate(luta, ponto, 0.2)
+
+
 ## Iguais trocam de cor: o segundo usa a alternativa, os outros giram mais.
 static func cor_de(d: DadosLutador, repetido: int) -> Color:
 	var cor := d.cor if repetido == 0 else d.cor_alternativa
@@ -135,6 +158,7 @@ static func cor_de(d: DadosLutador, repetido: int) -> Color:
 
 ## Atras do jogador, virada para o inimigo mais perto. Dai em diante, quem gira e ele.
 func _enquadrar_comeco() -> void:
+	camera.contas.piso = luta.lutadores[0].posicao.y
 	camera.encaixar(luta.lutadores[0].posicao, luta.inimigo_de(luta.lutadores[0]).posicao)
 
 
@@ -288,8 +312,14 @@ func _process(delta: float) -> void:
 		bonecos[i].mostrar(luta.lutadores[i], onde[i], venceu, 0.0 if pausada else delta)
 	poderes.acompanhar(luta, parte, 0.0 if pausada else delta)
 	_escolher_seguido()
+	if arena is MapaVisao:
+		(arena as MapaVisao).acompanhar(luta.passo - 1.0 + parte)
+		if luta.lutadores[_seguido].chao != Mapa.VAZIO:
+			camera.contas.piso = luta.lutadores[_seguido].chao
+	else:
+		camera.contas.piso = 0.0
 	var visto := luta.inimigo_de(luta.lutadores[_seguido]).indice
-	arena.alvos = [onde[_seguido], onde[visto]]
+	arena.alvos.assign([onde[_seguido], onde[visto]])
 	var solta := mira_do_jogador() and (_seguido != 0 or trava.alvo == Comando.SOLTO)
 	if not pausada:
 		if solta:

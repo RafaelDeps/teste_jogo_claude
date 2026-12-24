@@ -1,0 +1,111 @@
+"""Som de fundo de cada mapa, em volta sem emenda, e o da queda no vao. Usa as receitas de gerar_sons.py.
+Uso: blender -b --factory-startup -P ferramentas/gerar_ambiente.py -- arte/sons"""
+import os
+import sys
+
+aqui = os.path.dirname(os.path.abspath(__file__))
+exec(open(os.path.join(aqui, "gerar_sons.py")).read().split("pasta = sys.argv")[0])
+sorte = np.random.default_rng(51)
+DURA, EMENDA = 14.0, 1.5
+TOTAL = DURA + EMENDA
+
+
+def ondula(ritmo, fundo, fase=0.0):
+    """Volume que respira, com um numero inteiro de voltas."""
+    t = tempo(TOTAL)
+    return fundo + (1 - fundo) * (0.5 + 0.5 * np.sin(TAU * round(ritmo * DURA) / DURA * t + fase))
+
+
+def chuva_(grossa=1.0):
+    return chiado(TOTAL, 900, 7000) * 0.5 * ondula(0.21, 0.75) + chiado(TOTAL, 200, 900) * 0.25 + gotas(TOTAL, int(260 * grossa), 900, 2600) * 0.35
+
+
+def espalha(som, vezes, de=0.0):
+    """Repete um som em instantes sorteados."""
+    y = np.zeros(int(TOTAL * TAXA))
+    for _ in range(vezes):
+        s = som()
+        i = int(sorte.uniform(de, TOTAL - len(s) / TAXA - 0.05) * TAXA)
+        y[i:i + len(s)] += s * sorte.uniform(0.4, 1)
+    return y
+
+
+def grilo():
+    d = 0.42
+    t = tempo(d)
+    return np.sin(TAU * 4300 * t) * (np.sin(TAU * 31 * t) > 0.1) * onda(d) * 0.5
+
+
+def sirene():
+    d = 5.0
+    t = tempo(d)
+    return faixa(np.sin(TAU * np.cumsum(620 + 170 * np.sin(TAU * 0.55 * t)) / TAXA), 200, 1100) * onda(d) * 0.5
+
+
+def sino(base, pressa=2.0):
+    return lambda: metal(2.6, base * sorte.choice([1, 1.122, 1.335, 1.498]), pressa, (1, 2.7, 5.2))
+
+
+def range_():
+    d = sorte.uniform(0.8, 1.6)
+    t = tempo(d)
+    f = sorte.uniform(280, 420)
+    dente = np.sin(TAU * np.cumsum(f * (1 + 0.25 * np.sin(TAU * 1.1 * t + 1))) / TAXA)
+    return faixa(np.tanh(4 * dente) * (0.6 + 0.4 * np.sin(TAU * 38 * t)), 250, 2600) * onda(d) * 0.4
+
+
+def caixinha():
+    """Musica de carrossel quase sem corda: notas proprias, meio desafinadas."""
+    notas = [0, 4, 7, 12, 11, 7, 4, 2, 5, 9, 14, 12, 9, 5, 4, 0]
+    y = np.zeros(int(TOTAL * TAXA))
+    for i, n in enumerate(notas * 2):
+        s = metal(0.9, 523 * 2 ** ((n + sorte.uniform(-0.25, 0.1)) / 12), 5, (1, 3.0, 6.1))
+        k = int((0.2 + i * 0.44) * TAXA)
+        s = s[: max(0, len(y) - k)]
+        y[k:k + len(s)] += s
+    return faixa(y, 400, 3200)
+
+
+def buzina():
+    d = 3.4
+    t = tempo(d)
+    return faixa(sum(np.tanh(2 * np.sin(TAU * f * t)) for f in (87, 110, 131)), 60, 500) * onda(d, 0.3) * 0.5
+
+
+def corrente_balanca():
+    return metal(0.5, sorte.uniform(500, 900), 9, (1, 1.51, 2.63, 3.9)) * 0.5
+
+
+AMBIENTES = {
+    "telhados_cidade": lambda: chuva_() + faixa(chiado(TOTAL, 40, 160), 40, 160) * 0.5 + np.sin(TAU * 100 * tempo(TOTAL)) * 0.03 + espalha(sirene, 1, 2) * 0.10,
+    "telhados_japao": lambda: chiado(TOTAL, 180, 700) * 0.35 * ondula(0.14, 0.3) + espalha(grilo, 26) * 0.14 + espalha(sino(880), 4) * 0.12,
+    "parque": lambda: chiado(TOTAL, 120, 600) * 0.45 * ondula(0.14, 0.3) + espalha(range_, 6) * 0.34 + caixinha() * 0.13,
+    "drive_in": lambda: chiado(TOTAL, 150, 900) * 0.4 * ondula(0.21, 0.25) + espalha(grilo, 18) * 0.12 + pedacos(TOTAL, 240, 1500, 5000) * 0.10,
+    "porto": lambda: chuva_(1.4) * 0.9 + chiado(TOTAL, 60, 420) * 0.6 * ondula(0.14, 0.15) + espalha(buzina, 1, 3) * 0.16 + espalha(corrente_balanca, 7) * 0.12,
+}
+
+
+def sem_emenda(y):
+    n, m = int(DURA * TAXA), int(EMENDA * TAXA)
+    k = np.linspace(0, 1, m)
+    volta = y[:n].copy()
+    volta[:m] = y[:m] * np.sqrt(k) + y[n:n + m] * np.sqrt(1 - k)
+    return volta
+
+
+def salvar_volta(caminho, x):
+    x = faixa(sem_emenda(x), 30, 9000)
+    x = x[::2] / np.abs(x).max() * 0.7
+    with wave.open(caminho, "wb") as w:
+        w.setnchannels(1)
+        w.setsampwidth(2)
+        w.setframerate(TAXA // 2)
+        w.writeframes((x * 32767).astype("<i2").tobytes())
+
+
+pasta = sys.argv[sys.argv.index("--") + 1]
+for nome, receita in AMBIENTES.items():
+    salvar_volta(os.path.join(pasta, "ambiente", nome + ".wav"), receita())
+queda = junta(0.75, (varre_chiado(0.7, 2600, 260) * onda(0.7, 0.35), 0.9), (sobe(0.6, 900, 170)[::1] * onda(0.6, 0.3), 0.22))
+salvar(os.path.join(pasta, "queda.wav"), sala(queda, 0.2, 0.5), -11.0)
+print("AMBIENTES", len(AMBIENTES))

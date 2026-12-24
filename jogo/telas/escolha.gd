@@ -24,6 +24,8 @@ const FESTA := 0.9
 ## 0: escolhendo o do jogador. Dai em diante, o de cada bot.
 var vez := 0
 var pronta := false
+## Os lutadores ja foram; falta o lugar.
+var no_mapa := false
 var mostrados: Array[String] = []
 ## Ligado, a tela nunca troca de cena sozinha.
 var manual := false
@@ -37,6 +39,10 @@ var _festa := 0.0
 ## Quantos iguais havia antes de cada vaga quando ela foi vestida.
 var _repetido := {}
 var _arena: ArenaVisao
+var _fila: Control
+var _lugares: Control
+var _vista: TextureRect
+var _botoes_de_mapa := {}
 
 
 func _ready() -> void:
@@ -85,7 +91,7 @@ func _physics_process(_delta: float) -> void:
 func _unhandled_input(e: InputEvent) -> void:
 	if e.is_action_pressed(&"ui_cancel"):
 		get_viewport().set_input_as_handled()
-		if vez == 0:
+		if vez == 0 and not no_mapa:
 			get_tree().change_scene_to_file("res://jogo/telas/inicio.tscn")
 		else:
 			voltar()
@@ -93,25 +99,55 @@ func _unhandled_input(e: InputEvent) -> void:
 
 ## O cartao de `nome` esta em destaque.
 func olhar(nome: String) -> void:
-	if pronta or nome == SURPRESA or nome == mostrados[vez]:
+	if pronta or no_mapa or nome == SURPRESA or nome == mostrados[vez]:
 		return
 	_mostrar(vez, nome)
 
 
 func confirmar(nome: String) -> void:
-	if pronta:
+	if pronta or no_mapa:
 		return
 	_mostrar(vez, LUTADORES.pick_random() if nome == SURPRESA else nome)
 	if vez < _times.size() - 1:
 		_mudar_vez(vez + 1)
 		return
-	pronta = true
 	LutaVisao.escolhidos.assign(mostrados)
-	_titulo.text = _quem_contra_quem()
+	_abrir_lugares(true)
+
+
+func confirmar_mapa(nome: String) -> void:
+	if pronta or not no_mapa:
+		return
+	LutaVisao.mapa = Mapas.ORDEM.pick_random() if nome == Mapas.SURPRESA else nome
+	olhar_mapa(LutaVisao.mapa)
+	pronta = true
+	_titulo.text = "%s\n%s" % [_quem_contra_quem(), Mapas.rotulo(LutaVisao.mapa)]
+
+
+func olhar_mapa(nome: String) -> void:
+	if not pronta and nome != Mapas.SURPRESA:
+		_vista.texture = load(Mapas.foto(nome))
+
+
+## Mostra os lugares por cima dos lutadores, ou volta para eles.
+func _abrir_lugares(sim: bool) -> void:
+	no_mapa = sim
+	_fila.visible = not sim
+	_lugares.visible = sim
+	_vista.visible = sim
+	for f in _fichas:
+		f.modulate.a = 0.0 if sim else 1.0
+	if sim:
+		_titulo.text = "ONDE VAI SER?"
+		_titulo.add_theme_color_override("font_color", Estilo.AMARELO)
+		(_botoes_de_mapa[LutaVisao.mapa] as Button).grab_focus()
 
 
 func voltar() -> void:
-	if not pronta and vez > 0:
+	if no_mapa and not pronta:
+		_abrir_lugares(false)
+		_mudar_vez(vez)
+	elif not pronta and vez > 0:
 		_mudar_vez(vez - 1)
 
 
@@ -203,6 +239,13 @@ func _encher_fichas() -> void:
 
 
 func _montar_tela() -> void:
+	_vista = TextureRect.new()
+	_vista.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	_vista.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
+	_vista.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	_vista.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_vista.hide()
+	add_child(_vista)
 	for lado in 2:
 		var f := FichaLutador.new()
 		f.lado = lado
@@ -227,6 +270,9 @@ func _montar_tela() -> void:
 	fila.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 	fila.size_flags_vertical = Control.SIZE_SHRINK_END
 	tudo.add_child(fila)
+	_fila = fila
+	_lugares = _montar_lugares()
+	tudo.add_child(_lugares)
 	for nome: String in LUTADORES + [SURPRESA]:
 		var dados: DadosLutador = null if nome == SURPRESA else load(LutaVisao.LUTADORES % nome)
 		var b := Estilo.botao((dados.nome if dados else nome).to_upper())
@@ -239,6 +285,25 @@ func _montar_tela() -> void:
 		_cartoes[nome] = b
 		if dados and dados.em_teste:
 			_etiquetar(b)
+
+
+## Uma fileira de fotos com o nome embaixo.
+func _montar_lugares() -> Control:
+	var fila := HBoxContainer.new()
+	fila.add_theme_constant_override("separation", 18)
+	fila.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+	fila.size_flags_vertical = Control.SIZE_SHRINK_END
+	fila.hide()
+	for nome: String in Mapas.ORDEM + [Mapas.SURPRESA]:
+		var b := Estilo.botao(Mapas.rotulo(nome))
+		b.custom_minimum_size = Vector2(248, 74)
+		b.add_theme_font_size_override("font_size", 24)
+		b.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		b.focus_entered.connect(olhar_mapa.bind(nome))
+		b.pressed.connect(confirmar_mapa.bind(nome))
+		fila.add_child(b)
+		_botoes_de_mapa[nome] = b
+	return fila
 
 
 ## Selo torto no canto do cartao.

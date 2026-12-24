@@ -1,0 +1,31 @@
+[gd_resource type="Resource" script_class="TintasMapa" format=3]
+
+[ext_resource type="Script" path="res://jogo/visao/tintas_mapa.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+tintas = {
+"telha": {"cor": Color(0.2, 0.24, 0.36, 1), "cor2": Color(0.27, 0.3, 0.42, 1), "padrao": 3},
+"telha2": {"cor": Color(0.17, 0.28, 0.32, 1), "cor2": Color(0.24, 0.36, 0.38, 1), "padrao": 3},
+"cumeeira": {"cor": Color(0.3, 0.34, 0.46, 1), "cor2": Color(0.24, 0.27, 0.39, 1), "padrao": 4},
+"ouro": {"cor": Color(0.93, 0.64, 0.2, 1), "cor2": Color(0.651, 0.448, 0.14, 1), "padrao": 0},
+"reboco": {"cor": Color(0.8, 0.74, 0.66, 1), "cor2": Color(0.68, 0.6, 0.55, 1), "padrao": 1},
+"vermelho": {"cor": Color(0.72, 0.13, 0.12, 1), "cor2": Color(0.58, 0.09, 0.1, 1), "padrao": 4},
+"madeira": {"cor": Color(0.36, 0.2, 0.15, 1), "cor2": Color(0.27, 0.14, 0.12, 1), "padrao": 4},
+"tabua": {"cor": Color(0.55, 0.35, 0.22, 1), "cor2": Color(0.44, 0.27, 0.18, 1), "padrao": 4},
+"escuro": {"cor": Color(0.08, 0.06, 0.1, 1), "cor2": Color(0.056, 0.042, 0.07, 1), "padrao": 0},
+"pedra": {"cor": Color(0.42, 0.42, 0.5, 1), "cor2": Color(0.33, 0.33, 0.42, 1), "padrao": 1},
+"tronco": {"cor": Color(0.24, 0.15, 0.17, 1), "cor2": Color(0.168, 0.105, 0.119, 1), "padrao": 0},
+"flor": {"cor": Color(1.0, 0.58, 0.72, 1), "cor2": Color(0.93, 0.38, 0.58, 1), "padrao": 9},
+"flor2": {"cor": Color(1.0, 0.74, 0.82, 1), "cor2": Color(1.0, 0.58, 0.72, 1), "padrao": 9},
+"papel": {"cor": Color(1.0, 0.72, 0.36, 1), "cor2": Color(0.7, 0.504, 0.252, 1), "padrao": 0, "brilho": 1.0, "sem_sombra": true},
+"lanterna": {"cor": Color(1.0, 0.27, 0.13, 1), "cor2": Color(1.0, 0.5, 0.16, 1), "padrao": 10, "brilho": 1.25, "escala": 0.45, "sem_sombra": true},
+"janela": {"cor": Color(1.0, 0.74, 0.4, 1), "cor2": Color(0.28, 0.15, 0.12, 1), "padrao": 0, "brilho": 0.95},
+"mato": {"cor": Color(0.1, 0.16, 0.2, 1), "cor2": Color(0.07, 0.12, 0.17, 1), "padrao": 9},
+"agua": {"cor": Color(0.09, 0.13, 0.28, 1), "cor2": Color(0.13, 0.19, 0.38, 1), "padrao": 6, "molhado": 0.7, "luz_a": Color(1.0, 0.55, 0.25, 1), "luz_b": Color(0.75, 0.8, 1.0, 1)},
+"monte": {"cor": Color(0.13, 0.13, 0.3, 1), "cor2": Color(0.091, 0.091, 0.21, 1), "padrao": 0, "sem_sombra": true},
+"monte2": {"cor": Color(0.19, 0.17, 0.37, 1), "cor2": Color(0.133, 0.119, 0.259, 1), "padrao": 0, "sem_sombra": true},
+"neve": {"cor": Color(0.62, 0.62, 0.86, 1), "cor2": Color(0.434, 0.434, 0.602, 1), "padrao": 0, "sem_sombra": true},
+"casa": {"cor": Color(0.1, 0.09, 0.17, 1), "cor2": Color(1.0, 0.7, 0.35, 1), "padrao": 8, "brilho": 0.9, "escala": 0.62, "luz_a": Color(1.0, 0.5, 0.22, 1), "luz_b": Color(1.0, 0.82, 0.5, 1), "sem_sombra": true},
+"pano": {"cor": Color(0.16, 0.2, 0.45, 1), "cor2": Color(0.8, 0.78, 0.85, 1), "padrao": 10, "escala": 0.8},
+}
