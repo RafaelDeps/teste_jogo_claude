@@ -42,7 +42,10 @@ static func mover(luta: Luta, l: Lutador, c: Comando) -> void:
 	_cair(g, l)
 	l.posicao += l.velocidade / PASSOS_POR_SEGUNDO
 	if not luta.efeitos.is_empty():
-		l.posicao += KitApostador.puxao(luta, l) / PASSOS_POR_SEGUNDO
+		var puxao := KitApostador.puxao(luta, l)
+		if puxao != Vector3.ZERO:
+			l.posicao += puxao / PASSOS_POR_SEGUNDO
+			l.derrubado_por = KitApostador.buraco_perto(luta, l).dono
 	l.posicao += KitSucateiro.arrastar(l)
 
 

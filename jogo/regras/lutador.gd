@@ -139,6 +139,8 @@ var acertos_recebidos := 0
 var passos_preso := 0
 ## Quem acertou por ultimo.
 var preso_por := 0
+## Quem o tirou do lugar por ultimo, ate ele pisar firme de novo: se cair do mapa, a queda vale para esse.
+var derrubado_por := -1
 var bateu_no_muro := false
 ## Escapou do combo: ninguem acerta ate voltar a ficar livre.
 var imune := false
@@ -224,5 +226,5 @@ func resumo() -> int:
 			indice_leve, proximo_leve, ja_acertou, conectou, prendeu, pulos_restantes, cargas_dash, recarga_dash, recargas,
 			comando_guardado, passos_guardado, dado_guardado, passos_dado, mira, passos_sem_defender, janela_parry, segurava_defesa, parry_livre, preso_na_defesa,
 			recuo, passos_recuo, destino, emergiu, ultima_arma, passos_arma, queima_vezes, queima_falta, acertos_recebidos, passos_preso, bateu_no_muro, imune,
-			corrente_usada, rumo_corrente, janela_corrente, guardados, pressa, pressa_fator, vida_maxima, alvo, solto, olhar, queima_de, preso_por, chao, seguro,
+			corrente_usada, rumo_corrente, janela_corrente, guardados, pressa, pressa_fator, vida_maxima, alvo, solto, olhar, queima_de, preso_por, derrubado_por, chao, seguro,
 			feridos, corte_em, fio, embalo, trilha, firme, blindado, segurando, preso_a, jogado_por, couro, pedido, lento, lento_fator, veneno_vezes, veneno_falta, veneno_dano, veneno_de, marca, marca_de, chapas, chapas_passos, chapa_vez, chapa_passo, arrasto, arrasto_por_passo, ginga, ginga_vale, ginga_golpe, ginga_acao, ginga_passos])

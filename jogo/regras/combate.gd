@@ -146,6 +146,7 @@ static func atingir(luta: Luta, de: Lutador, em: Lutador, golpe: DadosGolpe, pon
 		return Resultado.DEFENDIDO
 	dano *= KitRonin.gastar_fio(de, golpe) * KitEntregadora.gastar(de, golpe) * KitMedica.diagnostico(de, em, golpe) * KitCapoeirista.gingar(luta, de, golpe)
 	em.preso_por = de.indice
+	em.derrubado_por = de.indice
 	if primeira:
 		em.acertos_recebidos += 1
 	var real := dano * fator(luta.gerais, maxi(1, em.acertos_recebidos))
@@ -316,6 +317,7 @@ static func _defender(luta: Luta, de: Lutador, em: Lutador, golpe: DadosGolpe, p
 	em.vida = maxf(0.0, em.vida - real)
 	Especial.por_dano(de, em, real)
 	em.preso_na_defesa = g.defesa_presa
+	em.derrubado_por = de.indice
 	em.recuo = rumo * golpe.empurrao
 	em.passos_recuo = Movimento.PASSOS_RECUO
 	luta.avisar(Evento.Tipo.DEFENDIDO, em.indice, ponto, real, golpe.nome)

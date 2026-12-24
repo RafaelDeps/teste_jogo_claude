@@ -84,6 +84,123 @@ func test_a_queda_nunca_tira_o_ultimo_fio_de_vida() -> void:
 	assert_int(l.partida.fase).is_equal(Partida.Fase.LUTANDO)
 
 
+## Derrubar vale como dano feito: enche a barra de quem derrubou (pedido do usuario em 24/12/2026).
+func test_quem_derruba_enche_a_barra_pela_queda() -> void:
+	var l := _telhados()
+	_na_beira(l)
+	_bater_em(l, Vector3(0, 0, -1), 9.0)
+	var antes := l.lutadores[1].especial
+	var dele := l.lutadores[0].especial
+	_ate_cair(l)
+	assert_float(l.lutadores[1].especial).is_equal_approx(antes + l.config.mapa.queda_dano * Especial.POR_DANO_FEITO, 0.001)
+	assert_float(l.lutadores[0].especial).is_equal(dele)
+
+
+func test_empurrao_sem_arremesso_e_na_defesa_tambem_valem(defendendo: bool, test_parameters := [[false], [true]]) -> void:
+	var l := _telhados()
+	_na_beira(l)
+	if defendendo:
+		l.lutadores[0].mudar(E.DEFENDENDO)
+	_bater_em(l, Vector3(0, 0, -1), 0.0, 2.0)
+	var antes := l.lutadores[1].especial
+	_ate_cair(l)
+	assert_float(l.lutadores[1].especial).is_greater(antes)
+
+
+func test_quem_cai_sozinho_nao_da_barra_a_ninguem() -> void:
+	var l := _telhados()
+	l.lutadores[0].posicao = Vector3(0, 0, 2.6)
+	_ate_cair(l, AjudaLuta.pedir(A.NENHUMA, Vector2(0, -1)))
+	assert_float(l.lutadores[0].especial).is_equal(0.0)
+	assert_float(l.lutadores[1].especial).is_equal(0.0)
+
+
+func test_quem_ja_pisou_firme_de_novo_cai_por_conta_propria() -> void:
+	var l := _telhados()
+	l.lutadores[0].posicao = Vector3(0, 0, 9)
+	AjudaLuta.passar(l, 12)
+	_bater_em(l, Vector3(0, 0, 1), 0.0, 0.3)
+	AjudaLuta.passar(l, 60)
+	assert_int(l.lutadores[0].estado).is_equal(E.LIVRE)
+	var antes := l.lutadores[1].especial
+	l.lutadores[0].posicao = Vector3(0, 0, 2.6)
+	_ate_cair(l, AjudaLuta.pedir(A.NENHUMA, Vector2(0, -1)))
+	assert_float(l.lutadores[1].especial).is_equal(antes)
+
+
+func test_a_barra_ganha_so_pela_vida_que_a_queda_tirou() -> void:
+	var l := _telhados()
+	_na_beira(l)
+	_bater_em(l, Vector3(0, 0, -1), 9.0)
+	l.lutadores[0].vida = 11.0
+	var antes := l.lutadores[1].especial
+	_ate_cair(l)
+	assert_float(l.lutadores[1].especial).is_equal_approx(antes + 10.0 * Especial.POR_DANO_FEITO, 0.001)
+
+
+func test_no_meio_do_proprio_especial_a_queda_nao_enche() -> void:
+	var l := _telhados()
+	_na_beira(l)
+	_bater_em(l, Vector3(0, 0, -1), 9.0)
+	var antes := l.lutadores[1].especial
+	l.lutadores[1].golpe_atual = AjudaLuta.de_verdade("ronin").especial
+	l.lutadores[1].mudar(E.EM_ESPECIAL, 900)
+	l.lutadores[1].passos_no_estado = 400
+	_ate_cair(l)
+	assert_float(l.lutadores[1].especial).is_equal(antes)
+
+
+func test_puxado_pelo_ima_para_o_vao_vale_para_quem_puxou() -> void:
+	var l := _telhados()
+	l.lutadores[0].posicao = Vector3(0, 0, 2.6)
+	l.lutadores[1].posicao = Vector3(0, 0, -2.2)
+	AjudaLuta.passar(l, 12)
+	var ima := AjudaLuta.de_verdade("sucateiro").poderes[1]
+	l.lutadores[1].direcao = Vector3(0, 0, 1)
+	l.lutadores[1].golpe_atual = ima
+	l.lutadores[1].mudar(E.ATACANDO, 30)
+	l.lutadores[1].passos_no_estado = ima.preparo
+	AjudaLuta.passar(l, 1)
+	assert_int(l.lutadores[0].arrasto).is_greater(0)
+	var antes := l.lutadores[1].especial
+	_ate_cair(l)
+	assert_float(l.lutadores[1].especial).is_greater(antes)
+
+
+func test_puxado_pelo_buraco_para_o_vao_vale_para_o_dono() -> void:
+	var l := _telhados()
+	l.lutadores[0].posicao = Vector3(0, 0, 2.6)
+	AjudaLuta.passar(l, 12)
+	var p := DadosPoder.new()
+	p.nome = &"buraco"
+	p.velocidade_tiro = 12.0
+	p.distancia = 6.0
+	var e := Efeito.new(Efeito.Tipo.BURACO, 1, p, Vector3(0, 0, 0.6), 0.1, 600)
+	l.efeitos.append(e)
+	var antes := l.lutadores[1].especial
+	_ate_cair(l)
+	assert_float(l.lutadores[1].especial).is_greater(antes)
+
+
+## O primeiro na beira do vao, o segundo longe dele.
+func _na_beira(l: Luta) -> void:
+	l.lutadores[0].posicao = Vector3(0, 0, 2.6)
+	l.lutadores[1].posicao = Vector3(0, 0, -9)
+	AjudaLuta.passar(l, 12)
+
+
+func _bater_em(l: Luta, rumo: Vector3, joga: float, empurra := 0.0) -> void:
+	var g := AjudaLuta.golpe(&"teste", 5, 3, 5, 40.0, 20)
+	g.empurrao = empurra
+	if joga > 0.0:
+		g.arremesso = Vector2(joga, 4)
+	Combate.atingir(l, l.lutadores[1], l.lutadores[0], g, l.lutadores[0].posicao, rumo, 40.0)
+
+
+func _ate_cair(l: Luta, comando: Comando = null) -> void:
+	assert_int(AjudaLuta.ate(l, 200, func() -> bool: return AjudaLuta.teve(l, Evento.Tipo.CAIU), comando)).is_greater(0)
+
+
 func test_pulo_com_dash_cruza_o_vao() -> void:
 	var l := _telhados()
 	var eu := l.lutadores[0]

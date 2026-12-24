@@ -259,6 +259,7 @@ static func _segurar(luta: Luta, l: Lutador, alvo: Lutador) -> void:
 	alvo.mudar(Lutador.Estado.AGARRADO)
 	alvo.preso_a = l.indice
 	alvo.preso_por = l.indice
+	alvo.derrubado_por = l.indice
 	alvo.passos_recuo = 0
 	alvo.velocidade = Vector3.ZERO
 	alvo.direcao = -l.direcao

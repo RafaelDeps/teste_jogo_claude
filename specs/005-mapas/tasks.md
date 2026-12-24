@@ -28,3 +28,7 @@
 - [X] T013 200 bot matches per map in ferramentas/maratona.gd (SC-001, SC-002)
 - [X] T014 Frames per map with 4 fighters, captures, note in medicoes.md, local commit
 - [ ] T015 **GATE**: the user plays and approves
+
+## Phase 5: Rule asked by the user on 2026-12-24
+
+- [X] T016 A fall fills the special bar of whoever caused it (hit, push on guard, magnet, black hole), by the life it took; nobody gains when the fighter falls alone. Tests in testes/regras/test_mapa.gd, code in jogo/regras/arena.gd and jogo/regras/poderes/especial.gd

@@ -115,6 +115,7 @@ static func puxar(luta: Luta, l: Lutador, p: DadosPoder) -> void:
 		if alvo.estado == Lutador.Estado.DEFENDENDO:
 			continue
 		alvo.arrasto = PASSOS_ARRASTO
+		alvo.derrubado_por = l.indice
 		alvo.arrasto_por_passo = ate.normalized() * minf(p.efeito_raio, ate.length() - ENCOSTA) / PASSOS_ARRASTO
 		Combate.dano_continuo(luta, l, alvo, p.dano, p.nome)
 

@@ -11,6 +11,8 @@ const ATROPELA := 3.0
 const ABAIXO_DA_BEIRA := 0.3
 const FREIO_NO_VAO := 0.4
 const ATROPELO := Vector2(9.0, 6.5)
+## Pisando no chao assim, ainda nao se firmou: se escorregar para o vao, a culpa e de quem bateu.
+const FORA_DE_SI := [Lutador.Estado.ATORDOADO, Lutador.Estado.ARREMESSADO, Lutador.Estado.AGARRADO]
 
 
 static func limitar(luta: Luta) -> void:
@@ -78,6 +80,8 @@ static func _no_mapa(luta: Luta, l: Lutador) -> void:
 		# O vetor guarda menos casas do que o numero: sem isto ele estaria um fio acima do proprio chao.
 		l.chao = l.posicao.y
 	if not l.no_ar():
+		if l.passos_recuo == 0 and l.arrasto == 0 and not l.estado in FORA_DE_SI:
+			l.derrubado_por = -1
 		if (luta.passo + l.indice) % ENTRE_FIRMES == 0 and Mapa.firme(luta, l.posicao):
 			l.seguro = l.posicao
 	elif l.posicao.y < m.queda_altura:
@@ -107,7 +111,11 @@ static func _voltar_do_vao(luta: Luta, l: Lutador) -> void:
 	if l.estado == Lutador.Estado.DERROTADO or l.vida <= 0.0:
 		return
 	if luta.partida.fase == Partida.Fase.LUTANDO:
+		var antes := l.vida
 		l.vida = minf(l.vida, maxf(1.0, l.vida - luta.config.mapa.queda_dano))
+		if l.derrubado_por >= 0:
+			Especial.por_queda(luta.lutadores[l.derrubado_por], antes - l.vida)
+	l.derrubado_por = -1
 	Provocacao.interromper(luta, l)
 	l.mudar(Lutador.Estado.LEVANTANDO, luta.gerais.levantar)
 

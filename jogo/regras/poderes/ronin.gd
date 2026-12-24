@@ -116,6 +116,7 @@ static func mil_cortes(luta: Luta, l: Lutador, p: DadosPoder, vez: int) -> void:
 				continue
 			Provocacao.interromper(luta, alvo)
 			alvo.preso_por = l.indice
+			alvo.derrubado_por = l.indice
 			alvo.velocidade = Vector3.ZERO
 			alvo.passos_recuo = 0
 			alvo.mudar(Lutador.Estado.ATORDOADO, p.intervalo + 6)

@@ -126,6 +126,7 @@ func _nos_lugares_do_mapa(luta: Luta) -> void:
 		l.posicao = lugares[i if fila.size() == 2 else (i + 2 if lugares.size() >= 6 else RODA_DO_MAPA[i])]
 		l.chao = l.posicao.y
 		l.seguro = l.posicao
+		l.derrubado_por = -1
 	for l in luta.lutadores:
 		var meio := Vector3.ZERO
 		for x in luta.lutadores:

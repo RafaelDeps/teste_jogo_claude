@@ -162,16 +162,25 @@ static func buraco(luta: Luta, e: Efeito) -> bool:
 static func puxao(luta: Luta, l: Lutador) -> Vector3:
 	if l.estado in SEM_PUXAO:
 		return Vector3.ZERO
-	var melhor := Vector3.ZERO
+	var e := buraco_perto(luta, l)
+	if e == null:
+		return Vector3.ZERO
+	var ate := _plano(e.posicao - l.posicao)
+	var forca := e.golpe.velocidade_tiro * maxf(0.0, 1.0 - ate.length() / e.golpe.distancia)
+	return ate.normalized() * minf(forca, ate.length() * Movimento.PASSOS_POR_SEGUNDO)
+
+
+## O buraco inimigo ja aberto mais perto dele, ou null.
+static func buraco_perto(luta: Luta, l: Lutador) -> Efeito:
+	var melhor: Efeito = null
 	var perto := INF
 	for e in luta.efeitos:
 		if e.tipo != Efeito.Tipo.BURACO or not luta.ameaca(e, l) or e.idade < e.golpe.preparo:
 			continue
-		var ate := _plano(e.posicao - l.posicao)
-		if ate.length() < perto:
-			perto = ate.length()
-			var forca := e.golpe.velocidade_tiro * maxf(0.0, 1.0 - perto / e.golpe.distancia)
-			melhor = ate.normalized() * minf(forca, perto * Movimento.PASSOS_POR_SEGUNDO)
+		var longe := _plano(e.posicao - l.posicao).length()
+		if longe < perto:
+			perto = longe
+			melhor = e
 	return melhor
 
 

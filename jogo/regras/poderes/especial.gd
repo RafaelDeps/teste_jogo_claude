@@ -17,6 +17,12 @@ static func por_dano(de: Lutador, em: Lutador, dano: float) -> void:
 	ganhar(em, dano * POR_DANO_RECEBIDO)
 
 
+## Derrubar do mapa vale como dano feito. Quem caiu nao ganha nada pela queda.
+static func por_queda(de: Lutador, dano: float) -> void:
+	if de.estado != Lutador.Estado.EM_ESPECIAL:
+		ganhar(de, dano * POR_DANO_FEITO)
+
+
 static func pode(luta: Luta, l: Lutador) -> bool:
 	var ele := luta.inimigo_de(l)
 	if l.dados.especial == null or l.especial < CHEIO or ele.estado == Lutador.Estado.EM_ESPECIAL:
