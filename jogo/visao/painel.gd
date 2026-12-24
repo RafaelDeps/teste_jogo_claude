@@ -41,7 +41,7 @@ func _process(delta: float) -> void:
 	if luta == null:
 		return
 	for i in luta.lutadores.size():
-		var v := luta.lutadores[i].vida / luta.gerais.vida
+		var v := luta.lutadores[i].vida / luta.lutadores[i].vida_cheia(luta.gerais)
 		_rastro[i] = v if v > _rastro[i] else move_toward(_rastro[i], v, delta * 0.35)
 	_especial_idade += delta
 	for i in 3:
@@ -123,7 +123,7 @@ func _vida(i: int) -> void:
 	var y := 56.0
 	_faixa(x - 6, y - 6, largura + 12, 46, ESCURO)
 	_barra(i, x, y, largura, _rastro[i], Color(0.95, 0.95, 0.9))
-	var vida := l.vida / luta.gerais.vida
+	var vida := l.vida / l.vida_cheia(luta.gerais)
 	_barra(i, x, y, largura, vida, cores[i] if vida > 0.3 else Color(0.95, 0.18, 0.2))
 	var texto_x := x if i == 0 else x + largura - 110.0
 	_texto(NOMES[i], Vector2(texto_x + 8, y - 14), 30, Color.WHITE)
@@ -150,7 +150,7 @@ func _os_outros() -> void:
 		var y := (204.0 if amigo else 62.0) + fila[lado] * 62.0
 		fila[lado] += 1
 		_faixa(x - 4, y - 4, largura + 8, 30, ESCURO)
-		var vida := l.vida / luta.gerais.vida
+		var vida := l.vida / l.vida_cheia(luta.gerais)
 		for par: Array in [[_rastro[i], Color(0.95, 0.95, 0.9)], [vida, cores[i] if vida > 0.3 else Color(0.95, 0.18, 0.2)]]:
 			var w := largura * clampf(par[0], 0.0, 1.0)
 			if w > 1.0:
@@ -185,7 +185,7 @@ func _em_cima_dos_outros() -> void:
 		if _aparece[i]:
 			var p := _na_tela[i]
 			draw_rect(Rect2(p + Vector2(-34, -22), Vector2(68, 9)), ESCURO)
-			draw_rect(Rect2(p + Vector2(-32, -20), Vector2(64 * l.vida / luta.gerais.vida, 5)), cor)
+			draw_rect(Rect2(p + Vector2(-32, -20), Vector2(64 * l.vida / l.vida_cheia(luta.gerais), 5)), cor)
 			_ponta(p + Vector2(0, -4), Vector2.DOWN, 9.0, cor)
 		else:
 			var rumo := _na_tela[i].normalized() if _na_tela[i].length() > 0.01 else Vector2.DOWN

@@ -5,6 +5,7 @@ extends Control
 const LARGURA := 470.0
 const TOPO := 235.0
 const LINHA := 92.0
+const STATUS := ["VIDA", "PRESSA", "DANO", "DASH"]
 
 var lado := 0
 var dados: DadosLutador
@@ -32,7 +33,7 @@ func _draw() -> void:
 		_texto("TESTE", Vector2(x + LARGURA - 104, TOPO - 84), 32, Estilo.AMARELO)
 	var passiva: Array = Escolha.PASSIVAS.get(dados.passiva, ["", ""])
 	var y := TOPO + 84.0
-	_faixa(Rect2(x - 20, y - 36, LARGURA + 40, 470), Color(Estilo.TINTA, 0.82))
+	_faixa(Rect2(x - 20, y - 36, LARGURA + 40, 560), Color(Estilo.TINTA, 0.82))
 	_texto(passiva[0], Vector2(x + 6, y + 6), 34, Estilo.AMARELO)
 	for frase: String in (passiva[1] as String).split("\n"):
 		y += 34.0
@@ -47,10 +48,20 @@ func _draw() -> void:
 		y += LINHA - 8.0
 	_texto("ESPECIAL", Vector2(x + 6, y - 4), 24, Estilo.AMARELO, 5)
 	_texto(dados.especial.titulo.trim_suffix("!"), Vector2(x + 6, y + 34), 35, Estilo.CLARO)
+	_status(Vector2(x + 6, y + 80))
 
 
-func _faixa(r: Rect2, c: Color) -> void:
-	var i := 16.0
+## Duas colunas com o nome do status e cinco marcas.
+func _status(onde: Vector2) -> void:
+	var marcas := dados.marcas()
+	for i in 4:
+		var p := onde + Vector2(i % 2 * 236, i / 2 * 38)
+		_texto(STATUS[i], p, 22, Estilo.CLARO, 5)
+		for k in 5:
+			_faixa(Rect2(p + Vector2(112 + k * 21, -16), Vector2(15, 17)), Estilo.AMARELO if k < marcas[i] else Color(1, 1, 1, 0.16), 4.0)
+
+
+func _faixa(r: Rect2, c: Color, i := 16.0) -> void:
 	draw_colored_polygon(PackedVector2Array([r.position + Vector2(i, 0), Vector2(r.end.x + i, r.position.y),
 		r.end - Vector2(i, 0), Vector2(r.position.x - i, r.end.y)]), c)
 

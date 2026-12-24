@@ -38,7 +38,7 @@ static func parte(args: PackedStringArray) -> Dictionary:
 
 
 static func _valido(q: Lutador, l: Luta) -> bool:
-	return q.posicao.is_finite() and q.velocidade.is_finite() and q.vida >= 0.0 and q.vida <= l.gerais.vida \
+	return q.posicao.is_finite() and q.velocidade.is_finite() and q.vida >= 0.0 and q.vida <= q.vida_maxima \
 		and Vector2(q.posicao.x, q.posicao.z).length() <= 12.0 and q.posicao.y >= -0.001 \
 		and q.cargas_dash >= 0 and q.cargas_dash <= l.gerais.dash_cargas
 

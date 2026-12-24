@@ -33,7 +33,7 @@ func preparar_round(luta: Luta) -> void:
 	_por_no_lugar(luta)
 	for l in luta.lutadores:
 		l.velocidade = Vector3.ZERO
-		l.vida = g.vida_desempate if empates_seguidos >= EMPATES_PARA_DECIDIR else g.vida
+		l.vida = g.vida_desempate if empates_seguidos >= EMPATES_PARA_DECIDIR else l.vida_cheia(g)
 		l.pulos_restantes = l.dados.pulos
 		Corrente.renovar(l)
 		l.cargas_dash = g.dash_cargas

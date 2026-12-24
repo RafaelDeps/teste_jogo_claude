@@ -40,7 +40,7 @@ func _escapadas(nivel: String) -> int:
 		assert_int(l.efeitos.size()).is_equal(1)
 		for i in 40:
 			l.avancar(Comando.new(), y.decidir(l, 1))
-		escapou += 1 if l.lutadores[1].vida == l.gerais.vida else 0
+		escapou += 1 if l.lutadores[1].vida == l.lutadores[1].vida_maxima else 0
 	return escapou
 
 

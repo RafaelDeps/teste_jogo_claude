@@ -53,6 +53,6 @@ static func renovar(l: Lutador) -> void:
 
 
 static func _soltar(luta: Luta, l: Lutador) -> void:
-	var plano := Vector3(l.velocidade.x, 0, l.velocidade.z).limit_length(luta.gerais.velocidade)
+	var plano := Vector3(l.velocidade.x, 0, l.velocidade.z).limit_length(l.corrida(luta.gerais))
 	l.velocidade = plano + Vector3.UP * (l.dados.corrente.saida_cima if l.velocidade.y > 0.0 else 0.0)
 	l.mudar(Lutador.Estado.LIVRE)

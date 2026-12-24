@@ -181,7 +181,7 @@ func _luta(a: String, b: String, distancia: float, semente := 1) -> Luta:
 
 
 func _dados(nome: String) -> DadosLutador:
-	return load("res://dados/lutadores/%s.tres" % nome)
+	return AjudaLuta.de_verdade(nome)
 
 
 func _roubo(l: Luta) -> DadosPoder:

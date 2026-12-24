@@ -13,8 +13,10 @@ func test_usa_o_kit_inteiro_contra_cada_um() -> void:
 		usados[&"corrente"] = LutasDeTeste.contar(partidas, Evento.Tipo.CORRENTE, 0)
 		print("DURACAO: apostador x %s em 5 partidas: " % contra, usados)
 		var roubado := (load("res://dados/lutadores/%s.tres" % contra) as DadosLutador).especial.nome
-		for nome: StringName in [&"dado", &"cartas", &"corte", &"roubo", roubado, &"corrente"]:
+		for nome: StringName in [&"dado", &"cartas", &"corte", &"roubo", roubado]:
 			assert_int(usados.get(nome, 0)).override_failure_message("%s contra %s: %s" % [nome, contra, usados]).is_greater_equal(5)
+		# Mais rapido que todos, ele precisa menos da corrente.
+		assert_int(usados[&"corrente"]).override_failure_message("corrente contra %s" % contra).is_greater_equal(3)
 
 
 func test_joga_dado_no_meio_dos_golpes() -> void:
@@ -97,7 +99,7 @@ func _escapadas(nivel: String, numero: int) -> int:
 				break
 			if i > 45:
 				y._mudar_plano(Bot.Plano.ESPERAR, 200)
-		escapou += 1 if ele.vida == l.gerais.vida else 0
+		escapou += 1 if ele.vida == ele.vida_maxima else 0
 	return escapou
 
 

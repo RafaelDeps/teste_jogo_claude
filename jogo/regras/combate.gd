@@ -24,7 +24,7 @@ static func contar(luta: Luta, l: Lutador) -> void:
 		l.recarga_dash -= 1
 		if l.recarga_dash <= 0:
 			l.cargas_dash += 1
-			l.recarga_dash = g.dash_recarga if l.cargas_dash < g.dash_cargas else 0
+			l.recarga_dash = l.recarga_do_dash(g) if l.cargas_dash < g.dash_cargas else 0
 	Poder.recarregar(l)
 	if l.dados.passiva == &"coleira" and luta.passo % KitInvocadora.COLEIRA == 0 and KitInvocadora.dela(luta, l.indice):
 		Poder.recarregar(l)
@@ -41,7 +41,7 @@ static func contar(luta: Luta, l: Lutador) -> void:
 		if l.estado == Lutador.Estado.ATACANDO and _e_leve(l) and l.indice_leve < l.dados.leves.size() - 1:
 			l.proximo_leve = l.indice_leve + 1
 		if l.estado == Lutador.Estado.DASH:
-			l.velocidade = l.velocidade.limit_length(g.velocidade)
+			l.velocidade = l.velocidade.limit_length(l.corrida(g))
 		if l.estado == Lutador.Estado.PROVOCANDO:
 			Provocacao.completar(luta, l)
 		l.mudar(Lutador.Estado.LIVRE)
@@ -125,6 +125,7 @@ static func fator(g: DadosGerais, acertos: int) -> float:
 static func atingir(luta: Luta, de: Lutador, em: Lutador, golpe: DadosGolpe, ponto: Vector3, rumo: Vector3,
 		dano: float, primeira := true, ultima := true) -> Resultado:
 	luta.pausa = maxi(luta.pausa, golpe.pausa_impacto)
+	dano *= de.dados.fator_dano
 	if em.estado == Lutador.Estado.DEFENDENDO:
 		if em.janela_parry > 0 and golpe.aparavel:
 			_premiar_parry(luta, em)
@@ -161,6 +162,7 @@ static func expor(luta: Luta, l: Lutador) -> void:
 
 ## Dano que nao prende, nao pausa e nao conta no combo.
 static func dano_continuo(luta: Luta, de: Lutador, em: Lutador, dano: float, nome: StringName) -> void:
+	dano *= de.dados.fator_dano
 	em.vida = maxf(0.0, em.vida - dano)
 	Especial.por_dano(de, em, dano)
 	luta.avisar(Evento.Tipo.DANO_CONTINUO, em.indice, em.posicao + Vector3.UP, dano, nome)

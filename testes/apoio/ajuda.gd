@@ -96,12 +96,20 @@ static func luta(distancia := 6.0, semente := 1) -> Luta:
 	return Luta.new(c, semente)
 
 
+## Poderes de dados/, com status comuns: cada regra e conferida sem o peso de cada um.
+static func de_verdade(nome: String) -> DadosLutador:
+	var d: DadosLutador = load("res://dados/lutadores/%s.tres" % nome).duplicate()
+	for campo: StringName in DadosLutador.FAIXAS:
+		d.set(campo, 1.0)
+	return d
+
+
 ## Luta com um lutador de verdade contra o de teste. Os poderes vem de dados/.
 static func luta_com(nome: String, distancia := 4.0, semente := 1) -> Luta:
 	var c := ConfigLuta.new()
 	c.gerais = gerais()
 	c.gerais.distancia_inicial = distancia
-	c.lutadores = [load("res://dados/lutadores/%s.tres" % nome), lutador()]
+	c.lutadores = [de_verdade(nome), lutador()]
 	return Luta.new(c, semente)
 
 
@@ -117,7 +125,7 @@ static func luta_com_todos(nomes: Array, times: Array, semente := 1) -> Luta:
 	c.times = PackedInt32Array(times)
 	for i in times.size():
 		var nome: String = nomes[i] if i < nomes.size() else ""
-		c.lutadores.append(load("res://dados/lutadores/%s.tres" % nome) if nome else lutador())
+		c.lutadores.append(de_verdade(nome) if nome else lutador())
 	return Luta.new(c, semente)
 
 

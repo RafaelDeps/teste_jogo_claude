@@ -99,7 +99,7 @@ static func pede_dash(luta: Luta, eu: Lutador, area: Efeito) -> bool:
 	if area.tipo == Efeito.Tipo.BURACO:
 		return longe < PERTO_DO_BURACO
 	var falta := area.raio + luta.gerais.raio_corpo + FOLGA - longe
-	return falta > (area.golpe.preparo - area.idade) * luta.gerais.velocidade / Movimento.PASSOS_POR_SEGUNDO
+	return falta > (area.golpe.preparo - area.idade) * eu.corrida(luta.gerais) / Movimento.PASSOS_POR_SEGUNDO
 
 
 ## Passos ate um tiro inimigo ja visto chegar, ou -1.

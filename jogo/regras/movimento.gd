@@ -13,10 +13,10 @@ static func mover(luta: Luta, l: Lutador, c: Comando) -> void:
 	match l.estado:
 		Lutador.Estado.LIVRE:
 			var passos := g.passos_aceleracao_ar if l.no_ar() else g.passos_aceleracao
-			var alvo := Vector3(c.mover.x, 0, c.mover.y) * g.velocidade * KitTinta.ritmo(luta, l) * Condicoes.ritmo(l)
+			var alvo := Vector3(c.mover.x, 0, c.mover.y) * l.corrida(g) * KitTinta.ritmo(luta, l) * Condicoes.ritmo(l)
 			if l.pressa > 0:
 				alvo *= l.pressa_fator
-			plano = plano.move_toward(alvo, g.velocidade / passos)
+			plano = plano.move_toward(alvo, l.corrida(g) / passos)
 		Lutador.Estado.ATACANDO:
 			if not l.no_ar():
 				var passos := l.golpe_atual.preparo + l.golpe_atual.ativo
@@ -77,7 +77,7 @@ static func dash(luta: Luta, l: Lutador, c: Comando) -> void:
 static func gastar_dash(g: DadosGerais, l: Lutador) -> void:
 	l.cargas_dash -= 1
 	if l.recarga_dash == 0:
-		l.recarga_dash = g.dash_recarga
+		l.recarga_dash = l.recarga_do_dash(g)
 
 
 ## Sem direcao apertada, o dash vai para a frente.

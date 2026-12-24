@@ -43,7 +43,7 @@ func _no_meio_do_vao(velocidade: Vector3) -> Luta:
 		m.blocos.append(b)
 	var c := ConfigLuta.new()
 	c.gerais = load("res://dados/geral.tres")
-	c.lutadores = [load("res://dados/lutadores/arsenal.tres"), load("res://dados/lutadores/tinta.tres")]
+	c.lutadores = [AjudaLuta.de_verdade("arsenal"), AjudaLuta.de_verdade("tinta")]
 	c.mapa = m
 	var l := Luta.new(c, 1)
 	while l.partida.fase != Partida.Fase.LUTANDO:

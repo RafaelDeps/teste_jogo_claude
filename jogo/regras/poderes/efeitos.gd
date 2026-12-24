@@ -82,6 +82,7 @@ static func alvo_mais_perto(luta: Luta, l: Lutador) -> Vector3:
 
 ## Fere as torretas e feras do inimigo que a area toca, uma vez por acao, ou uma vez por `com`, se o golpe vem de um efeito.
 static func ferir_quebraveis(luta: Luta, de: Lutador, onde: Vector3, raio: float, dano: float, com: Efeito = null) -> void:
+	dano *= de.dados.fator_dano
 	var vez := de.acao if com == null else hash([com.get_instance_id(), com.fase, com.idade - com.na_fase])
 	for e: Efeito in luta.efeitos:
 		if not e.quebravel() or not luta.ameaca(e, de) or e.golpeada_na == vez:
@@ -143,8 +144,9 @@ static func _tiro(luta: Luta, e: Efeito) -> bool:
 	var dono := luta.lutadores[e.dono]
 	for t in luta.efeitos:
 		if t.quebravel() and luta.ameaca(t, dono) and t.posicao.distance_to(_ponto_do_tiro(e, t.posicao) - Vector3.UP * 0.7) < t.raio + e.raio:
-			t.vida -= e.golpe.dano / e.golpe.batidas
-			luta.avisar(Evento.Tipo.ACERTO, e.dono, e.posicao, e.golpe.dano / e.golpe.batidas, &"na_torreta")
+			var dano := e.golpe.dano / e.golpe.batidas * dono.dados.fator_dano
+			t.vida -= dano
+			luta.avisar(Evento.Tipo.ACERTO, e.dono, e.posicao, dano, &"na_torreta")
 			return false
 	for alvo in luta.inimigos_perto(dono, e.posicao):
 		if alvo.vulneravel(g) and toca(g, _ponto_do_tiro(e, alvo.posicao), e.raio, alvo):

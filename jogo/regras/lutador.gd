@@ -117,6 +117,21 @@ var chao := 0.0
 var seguro := Vector3.ZERO
 
 
+## Vida de uma barra cheia, mesmo no desempate.
+func vida_cheia(g: DadosGerais) -> float:
+	return g.vida * dados.fator_vida
+
+
+## Metros por segundo correndo.
+func corrida(g: DadosGerais) -> float:
+	return g.velocidade * dados.fator_velocidade
+
+
+## Passos ate uma carga de dash voltar.
+func recarga_do_dash(g: DadosGerais) -> int:
+	return maxi(1, roundi(g.dash_recarga * dados.fator_dash))
+
+
 func no_ar() -> bool:
 	return posicao.y > chao
 

@@ -9,6 +9,12 @@ extends Resource
 @export var cor := Color.WHITE
 @export var cor_alternativa := Color.BLACK
 @export var pulos := 2
+@export_group("Status")
+## Multiplicam os valores gerais: 1 e o comum. No dash, menor recarrega mais rapido.
+@export var fator_vida := 1.0
+@export var fator_velocidade := 1.0
+@export var fator_dano := 1.0
+@export var fator_dash := 1.0
 @export_group("Golpes")
 @export var leves: Array[DadosGolpe] = []
 @export var pesado: DadosGolpe
@@ -21,6 +27,20 @@ extends Resource
 @export var corrente: DadosCorrente
 
 
+const FAIXAS := { &"fator_vida": Vector2(0.7, 1.4), &"fator_velocidade": Vector2(0.85, 1.25), &"fator_dano": Vector2(0.7, 1.4),
+	&"fator_dash": Vector2(0.5, 1.5) }
+## Quanto o fator muda por marca na ficha. No dash, menos e melhor.
+const POR_MARCA := { &"fator_vida": 0.15, &"fator_velocidade": 0.1, &"fator_dano": 0.15, &"fator_dash": -0.2 }
+
+
+## Vida, velocidade, dano e dash, de 1 a 5, para a ficha. O comum e 3.
+func marcas() -> Array[int]:
+	var saida: Array[int] = []
+	for campo: StringName in POR_MARCA:
+		saida.append(clampi(roundi(3.0 + (get(campo) - 1.0) / POR_MARCA[campo]), 1, 5))
+	return saida
+
+
 func validar() -> PackedStringArray:
 	var p := PackedStringArray()
 	if cor == cor_alternativa:
@@ -31,6 +51,10 @@ func validar() -> PackedStringArray:
 		p.append("precisa de pelo menos 1 pulo")
 	if not treino and (poderes.size() != 3 or passiva.is_empty() or especial == null):
 		p.append("precisa de 3 poderes, 1 passiva e 1 especial")
+	for campo: StringName in FAIXAS:
+		var faixa: Vector2 = FAIXAS[campo]
+		if get(campo) < faixa.x - 0.001 or get(campo) > faixa.y + 0.001:
+			p.append("%s fora da faixa" % campo)
 	if corrente:
 		p.append_array(corrente.validar())
 	return p

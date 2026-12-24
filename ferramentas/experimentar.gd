@@ -1,11 +1,16 @@
 extends SceneTree
 ## Abre uma luta direto com dois lutadores, mesmo que nao estejam na tela de escolha. O segundo e do bot.
-## Uso: godot --path . -s ferramentas/experimentar.gd -- apostador elementos [facil|medio|dificil]
+## Uso: godot --path . -s ferramentas/experimentar.gd -- sombra elementos [facil|medio|dificil]
+
+
+## Nome que aparece no jogo e o nome do arquivo.
+const APELIDOS := { "sombra": "apostador", "elementalista": "elementos" }
 
 
 func _initialize() -> void:
 	var args := OS.get_cmdline_user_args()
 	for i in mini(2, args.size()):
+		args[i] = APELIDOS.get(args[i], args[i])
 		if not ResourceLoader.exists(LutaVisao.LUTADORES % args[i]):
 			printerr("Nao existe o lutador '%s'." % args[i])
 			quit(1)
