@@ -20,5 +20,5 @@
 
 ## Phase 3: Polish
 
-- [ ] T011 Silhouettes, frames with four, tournament table in specs/008-mais-lutadores/medicoes.md
+- [X] T011 Silhouettes, frames with four, tournament table in specs/008-mais-lutadores/medicoes.md
 - [ ] T012 **GATE**: the user plays each one and approves
