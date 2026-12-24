@@ -4,6 +4,8 @@ extends Control
 
 const ESCURO := Color(0.09, 0.06, 0.12)
 const NOMES := ["TU", "BOT"]
+const ALIADO := Color(0.25, 0.85, 1.0)
+const INIMIGO := Color(1.0, 0.32, 0.25)
 const ACOES := [&"poder_1", &"poder_2", &"poder_3"]
 const BOTOES := { JOY_BUTTON_A: "A", JOY_BUTTON_B: "B", JOY_BUTTON_X: "X", JOY_BUTTON_Y: "Y", JOY_BUTTON_LEFT_SHOULDER: "LB",
 		JOY_BUTTON_RIGHT_SHOULDER: "RB", JOY_BUTTON_LEFT_STICK: "L3", JOY_BUTTON_RIGHT_STICK: "R3", JOY_BUTTON_DPAD_UP: "CIMA",
@@ -16,10 +18,18 @@ var leitor: Leitor
 ## Com um menu aberto, os letreiros da luta somem.
 var calado := false
 ## Vida que ainda escorre atras da barra, para o dano ficar visivel.
-var _rastro := [1.0, 1.0]
+var _rastro: Array[float] = [1.0, 1.0, 1.0, 1.0]
 var _fonte: Font = Estilo.fonte()
 var _inimigo := Vector2.ZERO
 var _longe := false
+## Onde cada um aparece na tela, e se aparece. So com mais de dois.
+var _na_tela: Array[Vector2] = []
+var _aparece: Array[bool] = []
+var _travado := -1
+## A mira e do jogador: mostra o ponto no meio enquanto estiver solta.
+var mostra_ponto := false
+var _mira := Vector2.ZERO
+var _seguido := 0
 var _especial := ""
 var _especial_cor := Color.WHITE
 var _especial_idade := 9.0
@@ -30,7 +40,7 @@ var _pronto: Array[float] = [0.0, 0.0, 0.0]
 func _process(delta: float) -> void:
 	if luta == null:
 		return
-	for i in 2:
+	for i in luta.lutadores.size():
 		var v := luta.lutadores[i].vida / luta.gerais.vida
 		_rastro[i] = v if v > _rastro[i] else move_toward(_rastro[i], v, delta * 0.35)
 	_especial_idade += delta
@@ -47,6 +57,29 @@ func anunciar_especial(texto: String, cor: Color) -> void:
 	_especial_idade = 0.0
 
 
+## Atualiza a mira, as setas de quem esta fora da tela e os nomes em cima de cada um.
+func marcar_inimigos(camera: Camera3D, onde: Array[Vector3], travado: int, seguido: int) -> void:
+	_travado = travado
+	_seguido = seguido
+	var alvo := luta.inimigo_de(luta.lutadores[seguido]).indice if luta else 1
+	marcar_inimigo(camera, onde[alvo], onde[seguido].distance_to(onde[alvo]))
+	var tela := camera.get_viewport().get_visible_rect()
+	_na_tela.resize(onde.size())
+	_aparece.resize(onde.size())
+	for i in onde.size():
+		var ponto := onde[i] + Vector3.UP * 2.25
+		var local := camera.global_transform.affine_inverse() * ponto
+		if local.z < -0.3:
+			_na_tela[i] = camera.unproject_position(ponto)
+			_aparece[i] = tela.grow(-30.0).has_point(_na_tela[i])
+		else:
+			_aparece[i] = false
+		if not _aparece[i]:
+			_na_tela[i] = Vector2(local.x, -local.y * 0.35 if local.z < 0.0 else absf(local.z) * 0.6)
+	if travado >= 0:
+		_mira = camera.unproject_position(onde[travado] + Vector3.UP * 1.15) if (camera.global_transform.affine_inverse() * onde[travado]).z < -0.3 else Vector2(-100, -100)
+
+
 ## Seta sobre o inimigo quando ele esta longe e pequeno na tela.
 func marcar_inimigo(camera: Camera3D, onde: Vector3, distancia: float) -> void:
 	var cabeca := onde + Vector3.UP * 2.3
@@ -61,16 +94,25 @@ func _draw() -> void:
 		return
 	if _especial_idade < DURA_ESPECIAL and not calado:
 		_desenhar_especial()
-	for i in 2:
-		_vida(i)
-		_barra_especial(i)
+	if luta.lutadores.size() == 2:
+		for i in 2:
+			_vida(i)
+			_barra_especial(i)
+	else:
+		_vida(0)
+		_barra_especial(0)
+		_os_outros()
 	_relogio()
 	if not luta.lutadores[0].dados.poderes.is_empty():
 		_poderes()
 	if calado:
 		return
-	if _longe and luta.partida.fase == Partida.Fase.LUTANDO:
-		_seta()
+	if luta.partida.fase == Partida.Fase.LUTANDO:
+		if luta.lutadores.size() > 2:
+			_em_cima_dos_outros()
+		elif _longe:
+			_seta()
+		_desenhar_mira()
 	_avisos()
 
 
@@ -94,6 +136,90 @@ func _vida(i: int) -> void:
 		for d in luta.gerais.dash_cargas:
 			_faixa(x + d * 74, baixo, 66, 14, Color(0.3, 1.0, 0.9) if l.cargas_dash > d else ESCURO)
 		_texto("dash", Vector2(x + 158, baixo + 15), 20, Color(1, 1, 1, 0.75))
+
+
+## Aliados embaixo da barra do jogador; inimigos empilhados do outro lado.
+func _os_outros() -> void:
+	var fila := PackedInt32Array([0, 0])
+	for i in range(1, luta.lutadores.size()):
+		var l := luta.lutadores[i]
+		var amigo := not luta.hostis(l, luta.lutadores[0])
+		var lado := 0 if amigo else 1
+		var largura := size.x * (0.2 if amigo else 0.27)
+		var x := 60.0 if amigo else size.x - 60.0 - largura
+		var y := (204.0 if amigo else 62.0) + fila[lado] * 62.0
+		fila[lado] += 1
+		_faixa(x - 4, y - 4, largura + 8, 30, ESCURO)
+		var vida := l.vida / luta.gerais.vida
+		for par: Array in [[_rastro[i], Color(0.95, 0.95, 0.9)], [vida, cores[i] if vida > 0.3 else Color(0.95, 0.18, 0.2)]]:
+			var w := largura * clampf(par[0], 0.0, 1.0)
+			if w > 1.0:
+				_faixa(x if amigo else x + largura - w, y, w, 22, par[1])
+		var cheio := l.especial / Especial.CHEIO
+		if cheio > 0.01:
+			_faixa(x, y + 25, largura * cheio, 6, Color(1.0, 0.82, 0.2) if cheio >= 1.0 else Color(0.95, 0.5, 0.15))
+		var nome := l.dados.nome.to_upper()
+		var texto_x := x if amigo else x + largura - _fonte.get_string_size(nome, HORIZONTAL_ALIGNMENT_LEFT, -1, 24).x
+		_texto(nome, Vector2(texto_x + 6, y - 6), 24, Color.WHITE if l.vida > 0.0 else Color(1, 1, 1, 0.4))
+		if not amigo and _primeiro_do_time(i):
+			for r in luta.gerais.rounds_para_vencer:
+				var c := Vector2(x + 14 + r * 30, y - 14)
+				draw_circle(c, 11, ESCURO)
+				draw_circle(c, 7.5, Color(1, 0.8, 0.15) if luta.partida.vitorias[l.time] > r else Color(0.35, 0.3, 0.38))
+
+
+func _primeiro_do_time(i: int) -> bool:
+	for l in luta.lutadores:
+		if l.time == luta.lutadores[i].time:
+			return l.indice == i
+	return false
+
+
+## Triangulo e um fio de vida em cima de cada um; na beira da tela, uma seta para quem nao aparece.
+func _em_cima_dos_outros() -> void:
+	for i in _na_tela.size():
+		var l := luta.lutadores[i]
+		if i == _seguido or l.vida <= 0.0:
+			continue
+		var cor := ALIADO if not luta.hostis(l, luta.lutadores[0]) else INIMIGO
+		if _aparece[i]:
+			var p := _na_tela[i]
+			draw_rect(Rect2(p + Vector2(-34, -22), Vector2(68, 9)), ESCURO)
+			draw_rect(Rect2(p + Vector2(-32, -20), Vector2(64 * l.vida / luta.gerais.vida, 5)), cor)
+			_ponta(p + Vector2(0, -4), Vector2.DOWN, 9.0, cor)
+		else:
+			var rumo := _na_tela[i].normalized() if _na_tela[i].length() > 0.01 else Vector2.DOWN
+			var meio := size / 2.0
+			var escala := minf((meio.x - 70.0) / maxf(0.01, absf(rumo.x)), (meio.y - 150.0) / maxf(0.01, absf(rumo.y)))
+			var pulsa := 1.0 + (0.35 * sin(Time.get_ticks_msec() * 0.02) if l.golpe_atual else 0.0)
+			_ponta(meio + rumo * escala, rumo, 22.0 * pulsa, cor)
+
+
+func _ponta(onde: Vector2, rumo: Vector2, tamanho: float, cor: Color) -> void:
+	for camada: Array in [[tamanho * 1.45, ESCURO], [tamanho, cor]]:
+		var t: float = camada[0]
+		var lado := rumo.orthogonal() * t
+		draw_colored_polygon(PackedVector2Array([onde - rumo * t * 0.8 + lado, onde + rumo * t, onde - rumo * t * 0.8 - lado]), camada[1])
+
+
+## Travada, um losango no peito do alvo. Solta, um ponto no meio da tela.
+func _desenhar_mira() -> void:
+	if not leitor or _seguido != 0:
+		return
+	if _travado >= 0:
+		var t := 17.0 + 2.0 * sin(Time.get_ticks_msec() * 0.008)
+		for camada: Array in [[t + 5.0, ESCURO], [t, Color.WHITE]]:
+			var r: float = camada[0]
+			for q in 4:
+				var a := Vector2.from_angle(q * PI / 2.0)
+				var b := Vector2.from_angle((q + 1) * PI / 2.0)
+				draw_line(_mira + a.lerp(b, 0.12) * r, _mira + a.lerp(b, 0.42) * r, camada[1], 9.0 if camada[1] == ESCURO else 4.0)
+				draw_line(_mira + a.lerp(b, 0.58) * r, _mira + a.lerp(b, 0.88) * r, camada[1], 9.0 if camada[1] == ESCURO else 4.0)
+	elif mostra_ponto:
+		draw_circle(size / 2.0, 6.0, ESCURO)
+		draw_circle(size / 2.0, 3.5, Color.WHITE)
+		if luta.partida.passos_na_fase < 420 and luta.partida.vitorias == PackedInt32Array(range(luta.partida.vitorias.size()).map(func(_x: int) -> int: return 0)):
+			_no_meio("%s trava a mira" % ("R3" if leitor.usando_controle else "TAB"), Vector2(size.x / 2.0, size.y - 170), 28, Color(1, 1, 1, 0.9))
 
 
 func _barra_especial(i: int) -> void:
@@ -247,21 +373,24 @@ func _avisos() -> void:
 
 func _nome_do_round(p: Partida) -> String:
 	var ultimo := luta.gerais.rounds_para_vencer - 1
-	return "ROUND FINAL" if p.vitorias[0] == ultimo and p.vitorias[1] == ultimo else "ROUND %d" % (p.vitorias[0] + p.vitorias[1] + 1)
+	var soma := 1
+	var todos_no_ultimo := true
+	for v in p.vitorias:
+		soma += v
+		todos_no_ultimo = todos_no_ultimo and v == ultimo
+	return "ROUND FINAL" if todos_no_ultimo else "ROUND %d" % soma
 
 
 func _dicas() -> String:
 	if leitor and leitor.usando_controle:
-		return "A pula   B dash   X leve   Y pesado   LT defende (na hora certa: parry)   Cima provoca   Start pausa"
-	return "WASD anda   Espaço pula   Shift dash   Mouse bate   Ctrl defende (na hora certa: parry)   T provoca   Esc pausa"
+		return "A pula   B dash   X leve   Y pesado   LT defende (na hora certa: parry)   Cima provoca   R3 trava a mira   Start pausa"
+	return "WASD anda   Espaço pula   Shift dash   Mouse bate   Ctrl defende (na hora certa: parry)   T provoca   Tab trava a mira   C troca   Esc pausa"
 
 
 func _fim_do_round() -> String:
-	var a := luta.lutadores[0].vida
-	var b := luta.lutadores[1].vida
-	if a == b:
+	if luta.partida.levou_o_round < 0:
 		return "EMPATE!"
-	return "NOCAUTE!" if minf(a, b) <= 0.0 else "TEMPO!"
+	return "NOCAUTE!" if luta.partida.relogio > 0 else "TEMPO!"
 
 
 func _centro(texto: String, y: float, tamanho: int, cor: Color) -> void:

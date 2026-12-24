@@ -12,12 +12,16 @@ func _initialize() -> void:
 	_diz("abre na tela inicial", current_scene.name == "Inicio" or current_scene.scene_file_path.ends_with("inicio.tscn"))
 	await _tecla(KEY_DOWN)
 	await _tecla(KEY_ENTER)
+	_diz("seta e Enter trocam o formato", LutaVisao.formato != Formatos.DUELO)
+	LutaVisao.formato = Formatos.DUELO
+	await _tecla(KEY_DOWN)
+	await _tecla(KEY_ENTER)
 	_diz("seta e Enter trocam a dificuldade", LutaVisao.dificuldade != "medio")
 	await _tecla(KEY_DOWN)
 	await _tecla(KEY_ENTER)
 	_diz("a musica liga pelo botao", Musica.escolhida != Musica.NENHUMA and _acha("Musica").playing)
-	await _tecla(KEY_UP)
-	await _tecla(KEY_UP)
+	for i in 3:
+		await _tecla(KEY_UP)
 	await _tecla(KEY_ENTER)
 	await _espere(0.6)
 	_diz("JOGAR leva a escolha", current_scene is Escolha)
@@ -37,6 +41,16 @@ func _initialize() -> void:
 	_diz("uma tecla pula a abertura", not cena.abertura.ativa)
 	await _ate(func() -> bool: return cena.luta.partida.fase == Partida.Fase.LUTANDO, 4.0)
 	var eu := cena.luta.lutadores[0]
+	_diz("comeca com a mira solta", cena.trava.alvo == Comando.SOLTO and cena.camera.contas.solta)
+	var giro := cena.camera.contas.giro
+	await _mexe_o_mouse(Vector2(300, 0))
+	_diz("o mouse gira a camera", absf(angle_difference(giro, cena.camera.contas.giro)) > 0.2)
+	await _tecla(KEY_TAB)
+	await _espere(0.5)
+	_diz("Tab trava no inimigo", cena.trava.alvo == 1 and not cena.camera.contas.solta)
+	await _tecla(KEY_TAB)
+	_diz("Tab de novo solta", cena.trava.alvo == Comando.SOLTO)
+	await _tecla(KEY_TAB)
 	await _tecla(KEY_SPACE)
 	_diz("Espaco pula", eu.posicao.y > 0.05)
 	await _espere(1.0)
@@ -116,6 +130,14 @@ func _tecla(tecla: Key) -> void:
 	await _espere(0.09)
 	_segura(tecla, false)
 	await _espere(0.09)
+
+
+func _mexe_o_mouse(quanto: Vector2) -> void:
+	for i in 6:
+		var e := InputEventMouseMotion.new()
+		e.relative = quanto / 6.0
+		Input.parse_input_event(e)
+		await _espere(0.02)
 
 
 func _clique() -> void:

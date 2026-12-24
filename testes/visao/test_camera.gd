@@ -145,3 +145,65 @@ func test_camera_abre_sem_tranco_quando_alguem_sobe() -> void:
 	assert_float(antes).is_greater(CameraContas.AFASTAMENTO + 2.0)
 	# De um quadro para o outro a velocidade dela muda no maximo 2,4 m/s.
 	assert_float(tranco * 60.0).is_less(2.4)
+
+
+func test_solta_a_camera_nao_segue_o_inimigo() -> void:
+	var c := _assentada(Vector3(0, 0, 3), Vector3(0, 0, -3))
+	var antes := c.giro
+	for i in 60:
+		c.atualizar_solta(Vector3(0, 0, 3), DT, ASPECTO)
+	assert_float(c.giro).is_equal_approx(antes, 0.001)
+
+
+func test_solta_o_mouse_gira_e_inclina_com_limite() -> void:
+	var c := _assentada(Vector3(0, 0, 3), Vector3(0, 0, -3))
+	c.atualizar_solta(Vector3(0, 0, 3), DT, ASPECTO)
+	var antes := c.giro
+	c.girar(Vector2(0.5, 0.0))
+	assert_float(angle_difference(antes, c.giro)).is_equal_approx(-0.5, 0.001)
+	for sinal: float in [-1.0, 1.0]:
+		c.girar(Vector2(0, sinal * 9.0))
+		for i in 60:
+			c.atualizar_solta(Vector3(0, 0, 3), DT, ASPECTO)
+		assert_float(c.posicao.y).is_greater(0.2)
+		assert_float(absf(c.frente().y)).is_less(0.95)
+
+
+func test_soltar_e_travar_nao_dao_pulo_na_camera() -> void:
+	var eu := Vector3(0, 0, 3)
+	var ele := Vector3(4, 0, -3)
+	var c := _assentada(eu, ele)
+	var maior := 0.0
+	for i in 120:
+		var antes := c.posicao
+		if i >= 60:
+			c.atualizar(eu, ele, DT, ASPECTO)
+		else:
+			if i == 30:
+				c.girar(Vector2(0.4, 0.1))
+				continue
+			c.atualizar_solta(eu, DT, ASPECTO)
+		if i != 31:
+			maior = maxf(maior, c.posicao.distance_to(antes))
+	assert_float(maior).is_less(0.45)
+
+
+func test_solta_perto_do_muro_ela_chega_mais_perto_em_vez_de_sair() -> void:
+	for i in 24:
+		var eu := Vector3.FORWARD.rotated(Vector3.UP, i * TAU / 24) * 11.3
+		var c := _assentada(eu, Vector3.ZERO)
+		for q in 60:
+			c.atualizar_solta(eu, DT, ASPECTO)
+		assert_float(Vector2(c.posicao.x, c.posicao.z).length()).is_less(11.8)
+
+
+func test_o_olhar_solto_passa_pelo_centro_da_tela() -> void:
+	var eu := Vector3(0, 0, 3)
+	var c := _assentada(eu, Vector3(0, 0, -3))
+	for i in 60:
+		c.atualizar_solta(eu, DT, ASPECTO)
+	var ponto := c.mirado(eu, [])
+	assert_float(_na_lente(c, ponto).length()).is_less(0.01)
+	# Com alguem debaixo da mira, o golpe converge nele.
+	var ele := c.posicao + c.frente() * 9.0 - Vector3.UP
+	assert_float(c.mirado(eu, [ele] as Array[Vector3]).distance_to(ele + Vector3.UP)).is_less(1.0)

@@ -5,6 +5,7 @@ var _luta: LutaVisao
 var _camera: Camera3D
 var _dificuldade: Button
 var _musica: Button
+var _formato: Button
 var _tempo := 0.0
 
 
@@ -56,11 +57,13 @@ func _montar() -> void:
 	folga.custom_minimum_size.y = 26
 	coluna.add_child(folga)
 	var jogar := _botao(coluna, "JOGAR", _jogar)
+	_formato = _botao(coluna, "", _trocar_formato)
 	_dificuldade = _botao(coluna, "", _trocar_dificuldade)
 	_musica = _botao(coluna, "", _trocar_musica)
 	_botao(coluna, "SAIR", func() -> void: get_tree().quit())
 	_escrever_dificuldade()
 	_escrever_musica()
+	_escrever_formato()
 	jogar.grab_focus()
 
 
@@ -83,6 +86,15 @@ func _trocar_dificuldade() -> void:
 
 func _escrever_dificuldade() -> void:
 	_dificuldade.text = "BOT: %s" % Estilo.ROTULOS[LutaVisao.dificuldade]
+
+
+func _trocar_formato() -> void:
+	LutaVisao.formato = Formatos.proximo(LutaVisao.formato)
+	_escrever_formato()
+
+
+func _escrever_formato() -> void:
+	_formato.text = Formatos.ROTULOS[LutaVisao.formato]
 
 
 func _trocar_musica() -> void:

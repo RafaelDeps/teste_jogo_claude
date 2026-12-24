@@ -42,7 +42,7 @@ func viver(e: Efeito, _onde: Vector3, delta: float) -> void:
 	_idade += delta
 	var abre := clampf(float(e.idade) / e.golpe.preparo, 0.0, 1.0)
 	_tamanho(abre * abre)
-	_alcance.global_transform = Transform3D(Basis.from_scale(Vector3(1, 1, 1) * e.golpe.distancia * lerpf(0.3, 1.0, abre)), Vector3(position.x, 0.05, position.z))
+	_alcance.global_transform = Transform3D(Basis.from_scale(Vector3(1, 1, 1) * e.golpe.distancia * lerpf(0.3, 1.0, abre)), Vector3(position.x, e.posicao.y - e.golpe.altura + 0.05, position.z))
 	var alcance := e.golpe.distancia * (1.0 if abre >= 1.0 else 0.5)
 	for i in 3:
 		if EfeitosPoder.as_vezes(55.0, delta):

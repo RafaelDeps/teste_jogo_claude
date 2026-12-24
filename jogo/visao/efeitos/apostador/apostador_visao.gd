@@ -47,7 +47,7 @@ static func tinta() -> StandardMaterial3D:
 
 func montar(em: EfeitosPoder) -> void:
 	super(em)
-	for i in 2:
+	for i in LUGARES:
 		var c := CorrenteVisao.new()
 		em.add_child(c)
 		_correntes.append(c)

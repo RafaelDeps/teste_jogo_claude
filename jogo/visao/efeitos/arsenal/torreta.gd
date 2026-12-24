@@ -3,7 +3,7 @@ extends EfeitoVisao
 
 var _base := MeshInstance3D.new()
 var _cabeca := MeshInstance3D.new()
-var _mat := Objetos.novo_material()
+var _mat := ArsenalVisao.novo_material()
 var _aro := AvisoChao.new()
 var _idade := 0.0
 var _vida := 0.0
@@ -12,8 +12,8 @@ var _clarao := 0.0
 
 
 func montar() -> void:
-	_base.mesh = Objetos.malha("torreta_base")
-	_cabeca.mesh = Objetos.malha("torreta_cabeca")
+	_base.mesh = ArsenalVisao.malha("torreta_base")
+	_cabeca.mesh = ArsenalVisao.malha("torreta_cabeca")
 	for m: MeshInstance3D in [_base, _cabeca]:
 		m.material_override = _mat
 		add_child(m)
@@ -36,7 +36,7 @@ func viver(e: Efeito, _onde: Vector3, delta: float) -> void:
 	if e.vida < _vida:
 		_vida = e.vida
 		_clarao = 1.0
-	var inimigo := casa.bonecos[1 - e.dono].global_position
+	var inimigo := casa.inimigo_perto(e)
 	var ate := inimigo - e.posicao
 	_cabeca.rotation.y = lerp_angle(_cabeca.rotation.y, atan2(-ate.x, -ate.z), 1.0 - exp(-14.0 * delta))
 	if e.idade % e.golpe.intervalo == 0 and _coice <= 0.0 and e.idade > 1:

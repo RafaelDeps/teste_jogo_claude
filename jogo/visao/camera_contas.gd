@@ -21,6 +21,28 @@ const ATRASO_ALTURA := 0.1
 const ABRE := 16.0
 const FECHA := 6.0
 
+## Solta: atras do ombro direito, a esta distancia.
+const DISTANCIA_SOLTA := 4.6
+const OMBRO := 0.55
+const ALTURA_SOLTA := 1.62
+const INCLINA_CIMA := deg_to_rad(38.0)
+const INCLINA_BAIXO := deg_to_rad(-62.0)
+const INCLINA_COMUM := deg_to_rad(-11.0)
+## Segundos para passar de travada a solta e de volta.
+const MISTURA := 0.28
+const RAIO_DO_COLISEU := 11.6
+## A mira solta converge em quem passa a esta distancia do centro da tela, em metros.
+const PERTO_DA_MIRA := 1.1
+const MIRA_LONGE := 24.0
+
+## Diz se um ponto esta dentro de algo solido. Sem ela, vale o muro do coliseu.
+var tapa := Callable()
+var inclina := INCLINA_COMUM
+var solta := false
+var _misturando := 0.0
+var _de_posicao := Vector3.ZERO
+var _de_rumo := Vector3.FORWARD
+var _perto := DISTANCIA_SOLTA
 ## Rumo do jogador ao inimigo. E o que os controles usam; a camera soma o desvio.
 var giro := 0.0
 var posicao := Vector3.ZERO
@@ -45,6 +67,8 @@ func encaixar(jogador: Vector3, inimigo: Vector3, aspecto: float) -> void:
 	giro = _giro_para(jogador, inimigo, giro)
 	_afastamento = _afastamento_ideal(aspecto)
 	_montar(_afastamento)
+	solta = false
+	_misturando = 0.0
 
 
 func atualizar(jogador: Vector3, inimigo: Vector3, delta: float, aspecto: float) -> void:
@@ -57,7 +81,96 @@ func atualizar(jogador: Vector3, inimigo: Vector3, delta: float, aspecto: float)
 	giro = wrapf(giro + clampf(falta * 12.0, -GIRO_MAXIMO, GIRO_MAXIMO) * delta, -PI, PI)
 	var ideal := _afastamento_ideal(aspecto)
 	_afastamento = lerpf(_afastamento, ideal, 1.0 - exp(-(ABRE if ideal > _afastamento else FECHA) * delta))
+	_mudar_modo(false, jogador)
 	_montar(_afastamento)
+	if tapa.is_valid():
+		_aproximar(jogador + Vector3.UP * ALTURA_SOLTA, delta)
+	_misturar(jogador, delta)
+
+
+## Sem inimigo travado: gira so com o mouse, em volta do jogador.
+func atualizar_solta(jogador: Vector3, delta: float, _aspecto: float) -> void:
+	_mudar_modo(true, jogador)
+	_jogador = _jogador.lerp(jogador, 1.0 - exp(-22.0 * delta))
+	_jogador.y = clampf(_jogador.y, jogador.y - ATRASO_ALTURA * 3.0, jogador.y + ATRASO_ALTURA * 3.0)
+	var rumo := Vector3(-sin(giro) * cos(inclina), sin(inclina), -cos(giro) * cos(inclina))
+	var cabeca := _jogador + Vector3.UP * ALTURA_SOLTA
+	posicao = cabeca + Vector3(cos(giro), 0, -sin(giro)) * OMBRO - rumo * DISTANCIA_SOLTA
+	alvo = posicao + rumo * 5.0
+	_aproximar(cabeca, delta)
+	_misturar(jogador, delta)
+
+
+## Direita e baixo positivos, em radianos.
+func girar(quanto: Vector2) -> void:
+	giro = wrapf(giro - quanto.x, -PI, PI)
+	inclina = clampf(inclina - quanto.y, INCLINA_BAIXO, INCLINA_CIMA)
+
+
+func frente() -> Vector3:
+	return (alvo - posicao).normalized()
+
+
+## Ponto que o centro da tela mostra: em quem estiver debaixo da mira, ou longe.
+func mirado(jogador: Vector3, inimigos: Array[Vector3]) -> Vector3:
+	var rumo := frente()
+	var longe := MIRA_LONGE
+	var melhor := PERTO_DA_MIRA
+	var minimo := (jogador - posicao).dot(rumo)
+	for pe in inimigos:
+		var peito := pe + Vector3.UP
+		var ao_longo := (peito - posicao).dot(rumo)
+		var fora := peito.distance_to(posicao + rumo * ao_longo)
+		if ao_longo > minimo and fora < melhor:
+			melhor = fora
+			longe = ao_longo
+	return posicao + rumo * longe
+
+
+func _mudar_modo(novo: bool, jogador: Vector3) -> void:
+	if novo == solta:
+		return
+	solta = novo
+	_misturando = 1.0
+	_de_posicao = posicao - jogador
+	_de_rumo = frente()
+	_perto = posicao.distance_to(jogador + Vector3.UP * ALTURA_SOLTA)
+	if novo:
+		inclina = clampf(asin(_de_rumo.y), INCLINA_BAIXO, INCLINA_CIMA)
+
+
+func _misturar(jogador: Vector3, delta: float) -> void:
+	if _misturando <= 0.0:
+		return
+	_misturando = maxf(0.0, _misturando - delta / MISTURA)
+	var k := smoothstep(0.0, 1.0, _misturando)
+	var rumo := frente().lerp(_de_rumo, k)
+	posicao = posicao.lerp(jogador + _de_posicao, k)
+	alvo = posicao + (rumo.normalized() if rumo.length() > 0.01 else frente()) * 5.0
+
+
+## Encurta a distancia ate a cabeca quando ha parede no caminho. Chega na hora e volta devagar.
+func _aproximar(cabeca: Vector3, delta: float) -> void:
+	var rumo := frente()
+	var ate := posicao - cabeca
+	var inteiro := ate.length()
+	var livre := inteiro
+	var passos := maxi(2, ceili(inteiro / 0.25))
+	for i in range(1, passos + 1):
+		if _tapado(cabeca + ate * i / passos):
+			livre = inteiro * (i - 1) / passos
+			break
+	_perto = livre if livre < _perto else minf(livre, _perto + (livre - _perto) * (1.0 - exp(-7.0 * delta)) + 0.2 * delta)
+	posicao = cabeca + ate / maxf(inteiro, 0.001) * maxf(0.35, _perto)
+	alvo = posicao + rumo * 5.0
+
+
+func _tapado(ponto: Vector3) -> bool:
+	if ponto.y < 0.25 and not tapa.is_valid():
+		return true
+	if tapa.is_valid():
+		return tapa.call(ponto)
+	return Vector2(ponto.x, ponto.z).length() > RAIO_DO_COLISEU
 
 
 func _frente() -> Vector3:

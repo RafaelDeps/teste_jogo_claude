@@ -21,6 +21,16 @@ func encaixar(jogador: Vector3, inimigo: Vector3) -> void:
 
 func seguir(jogador: Vector3, inimigo: Vector3, delta: float) -> void:
 	contas.atualizar(jogador, inimigo, delta, _aspecto())
+	_viver(delta)
+
+
+## Sem inimigo travado.
+func seguir_solta(jogador: Vector3, delta: float) -> void:
+	contas.atualizar_solta(jogador, delta, _aspecto())
+	_viver(delta)
+
+
+func _viver(delta: float) -> void:
 	_tremor = maxf(0.0, _tremor - delta * 3.2)
 	_tempo += delta
 	_destaque = maxf(0.0, _destaque - delta)

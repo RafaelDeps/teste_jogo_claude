@@ -29,7 +29,7 @@ func viver(e: Efeito, onde: Vector3, delta: float) -> void:
 		return
 	_lata.rotation = Vector3(0, 0, sin(_tempo * 60.0) * 0.12)
 	_aviso.visible = visible
-	_aviso.global_position = Vector3(onde.x, 0.045, onde.z)
+	_aviso.global_position = onde + Vector3.UP * 0.045
 	_aviso.encher(float(e.idade) / e.golpe.estopim)
 	var perto := float(e.idade) / e.golpe.estopim
 	_mat.set_shader_parameter("clarao", 0.75 if fmod(_tempo * (4.0 + 14.0 * perto), 1.0) > 0.5 else 0.0)

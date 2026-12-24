@@ -105,6 +105,45 @@ static func luta_com(nome: String, distancia := 4.0, semente := 1) -> Luta:
 	return Luta.new(c, semente)
 
 
+## Lutadores de teste, um por item de `times`.
+static func luta_de(times: Array) -> Luta:
+	return luta_com_todos([], times)
+
+
+## Vazio na lista e o lutador de teste.
+static func luta_com_todos(nomes: Array, times: Array, semente := 1) -> Luta:
+	var c := ConfigLuta.new()
+	c.gerais = gerais()
+	c.times = PackedInt32Array(times)
+	for i in times.size():
+		var nome: String = nomes[i] if i < nomes.size() else ""
+		c.lutadores.append(load("res://dados/lutadores/%s.tres" % nome) if nome else lutador())
+	return Luta.new(c, semente)
+
+
+static func travado(em: int, acao := Comando.Acao.NENHUMA) -> Comando:
+	var c := Comando.new()
+	c.alvo = em
+	c.apertar(acao)
+	return c
+
+
+static func solto(olhar: Vector3) -> Comando:
+	var c := Comando.new()
+	c.alvo = Comando.SOLTO
+	c.olhar = olhar
+	return c
+
+
+## Como `passar`, para qualquer numero de lutadores. `comandos` vai do indice ao comando dele.
+static func passar_todos(l: Luta, n: int, comandos := {}) -> void:
+	for passo in n:
+		var c: Array[Comando] = []
+		for i in l.lutadores.size():
+			c.append(comandos.get(i, Comando.new()))
+		l.avancar_todos(c)
+
+
 static func pedir(acao := Comando.Acao.NENHUMA, mover := Vector2.ZERO, defender := false) -> Comando:
 	var c := Comando.new()
 	c.mover = mover

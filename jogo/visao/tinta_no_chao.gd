@@ -22,7 +22,7 @@ func _init() -> void:
 	multimesh.mesh = plano
 	multimesh.instance_count = VAGAS
 	material_override = _mat
-	custom_aabb = AABB(Vector3(-15, -1, -15), Vector3(30, 3, 30))
+	custom_aabb = AABB(Vector3(-60, -12, -60), Vector3(120, 30, 120))
 	cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	limpar()
 
@@ -50,7 +50,7 @@ func acompanhar(luta: Luta, cores: Array[Color], delta: float) -> void:
 func _pintar(i: int, e: Efeito, cor: Color) -> void:
 	# Cada poca nova fica um fio acima da anterior, para nunca piscarem brigando.
 	_camada = (_camada + 1) % 60
-	var onde := Vector3(e.posicao.x, 0.012 + _camada * 0.0006, e.posicao.z)
+	var onde := Vector3(e.posicao.x, e.posicao.y + 0.012 + _camada * 0.0006, e.posicao.z)
 	# A mancha desenhada ocupa uns 80% do quadro; assim ela bate com o raio das regras.
 	var lado := e.raio * 1.25
 	multimesh.set_instance_transform(i, Transform3D(Basis.from_scale(Vector3(lado, 1, lado)), onde))

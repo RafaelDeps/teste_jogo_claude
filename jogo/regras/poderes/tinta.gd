@@ -9,6 +9,8 @@ const SUBMERSO := 20
 const BORBULHA := 12
 ## Quem esta acima disso nao leva tinta do chao.
 const ALTURA := 2.0
+## Ate onde, solto, ele procura a poca de saida.
+const LONGE_DO_MERGULHO := 14.0
 const RAIO_AMOSTRA := 0.9
 ## No lugar do dono, quando a tinta de qualquer um serve.
 const QUALQUER := -1
@@ -19,15 +21,17 @@ static func ritmo(luta: Luta, l: Lutador) -> float:
 	if luta.efeitos.is_empty() or l.no_ar():
 		return 1.0
 	var fator := 1.0
-	for i in 2:
-		if luta.lutadores[i].dados.passiva == &"tinta_fresca" and sobre(luta, i, l.posicao):
-			fator *= RAPIDO if i == l.indice else LENTO
-	return fator
+	for x in luta.lutadores:
+		if x != l and not luta.hostis(x, l):
+			continue
+		if x.dados.passiva == &"tinta_fresca" and sobre(luta, x.indice, l.posicao):
+			fator *= RAPIDO if x == l else LENTO
+	return maxf(fator, LENTO)
 
 
 static func sobre(luta: Luta, dono: int, onde: Vector3) -> bool:
 	for e in luta.efeitos:
-		if e.tipo == Efeito.Tipo.POCA and dono in [e.dono, QUALQUER] and _plano(e.posicao, onde) <= e.raio:
+		if e.tipo == Efeito.Tipo.POCA and dono in [e.dono, QUALQUER] and _plano(e.posicao, onde) <= e.raio and (luta.config.mapa == null or absf(e.posicao.y - onde.y) <= ALTURA):
 			return true
 	return false
 
@@ -56,12 +60,15 @@ static func lata(luta: Luta, l: Lutador, p: DadosPoder) -> void:
 	if not Poder.na_hora(l, p):
 		return
 	var mao := l.posicao + l.direcao * p.alcance + Vector3.UP * p.altura
-	var ate := luta.inimigo_de(l).posicao - l.posicao
+	var ate := Alvo.lugar(luta, l, p.distancia) - l.posicao
 	var alvo := l.posicao + Vector3(ate.x, 0, ate.z).limit_length(p.distancia)
 	var e := Efeito.new(Efeito.Tipo.LATA, l.indice, p, mao, p.raio, p.estopim)
 	e.velocidade = Vector3(alvo.x - mao.x, 0, alvo.z - mao.z) * Movimento.PASSOS_POR_SEGUNDO / Efeitos.VOO_DA_LATA
 	var tempo := Efeitos.VOO_DA_LATA / Movimento.PASSOS_POR_SEGUNDO
-	e.velocidade.y = (luta.gerais.gravidade * tempo * tempo / 2.0 - mao.y) / tempo
+	var cai := 0.0
+	if luta.config.mapa:
+		cai = Mapa.apoio(luta, l, alvo, maxf(l.posicao.y, l.posicao.y + ate.y)).y
+	e.velocidade.y = (luta.gerais.gravidade * tempo * tempo / 2.0 + cai - mao.y) / tempo
 	Efeitos.criar(luta, e)
 
 
@@ -73,15 +80,15 @@ static func mergulhar(luta: Luta, l: Lutador, p: DadosPoder) -> void:
 			l.destino = l.posicao
 			luta.avisar(Evento.Tipo.EFEITO_NASCEU, l.indice, l.posicao, 1.0, &"mergulhou")
 		return
-	var inimigo := luta.inimigo_de(l)
+	var inimigo := Alvo.lugar(luta, l, LONGE_DO_MERGULHO)
 	if l.passos_no_estado == SUBMERSO - BORBULHA + 1:
-		var poca := mais_perto(luta, l.indice, inimigo.posicao)
+		var poca := mais_perto(luta, l.indice, inimigo)
 		if poca:
-			l.destino = _saida(luta.gerais, poca, inimigo.posicao)
+			l.destino = _saida(luta.gerais, poca, inimigo)
 		luta.avisar(Evento.Tipo.EFEITO_NASCEU, l.indice, l.destino, p.raio, &"borbulha")
 	elif l.passos_no_estado > SUBMERSO:
 		l.posicao = l.destino
-		Movimento.olhar_para(l, inimigo.posicao)
+		Movimento.olhar_para(l, inimigo)
 		l.mudar(Lutador.Estado.ATACANDO, p.duracao())
 		l.passos_no_estado = p.preparo + 1
 		l.ja_acertou = false
@@ -90,24 +97,31 @@ static func mergulhar(luta: Luta, l: Lutador, p: DadosPoder) -> void:
 
 ## Estoura toda a tinta. O dano depende de quanta tinta ha sob o inimigo.
 static func explodir(luta: Luta, l: Lutador, p: DadosPoder) -> void:
-	var alvo := luta.inimigo_de(l)
 	# Roubada, ela usa a tinta que houver, de quem for.
 	var dono := l.indice if p == l.dados.especial else QUALQUER
-	var coberto := cobertura(luta, dono, alvo.posicao)
-	var pega := alvo.posicao.y <= ALTURA and (coberto > 0.0 or _plano(l.posicao, alvo.posicao) <= p.distancia)
+	var pegos: Array[Lutador] = []
+	var quanto: Array[float] = []
+	for alvo in luta.inimigos_de(l):
+		var coberto := cobertura(luta, dono, alvo.posicao)
+		if alvo.altura() <= ALTURA and (coberto > 0.0 or _plano(l.posicao, alvo.posicao) <= p.distancia):
+			pegos.append(alvo)
+			quanto.append(coberto)
 	for e: Efeito in luta.efeitos.duplicate():
 		if e.tipo == Efeito.Tipo.POCA and dono in [e.dono, QUALQUER]:
 			luta.efeitos.erase(e)
 			luta.avisar(Evento.Tipo.EFEITO_ACABOU, e.dono, e.posicao, e.raio, p.nome)
-	if pega and alvo.vulneravel(luta.gerais):
+	for i in pegos.size():
+		var alvo := pegos[i]
+		if not alvo.vulneravel(luta.gerais):
+			continue
 		var fora := Vector3(alvo.posicao.x - l.posicao.x, 0, alvo.posicao.z - l.posicao.z)
 		var rumo := fora.normalized() if fora.length() > 0.05 else l.direcao
-		Combate.atingir(luta, l, alvo, p, alvo.posicao + Vector3.UP, rumo, lerpf(p.dano_minimo, p.dano, coberto))
+		Combate.atingir(luta, l, alvo, p, alvo.posicao + Vector3.UP, rumo, lerpf(p.dano_minimo, p.dano, quanto[i]))
 
 
 ## Parte do chao em volta de um ponto que tem tinta do dono, de 0 a 1.
 static func cobertura(luta: Luta, dono: int, onde: Vector3) -> float:
-	if onde.y > ALTURA:
+	if luta.config.mapa == null and onde.y > ALTURA:
 		return 0.0
 	var pontos := 1 if sobre(luta, dono, onde) else 0
 	for i in 12:

@@ -1,6 +1,6 @@
 extends SceneTree
 ## Mede o tempo de quadro de uma luta entre bots, ou o tempo entre apertar e o lutador reagir.
-## Uso: godot --path . --disable-vsync --fullscreen --resolution 1920x1080 -s ferramentas/medir_quadros.gd -- MODO [LUTADOR_A LUTADOR_B]
+## Uso: godot --path . --disable-vsync --fullscreen --resolution 1920x1080 -s ferramentas/medir_quadros.gd -- MODO [LUTADOR_A LUTADOR_B [LUTADOR_C LUTADOR_D]] [mapa=NOME]
 ##   luta: partida normal, sem sincronia vertical
 ##   estresse: o mesmo, com impactos fortes, muro e defesas perfeitas sem parar, e os dois lutadores
 ##     sempre com o especial cheio e sem recarga; com Tinta na luta, o chao fica com 40 pocas;
@@ -21,8 +21,15 @@ var _rodada := 0
 func _initialize() -> void:
 	var argumentos := OS.get_cmdline_user_args()
 	var modo := argumentos[0] if not argumentos.is_empty() else "luta"
-	if argumentos.size() > 2:
-		LutaVisao.escolhidos = [argumentos[1], argumentos[2]]
+	var nomes: Array[String] = []
+	for a in argumentos.slice(1):
+		if a.begins_with("mapa="):
+			LutaVisao.mapa = a.trim_prefix("mapa=")
+		else:
+			nomes.append(a)
+	if nomes.size() > 1:
+		LutaVisao.escolhidos = nomes
+	LutaVisao.formato = "todos" if nomes.size() > 2 else Formatos.DUELO
 	_cena = load("res://jogo/telas/luta.tscn").instantiate()
 	_cena.roteiro = func(_l: Luta) -> Comando: return Comando.new()
 	root.add_child(_cena)
@@ -78,7 +85,7 @@ func _partida() -> void:
 				_cena.luta.eventos.map(func(e: Evento) -> String: return "%s %s" % [Evento.Tipo.keys()[e.tipo], e.nome])])
 		antes = agora
 		if fim == 0 and _cena.luta.partida.fase == Partida.Fase.FIM_DE_PARTIDA:
-			_cena.golpe_final.comecar(_cena.luta.partida.vencedor)
+			_cena.golpe_final.comecar(_cena.luta.partida.vencedor, 1 - _cena.luta.partida.vencedor)
 			fim = agora + 3000000
 	_resumir("quadro", tempos)
 	print("  acima de 16,7 ms: %d de %d quadros" % [tempos.filter(func(t: float) -> bool: return t > 16.7).size(), tempos.size()])

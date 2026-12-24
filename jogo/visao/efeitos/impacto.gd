@@ -15,12 +15,15 @@ class Peca:
 	var idade := 1.0
 	var dura := 1.0
 	var tamanho := 1.0
+	var chao := 0.05
 
 
 var _estilhacos: Array[Peca] = []
 var _aneis: Array[Peca] = []
 var _claroes: Array[Peca] = []
 var _proximo := {}
+## Altura do chao onde caem os cacos do proximo evento.
+var chao := 0.0
 
 
 func _ready() -> void:
@@ -61,8 +64,8 @@ func reagir(e: Evento, rumo: Vector3) -> void:
 		Evento.Tipo.BATEU_NO_MURO:
 			var p := e.posicao + Vector3.UP
 			_clarao(p, 0.9, Color(1, 0.95, 0.85))
-			_anel(p, -Vector3(p.x, 0, p.z).normalized(), 2.6, Color(0.95, 0.85, 0.7))
-			_espalhar(p, -Vector3(p.x, 0, p.z).normalized(), 26, 9.0, Color(0.62, 0.42, 0.28))
+			_anel(p, rumo, 2.6, Color(0.95, 0.85, 0.7))
+			_espalhar(p, rumo, 26, 9.0, Color(0.62, 0.42, 0.28))
 		Evento.Tipo.DASH, Evento.Tipo.PULO, Evento.Tipo.ATERRISSOU:
 			_anel(e.posicao + Vector3.UP * 0.08, Vector3.UP, 0.9, Color(0.95, 0.88, 0.75))
 			_espalhar(e.posicao + Vector3.UP * 0.1, Vector3.UP * 0.4 - rumo, 5, 3.0, Color(0.9, 0.78, 0.6))
@@ -76,8 +79,8 @@ func _process(delta: float) -> void:
 			continue
 		p.velocidade.y -= 16.0 * delta
 		p.no.position += p.velocidade * delta
-		if p.no.position.y < 0.05:
-			p.no.position.y = 0.05
+		if p.no.position.y < p.chao:
+			p.no.position.y = p.chao
 			p.velocidade *= 0.4
 		p.no.scale = Vector3.ONE * p.tamanho * (1.0 - p.idade)
 	for p in _aneis:
@@ -145,6 +148,7 @@ func _nascer(estoque: Array[Peca], onde: Vector3, cor: Color, dura: float, taman
 	p.no.position = onde
 	p.no.visible = true
 	p.material.albedo_color = cor
+	p.chao = chao + 0.05
 	p.idade = 0.0
 	p.dura = dura
 	p.tamanho = tamanho

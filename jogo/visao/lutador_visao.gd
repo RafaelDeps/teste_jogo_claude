@@ -22,6 +22,10 @@ const ESTICA_MAXIMO := 1.6
 ## Da cintura ate quase o chao.
 const GOMOS_DA_ABA := 5
 const DURA_O_PETELECO := 0.24
+## Brilho das marcas em repouso, e quanto sobe e desce por segundo em volta de um poder.
+const MARCA_CALMA := 0.12
+const MARCA_SOBE := 7.0
+const MARCA_DESCE := 2.4
 
 var kit := ""
 ## Entrada, provocacao ou vitoria em andamento, e o momento dela.
@@ -41,6 +45,7 @@ var _passada := 0.0
 var _tempo := 0.0
 var _brilho := 0.0
 var _amassa := 0.0
+var _acende := 0.0
 var _no_ar := false
 ## Tempo que falta do gesto de parry.
 var _aparando := 0.0
@@ -158,7 +163,9 @@ func mostrar(l: Lutador, posicao: Vector3, vencendo: bool, delta: float) -> void
 		f.balancar(global_transform * _tronco().translated_local(Vector3(0.05 * f.lado, 0.5, 0.17)), _tempo, delta)
 	for f in _abas:
 		f.balancar(global_transform * _tronco().translated_local(Vector3(0.115 * f.lado, 0.05, 0.17)), _tempo, delta)
-	_aro.global_position = Vector3(global_position.x, 0.03, global_position.z)
+	_aro.visible = l.chao != Mapa.VAZIO
+	if _aro.visible:
+		_aro.global_position = Vector3(global_position.x, l.chao + 0.03, global_position.z)
 
 
 func _escolher_pose(l: Lutador, vencendo: bool, delta: float) -> Dictionary:
@@ -287,7 +294,7 @@ func _posar(l: Lutador) -> void:
 		_membro(bacia, pe_em, COXA, CANELA, quadril.basis * Vector3(0.25 * s, 0.1, -1), ["coxa_", "canela_", "pe_"], lado, 1.0)
 	# Deitado, o corpo encosta no chao em vez de afundar.
 	if l.estado in [E.LEVANTANDO, E.DERROTADO] and absf(_pose.corpo.x) > 0.8:
-		position.y = maxf(position.y, 0.0)
+		position.y = maxf(position.y, minf(l.chao, l.posicao.y))
 
 
 ## Alvo de mao ou pe acompanhando o giro do corpo inteiro em volta do quadril.
@@ -341,6 +348,10 @@ func _pintar(l: Lutador, delta: float) -> void:
 		pisca = 0.35 + 0.35 * sin(_tempo * 45.0)
 	elif l.estado == E.DASH and l.passos_no_estado <= 6:
 		pisca = 0.5
+	var forte := l.golpe_atual is DadosPoder or cena in [Cenas.ENTRADA, Cenas.VITORIA]
+	_acende = move_toward(_acende, 1.0 if forte else MARCA_CALMA, delta * (MARCA_SOBE if forte else MARCA_DESCE))
+	if corpo:
+		_material.set_shader_parameter("acende", _acende)
 	_material.set_shader_parameter("clarao", clampf(maxf(_brilho, pisca), 0.0, 1.0))
 
 

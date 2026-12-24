@@ -2,6 +2,9 @@ class_name KitVisao
 extends RefCounted
 ## Efeitos que saem do corpo de um lutador, sem existir na arena.
 
+## Lutadores que cabem numa luta: cada kit guarda um jogo de pecas para cada um.
+const LUGARES := 4
+
 var casa: EfeitosPoder
 
 

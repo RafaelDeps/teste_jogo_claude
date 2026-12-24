@@ -4,6 +4,10 @@ extends Control
 
 signal escolheu(acao: StringName)
 
+## Giro da camera com o mouse.
+const RAPIDEZ: Array[float] = [0.5, 1.0, 1.7, 2.6]
+const NOMES_DA_RAPIDEZ := ["LENTA", "NORMAL", "RÁPIDA", "MUITO RÁPIDA"]
+
 var titulo: Label
 var fundo := ColorRect.new()
 var _aviso: Label
@@ -35,7 +39,8 @@ func _ready() -> void:
 
 func mostrar_pausa(motivo := "") -> void:
 	_montar("CONTROLE CAIU" if motivo == "controle" else "PAUSA", Estilo.AMARELO, [
-		[&"continuar", "CONTINUAR"], [&"revanche", "RECOMEÇAR"], [&"trocar", "TROCAR LUTADOR"], [&"inicio", "TELA INICIAL"]])
+		[&"continuar", "CONTINUAR"], [&"revanche", "RECOMEÇAR"], [&"camera", ""], [&"trocar", "TROCAR LUTADOR"], [&"inicio", "TELA INICIAL"]])
+	_escrever_camera()
 	_aviso.text = "Liga o controle de novo ou segue no teclado." if motivo == "controle" else ""
 	_aviso.visible = _aviso.text != ""
 	fundo.color.a = 0.55
@@ -48,6 +53,18 @@ func mostrar_fim(ganhou: bool) -> void:
 	mudar_dificuldade()
 	# Mais claro, para a pose de quem ganhou aparecer.
 	fundo.color.a = 0.2
+
+
+func mudar_camera() -> void:
+	var i := RAPIDEZ.find(Leitor.rapidez)
+	Leitor.rapidez = RAPIDEZ[(i + 1) % RAPIDEZ.size()]
+	_escrever_camera()
+
+
+func _escrever_camera() -> void:
+	for b: Button in _botoes.get_children():
+		if b.name == &"camera":
+			b.text = "CÂMERA: %s" % NOMES_DA_RAPIDEZ[RAPIDEZ.find(Leitor.rapidez)]
 
 
 func mudar_dificuldade() -> void:

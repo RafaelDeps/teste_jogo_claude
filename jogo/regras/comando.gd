@@ -5,6 +5,14 @@ extends RefCounted
 ## Em ordem crescente de importancia: apertadas juntas, vale a maior.
 enum Acao { NENHUMA, LEVE, PESADO, PULO, DASH, PROVOCAR, PODER_1, PODER_2, PODER_3, ESPECIAL }
 
+## Em `alvo`: sem inimigo travado, ou deixando a luta escolher o mais perto.
+const SOLTO := -1
+const SOZINHO := -2
+
+## Quem esta travado, pelo indice.
+var alvo := SOZINHO
+## Para onde a camera olha. So conta solto.
+var olhar := Vector3.ZERO
 ## Direcao no plano da arena (x, z), de tamanho ate 1.
 var mover := Vector2.ZERO:
 	set(v):

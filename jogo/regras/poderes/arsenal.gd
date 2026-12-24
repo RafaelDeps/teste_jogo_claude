@@ -20,19 +20,23 @@ static func escolher(luta: Luta, l: Lutador, p: DadosPoder) -> DadosPoder:
 static func escopeta(luta: Luta, l: Lutador, p: DadosPoder) -> void:
 	if not Poder.na_hora(l, p):
 		return
-	Efeitos.mirar(l, Efeitos.alvo_mais_perto(luta, l))
+	Efeitos.mirar(l, Alvo.ponto(luta, l) if l.solto else Efeitos.alvo_mais_perto(luta, l))
 	l.recuo = l.direcao * p.impulso
 	l.passos_recuo = Movimento.PASSOS_RECUO
 	luta.avisar(Evento.Tipo.EFEITO_NASCEU, l.indice, l.posicao + l.direcao * 0.9 + Vector3.UP * p.altura, p.distancia, p.nome)
 	var cano := l.posicao + Vector3.UP * p.altura
 	Efeitos.ferir_torretas(luta, l, l.posicao + l.direcao * p.distancia / 2.0, p.distancia / 2.0, p.dano)
-	var alvo := luta.inimigo_de(l)
-	var ate := alvo.posicao - l.posicao
-	var longe := ate.length()
-	if longe > p.distancia or not alvo.vulneravel(luta.gerais):
-		return
-	if longe > luta.gerais.raio_corpo * 2.0 and ate.angle_to(l.mira) > ABERTURA:
-		return
+	for alvo in luta.inimigos_de(l):
+		var ate := alvo.posicao - l.posicao
+		var longe := ate.length()
+		if longe > p.distancia or not alvo.vulneravel(luta.gerais):
+			continue
+		if longe > luta.gerais.raio_corpo * 2.0 and ate.angle_to(l.mira) > ABERTURA:
+			continue
+		_chumbo(luta, l, alvo, p, cano, ate, longe)
+
+
+static func _chumbo(luta: Luta, l: Lutador, alvo: Lutador, p: DadosPoder, cano: Vector3, ate: Vector3, longe: float) -> void:
 	var dano := remap(clampf(longe, p.alcance, p.distancia), p.alcance, p.distancia, p.dano, p.dano_minimo)
 	match Combate.atingir(luta, l, alvo, p, cano + ate, l.direcao, dano):
 		Combate.Resultado.ACERTOU:
@@ -47,8 +51,7 @@ static func plantar(luta: Luta, l: Lutador, p: DadosPoder) -> void:
 		return
 	# De lado, para o corpo dele nao esconder a torreta de quem joga.
 	var onde := l.posicao + l.direcao * p.alcance + l.direcao.cross(Vector3.UP) * LADO_DA_TORRETA
-	onde.y = 0.0
-	var e := Efeito.new(Efeito.Tipo.TORRETA, l.indice, p, Efeitos.dentro(luta.gerais, onde), p.efeito_raio, p.efeito_passos)
+	var e := Efeito.new(Efeito.Tipo.TORRETA, l.indice, p, Mapa.apoio(luta, l, onde, l.posicao.y), p.efeito_raio, p.efeito_passos)
 	e.vida = p.efeito_vida
 	Efeitos.criar(luta, e)
 
@@ -59,6 +62,9 @@ static func torreta(luta: Luta, e: Efeito) -> void:
 		return
 	var tiro := e.golpe.filho
 	var boca := e.posicao + Vector3.UP * tiro.altura
-	var ate := luta.inimigo_de(luta.lutadores[e.dono]).posicao + Vector3.UP * tiro.altura - boca
+	var perto := luta.inimigos_perto(luta.lutadores[e.dono], e.posicao)
+	if perto.is_empty():
+		return
+	var ate := perto[0].posicao + Vector3.UP * tiro.altura - boca
 	if ate.length() <= tiro.distancia:
 		Efeitos.disparar(luta, e.dono, tiro, Efeito.Tipo.RAJADA, boca, ate)

@@ -64,7 +64,7 @@ static func rumo_pela_tinta(luta: Luta, eu: Lutador) -> Vector2:
 ## Torreta do inimigo ja vista que esta mais perto do que ele.
 static func torreta_no_caminho(luta: Luta, eu: Lutador, distancia: float, atraso: int) -> Efeito:
 	for e in luta.efeitos:
-		if e.tipo == Efeito.Tipo.TORRETA and e.dono != eu.indice and e.idade >= atraso:
+		if e.tipo == Efeito.Tipo.TORRETA and luta.ameaca(e, eu) and e.idade >= atraso:
 			if _plano(e.posicao - eu.posicao).length() < distancia + 0.5:
 				return e
 	return null
@@ -73,7 +73,7 @@ static func torreta_no_caminho(luta: Luta, eu: Lutador, distancia: float, atraso
 ## Pedra que vai subir debaixo dele e que ja deu tempo de ver.
 static func pedra_embaixo(luta: Luta, eu: Lutador, atraso: int) -> Efeito:
 	for e in luta.efeitos:
-		if e.tipo != Efeito.Tipo.PEDRA or e.dono == eu.indice or e.idade < atraso or e.acertou:
+		if e.tipo != Efeito.Tipo.PEDRA or not luta.ameaca(e, eu) or e.idade < atraso or e.acertou:
 			continue
 		if _plano(eu.posicao - e.posicao).length() < e.raio + luta.gerais.raio_corpo + FOLGA:
 			return e
@@ -83,7 +83,7 @@ static func pedra_embaixo(luta: Luta, eu: Lutador, atraso: int) -> Efeito:
 ## Explosao que vai sair debaixo dele, ou buraco que ja o puxa, visto ha tempo de reagir.
 static func area_perigosa(luta: Luta, eu: Lutador, atraso: int) -> Efeito:
 	for e in luta.efeitos:
-		if e.dono == eu.indice or e.idade < atraso:
+		if not luta.ameaca(e, eu) or e.idade < atraso:
 			continue
 		var longe := _plano(eu.posicao - e.posicao).length()
 		if e.tipo == Efeito.Tipo.EXPLOSAO and longe < e.raio + luta.gerais.raio_corpo + FOLGA:
@@ -106,7 +106,7 @@ static func pede_dash(luta: Luta, eu: Lutador, area: Efeito) -> bool:
 static func tiro_chega_em(luta: Luta, eu: Lutador, atraso: int) -> int:
 	var menor := -1
 	for e in luta.efeitos:
-		if e.tipo != Efeito.Tipo.RAJADA or e.golpe.continuo or e.dono == eu.indice or e.idade < atraso:
+		if e.tipo != Efeito.Tipo.RAJADA or e.golpe.continuo or not luta.ameaca(e, eu) or e.idade < atraso:
 			continue
 		var ate := _plano(eu.posicao - e.posicao)
 		var rumo := _plano(e.velocidade)

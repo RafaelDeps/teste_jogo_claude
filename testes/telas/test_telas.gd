@@ -92,8 +92,8 @@ func test_todo_par_de_lutadores_luta_sem_quebrar() -> void:
 			_cena.comecar(3)
 			for i in 30:
 				_cena.passo(Comando.new(), Comando.new())
-			assert_str(_cena.luta.lutadores[0].dados.nome.to_lower()).is_equal(a)
-			assert_str(_cena.luta.lutadores[1].dados.nome.to_lower()).is_equal(b)
+			assert_str(_cena.luta.lutadores[0].dados.nome).is_equal((load(LutaVisao.LUTADORES % a) as DadosLutador).nome)
+			assert_str(_cena.luta.lutadores[1].dados.nome).is_equal((load(LutaVisao.LUTADORES % b) as DadosLutador).nome)
 
 
 func _acabar() -> void:

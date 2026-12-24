@@ -13,6 +13,7 @@ var ativo := false
 var cena: LutaVisao
 var _tempo := 0.0
 var _vencedor := 0
+var _caido := 1
 var _camera := Camera3D.new()
 var _angulo := 0.0
 
@@ -25,10 +26,11 @@ func _exit_tree() -> void:
 	parar()
 
 
-func comecar(vencedor: int) -> void:
+func comecar(vencedor: int, caido: int) -> void:
 	ativo = true
 	_tempo = 0.0
 	_vencedor = vencedor
+	_caido = caido
 	_ritmo(RITMO)
 	var de := cena.camera.global_position - _alvo()
 	_angulo = atan2(de.x, de.z) + 0.5
@@ -64,7 +66,7 @@ func _ritmo(quanto: float) -> void:
 
 
 func _alvo() -> Vector3:
-	return cena.luta.lutadores[1 - _vencedor].posicao.lerp(cena.luta.lutadores[_vencedor].posicao, 0.25) + Vector3.UP
+	return cena.luta.lutadores[_caido].posicao.lerp(cena.luta.lutadores[_vencedor].posicao, 0.25) + Vector3.UP
 
 
 func _enquadrar() -> void:

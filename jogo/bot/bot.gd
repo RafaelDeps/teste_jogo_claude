@@ -24,6 +24,10 @@ const PESO_CORRENTE := 16
 const SUBIDA_ACABANDO := 4.0
 ## Parte da vontade de usar poder que vai para um dado no meio do golpe.
 const CHANCE_DO_DADO := 0.3
+## Com varios inimigos: de quanto em quanto tempo repensa, e quantos metros vale cada um que ja esta nele.
+const PASSOS_NO_ALVO := 90
+const GENTE_EM_CIMA := 4.0
+const SORTE_DO_ALVO := 3.0
 
 
 class Vista:
@@ -41,6 +45,8 @@ class Vista:
 var dados: DadosBot
 var _rng := RandomNumberGenerator.new()
 var _fotos: Array[Vista] = []
+var _alvo := -1
+var _passos_do_alvo := 0
 var _plano := Plano.ESPERAR
 var _passos_plano := 0
 var _guardando := 0
@@ -68,8 +74,11 @@ func visto() -> Vista:
 
 func decidir(luta: Luta, i: int) -> Comando:
 	var eu := luta.lutadores[i]
+	var alvo := _escolher_alvo(luta, eu)
 	_fotografar(luta.inimigo_de(eu), luta.passo)
 	var c := _escolher(luta, eu)
+	c.alvo = alvo
+	Caminho.ajustar(luta, eu, c, _lado)
 	if c.defender and not eu.segurava_defesa and not _tentando_parry and _golpe_chegando(luta, eu):
 		# Defesa atrasada nao vira parry por sorte: senao o bot lento seria o melhor nisso.
 		c.defender = false
@@ -105,6 +114,31 @@ func _escolher(luta: Luta, eu: Lutador) -> Comando:
 		_planejar(luta, eu, alvo, rumo.length())
 	_seguir_plano(luta, eu, rumo, c)
 	return c
+
+
+## Com um inimigo so, nem pensa. Com varios, prefere quem esta perto e com menos gente em cima.
+func _escolher_alvo(luta: Luta, eu: Lutador) -> int:
+	if luta.lutadores.size() == 2:
+		return Comando.SOZINHO
+	_passos_do_alvo -= 1
+	if _passos_do_alvo > 0 and Alvo.vale(luta, eu, _alvo):
+		return _alvo
+	_passos_do_alvo = PASSOS_NO_ALVO + _rng.randi_range(0, PASSOS_NO_ALVO)
+	var menor := INF
+	var antes := _alvo
+	for x in luta.inimigos_de(eu):
+		if not Alvo.vale(luta, eu, x.indice):
+			continue
+		var peso := eu.posicao.distance_to(x.posicao) + _rng.randf() * SORTE_DO_ALVO
+		for outro in luta.lutadores:
+			if outro != eu and outro.de_pe() and outro.alvo == x.indice and luta.hostis(outro, x):
+				peso += GENTE_EM_CIMA
+		if peso < menor:
+			menor = peso
+			_alvo = x.indice
+	if _alvo != antes:
+		_fotos.clear()
+	return _alvo
 
 
 func _golpe_chegando(luta: Luta, eu: Lutador) -> bool:

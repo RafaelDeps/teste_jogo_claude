@@ -20,7 +20,8 @@ find "$alvo" -name 'test_*.gd' | sort | xargs -P "$(($(nproc) > 4 ? $(nproc) - 2
 ruim=0
 for codigo in "$saida"/*.codigo; do
 	nome="$(basename "$codigo" .codigo)"
-	if [ "$(cat "$codigo")" != 0 ]; then
+	# Erro de script no meio de um teste nao derruba o teste: conta como falha aqui.
+	if [ "$(cat "$codigo")" != 0 ] || grep -aq "SCRIPT ERROR" "$saida/$nome.txt"; then
 		ruim=1
 		echo "== $nome"
 		sed 's/\x1b\[[0-9;]*m//g' "$saida/$nome.txt" | grep -aE 'FAILED +|Expecting|but was|SCRIPT ERROR|DURACAO|at .*test_|^ *[-0-9(]' | grep -avE 'Statistics|----|^ +\[[0-9]+\] ' | head -50

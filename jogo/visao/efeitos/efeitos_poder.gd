@@ -31,6 +31,7 @@ var _ativos := {}
 var _saindo: Array[EfeitoVisao] = []
 var _kits := { &"elementos": ElementosVisao.new(), &"tinta": TintaVisao.new(), &"arsenal": ArsenalVisao.new(), &"apostador": ApostadorVisao.new() }
 var _tempo := 0.0
+var _luta: Luta
 
 
 func _ready() -> void:
@@ -65,6 +66,7 @@ func reagir(e: Evento, luta: Luta) -> void:
 ## Uma vez por quadro. `parte` e a fracao entre o passo anterior e o atual.
 func acompanhar(luta: Luta, parte: float, delta: float) -> void:
 	_tempo += delta
+	_luta = luta
 	baforadas.passar(delta)
 	tinta.acompanhar(luta, cores, delta)
 	for e in luta.efeitos:
@@ -86,6 +88,12 @@ func acompanhar(luta: Luta, parte: float, delta: float) -> void:
 	for l in luta.lutadores:
 		for kit: KitVisao in _kits.values():
 			kit.acompanhar(l, luta, _tempo, delta)
+
+
+## Onde aparece o inimigo mais perto de um efeito.
+func inimigo_perto(e: Efeito) -> Vector3:
+	var perto := _luta.inimigos_perto(_luta.lutadores[e.dono], e.posicao)
+	return bonecos[perto[0].indice].global_position if not perto.is_empty() else e.posicao + Vector3.FORWARD
 
 
 ## Verdadeiro `por_segundo` vezes por segundo, em media.

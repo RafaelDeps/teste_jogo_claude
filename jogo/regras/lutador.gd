@@ -8,6 +8,11 @@ enum Estado {
 }
 
 var indice: int
+var time := 0
+## Inimigo que ele mira. Solto, e o que mais esta no olhar, e so serve para o que precisa de alguem.
+var alvo := 0
+var solto := false
+var olhar := Vector3.FORWARD
 var dados: DadosLutador
 
 var posicao := Vector3.ZERO
@@ -84,16 +89,34 @@ var queima_vezes := 0
 var queima_falta := 0
 var queima_intervalo := 0
 var queima_dano := 0.0
+var queima_de := 0
 
 var acertos_recebidos := 0
 var passos_preso := 0
+## Quem acertou por ultimo.
+var preso_por := 0
 var bateu_no_muro := false
 ## Escapou do combo: ninguem acerta ate voltar a ficar livre.
 var imune := false
 
 
+## Altura do chao embaixo dele, ou -INF sobre um vao.
+var chao := 0.0
+## Ultimo lugar firme em que pisou: quem cai volta para ca.
+var seguro := Vector3.ZERO
+
+
 func no_ar() -> bool:
-	return posicao.y > 0.0
+	return posicao.y > chao
+
+
+## Metros dos pes ao chao.
+func altura() -> float:
+	return posicao.y - chao
+
+
+func de_pe() -> bool:
+	return vida > 0.0 and estado != Estado.DERROTADO
 
 
 func mudar(novo: Estado, passos := 0) -> void:
@@ -132,4 +155,4 @@ func resumo() -> int:
 			indice_leve, proximo_leve, ja_acertou, conectou, prendeu, pulos_restantes, cargas_dash, recarga_dash, recargas,
 			comando_guardado, passos_guardado, dado_guardado, passos_dado, mira, passos_sem_defender, janela_parry, segurava_defesa, parry_livre, preso_na_defesa,
 			recuo, passos_recuo, destino, emergiu, ultima_arma, passos_arma, queima_vezes, queima_falta, acertos_recebidos, passos_preso, bateu_no_muro, imune,
-			corrente_usada, rumo_corrente, janela_corrente, guardados, pressa, pressa_fator, vida_maxima])
+			corrente_usada, rumo_corrente, janela_corrente, guardados, pressa, pressa_fator, vida_maxima, alvo, solto, olhar, queima_de, preso_por, chao, seguro])

@@ -16,7 +16,7 @@ var _pedras: Array[EfeitoVisao] = []
 
 func montar(em: EfeitosPoder) -> void:
 	super(em)
-	for i in 2:
+	for i in LUGARES:
 		_jorros.append(Jorro.new())
 		casa.add_child(_jorros[i])
 		var p: EfeitoVisao = PEDRA.new()
@@ -28,7 +28,7 @@ func montar(em: EfeitosPoder) -> void:
 
 
 func limpar() -> void:
-	for i in 2:
+	for i in LUGARES:
 		_jorros[i].hide()
 		_pedras[i].hide()
 
@@ -153,7 +153,7 @@ func _batida(e: Evento, luta: Luta) -> void:
 			b.estourar(40, e.posicao, Vector3.UP * 0.7, 1.1, 9.0, AGUA, FUNDO, 0.3, 0.55, 16.0)
 		2:
 			var pedra := _pedras[l.indice]
-			pedra.position = Vector3(alvo.posicao.x, 0, alvo.posicao.z)
+			pedra.position = Vector3(alvo.posicao.x, alvo.chao if alvo.chao != Mapa.VAZIO else alvo.posicao.y - 1.0, alvo.posicao.z)
 			pedra._saiu = false
 			pedra.show()
 			pedra.estourar()

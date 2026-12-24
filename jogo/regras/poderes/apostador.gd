@@ -28,9 +28,10 @@ const SEM_AZAR := [Lutador.Estado.ATORDOADO, Lutador.Estado.ARREMESSADO, Lutador
 static func cartas(luta: Luta, l: Lutador, p: DadosPoder) -> void:
 	if not Poder.na_hora(l, p):
 		return
-	Movimento.olhar_para(l, luta.inimigo_de(l).posicao)
+	var alvo := Alvo.ponto(luta, l)
+	Movimento.olhar_para(l, alvo)
 	var boca := l.posicao + l.direcao * p.alcance + Vector3.UP * p.altura
-	var mira := luta.inimigo_de(l).posicao + Vector3.UP * p.altura - boca
+	var mira := alvo + Vector3.UP * p.altura - boca
 	if mira.length() < 0.1:
 		mira = l.direcao
 	l.salva = [false]
@@ -54,7 +55,7 @@ static func dado(luta: Luta, l: Lutador, p: DadosDado) -> void:
 
 static func lancar_dado(luta: Luta, l: Lutador, p: DadosDado) -> void:
 	var mao := l.posicao + l.direcao * p.alcance + Vector3.UP * p.altura
-	var ate := luta.inimigo_de(l).posicao - mao
+	var ate := Alvo.lugar(luta, l, p.distancia) - mao
 	var plano := Vector3(ate.x, 0, ate.z).limit_length(p.distancia).rotated(Vector3.UP, luta.rng.randf_range(-DESVIO, DESVIO))
 	var velocidade := (plano / TEMPO_ROLANDO).limit_length(p.velocidade_tiro)
 	rolar(luta, l.indice, p, mao, velocidade + Vector3.UP * SALTO_DO_DADO)
@@ -77,10 +78,9 @@ static func rolando(luta: Luta, e: Efeito) -> bool:
 			return true
 		resolver(luta, e)
 		return false
-	_mover_dado(luta.gerais, p, e)
+	_mover_dado(luta, p, e)
 	if e.tocou and (e.velocidade.length() < VELOCIDADE_PARADO or e.passos_restantes <= 0):
 		e.parado = true
-		e.posicao.y = e.raio
 		e.velocidade = Vector3.ZERO
 		e.passos_restantes = p.passos_mostrando + e.espera
 		luta.avisar(Evento.Tipo.DADO_PAROU, e.dono, e.posicao, e.numero, p.nome)
@@ -101,10 +101,9 @@ static func resolver(luta: Luta, e: Efeito) -> void:
 			if l.vida > 0.0:
 				l.vida = minf(l.vida_maxima, l.vida + p.cura)
 		4:
-			_leque(luta, e.dono, p.leque, e.posicao)
+			_leque(luta, e.dono, p.leque, Vector3(e.posicao.x, e.posicao.y - e.raio if luta.config.mapa else 0.0, e.posicao.z))
 		5:
-			var alvo := luta.inimigo_de(l).posicao
-			Efeitos.criar(luta, Efeito.new(Efeito.Tipo.EXPLOSAO, e.dono, p.explosao, Vector3(alvo.x, 0, alvo.z), p.explosao.raio, p.explosao.duracao()))
+			Efeitos.criar(luta, Efeito.new(Efeito.Tipo.EXPLOSAO, e.dono, p.explosao, _embaixo(luta, luta.inimigo_de(l)), p.explosao.raio, p.explosao.duracao()))
 		6:
 			abrir_buraco(luta, e.dono, p.buraco, e.posicao)
 
@@ -119,7 +118,7 @@ static func roubar(luta: Luta, l: Lutador) -> void:
 	var p := _dado_de(l.dados)
 	for i in DADOS_DO_ROUBO:
 		var rumo := Vector3.FORWARD.rotated(Vector3.UP, TAU * i / DADOS_DO_ROUBO)
-		var e := rolar(luta, l.indice, p, rumo * RODA_DOS_DADOS + Vector3.UP * ALTURA_DA_QUEDA, rumo.cross(Vector3.UP))
+		var e := rolar(luta, l.indice, p, (l.posicao if luta.config.mapa else Vector3.ZERO) + rumo * RODA_DOS_DADOS + Vector3.UP * ALTURA_DA_QUEDA, rumo.cross(Vector3.UP))
 		e.espera = i * ENTRE_RESULTADOS
 
 
@@ -134,26 +133,29 @@ static func _dado_de(d: DadosLutador) -> DadosDado:
 static func explosao(luta: Luta, e: Efeito) -> bool:
 	if e.idade <= e.golpe.preparo:
 		return true
-	var alvo := luta.inimigo_de(luta.lutadores[e.dono])
-	var fora := _plano(alvo.posicao - e.posicao)
 	Efeitos.ferir_torretas(luta, luta.lutadores[e.dono], e.posicao, e.raio, e.golpe.dano)
-	if fora.length() <= e.raio + luta.gerais.raio_corpo and alvo.posicao.y <= e.golpe.altura and alvo.vulneravel(luta.gerais):
-		_jogar_para_fora(luta, e, alvo, fora)
+	for alvo in luta.inimigos_perto(luta.lutadores[e.dono], e.posicao):
+		var fora := _plano(alvo.posicao - e.posicao)
+		if fora.length() <= e.raio + luta.gerais.raio_corpo and absf(alvo.posicao.y - e.posicao.y) <= e.golpe.altura and alvo.vulneravel(luta.gerais):
+			_jogar_para_fora(luta, e, alvo, fora)
 	return false
 
 
 static func abrir_buraco(luta: Luta, dono: int, p: DadosPoder, onde: Vector3) -> void:
-	var meio := Efeitos.dentro(luta.gerais, Vector3(onde.x, p.altura, onde.z))
+	var chao := Mapa.chao(luta, onde, onde.y)
+	var meio := Mapa.dentro(luta, Vector3(onde.x, (onde.y if chao == Mapa.VAZIO else chao) + p.altura, onde.z))
 	Efeitos.criar(luta, Efeito.new(Efeito.Tipo.BURACO, dono, p, meio, p.raio, p.preparo + p.efeito_passos))
 
 
 ## Fecha no primeiro toque.
 static func buraco(luta: Luta, e: Efeito) -> bool:
-	var alvo := luta.inimigo_de(luta.lutadores[e.dono])
-	if e.idade <= e.golpe.preparo or not alvo.vulneravel(luta.gerais) or not Efeitos.toca(luta.gerais, e.posicao, e.raio, alvo):
+	if e.idade <= e.golpe.preparo:
 		return true
-	_jogar_para_fora(luta, e, alvo, _plano(alvo.posicao - e.posicao))
-	return false
+	for alvo in luta.inimigos_perto(luta.lutadores[e.dono], e.posicao):
+		if alvo.vulneravel(luta.gerais) and Efeitos.toca(luta.gerais, e.posicao, e.raio, alvo):
+			_jogar_para_fora(luta, e, alvo, _plano(alvo.posicao - e.posicao))
+			return false
+	return true
 
 
 ## Velocidade com que o buraco inimigo mais perto arrasta alguem, em m/s.
@@ -163,7 +165,7 @@ static func puxao(luta: Luta, l: Lutador) -> Vector3:
 	var melhor := Vector3.ZERO
 	var perto := INF
 	for e in luta.efeitos:
-		if e.tipo != Efeito.Tipo.BURACO or e.dono == l.indice or e.idade < e.golpe.preparo:
+		if e.tipo != Efeito.Tipo.BURACO or not luta.ameaca(e, l) or e.idade < e.golpe.preparo:
 			continue
 		var ate := _plano(e.posicao - l.posicao)
 		if ate.length() < perto:
@@ -180,21 +182,38 @@ static func recolher(luta: Luta) -> void:
 			luta.efeitos.erase(e)
 
 
-static func _mover_dado(g: DadosGerais, p: DadosDado, e: Efeito) -> void:
+static func _mover_dado(luta: Luta, p: DadosDado, e: Efeito) -> void:
+	var g := luta.gerais
 	e.velocidade.y -= g.gravidade / Movimento.PASSOS_POR_SEGUNDO
 	e.posicao += e.velocidade / Movimento.PASSOS_POR_SEGUNDO
-	var fora := _plano(e.posicao)
-	var limite := g.raio_arena - e.raio
-	if fora.length() > limite:
-		var normal := fora.normalized()
-		e.posicao -= normal * (fora.length() - limite)
-		e.velocidade -= normal * maxf(0.0, e.velocidade.dot(normal)) * (1.0 + p.quique)
-	if e.posicao.y > e.raio:
+	var chao := 0.0
+	if luta.config.mapa:
+		var toque := Mapa.empurrar(luta, e.posicao, e.raio, e.raio * 2.0)
+		if toque[1] != Vector3.ZERO:
+			e.posicao = toque[0]
+			e.velocidade -= toque[1] * minf(0.0, e.velocidade.dot(toque[1])) * (1.0 + p.quique)
+		chao = Mapa.chao(luta, e.posicao, e.posicao.y + maxf(0.0, -e.velocidade.y) / Movimento.PASSOS_POR_SEGUNDO)
+		if e.posicao.y < luta.config.mapa.queda_altura:
+			# Caiu no vao: volta para os pes do dono, ja parando.
+			var dono := luta.lutadores[e.dono]
+			e.posicao = Mapa.apoio(luta, dono, dono.posicao, dono.posicao.y) + Vector3.UP * e.raio
+			e.velocidade = Vector3.ZERO
+			e.tocou = true
+			e.passos_restantes = 0
+			return
+	else:
+		var fora := _plano(e.posicao)
+		var limite := g.raio_arena - e.raio
+		if fora.length() > limite:
+			var normal := fora.normalized()
+			e.posicao -= normal * (fora.length() - limite)
+			e.velocidade -= normal * maxf(0.0, e.velocidade.dot(normal)) * (1.0 + p.quique)
+	if e.posicao.y > chao + e.raio:
 		return
 	if not e.tocou:
 		e.tocou = true
 		e.passos_restantes = p.passos_rolando
-	e.posicao.y = e.raio
+	e.posicao.y = chao + e.raio
 	var sobe := -e.velocidade.y * p.quique
 	e.velocidade = _plano(e.velocidade) * p.atrito + Vector3.UP * (sobe if sobe > QUIQUE_MINIMO else 0.0)
 
@@ -211,11 +230,18 @@ static func _azar(luta: Luta, l: Lutador, p: DadosDado) -> void:
 	l.velocidade.y = p.azar_salto
 
 
+## O chao sob alguem. Sobre um vao, o ultimo lugar firme dele.
+static func _embaixo(luta: Luta, l: Lutador) -> Vector3:
+	if luta.config.mapa == null:
+		return Vector3(l.posicao.x, 0, l.posicao.z)
+	return Mapa.apoio(luta, l, l.posicao, l.posicao.y)
+
+
 static func _leque(luta: Luta, dono: int, p: DadosPoder, meio: Vector3) -> void:
 	var salva: Array[bool] = [false]
 	for i in p.batidas:
 		var rumo := Vector3.FORWARD.rotated(Vector3.UP, TAU * i / p.batidas)
-		var e := Efeitos.disparar(luta, dono, p, Efeito.Tipo.RAJADA, Vector3(meio.x, p.altura, meio.z), rumo)
+		var e := Efeitos.disparar(luta, dono, p, Efeito.Tipo.RAJADA, meio + Vector3.UP * p.altura, rumo)
 		e.salva = salva
 		e.leque = true
 

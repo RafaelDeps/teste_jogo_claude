@@ -48,7 +48,10 @@ static func contar(luta: Luta, l: Lutador) -> void:
 static func decidir(luta: Luta, l: Lutador, c: Comando) -> void:
 	_ler_defesa(luta.gerais, l, c)
 	if l.estado in [Lutador.Estado.LIVRE, Lutador.Estado.DEFENDENDO]:
-		Movimento.olhar_para(l, luta.inimigo_de(l).posicao)
+		if not l.solto:
+			Movimento.olhar_para(l, luta.inimigo_de(l).posicao)
+		elif c.mover.length() > 0.1:
+			l.direcao = Vector3(c.mover.x, 0, c.mover.y).normalized()
 	if l.dado_guardado != Comando.Acao.NENHUMA:
 		_soltar_dado(luta, l)
 	if l.comando_guardado != Comando.Acao.NENHUMA:
@@ -99,19 +102,16 @@ static func _ler_defesa(g: DadosGerais, l: Lutador, c: Comando) -> void:
 
 ## Acha todos os acertos do passo e so entao aplica, para a ordem nao dar vantagem.
 static func acertar(luta: Luta) -> void:
-	var acertos: Array[Lutador] = []
+	var acertos: Array = []
 	for l in luta.lutadores:
 		if l.golpe_ativo() and _pela_area(l.golpe_atual):
 			Efeitos.ferir_torretas(luta, l, _centro(l), l.golpe_atual.raio, l.golpe_atual.dano)
 		if l.golpe_ativo() and not l.ja_acertou and _pela_area(l.golpe_atual):
-			var alvo := luta.inimigo_de(l)
-			if alvo.vulneravel(luta.gerais) and _alcanca(luta.gerais, l, alvo):
-				acertos.append(l)
-	var golpes: Array[DadosGolpe] = []
-	for l in acertos:
-		golpes.append(l.golpe_atual)
-	for i in acertos.size():
-		_aplicar(luta, acertos[i], luta.inimigo_de(acertos[i]), golpes[i])
+			for alvo in luta.inimigos_de(l):
+				if alvo.vulneravel(luta.gerais) and _alcanca(luta.gerais, l, alvo):
+					acertos.append([l, alvo, l.golpe_atual])
+	for a: Array in acertos:
+		_aplicar(luta, a[0], a[1], a[2])
 
 
 ## Quanto do dano vale no enesimo acerto do combo.
@@ -126,17 +126,18 @@ static func atingir(luta: Luta, de: Lutador, em: Lutador, golpe: DadosGolpe, pon
 	if em.estado == Lutador.Estado.DEFENDENDO:
 		if em.janela_parry > 0 and golpe.aparavel:
 			_premiar_parry(luta, em)
-			luta.avisar(Evento.Tipo.DEFESA_PERFEITA, em.indice, ponto, dano, golpe.nome)
+			luta.avisar(Evento.Tipo.DEFESA_PERFEITA, em.indice, ponto, dano, golpe.nome, de.indice)
 			return Resultado.APARADO
 		if not em.no_ar():
 			_defender(luta, de, em, golpe, ponto, rumo, dano)
 			return Resultado.DEFENDIDO
+	em.preso_por = de.indice
 	if primeira:
 		em.acertos_recebidos += 1
 	var real := dano * fator(luta.gerais, maxi(1, em.acertos_recebidos))
 	em.vida = maxf(0.0, em.vida - real)
 	Especial.por_dano(de, em, real)
-	luta.avisar(Evento.Tipo.ACERTO, de.indice, ponto, real, golpe.nome)
+	luta.avisar(Evento.Tipo.ACERTO, de.indice, ponto, real, golpe.nome, em.indice)
 	Provocacao.interromper(luta, em)
 	if golpe.arremessa() and ultima:
 		em.mudar(Lutador.Estado.ARREMESSADO)
@@ -145,7 +146,7 @@ static func atingir(luta: Luta, de: Lutador, em: Lutador, golpe: DadosGolpe, pon
 	em.mudar(Lutador.Estado.ATORDOADO, golpe.atordoamento)
 	em.recuo = rumo * golpe.empurrao
 	em.passos_recuo = Movimento.PASSOS_RECUO
-	if em.posicao.y > 0.0:
+	if em.no_ar():
 		em.velocidade.y = golpe.levanta
 	return Resultado.ACERTOU
 
@@ -162,14 +163,14 @@ static func dano_continuo(luta: Luta, de: Lutador, em: Lutador, dano: float, nom
 
 
 static func queimar(luta: Luta, l: Lutador) -> void:
-	if l.queima_vezes <= 0:
+	if l.queima_vezes <= 0 or l.estado == Lutador.Estado.DERROTADO:
 		return
 	l.queima_falta -= 1
 	if l.queima_falta > 0:
 		return
 	l.queima_vezes -= 1
 	l.queima_falta = l.queima_intervalo
-	dano_continuo(luta, luta.inimigo_de(l), l, l.queima_dano, &"fogo")
+	dano_continuo(luta, luta.lutadores[l.queima_de], l, l.queima_dano, &"fogo")
 
 
 static func _pode(luta: Luta, l: Lutador, acao: Comando.Acao) -> bool:
@@ -234,7 +235,7 @@ static func _executar(luta: Luta, l: Lutador, acao: Comando.Acao, c: Comando) ->
 
 
 static func golpear(luta: Luta, l: Lutador, golpe: DadosGolpe) -> void:
-	Movimento.olhar_para(l, Efeitos.alvo_mais_perto(luta, l))
+	Movimento.olhar_para(l, Alvo.do_golpe(luta, l) if not golpe is DadosPoder or (golpe as DadosPoder).corpo_a_corpo or not l.solto else Alvo.ponto(luta, l))
 	l.mudar(Lutador.Estado.ATACANDO, golpe.duracao())
 	l.passos_recuo = 0
 	l.emergiu = false
@@ -310,7 +311,7 @@ static func _escapar_no_limite(luta: Luta, l: Lutador) -> void:
 	var g := luta.gerais
 	if l.imune or not (l.estado in [Lutador.Estado.ATORDOADO, Lutador.Estado.ARREMESSADO]):
 		return
-	if luta.inimigo_de(l).golpe_atual is DadosPoder:
+	if luta.lutadores[l.preso_por].golpe_atual is DadosPoder:
 		# Nunca corta um poder ou especial no meio.
 		return
 	if l.acertos_recebidos < g.combo_max_acertos and l.passos_preso < g.combo_max_passos:

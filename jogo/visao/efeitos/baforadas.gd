@@ -20,7 +20,7 @@ func _ready() -> void:
 	multimesh.mesh = quadro
 	multimesh.instance_count = QUANTAS
 	material_override = _mat
-	custom_aabb = AABB(Vector3(-30, -5, -30), Vector3(60, 40, 60))
+	custom_aabb = AABB(Vector3(-60, -15, -60), Vector3(120, 60, 120))
 	cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	limpar()
 

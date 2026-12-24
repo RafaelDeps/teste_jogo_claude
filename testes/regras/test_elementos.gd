@@ -4,6 +4,10 @@ extends GdUnitTestSuite
 const A := Comando.Acao
 
 
+func test_o_nome_dele_e_elementalista() -> void:
+	assert_str(AjudaLuta.luta_com("elementos").lutadores[0].dados.nome).is_equal("Elementalista")
+
+
 func test_ar_da_um_terceiro_pulo() -> void:
 	var l := AjudaLuta.luta_com("elementos")
 	for i in 3:

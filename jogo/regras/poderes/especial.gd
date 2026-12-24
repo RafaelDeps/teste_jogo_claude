@@ -54,6 +54,8 @@ static func agir(luta: Luta, l: Lutador) -> void:
 			KitApostador.roubar(luta, l)
 			return
 	var alvo := luta.inimigo_de(l)
+	if alvo.estado == Lutador.Estado.DERROTADO:
+		return
 	if batida == 0:
 		# Quem escapa da primeira batida escapa de todas.
 		l.prendeu = alvo.vulneravel(luta.gerais) and _alcanca(l, alvo, p)

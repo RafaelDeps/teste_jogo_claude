@@ -11,6 +11,7 @@ var dados: DadosLutador
 var cor := Color.WHITE
 ## Apagada enquanto nao chega a vez dela.
 var viva := true
+var dono := "TU"
 
 
 func _init() -> void:
@@ -23,7 +24,7 @@ func _draw() -> void:
 	modulate.a = 1.0 if viva else 0.35
 	var x := 70.0 if lado == 0 else size.x - LARGURA - 70.0
 	_faixa(Rect2(x - 20, TOPO - 74, LARGURA + 40, 108), cor)
-	_texto("TU" if lado == 0 else "BOT", Vector2(x + 6, TOPO - 84), 32, Estilo.CLARO)
+	_texto(dono, Vector2(x + 6, TOPO - 84), 32, Estilo.CLARO)
 	var nome := dados.nome.to_upper()
 	var cabe := LARGURA / Estilo.fonte().get_string_size(nome, HORIZONTAL_ALIGNMENT_LEFT, -1, 80).x
 	_texto(nome, Vector2(x + 6, TOPO + 10), mini(80, int(80 * cabe)), Estilo.CLARO)

@@ -1,7 +1,7 @@
 class_name Escolha
 extends Control
-## Tela de escolha: primeiro o lutador do jogador, depois o do bot. Passar por um cartao ja mostra o
-## lutador se mexendo; confirmar escolhe.
+## Tela de escolha: primeiro o lutador do jogador, depois um por vaga do formato. Passar por um cartao ja
+## mostra o lutador se mexendo; confirmar escolhe.
 
 const LUTADORES: Array[String] = ["elementos", "tinta", "arsenal", "apostador"]
 const SURPRESA := "surpresa"
@@ -11,50 +11,63 @@ const PASSIVAS := {
 	&"corrente": ["CORRENTE", "Terceiro pulo puxa pra cima.\nJunto do dash, puxa pro lado."],
 	&"troca_quente": ["TROCA QUENTE", "Acertou? Emenda outra arma:\nsai mais rápida e mais forte."],
 }
-const LUGARES: Array[Vector3] = [Vector3(-1.25, 0, 0), Vector3(1.25, 0, 0)]
+const LUGARES := {
+	2: [Vector3(-1.25, 0, 0), Vector3(1.25, 0, 0)],
+	3: [Vector3(-1.4, 0, 0.2), Vector3(0, 0, -0.1), Vector3(1.4, 0, 0.2)],
+	4: [Vector3(-1.75, 0, 0.3), Vector3(-0.6, 0, -0.1), Vector3(0.6, 0, -0.1), Vector3(1.75, 0, 0.3)],
+}
+## Mais do que isto, os cartoes viram duas fileiras.
+const POR_FILEIRA := 5
 ## Quanto a tela mostra a escolha pronta antes da luta, em segundos.
 const FESTA := 0.9
 
-## 0: escolhendo o do jogador. 1: escolhendo o do bot.
+## 0: escolhendo o do jogador. Dai em diante, o de cada bot.
 var vez := 0
 var pronta := false
 var mostrados: Array[String] = []
 ## Ligado, a tela nunca troca de cena sozinha.
 var manual := false
 var _modelos: Array[Lutador] = []
-var _bonecos: Array[LutadorVisao] = [null, null]
+var _times := Formatos.times(LutaVisao.formato)
+var _bonecos: Array[LutadorVisao] = []
 var _fichas: Array[FichaLutador] = []
 var _cartoes := {}
 var _titulo: Label
 var _festa := 0.0
+## Quantos iguais havia antes de cada vaga quando ela foi vestida.
+var _repetido := {}
 var _arena: ArenaVisao
 
 
 func _ready() -> void:
 	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
 	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	mostrados.assign(LutaVisao.escolhidos)
+	_times = Formatos.times(LutaVisao.formato)
+	mostrados.assign(LutaVisao.escolhidos.slice(0, _times.size()))
+	while mostrados.size() < _times.size():
+		mostrados.append(LUTADORES[mostrados.size() % LUTADORES.size()])
+	_modelos.resize(_times.size())
+	_bonecos.resize(_times.size())
 	_arena = (load("res://jogo/visao/arena.tscn") as PackedScene).instantiate()
 	add_child(_arena)
-	_arena.alvos = LUGARES.duplicate()
+	_arena.alvos = [_lugar(0), _lugar(_times.size() - 1)]
 	var camera := Camera3D.new()
 	camera.fov = 38.0
 	add_child(camera)
-	camera.look_at_from_position(Vector3(0, 1.25, 6.6), Vector3(0, 0.72, 0))
+	camera.look_at_from_position(Vector3(0, 1.25, 6.6 if _times.size() == 2 else 7.6), Vector3(0, 0.72, 0))
 	camera.make_current()
 	var musica := Musica.new()
 	add_child(musica)
 	musica.tocar()
 	_montar_tela()
-	_modelos.assign([null, null])
-	for lado in 2:
+	for lado in _times.size():
 		_mostrar(lado, mostrados[lado])
 	_mudar_vez(0)
 
 
 func _process(delta: float) -> void:
-	for lado in 2:
-		_bonecos[lado].mostrar(_modelos[lado], LUGARES[lado], lado < vez or pronta, delta)
+	for lado in _bonecos.size():
+		_bonecos[lado].mostrar(_modelos[lado], _lugar(lado), lado < vez or pronta, delta)
 	if pronta and not manual:
 		_festa += delta
 		if _festa > FESTA:
@@ -89,26 +102,45 @@ func confirmar(nome: String) -> void:
 	if pronta:
 		return
 	_mostrar(vez, LUTADORES.pick_random() if nome == SURPRESA else nome)
-	if vez == 0:
-		_mudar_vez(1)
+	if vez < _times.size() - 1:
+		_mudar_vez(vez + 1)
 		return
 	pronta = true
 	LutaVisao.escolhidos.assign(mostrados)
-	_titulo.text = "%s  X  %s" % [_modelos[0].dados.nome.to_upper(), _modelos[1].dados.nome.to_upper()]
+	_titulo.text = _quem_contra_quem()
 
 
 func voltar() -> void:
-	if not pronta and vez == 1:
-		_mudar_vez(0)
+	if not pronta and vez > 0:
+		_mudar_vez(vez - 1)
+
+
+func _lugar(i: int) -> Vector3:
+	return LUGARES[_times.size()][i]
+
+
+func _quem_contra_quem() -> String:
+	if _times.size() > 2:
+		return Formatos.ROTULOS[LutaVisao.formato]
+	return "%s  X  %s" % [_modelos[0].dados.nome.to_upper(), _modelos[1].dados.nome.to_upper()]
+
+
+func _chamada() -> String:
+	if vez == 0:
+		return "ESCOLHE O TEU LUTADOR"
+	if _times[vez] == _times[0]:
+		return "QUEM É O TEU PARCEIRO?"
+	var inimigos := Array(_times).filter(func(t: int) -> bool: return t != _times[0]).size()
+	if inimigos == 1:
+		return "CONTRA QUEM?"
+	return "CONTRA QUEM?  %d DE %d" % [vez - (_times.size() - inimigos) + 1, inimigos]
 
 
 func _mudar_vez(qual: int) -> void:
 	vez = qual
-	_titulo.text = "ESCOLHE O TEU LUTADOR" if vez == 0 else "CONTRA QUEM?"
-	_titulo.add_theme_color_override("font_color", Estilo.AMARELO if vez == 0 else Estilo.ROSA)
-	for lado in 2:
-		_fichas[lado].viva = lado <= vez
-		_fichas[lado].queue_redraw()
+	_titulo.text = _chamada()
+	_titulo.add_theme_color_override("font_color", Estilo.AMARELO if vez == 0 else (Estilo.AZUL if _times[vez] == _times[0] else Estilo.ROSA))
+	_encher_fichas()
 	(_cartoes[mostrados[vez]] as Button).grab_focus()
 
 
@@ -119,31 +151,55 @@ func _mostrar(lado: int, nome: String) -> void:
 	l.indice = lado
 	l.dados = dados
 	# Os dois meio de frente para a camera, meio um para o outro.
-	l.direcao = Vector3(0.45 if lado == 0 else -0.45, 0, 1).normalized()
+	l.direcao = Vector3(-0.36 * _lugar(lado).x, 0, 1).normalized()
 	l.estado = Lutador.Estado.ATACANDO
 	l.golpe_atual = dados.poderes[0]
 	l.passos_no_estado = 1
 	_modelos[lado] = l
 	_vestir(lado)
-	# O segundo troca de cor quando os dois escolhem o mesmo lutador.
-	if lado == 0 and _modelos[1]:
-		_vestir(1)
+	# Quem repete um lutador de antes troca de cor.
+	for outro in range(lado + 1, _times.size()):
+		if _modelos[outro] and _repetido.get(outro, 0) != _quantos_antes(outro):
+			_vestir(outro)
+
+
+func _quantos_antes(lado: int) -> int:
+	return mostrados.slice(0, lado).count(mostrados[lado])
 
 
 func _vestir(lado: int) -> void:
-	var iguais := lado == 1 and mostrados[0] == mostrados[1]
-	var dados := _modelos[lado].dados
-	var cor := dados.cor_alternativa if iguais else dados.cor
+	var antes := _quantos_antes(lado)
+	_repetido[lado] = antes
 	if _bonecos[lado]:
 		_bonecos[lado].queue_free()
 	var b := LutadorVisao.new()
 	add_child(b)
-	b.montar(mostrados[lado], cor, LutaVisao.GIRO_DO_IGUAL if iguais else 0.0)
+	b.montar(mostrados[lado], _cor(lado), fposmod(LutaVisao.GIRO_DO_IGUAL * antes, 1.0))
 	b.rotation.y = atan2(-_modelos[lado].direcao.x, -_modelos[lado].direcao.z)
 	_bonecos[lado] = b
-	_fichas[lado].dados = dados
-	_fichas[lado].cor = cor
-	_fichas[lado].queue_redraw()
+	_encher_fichas()
+
+
+func _cor(lado: int) -> Color:
+	return LutaVisao.cor_de(_modelos[lado].dados, _quantos_antes(lado))
+
+
+## No duelo, uma ficha de cada lado. Com mais gente, so a de quem esta sendo escolhido, e a do jogador antes dele.
+func _encher_fichas() -> void:
+	if _fichas.is_empty():
+		return
+	for ficha in 2:
+		var de := ficha
+		if _times.size() > 2 and ficha == 1:
+			de = maxi(1, vez)
+		if _modelos[de] == null:
+			continue
+		_fichas[ficha].dados = _modelos[de].dados
+		_fichas[ficha].cor = _cor(de)
+		_fichas[ficha].dono = "TU" if de == 0 else ("PARCEIRO" if _times[de] == _times[0] else "BOT")
+		_fichas[ficha].viva = de <= vez
+		_fichas[ficha].visible = _times.size() == 2 or (ficha == 0) == (vez == 0)
+		_fichas[ficha].queue_redraw()
 
 
 func _montar_tela() -> void:
@@ -163,19 +219,25 @@ func _montar_tela() -> void:
 	_titulo.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_titulo.size_flags_vertical = Control.SIZE_SHRINK_BEGIN
 	tudo.add_child(_titulo)
-	var fila := HBoxContainer.new()
-	fila.add_theme_constant_override("separation", 34)
+	var fila := GridContainer.new()
+	var quantos := LUTADORES.size() + 1
+	fila.columns = quantos if quantos <= POR_FILEIRA else ceili(quantos / 2.0)
+	fila.add_theme_constant_override("h_separation", 26)
+	fila.add_theme_constant_override("v_separation", 14)
 	fila.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 	fila.size_flags_vertical = Control.SIZE_SHRINK_END
 	tudo.add_child(fila)
 	for nome: String in LUTADORES + [SURPRESA]:
-		var b := Estilo.botao(nome.to_upper())
-		b.custom_minimum_size = Vector2(320, 86)
+		var dados: DadosLutador = null if nome == SURPRESA else load(LutaVisao.LUTADORES % nome)
+		var b := Estilo.botao((dados.nome if dados else nome).to_upper())
+		b.custom_minimum_size = Vector2(336, 86) if quantos <= POR_FILEIRA else Vector2(270, 66)
+		if quantos > POR_FILEIRA:
+			b.add_theme_font_size_override("font_size", 28)
 		b.focus_entered.connect(olhar.bind(nome))
 		b.pressed.connect(confirmar.bind(nome))
 		fila.add_child(b)
 		_cartoes[nome] = b
-		if nome != SURPRESA and (load(LutaVisao.LUTADORES % nome) as DadosLutador).em_teste:
+		if dados and dados.em_teste:
 			_etiquetar(b)
 
 
