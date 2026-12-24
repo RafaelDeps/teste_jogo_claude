@@ -1,6 +1,9 @@
 extends Control
 ## Tela inicial: uma luta de verdade entre bots ao fundo, com a camera girando.
 
+## A luta do fundo, guardada quando o jogador sai daqui: montar outra travaria a volta.
+static var _guardada: LutaVisao
+
 var _luta: LutaVisao
 var _camera: Camera3D
 var _dificuldade: Button
@@ -11,9 +14,17 @@ var _tempo := 0.0
 
 func _ready() -> void:
 	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
-	_luta = (load("res://jogo/telas/luta.tscn") as PackedScene).instantiate()
-	_luta.demonstracao = true
-	add_child(_luta)
+	if _guardada:
+		_luta = _guardada
+		_guardada = null
+		add_child(_luta)
+		(_luta.get_node(^"Tela") as CanvasLayer).show()
+		_luta.comecar(randi())
+		_luta.musica.tocar()
+	else:
+		_luta = (load("res://jogo/telas/luta.tscn") as PackedScene).instantiate()
+		_luta.demonstracao = true
+		add_child(_luta)
 	_camera = Camera3D.new()
 	_camera.fov = 50.0
 	add_child(_camera)
@@ -24,6 +35,20 @@ func _ready() -> void:
 
 func _process(delta: float) -> void:
 	_girar(delta)
+
+
+## Chamado ao trocar de tela, ja com esta parada.
+func guardar() -> void:
+	remove_child(_luta)
+	_guardada = _luta
+	if not get_tree().root.tree_exiting.is_connected(_jogar_fora):
+		get_tree().root.tree_exiting.connect(_jogar_fora)
+
+
+static func _jogar_fora() -> void:
+	if _guardada:
+		_guardada.free()
+		_guardada = null
 
 
 func _girar(delta: float) -> void:
@@ -76,7 +101,7 @@ func _botao(onde: Control, texto: String, acao: Callable) -> Button:
 
 
 func _jogar() -> void:
-	get_tree().change_scene_to_file("res://jogo/telas/escolha.tscn")
+	Troca.para(get_tree(), "res://jogo/telas/escolha.tscn")
 
 
 func _trocar_dificuldade() -> void:

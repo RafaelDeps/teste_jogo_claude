@@ -73,6 +73,18 @@ Motivo: projetos feitos com IA já perderam cenários inteiros por um pedido mal
 
 Motivo: o jogo precisa poder ser publicado sem susto.
 
+### VIII. Aprender e Anotar
+
+- Antes de começar uma tarefa, a página do assunto em `aprendizado/` MUST ser lida. O índice é
+  `aprendizado/LEIA-ME.md`.
+- Todo aprendizado novo (causa de um bug, técnica que funcionou, tentativa recusada, medição, armadilha
+  de ferramenta, preferência do usuário) MUST ser anotado lá antes de a tarefa ser dada como pronta.
+- Uma anotação errada ou velha MUST ser corrigida ou apagada assim que for percebida.
+- Cada anotação MUST separar o que foi medido ou visto do que é palpite. Senhas e dados pessoais
+  MUST NOT entrar.
+
+Motivo: sem registro, o mesmo erro é cometido e corrigido de novo a cada lutador, mapa ou conversa.
+
 ## Restrições Técnicas
 
 - Motor: Godot 4.8, com GDScript tipado. Testes: GdUnit4, executados por `./testar.sh`.
@@ -85,11 +97,14 @@ Motivo: o jogo precisa poder ser publicado sem susto.
 ## Fluxo de Trabalho
 
 1. Cada etapa segue: spec, esclarecimento, plano, tarefas, implementação.
-2. Uma tarefa de regra só está pronta com o teste escrito antes, a suíte inteira passando e o jogo
+2. Antes de planejar ou implementar, ler em `aprendizado/` as páginas dos assuntos envolvidos.
+3. Uma tarefa de regra só está pronta com o teste escrito antes, a suíte inteira passando e o jogo
    abrindo sem erros.
-3. Uma tarefa visual só está pronta depois de vista rodando na Godot.
-4. O relato ao usuário MUST separar o que foi verificado do que não foi.
-5. A etapa termina quando o usuário joga e aprova.
+4. Uma tarefa visual só está pronta depois de vista rodando na Godot.
+5. O relato ao usuário MUST separar o que foi verificado do que não foi.
+6. Uma tarefa só está concluída depois de o que ela ensinou estar em `aprendizado/`. Se não ensinou nada
+   novo, nada é anotado.
+7. A etapa termina quando o usuário joga e aprova.
 
 ## Governance
 
@@ -99,4 +114,4 @@ Motivo: o jogo precisa poder ser publicado sem susto.
 - Todo plano MUST conferir cada princípio. Exceções MUST ser escritas no plano com a justificativa e
   a alternativa mais simples que foi descartada.
 
-**Version**: 1.0.0 | **Ratified**: 2026-12-22 | **Last Amended**: 2026-12-22
+**Version**: 1.1.0 | **Ratified**: 2026-12-22 | **Last Amended**: 2026-12-24

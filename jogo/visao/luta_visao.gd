@@ -36,6 +36,8 @@ var roteiro := Callable()
 var manual := false
 ## Luta sem fim entre bots, sem painel nem som, para o fundo da tela inicial.
 var demonstracao := false
+## Por baixo da cortina do carregamento: a luta espera, e quem manda e o ensaio.
+var coberta := false
 var _antes: Array[Vector3] = []
 var _espera := 0
 var _comemorando := 0.0
@@ -71,6 +73,18 @@ func _ready() -> void:
 		painel.hide()
 		set_process_input(false)
 	comecar(int(Time.get_unix_time_from_system()))
+	if not coberta:
+		_abrir()
+
+
+## A cortina saiu: esquece o ensaio e comeca de verdade.
+func descobrir() -> void:
+	coberta = false
+	comecar(int(Time.get_unix_time_from_system()))
+	_abrir()
+
+
+func _abrir() -> void:
 	musica.tocar()
 	if roteiro.is_null() and not manual:
 		abertura.comecar()
@@ -206,10 +220,10 @@ func _escolher(acao: StringName) -> void:
 			menu.mudar_camera()
 		&"trocar":
 			_mouse(true)
-			get_tree().change_scene_to_file("res://jogo/telas/escolha.tscn")
+			Troca.para(get_tree(), "res://jogo/telas/escolha.tscn")
 		&"inicio":
 			_mouse(true)
-			get_tree().change_scene_to_file("res://jogo/telas/inicio.tscn")
+			Troca.para(get_tree(), "res://jogo/telas/inicio.tscn")
 
 
 func _mouse(livre: bool) -> void:
@@ -218,6 +232,8 @@ func _mouse(livre: bool) -> void:
 
 
 func _input(e: InputEvent) -> void:
+	if coberta:
+		return
 	if abertura.ativa and not pausada:
 		if e.is_pressed() and not e.is_echo() and (e is InputEventKey or e is InputEventMouseButton or e is InputEventJoypadButton):
 			abertura.pular()
@@ -235,7 +251,7 @@ func _input(e: InputEvent) -> void:
 
 
 func _physics_process(_delta: float) -> void:
-	if manual or pausada or abertura.ativa:
+	if manual or pausada or coberta or abertura.ativa:
 		return
 	var comandos: Array[Comando] = [roteiro.call(luta) if roteiro.is_valid() else _comando_do_jogador()]
 	for i in range(1, luta.lutadores.size()):
@@ -298,7 +314,7 @@ func _process(delta: float) -> void:
 		abertura.passar(delta)
 	golpe_final.passar(delta)
 	musica.seguir(0.0 if demonstracao else Intensidade.da_luta(luta), delta / Engine.time_scale)
-	var parte := 1.0 if manual or pausada else Engine.get_physics_interpolation_fraction()
+	var parte := 1.0 if manual or pausada or coberta else Engine.get_physics_interpolation_fraction()
 	if luta.pausa > 0:
 		parte = 1.0
 	var onde: Array[Vector3] = []

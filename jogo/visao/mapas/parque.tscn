@@ -22,7 +22,7 @@ shader_parameter/astro_mancha = Color(1.0, 0.86, 0.52, 1)
 
 [sub_resource type="Sky" id="sky"]
 sky_material = SubResource("ceu")
-process_mode = 1
+process_mode = 2
 
 [sub_resource type="Environment" id="ambiente"]
 background_mode = 2

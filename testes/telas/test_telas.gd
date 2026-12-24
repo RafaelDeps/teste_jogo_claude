@@ -71,6 +71,20 @@ func test_inicio_tem_jogar_dificuldade_e_sair_com_foco_no_jogar() -> void:
 	assert_str((get_viewport().gui_get_focus_owner() as Button).text).is_equal("JOGAR")
 
 
+func test_voltar_a_tela_inicial_usa_a_mesma_luta_de_fundo() -> void:
+	var antes: Control = (load("res://jogo/telas/inicio.tscn") as PackedScene).instantiate()
+	add_child(antes)
+	var fundo: LutaVisao = antes.get("_luta")
+	(fundo.get_node(^"Tela") as CanvasLayer).hide()
+	antes.call("guardar")
+	antes.free()
+	var depois: Control = auto_free((load("res://jogo/telas/inicio.tscn") as PackedScene).instantiate())
+	add_child(depois)
+	assert_object(depois.get("_luta")).is_same(fundo)
+	assert_bool((fundo.get_node(^"Tela") as CanvasLayer).visible).is_true()
+	assert_int(fundo.luta.passo).is_equal(0)
+
+
 func test_fim_oferece_trocar_de_lutador() -> void:
 	_acabar()
 	for i in LutaVisao.ESPERA_DO_FIM:

@@ -40,6 +40,8 @@ const PRONTOS := 2
 ## Dos dados, o bastante para seis deles darem o mesmo resultado.
 const PRONTOS_DE := { &"rajada": 12, &"tiro_torreta": 12, &"cartas": 12, &"dado": 9, &"leque_dado": 72, &"explosao_sombra": 6, &"buraco_negro": 6,
 		&"lobo": 1, &"urso": 1, &"fera_unica": 1, &"drop": 3, &"porta": 6 }
+## Microssegundos por quadro para encher o estoque.
+const FABRICA_POR_QUADRO := 1500
 
 var baforadas := Baforadas.new()
 var condicoes := CondicoesVisao.new()
@@ -47,6 +49,8 @@ var tinta := TintaNoChao.new()
 var bonecos: Array[LutadorVisao] = []
 var cores: Array[Color] = []
 var _livres := {}
+## O que ainda falta para o estoque.
+var _a_fazer: Array[StringName] = []
 var _ativos := {}
 var _saindo: Array[EfeitoVisao] = []
 var _kits := { &"elementos": ElementosVisao.new(), &"tinta": TintaVisao.new(), &"arsenal": ArsenalVisao.new(), &"apostador": ApostadorVisao.new(),
@@ -62,9 +66,17 @@ func _ready() -> void:
 	for nome: StringName in DESENHOS:
 		_livres[nome] = []
 		for i: int in PRONTOS_DE.get(nome, PRONTOS):
-			_livres[nome].append(_fabricar(nome))
+			_a_fazer.append(nome)
 	for kit: KitVisao in _kits.values():
 		kit.montar(self)
+
+
+## Aos poucos, para a tela que esta entrando nao travar. Quem for usado antes da sua vez nasce na hora.
+func _process(_delta: float) -> void:
+	var ate := Time.get_ticks_usec() + FABRICA_POR_QUADRO
+	while not _a_fazer.is_empty() and Time.get_ticks_usec() < ate:
+		var nome: StringName = _a_fazer.pop_back()
+		_livres[nome].append(_fabricar(nome))
 
 
 func limpar() -> void:

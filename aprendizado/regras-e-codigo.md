@@ -1,0 +1,51 @@
+# Regras, poderes, bot e código
+
+## Como o jogo é dividido
+
+- `jogo/regras` e `jogo/bot`: a luta em si. Não conhecem tela, som, teclado, relógio nem sorteio global. `test_pureza.gd` proíbe até `load(`.
+- `jogo/visao`: só **lê** o estado e os `eventos` e desenha. Nunca muda a luta.
+- `jogo/entrada`: transforma teclas em `Comando`. `jogo/telas`: menus.
+- `dados/*.tres`: todo valor de equilíbrio. Número de balanceamento não fica no código.
+- Mesma semente e mesmos comandos dão sempre a mesma luta. Isso permite torneio, partida gravada e repetir um bug.
+
+## Contas que confundem
+
+- A regra anda 60 passos por segundo. Tempos são em passos.
+- Um estado começa com `passos_no_estado = 1`. O golpe acerta quando `passos > preparo` e acaba quando `passos > duracao`.
+- Ordem de cada passo: guardar o comando, pausa de impacto, contar, decidir, mover, limitar na arena, poderes, efeitos, acertos, partida.
+- A **pausa de impacto** congela tudo por alguns passos, inclusive o relógio. É a causa mais comum de teste que falha por poucos passos.
+- Um golpe com vários projéteis usa a mesma `salva`, para contar como um só.
+- `Evento` tem `quem` e `em`, e nem sempre os dois. Em dano de veneno, queda ou muro, quem sofre está em `quem` e `em` vale −1.
+
+## Ao mexer nas regras
+
+- Mudança que não devia afetar os outros: comparar o torneio de antes e depois, ou `test_partidas_gravadas.gd`. Tem que dar **idêntico**.
+- Não gastar sorteio a mais quando o lutador ou o efeito não está na luta: muda todas as outras lutas.
+- Valor novo no fim de um `enum`, para não mudar os números antigos.
+- Estado novo tem que ser zerado no começo do round em `partida.gd`.
+- Primeira ideia grande demais costuma afetar outro lutador. No parry do leque do Sombra, a regra geral mudou a Tinta; a certa valia só para o leque.
+- Decidido pelo usuário: a barra de especial passa de um round para o outro, e quem derruba do mapa enche a barra.
+
+## Bot
+
+- Usa os mesmos comandos do jogador e vê a luta com atraso. A dificuldade muda só atraso, erro e repertório.
+- Se o bot fácil defende melhor que o difícil, a defesa está saindo por sorte, e não por leitura.
+- Poder novo precisa de peso alto o bastante para ser usado: contar os usos em 8 partidas.
+- Em mapa com vão, dash, golpe no ar e especial precisam olhar onde vão cair.
+
+## GDScript e Godot
+
+| Armadilha | O que fazer |
+|---|---|
+| Classe nova não é encontrada | `godot --headless --path . --import` |
+| `class_name` repetido | nome único no projeto (a visão da arena virou `ArenaVisao`) |
+| Lista sem tipo em campo com tipo dá erro e para o resto da função | `.assign()` |
+| `SCRIPT ERROR` não derruba o jogo e passa despercebido | olhar a saída; `testar.sh` conta como falha |
+| Em `extends SceneTree`, a cena não está pronta logo após `add_child` | `await process_frame` antes |
+| `load()` lê do disco de novo se ninguém segura o recurso | o `Estoque` segura tudo |
+| Câmera de uma ferramenta fica no lugar da do jogo | apagar a dela e chamar `make_current()` |
+| Tamanho da janela errado em foto | usar o tamanho da imagem, não `root.size` |
+| Campo repetido em classe filha de recurso | declarar só na mãe |
+| "resources still in use at exit" em ferramenta | inofensivo |
+
+GDScript com tipos e tabs. Comentário no código sem acento e só quando explica o porquê.

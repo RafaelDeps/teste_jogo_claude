@@ -142,11 +142,11 @@ func _resposta() -> void:
 		var eu := _cena.luta.lutadores[0]
 		if eu.estado != Lutador.Estado.LIVRE or eu.no_ar():
 			continue
-		var mao: Node3D = _cena.bonecos[0]._partes["mao_d"]
-		var de := mao.position
+		var corpo := _cena.bonecos[0].corpo
+		var de := corpo.junta("mao_d").origin
 		var aperto := Time.get_ticks_usec()
 		_apertar(acoes[i % 3], true)
-		while mao.position.distance_to(de) < 0.06 and Time.get_ticks_usec() - aperto < 300000:
+		while corpo.junta("mao_d").origin.distance_to(de) < 0.06 and Time.get_ticks_usec() - aperto < 300000:
 			await process_frame
 			# process_frame vem antes do _process das cenas: espera o desenho deste quadro.
 			await RenderingServer.frame_post_draw

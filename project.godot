@@ -11,7 +11,8 @@ config_version=5
 [application]
 
 config/name="Jogo de Arena"
-run/main_scene="res://jogo/telas/inicio.tscn"
+run/main_scene="res://jogo/telas/carregando.tscn"
+run/max_fps=60
 config/features=PackedStringArray("4.8", "Forward Plus")
 
 [display]
@@ -19,6 +20,7 @@ config/features=PackedStringArray("4.8", "Forward Plus")
 window/size/viewport_width=1920
 window/size/viewport_height=1080
 window/size/mode=2
+window/vsync/vsync_mode=1
 window/stretch/mode="canvas_items"
 window/stretch/aspect="expand"
 

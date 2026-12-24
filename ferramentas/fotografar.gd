@@ -1,0 +1,80 @@
+extends SceneTree
+## Fotos sempre iguais dos lutadores (rosto, corpo e distancia de luta) e dos mapas, para comparar antes e depois.
+## Uso: godot --path . -s ferramentas/fotografar.gd -- PASTA [lutadores] [mapas] [so=NOME]
+
+const TAMANHO := Vector2i(1280, 960)
+## De onde se ve cada um: nome, distancia, altura do alvo e abertura da lente.
+const VISTAS := [["rosto", 1.5, 1.5, 24.0], ["corpo", 3.6, 0.95, 38.0], ["luta", 7.5, 1.0, 50.0]]
+
+var _pasta := ""
+var _camera := Camera3D.new()
+
+
+func _initialize() -> void:
+	var args := OS.get_cmdline_user_args()
+	_pasta = args[0]
+	DirAccess.make_dir_recursive_absolute(_pasta)
+	root.mode = Window.MODE_WINDOWED
+	root.size = TAMANHO
+	await process_frame
+	var so := ""
+	for a in args:
+		if a.begins_with("so="):
+			so = a.trim_prefix("so=")
+	if "lutadores" in args:
+		await _lutadores(so)
+	if "mapas" in args:
+		await _mapas(so)
+	_camera.free()
+	quit()
+
+
+func _lutadores(so: String) -> void:
+	var arena: ArenaVisao = load("res://jogo/visao/arena.tscn").instantiate()
+	root.add_child(arena)
+	arena.alvos = [Vector3.ZERO, Vector3.RIGHT]
+	root.add_child(_camera)
+	_camera.make_current()
+	for nome in Escolha.LUTADORES:
+		if so and nome != so:
+			continue
+		var l := Lutador.new()
+		l.dados = load(LutaVisao.LUTADORES % nome)
+		l.direcao = Vector3(0.35, 0, 1).normalized()
+		var b := LutadorVisao.new()
+		root.add_child(b)
+		b.montar(nome, l.dados.cor)
+		for i in 40:
+			b.mostrar(l, Vector3.ZERO, false, 1.0 / 60.0)
+		for v: Array in VISTAS:
+			var alvo := Vector3(0, v[2], 0)
+			if v[0] == "rosto" and b.corpo:
+				alvo = b.corpo.junta_no_mundo("cabeca").origin + Vector3.UP * 0.1
+			_camera.fov = v[3]
+			_camera.look_at_from_position(alvo + Vector3(0, 0.1, v[1]), alvo)
+			await _foto("%s_%s" % [nome, v[0]])
+		b.free()
+	arena.free()
+	root.remove_child(_camera)
+
+
+func _mapas(so: String) -> void:
+	for nome in Mapas.ORDEM:
+		if so and nome != so:
+			continue
+		LutaVisao.mapa = nome
+		LutaVisao.escolhidos = ["elementos", "tinta"]
+		var cena: LutaVisao = load("res://jogo/telas/luta.tscn").instantiate()
+		cena.manual = true
+		root.add_child(cena)
+		cena.camera.make_current()
+		await create_timer(0.5).timeout
+		await _foto("mapa_" + (nome if nome else "coliseu"))
+		cena.free()
+
+
+func _foto(nome: String) -> void:
+	for i in 4:
+		await process_frame
+	await RenderingServer.frame_post_draw
+	root.get_texture().get_image().save_png(_pasta.path_join(nome + ".png"))

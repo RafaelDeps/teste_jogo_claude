@@ -1,0 +1,49 @@
+# Um lutador novo, do começo ao fim
+
+Cada um levou de 35 a 60 minutos. O exemplo mais recente e completo é o Capoeirista (commit `890ee5f`): seguir os mesmos lugares.
+Um lutador inteiro antes de começar o próximo. Só criar com spec, e spec quem pede é o usuário.
+
+## 1. Regras, com teste antes
+
+- [ ] `testes/regras/test_<id>.gd`: escrever e ver falhar pelo motivo certo
+- [ ] `jogo/regras/poderes/<id>.gd`, com `class_name Kit<Nome>`
+- [ ] ligar em `poder.gd`, `especial.gd` e, se precisar, em `efeitos.gd`, `combate.gd`, `movimento.gd`, `arena.gd`
+- [ ] `dados/lutadores/<id>.tres` e um `dados/golpes/<golpe>.tres` para cada golpe
+- [ ] status próprios: vida, velocidade, dano e dash diferentes dos outros
+- [ ] zerar em `partida.gd` tudo que o poder guarda, para não passar de um round para o outro
+- [ ] entrar na lista de `testes/regras/test_status.gd`
+
+## 2. Bot e equilíbrio
+
+- [ ] `testes/bot/test_bot_<id>.gd`: usa o kit inteiro, e o difícil é melhor que o fácil
+- [ ] `jogo/bot/bot_poderes.gd`: quando usar cada poder e como fugir dele
+- [ ] acrescentar o id em `ferramentas/torneio.sh`, rodar o torneio dele e ajustar ([equilibrio.md](equilibrio.md))
+
+## 3. Modelo
+
+- [ ] seguir [modelar-lutadores.md](modelar-lutadores.md); na pasta nova, criar `.gdignore`
+- [ ] pinturas importadas no formato certo
+
+## 4. No jogo
+
+- [ ] `testes/visao/test_<id>_visao.gd`, antes do código
+- [ ] `jogo/visao/efeitos/<id>/<id>_visao.gd`, ligado em `efeitos_poder.gd`
+- [ ] poses em `poses.gd`; se os golpes comuns forem próprios, também em `Poses.DE_QUEM`
+- [ ] cenas e frase em `cenas.gd`: entrada, provocação, vitória, golpe final
+- [ ] ícones em `icones.gd`, sons em `som_luta.gd` ([sons.md](sons.md))
+- [ ] `corpo_ossos.gd`: ganho da cor e tudo que balança
+- [ ] nas listas de `test_corpo_ossos.gd`: quem é, golpes e pano
+- [ ] `Escolha.LUTADORES`; conferir se todos os cartões cabem na tela em 1080p
+
+## 5. Conferir
+
+- [ ] fotos: `capturar.gd ... lutador <id>`, `visual <id>` e `silhuetas`
+- [ ] suíte inteira, bagunça (regras e tela) e quadros com 4 lutadores
+- [ ] origem do que entrou em `docs/CREDITOS.md`, capturas em `docs/capturas/`
+
+## O que costuma falhar
+
+- Suíte da visão falha enquanto faltam modelo, cenas ou frase. É esperado no meio do caminho.
+- O roubo do Sombra usa o especial de **todos**: `test_roubo` é o primeiro a quebrar.
+- Poder que anda pode acabar dentro da parede ou em cima do vão. Testar os dois casos.
+- Passiva que aumenta dano não deve valer para especial roubado.

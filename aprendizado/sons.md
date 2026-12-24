@@ -1,0 +1,20 @@
+# Sons e músicas
+
+- Tudo é gerado do zero: `gerar_sons.py` (golpes e poderes), `gerar_ambiente.py` (fundo dos mapas) e `gerar_musica.py`, em `ferramentas/`.
+- Uso: `blender -b --factory-startup -P ferramentas/gerar_sons.py -- PASTA`. Roda no Blender porque o Python dele já tem numpy.
+
+## Acrescentar um som
+
+1. Pôr a receita **no fim** de `SONS`. O sorteio é em sequência: no meio, todos os sons antigos mudam.
+2. Gerar numa pasta provisória e comparar com `arte/sons`. Os antigos têm que sair idênticos.
+3. Copiar só os novos e importar na Godot.
+4. Pôr o nome em `NOMES` (e em `VERSOES`, se houver mais de uma) em `som_luta.gd`.
+
+## O que aprendemos
+
+- Som bom de golpe junta corpo grave, estalo e textura, com um resto de sala.
+- O começo do som é o que dá o impacto. Saturar várias vezes comeu o ataque: ajustar o volume e saturar uma vez só.
+- `test_sons.gd` cobra volume dentro do limite e pontas sem estalo.
+- Em teste, a Godot entrega o som já comprimido. Para ler os valores: `AudioStreamWAV.load_from_file`.
+- A música tem duas camadas do mesmo tamanho, calma e aperto.
+- **Ninguém confirmou os sons de ouvido ainda.** O teste automático não diz se é bom: quem julga é o usuário, de fone.

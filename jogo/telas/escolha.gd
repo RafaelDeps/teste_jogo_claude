@@ -87,7 +87,8 @@ func _process(delta: float) -> void:
 	if pronta and not manual:
 		_festa += delta
 		if _festa > FESTA:
-			get_tree().change_scene_to_file("res://jogo/telas/luta.tscn")
+			Carregando.ir(get_tree(), Carregando.LUTA)
+			set_process(false)
 
 
 func _physics_process(_delta: float) -> void:
@@ -102,7 +103,7 @@ func _unhandled_input(e: InputEvent) -> void:
 	if e.is_action_pressed(&"ui_cancel"):
 		get_viewport().set_input_as_handled()
 		if vez == 0 and not no_mapa:
-			get_tree().change_scene_to_file("res://jogo/telas/inicio.tscn")
+			Troca.para(get_tree(), "res://jogo/telas/inicio.tscn")
 		else:
 			voltar()
 
