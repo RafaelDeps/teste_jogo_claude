@@ -5,6 +5,10 @@ extends Node3D
 const ESTILHACOS := 160
 const ANEIS := 16
 const CLAROES := 10
+## O azul e do parry: a defesa solta faisca creme, e laranja quando a habilidade passa.
+const CREME := Color(1.0, 0.93, 0.78)
+const PASSOU := Color(1.0, 0.5, 0.08)
+const AZUL := Color(0.25, 0.7, 1.0)
 
 
 class Peca:
@@ -44,6 +48,10 @@ func _ready() -> void:
 		p.material.vertex_color_use_as_albedo = true
 
 
+static func cores_da_defesa(forca: float) -> Array[Color]:
+	return [CREME, PASSOU] if forca > 0.0 else [CREME]
+
+
 ## Reage a um evento da luta. `rumo` aponta para onde a pancada empurra.
 func reagir(e: Evento, rumo: Vector3) -> void:
 	match e.tipo:
@@ -53,8 +61,11 @@ func reagir(e: Evento, rumo: Vector3) -> void:
 			_anel(e.posicao, rumo, 0.6 + 1.6 * f, Color(1.0, 0.72, 0.15))
 			_espalhar(e.posicao, rumo, int(6 + 20 * f), 5.0 + 9.0 * f, Color(1.0, 0.55, 0.12))
 		Evento.Tipo.DEFENDIDO:
-			_anel(e.posicao, rumo, 0.7, Color(0.45, 0.75, 1.0))
-			_espalhar(e.posicao, -rumo, 5, 4.0, Color(0.6, 0.85, 1.0))
+			for cor in cores_da_defesa(e.forca):
+				_anel(e.posicao, rumo, 0.7 if cor == CREME else 1.1, cor)
+				_espalhar(e.posicao, -rumo if cor == CREME else rumo, 5 if cor == CREME else 9, 4.0 if cor == CREME else 6.0, cor)
+		Evento.Tipo.PARRY_ABRIU:
+			_anel(e.posicao + Vector3.UP * 1.1, rumo, 1.3, AZUL)
 		Evento.Tipo.DEFESA_PERFEITA:
 			_clarao(e.posicao, 1.0, Color(0.6, 1.0, 1.0))
 			_anel(e.posicao, rumo, 3.2, Color(0.2, 1.0, 0.95))

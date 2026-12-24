@@ -6,7 +6,7 @@
 script = ExtResource("1")
 atraso = 18
 erro = 0.15
-defesa_perfeita = 0.35
+parry = 0.35
 poder = 0.45
 combo = 4
 ritmo = 13

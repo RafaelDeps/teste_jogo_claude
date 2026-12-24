@@ -44,7 +44,7 @@ func test_fogo_defendido_nao_queima() -> void:
 	var guarda := AjudaLuta.pedir(A.NENHUMA, Vector2.ZERO, true)
 	l.avancar(AjudaLuta.pedir(A.PODER_1), guarda)
 	AjudaLuta.passar(l, 80, null, guarda)
-	assert_float(l.lutadores[1].vida).is_equal_approx(1000.0 - l.lutadores[0].dados.poderes[0].dano * 0.2, 0.01)
+	assert_float(l.lutadores[1].vida).is_equal_approx(1000.0 - l.lutadores[0].dados.poderes[0].dano * l.gerais.defesa_passa_poder, 0.01)
 
 
 func test_queimadura_pode_vencer_o_round_e_enche_o_especial() -> void:

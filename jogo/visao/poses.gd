@@ -675,6 +675,12 @@ const SUBINDO := { "tronco": Vector3(-0.1, 0, 0), "cabeca": Vector3(0.15, 0, 0),
 	"pe_e": Vector3(-0.17, 0.5, -0.25), "pe_d": Vector3(0.17, 0.2, 0.25) }
 const DESCENDO := { "tronco": Vector3(-0.25, 0, 0), "cabeca": Vector3(-0.35, 0, 0), "mao_e": Vector3(-0.7, 1.6, 0.0), "mao_d": Vector3(0.7, 1.6, 0.0),
 	"pe_e": Vector3(-0.2, 0.25, -0.15), "pe_d": Vector3(0.2, 0.35, 0.15) }
+## Palma aberta na frente e o corpo de lado: nada parecido com a guarda fechada.
+const PARRY := { "quadril": Vector3(0, -0.12, 0), "tronco": Vector3(0.05, 0.5, 0), "cabeca": Vector3(0, -0.4, 0),
+	"mao_d": Vector3(0.34, 1.22, -0.72), "mao_e": Vector3(-0.62, 0.95, 0.3), "pe_e": Vector3(-0.3, 0.12, 0.34), "pe_d": Vector3(0.28, 0.12, -0.36) }
+## Errou: o corpo passa do ponto e os bracos caem.
+const PARRY_ERROU := { "quadril": Vector3(0, -0.2, -0.05), "tronco": Vector3(-0.85, 0.3, 0.12), "cabeca": Vector3(-0.4, 0, 0.15),
+	"mao_d": Vector3(0.3, 0.45, -0.62), "mao_e": Vector3(-0.6, 0.72, 0.3), "pe_e": Vector3(-0.28, 0.12, 0.34), "pe_d": Vector3(0.26, 0.12, -0.4) }
 const APARANDO := { "tronco": Vector3(0.1, -0.9, 0), "mao_d": Vector3(0.8, 1.6, -0.5), "mao_e": Vector3(-0.35, 0.85, 0.35), "punho_d": 1.5 }
 const VITORIA := { "tronco": Vector3(0.15, 0, 0), "cabeca": Vector3(0.2, 0, 0), "mao_d": Vector3(0.3, 2.05, 0), "mao_e": Vector3(-0.42, 0.95, -0.1),
 	"punho_d": 1.3 }

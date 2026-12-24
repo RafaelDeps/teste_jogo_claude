@@ -45,7 +45,7 @@ static func _embalar(g: DadosGerais, l: Lutador) -> void:
 	elif l.estado in [Lutador.Estado.LIVRE, Lutador.Estado.DASH]:
 		var corre := Vector2(l.velocidade.x, l.velocidade.z).length() >= l.corrida(g) * CORRENDO
 		l.embalo = mini(EMBALO, l.embalo + 1) if corre else maxi(0, l.embalo - ESFRIA)
-	elif l.estado == Lutador.Estado.DEFENDENDO:
+	elif l.estado in [Lutador.Estado.DEFENDENDO, Lutador.Estado.APARANDO]:
 		l.embalo = maxi(0, l.embalo - ESFRIA)
 
 

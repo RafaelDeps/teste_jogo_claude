@@ -18,6 +18,8 @@
 
 ## Efeitos
 
+- Energia no corpo: `cor_clarao` + `clarao` do material e a cor do contorno já bastam, sem mexer no texto do shader (mexer faz todo computador preparar os desenhos de novo). Clarão a 0,27: com 0,6 o corpo vira um boneco azul chapado.
+- Luz que avisa regra liga e desliga no mesmo quadro, sem transição.
 - Kit de cada lutador herda de `KitVisao`. Guardar **um jogo de peças para cada um dos 4 lugares** (`LUGARES`): com 2, a luta de 4 dava erro sem ninguém perceber.
 - `limpar()` tem que tirar tudo. Marreta e partícula já sobraram de uma luta para a outra.
 - Quem morre no mesmo passo em que solta o poder fica com `golpe_atual` nulo. Conferir antes de usar.
@@ -39,4 +41,5 @@
 - Trocar de tela com `Troca.para()`; ir para a luta com `Carregando.ir()`. Trocar direto trava.
 - Tela de carregamento só ao abrir e antes da luta, nunca entre menus.
 - Conferir em 1080p sempre que entrar lutador, mapa ou botão novo.
+- Linha de texto embaixo passa por cima dos botões dos poderes. Não basta caber na tela: o teste compara com o lugar do último botão.
 - Tecla apertada numa tela não pode valer na próxima.

@@ -58,7 +58,7 @@ func test_parry_num_toque_rapido_vale_para_o_leque_inteiro() -> void:
 		AjudaLuta.passar(l, quando - 2)
 		var parries := 0
 		for i in 40:
-			l.avancar(Comando.new(), AjudaLuta.pedir(A.NENHUMA, Vector2.ZERO, i < 2))
+			l.avancar(Comando.new(), AjudaLuta.pedir(A.APARAR if i == 0 else A.NENHUMA))
 			for e in l.eventos:
 				parries += 1 if e.tipo == Evento.Tipo.DEFESA_PERFEITA else 0
 		assert_int(parries).is_equal(1)
@@ -72,7 +72,7 @@ func test_cartas_defendidas_nao_ferem_cheio_nem_prendem() -> void:
 	AjudaLuta.passar(l, 20, null, guarda)
 	l.avancar(AjudaLuta.pedir(_acao(l, &"cartas")), guarda)
 	AjudaLuta.passar(l, 40, null, guarda)
-	assert_float(l.lutadores[1].vida).is_equal_approx(1000.0 - _p(l, &"cartas").dano * 0.2, 0.01)
+	assert_float(l.lutadores[1].vida).is_equal_approx(1000.0 - _p(l, &"cartas").dano * l.gerais.defesa_passa_poder, 0.01)
 	assert_int(l.lutadores[1].estado).is_equal(E.DEFENDENDO)
 
 
@@ -183,8 +183,8 @@ func _aparar(l: Luta, nome: StringName) -> void:
 	assert_int(quando).is_greater(3)
 	_usar(l, nome)
 	AjudaLuta.passar(l, quando - 3)
-	var guarda := AjudaLuta.pedir(A.NENHUMA, Vector2.ZERO, true)
-	AjudaLuta.ate(l, 12, func() -> bool: return l.efeitos.all(func(e: Efeito) -> bool: return e.devolvido), null, guarda)
+	AjudaLuta.aparar(l, 1)
+	AjudaLuta.ate(l, 12, func() -> bool: return l.efeitos.all(func(e: Efeito) -> bool: return e.devolvido))
 
 
 func _p(l: Luta, nome: StringName) -> DadosPoder:

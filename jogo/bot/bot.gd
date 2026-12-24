@@ -9,9 +9,13 @@ const MEDIO := 6.0
 const PASSOS_GUARDA := 16
 ## De onde um golpe comum preocupa.
 const ALCANCE_COMUM := 3.6
+## Com quantos passos de antecedencia ele aperta o parry ou se protege de um tiro: cai no meio da janela.
+const ANTES_DO_GOLPE := 8
 ## Quanto o bot arrisca um parry no palpite quando esta de perto.
-const PASSOS_PARRY := 9
 const PESO_APARAR := 60.0
+## Chance de sair da frente com um dash. O que nao da para aparar tira vida ate na defesa.
+const CHANCE_DE_FUGIR := 0.35
+const CHANCE_DE_FUGIR_DO_PIOR := 0.6
 const CHANCE_DERRUBAR := 0.55
 const CHANCE_PROVOCAR := 0.12
 ## De longe, ou com o inimigo caido um pouco mais perto, da tempo de provocar.
@@ -43,6 +47,10 @@ class Vista:
 	var preparo := 0
 	var alcance := 0.0
 	var aparavel := true
+	## O golpe em si fere: nao planta nada nem estoura depois.
+	var fere := true
+	## Metros por passo do tiro ou da investida, ou 0 se bate parado.
+	var rapidez := 0.0
 	var agarra := false
 	## Passo da luta em que o estado comecou: diferencia um golpe do outro.
 	var inicio := -1
@@ -56,8 +64,9 @@ var _passos_do_alvo := 0
 var _plano := Plano.ESPERAR
 var _passos_plano := 0
 var _guardando := 0
-## A defesa de agora e uma tentativa de parry.
-var _tentando_parry := false
+## Passos ate apertar o parry, ou -1.
+var _parry_em := -1
+var _parry_visto := -1
 var _lado := 1.0
 var _ataque_respondido := -1
 var _golpe_emendado := -1
@@ -96,9 +105,6 @@ func decidir(luta: Luta, i: int) -> Comando:
 	_pular_rastro(luta, eu, c)
 	_socorrer(luta, eu, c)
 	Caminho.ajustar(luta, eu, c, _lado)
-	if c.defender and not eu.segurava_defesa and not _tentando_parry and _golpe_chegando(luta, eu):
-		# Defesa atrasada nao vira parry por sorte: senao o bot lento seria o melhor nisso.
-		c.defender = false
 	return c
 
 
@@ -118,6 +124,8 @@ func _escolher(luta: Luta, eu: Lutador) -> Comando:
 		return c
 	if _fugir_de_efeito(luta, eu, c):
 		return c
+	if _parry_em >= 0:
+		return _esperar_o_parry(eu, c)
 	if _guardando > 0:
 		_guardando -= 1
 		c.defender = true
@@ -125,6 +133,8 @@ func _escolher(luta: Luta, eu: Lutador) -> Comando:
 	if _respeitar_guarda(luta, eu, rumo, c):
 		return c
 	if _responder_ataque(luta, eu, alvo, rumo, c):
+		return c
+	if _punir_erro(luta, eu, alvo, rumo, c):
 		return c
 	_ler_sinal(eu, alvo, rumo.length())
 	_passos_plano -= 1
@@ -163,15 +173,34 @@ func _escolher_alvo(luta: Luta, eu: Lutador) -> int:
 	return _alvo
 
 
-func _golpe_chegando(luta: Luta, eu: Lutador) -> bool:
-	var tiro := BotPoderes.tiro_chega_em(luta, eu, 0)
-	if tiro >= 0 and tiro < luta.gerais.defesa_perfeita:
-		return true
-	var ele := luta.inimigo_de(eu)
-	if ele.estado != Lutador.Estado.ATACANDO:
+## Viu o golpe cedo: segura a defesa e aperta quando ele estiver chegando.
+func _esperar_o_parry(eu: Lutador, c: Comando) -> Comando:
+	if not eu.estado in [Lutador.Estado.LIVRE, Lutador.Estado.DEFENDENDO]:
+		_parry_em = -1
+		return c
+	_parry_em -= 1
+	c.defender = _parry_em >= 0
+	if _parry_em < 0:
+		c.apertar(Comando.Acao.APARAR)
+	return c
+
+
+## Parry errado deixa aberto: bate se o golpe chegar depois da janela e antes de ele se fechar. Uma leitura por parry.
+func _punir_erro(luta: Luta, eu: Lutador, alvo: Vista, rumo: Vector2, c: Comando) -> bool:
+	if alvo.estado != Lutador.Estado.APARANDO or alvo.inicio == _parry_visto or eu.estado != Lutador.Estado.LIVRE or eu.no_ar():
 		return false
-	var falta := ele.golpe_atual.preparo + 1 - ele.passos_no_estado
-	return falta >= -ele.golpe_atual.ativo and falta < luta.gerais.defesa_perfeita
+	var g := luta.gerais
+	var agora := alvo.passos + dados.atraso
+	for par: Array in [[Comando.Acao.PESADO, eu.dados.pesado, PERTO + 0.3], [Comando.Acao.LEVE, eu.dados.leves[0], PERTO]]:
+		var chega: int = agora + (par[1] as DadosGolpe).preparo + 1
+		if rumo.length() < par[2] and chega > g.parry_janela and chega <= g.parry_janela + g.parry_erro:
+			_parry_visto = alvo.inicio
+			if _sorte(dados.erro):
+				return false
+			c.mover = rumo.normalized()
+			_apertar_e_replanejar(c, par[0])
+			return true
+	return false
 
 
 func _fotografar(inimigo: Lutador, passo: int) -> void:
@@ -183,6 +212,9 @@ func _fotografar(inimigo: Lutador, passo: int) -> void:
 		var poder := inimigo.golpe_atual as DadosPoder
 		v.preparo = inimigo.golpe_atual.preparo
 		v.aparavel = inimigo.golpe_atual.aparavel
+		if poder:
+			v.fere = poder.dano > 0.0 and (poder.velocidade_tiro > 0.0 or poder.estopim == 0)
+			v.rapidez = poder.velocidade_tiro / Movimento.PASSOS_POR_SEGUNDO if poder.velocidade_tiro > 0.0 else poder.distancia / poder.ativo
 		v.agarra = inimigo.golpe_atual.nome in BotPoderes.AGARRA
 		# O dado em si nao fere ninguem.
 		v.alcance = 0.0 if poder is DadosDado else maxf(ALCANCE_COMUM, poder.distancia if poder else 0.0)
@@ -212,7 +244,8 @@ func _fugir_de_efeito(luta: Luta, eu: Lutador, c: Comando) -> bool:
 		if eu.cargas_dash > 0:
 			c.apertar(Comando.Acao.DASH)
 		return true
-	var falta := BotPoderes.tiro_chega_em(luta, eu, dados.atraso)
+	var tiro := BotPoderes.tiro_chegando(luta, eu, dados.atraso)
+	var falta: int = tiro[0]
 	var giro := BotPoderes.giro_pronto(luta, eu, falta)
 	if giro != Comando.Acao.NENHUMA and luta.passo - _perigo_lido >= PASSOS_GUARDA:
 		_perigo_lido = luta.passo
@@ -220,14 +253,16 @@ func _fugir_de_efeito(luta: Luta, eu: Lutador, c: Comando) -> bool:
 			c.mover = Vector2(eu.direcao.x, eu.direcao.z)
 			_apertar_e_replanejar(c, giro)
 			return true
-	if falta < 0 or falta > luta.gerais.defesa_perfeita - 2 or _guardando > 0 or eu.no_ar():
+	if falta < 0 or falta > ANTES_DO_GOLPE or _guardando > 0 or eu.no_ar():
 		return false
 	if luta.passo - _perigo_lido < PASSOS_GUARDA:
 		return false
 	_perigo_lido = luta.passo
 	if _sorte(dados.erro):
 		return false
-	_tentando_parry = _sorte(dados.defesa_perfeita)
+	if tiro[1] and _sorte(dados.parry):
+		c.apertar(Comando.Acao.APARAR)
+		return true
 	_guardando = PASSOS_GUARDA
 	c.defender = true
 	return true
@@ -423,19 +458,18 @@ func _responder_ataque(luta: Luta, eu: Lutador, alvo: Vista, rumo: Vector2, c: C
 	if guarda != Comando.Acao.NENHUMA and _sorte(dados.poder):
 		c.apertar(guarda)
 		return true
-	if falta > 0 and alvo.aparavel and not eu.no_ar() and _sorte(dados.defesa_perfeita):
-		_guardando = falta + 3
-		_tentando_parry = true
-		c.defender = true
+	if falta > 0 and alvo.aparavel and alvo.fere and not eu.no_ar() and _sorte(dados.parry):
+		var voo := int(rumo.length() / alvo.rapidez) if alvo.rapidez > 0.0 else 0
+		_parry_em = maxi(0, falta + voo - ANTES_DO_GOLPE)
+		_esperar_o_parry(eu, c)
 		return true
-	if eu.cargas_dash > 0 and _sorte(0.35):
+	if eu.cargas_dash > 0 and _sorte(CHANCE_DE_FUGIR if alvo.aparavel else CHANCE_DE_FUGIR_DO_PIOR):
 		c.mover = rumo.orthogonal().normalized() * _lado
 		c.apertar(Comando.Acao.DASH)
 		_mudar_plano(Plano.ATACAR, 25)
 		return true
 	if not eu.no_ar() and _sorte(0.6):
 		_guardando = PASSOS_GUARDA
-		_tentando_parry = false
 		c.defender = true
 		return true
 	return false
@@ -457,8 +491,8 @@ func _ler_sinal(eu: Lutador, alvo: Vista, distancia: float) -> void:
 	if alvo.inicio == _sinal_lido or not (investida or pelo_ar) or eu.estado != Lutador.Estado.LIVRE:
 		return
 	_sinal_lido = alvo.inicio
-	if _sorte(dados.defesa_perfeita):
-		_mudar_plano(Plano.APARAR, PASSOS_PARRY)
+	if _sorte(dados.parry):
+		_mudar_plano(Plano.APARAR, 1)
 
 
 func _planejar(luta: Luta, eu: Lutador, alvo: Vista, distancia: float) -> void:
@@ -482,7 +516,7 @@ func _planejar(luta: Luta, eu: Lutador, alvo: Vista, distancia: float) -> void:
 	var pesos: Dictionary
 	if distancia < PERTO:
 		pesos = { Plano.ATACAR: 55, Plano.PESADO: 14, Plano.GUARDAR: 13, Plano.RECUAR: 6, Plano.SALTAR: 7, Plano.RODEAR: 5,
-				Plano.APARAR: int(dados.defesa_perfeita * PESO_APARAR) }
+				Plano.APARAR: int(dados.parry * PESO_APARAR) }
 	elif distancia < MEDIO:
 		pesos = { Plano.ATACAR: 38, Plano.INVESTIR: 26, Plano.SALTAR: 16, Plano.RODEAR: 14, Plano.PESADO: 6 }
 	else:
@@ -491,8 +525,6 @@ func _planejar(luta: Luta, eu: Lutador, alvo: Vista, distancia: float) -> void:
 		pesos[Plano.ENGANCHAR] = PESO_CORRENTE
 	var escolhido := _pesar(pesos)
 	var passos := dados.ritmo + _rng.randi_range(0, dados.ritmo)
-	if escolhido == Plano.APARAR:
-		passos = PASSOS_PARRY
 	if escolhido == Plano.ENGANCHAR:
 		passos = 70
 	_mudar_plano(escolhido, 40 if escolhido in [Plano.ATACAR, Plano.PESADO, Plano.SALTAR] else passos)
@@ -545,8 +577,10 @@ func _seguir_plano(luta: Luta, eu: Lutador, rumo: Vector2, c: Comando) -> void:
 				c.apertar(Comando.Acao.LEVE)
 		Plano.ENGANCHAR:
 			_enganchar(eu, frente, c)
-		Plano.GUARDAR, Plano.APARAR:
+		Plano.GUARDAR:
 			c.defender = true
+		Plano.APARAR:
+			_apertar_e_replanejar(c, Comando.Acao.APARAR)
 
 
 ## Dois pulos, um dash para cima dele e a corrente atras. Sem dash, ela puxa para cima e ele cai batendo.
@@ -572,7 +606,6 @@ func _apertar_e_replanejar(c: Comando, acao: Comando.Acao) -> void:
 
 
 func _mudar_plano(novo: Plano, passos: int) -> void:
-	_tentando_parry = novo == Plano.APARAR
 	_plano = novo
 	_passos_plano = passos
 

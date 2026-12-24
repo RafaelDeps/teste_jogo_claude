@@ -698,6 +698,20 @@ def guincho(_):
 
 
 # som: (receita, versoes, forca em dB dos 50 ms mais altos, para o volume de cada um na luta continuar o mesmo)
+def parry_abre(_):
+    """Energia acendendo: zumbido que sobe e fica vibrando, bem curto para nao cobrir o acerto."""
+    d = 0.3
+    t = tempo(d)
+    zumbe = sobe(d, 320, 760) * (0.7 + 0.3 * np.sin(TAU * 38 * t)) + 0.4 * sobe(d, 640, 1530)
+    return sala(junta(d, (zumbe * onda(d, 0.3), 0.8), (varre_chiado(0.16, 900, 6000, 0.4) * onda(0.16, 0.5), 0.5), (metal(0.24, 1760, 16, (1, 1.5, 2.01)), 0.18, 0.04)), 0.12, 0.25)
+
+
+def parry_erra(_):
+    """A mesma energia apagando: desce, abafa e solta o ar."""
+    d = 0.3
+    return sala(junta(d, (faixa(desce(d, 520, 130, 9), 60, 900) * cai(d, 9, 0.01), 0.9), (varre_chiado(d, 1500, 350, 0.5) * onda(d, 0.25), 0.55)), 0.1, 0.2)
+
+
 SONS = {
     "impacto_leve": (leve, 4, -9.0),
     "impacto_pesado": (pesado, 3, -5.5),
@@ -786,6 +800,8 @@ SONS = {
     "varre": (varre, 1, -11.0),
     "perna": (perna, 1, -10.0),
     "quebrou": (quebrou, 1, -6.0),
+    "parry_abre": (parry_abre, 1, -13.0),
+    "parry_erra": (parry_erra, 1, -14.0),
 }
 
 

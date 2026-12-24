@@ -254,7 +254,7 @@ func test_4_pode_ser_aparado_num_toque() -> void:
 	_resolver(l, 4, ele.posicao + Vector3(0, 0.22, 3.0))
 	var parries := 0
 	for i in 50:
-		l.avancar(Comando.new(), AjudaLuta.pedir(A.NENHUMA, Vector2.ZERO, i >= 3 and i < 7))
+		l.avancar(Comando.new(), AjudaLuta.pedir(A.APARAR if i == 3 else A.NENHUMA))
 		for e in l.eventos:
 			parries += 1 if e.tipo == Evento.Tipo.DEFESA_PERFEITA else 0
 	assert_int(parries).is_equal(1)
@@ -286,7 +286,7 @@ func test_5_nao_pode_ser_aparado() -> void:
 	_resolver(l, 5)
 	AjudaLuta.passar(l, _p(l).explosao.preparo - 3)
 	for i in 6:
-		l.avancar(Comando.new(), AjudaLuta.pedir(A.NENHUMA, Vector2.ZERO, true))
+		l.avancar(Comando.new(), AjudaLuta.pedir(A.APARAR if i == 0 else A.NENHUMA))
 		assert_bool(AjudaLuta.teve(l, Evento.Tipo.DEFESA_PERFEITA)).is_false()
 	assert_float(l.lutadores[1].vida).is_less(1000.0)
 

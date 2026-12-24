@@ -68,3 +68,40 @@ func test_o_painel_so_desenha_de_novo_o_que_mudou() -> void:
 	var apanhou: Dictionary = await _desenhos(painel, 3)
 	assert_int(apanhou["vida 0"]).is_greater(0)
 	assert_int(apanhou["relogio"]).is_equal(0)
+
+
+func test_dicas_ensinam_as_teclas_novas_e_nao_cobrem_os_poderes() -> void:
+	var painel: Painel = auto_free(Painel.new())
+	painel.leitor = Leitor.new()
+	painel.size = Vector2(1920, 1080)
+	painel.luta = AjudaLuta.luta_com("elementos")
+	var ate := painel._lugar_do_poder(2).x + painel._raio_do_poder(2)
+	for caso: Array in [[false, ["Ctrl defende", "G parry", "F especial"]], [true, ["LT defende", "Baixo parry", "L3 especial"]]]:
+		painel.leitor.usando_controle = caso[0]
+		for pedaco: String in caso[1]:
+			assert_str("   ".join(painel._dicas())).contains(pedaco)
+		for linha in painel._dicas():
+			var largura := painel._fonte.get_string_size(linha, HORIZONTAL_ALIGNMENT_LEFT, -1, Painel.LETRA_DAS_DICAS).x
+			assert_float(960.0 - largura / 2.0).is_greater(ate + 20.0)
+	painel.leitor.usando_controle = false
+	assert_str(painel.tecla(&"especial")).is_equal("F")
+	assert_str(painel.tecla(&"aparar")).is_equal("G")
+
+
+func test_dano_que_passa_da_defesa_ganha_pedaco_proprio_na_barra() -> void:
+	var painel: Painel = auto_free(Painel.new())
+	add_child(painel)
+	painel.size = Vector2(1920, 1080)
+	painel.luta = AjudaLuta.luta_com("elementos")
+	painel.luta.avancar(Comando.new(), Comando.new())
+	await get_tree().process_frame
+	var l := painel.luta.lutadores[1]
+	l.vida -= 100.0
+	painel.passou_da_defesa(1, 100.0)
+	assert_float(painel.na_defesa(1)).is_equal_approx(0.1, 0.001)
+	assert_float(painel.na_defesa(0)).is_equal(0.0)
+	var conta: Dictionary = await _desenhos(painel, 2)
+	assert_int(conta["vida 1"]).is_greater(0)
+	for i in 60:
+		painel._process(0.05)
+	assert_float(painel.na_defesa(1)).is_equal(0.0)

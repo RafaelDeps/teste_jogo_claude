@@ -107,9 +107,11 @@ func test_investida_aparada_deixa_ela_exposta() -> void:
 	var l := AjudaLuta.luta_com("campea", 4.0)
 	l.avancar(AjudaLuta.pedir(A.PODER_2), AjudaLuta.pedir())
 	var parou := false
+	var apertou := false
 	for i in 60:
 		var perto := l.lutadores[0].posicao.distance_to(l.lutadores[1].posicao) < 2.4
-		l.avancar(AjudaLuta.pedir(), AjudaLuta.pedir(A.NENHUMA, DEFENDE, perto))
+		l.avancar(AjudaLuta.pedir(), AjudaLuta.pedir(A.APARAR if perto and not apertou else A.NENHUMA))
+		apertou = apertou or perto
 		parou = parou or l.lutadores[0].estado == E.EXPOSTO
 	assert_bool(parou).is_true()
 	assert_float(l.lutadores[1].vida).is_equal(1000.0)

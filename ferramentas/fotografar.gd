@@ -1,6 +1,7 @@
 extends SceneTree
 ## Fotos sempre iguais dos lutadores (rosto, corpo e distancia de luta) e dos mapas, para comparar antes e depois.
-## Uso: godot --path . -s ferramentas/fotografar.gd -- PASTA [lutadores] [poses] [feras] [mapas] [volta] [so=NOME]
+## Uso: godot --path . -s ferramentas/fotografar.gd -- PASTA [lutadores] [poses] [feras] [mapas] [volta] [parry] [so=NOME]
+##   parry: cada um na defesa, no parry e no parry errado, para ver se da para diferenciar
 ##   volta: cada mapa parado, sem chuva nem lutadores, visto de 40 lugares da arena
 ##   poses: tambem as costas e o corpo em golpes, no pulo e com os bracos no alto, onde a malha mais dobra
 
@@ -26,6 +27,8 @@ func _initialize() -> void:
 			so = a.trim_prefix("so=")
 	if "lutadores" in args:
 		await _lutadores(so)
+	if "parry" in args:
+		await _parry(so)
 	if "feras" in args:
 		await _feras()
 	if "mapas" in args:
@@ -80,6 +83,34 @@ func _poses(b: LutadorVisao, nome: String) -> void:
 			b.corpo.posar(Poses.completa(todas[qual]), false)
 			b.corpo.balancar(i / 60.0, 1.0 / 60.0)
 		await _foto("%s_pose_%s" % [nome, qual.to_lower()])
+
+
+func _parry(so: String) -> void:
+	var arena: ArenaVisao = load("res://jogo/visao/arena.tscn").instantiate()
+	root.add_child(arena)
+	arena.alvos = [Vector3.ZERO, Vector3.RIGHT]
+	root.add_child(_camera)
+	_camera.make_current()
+	_camera.fov = 38.0
+	_camera.look_at_from_position(Vector3(0, 1.05, 4.2), Vector3(0, 0.95, 0))
+	for nome in Escolha.LUTADORES:
+		if so and nome != so:
+			continue
+		var l := Lutador.new()
+		l.dados = load(LutaVisao.LUTADORES % nome)
+		l.direcao = Vector3(0.5, 0, 1).normalized()
+		var b := LutadorVisao.new()
+		root.add_child(b)
+		b.montar(nome, l.dados.cor)
+		for caso: Array in [["defesa", Lutador.Estado.DEFENDENDO, 0], ["parry", Lutador.Estado.APARANDO, 9], ["errou", Lutador.Estado.APARANDO, 0]]:
+			l.estado = caso[1]
+			l.janela_parry = caso[2]
+			for i in 30:
+				b.mostrar(l, Vector3.ZERO, false, 1.0 / 60.0)
+			await _foto("%s_%s" % [nome, caso[0]])
+		b.free()
+	arena.free()
+	root.remove_child(_camera)
 
 
 func _feras() -> void:

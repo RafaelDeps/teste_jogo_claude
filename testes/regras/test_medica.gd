@@ -25,7 +25,7 @@ func test_seringa_defendida_nao_envenena_e_aparada_volta() -> void:
 	l = AjudaLuta.luta_com("medica", 6.0)
 	l.avancar(AjudaLuta.pedir(A.PODER_1), AjudaLuta.pedir())
 	AjudaLuta.ate(l, 60, func() -> bool: return not l.efeitos.is_empty() and l.efeitos[0].posicao.distance_to(l.lutadores[1].posicao + Vector3.UP) < 1.8)
-	AjudaLuta.passar(l, 20, null, AjudaLuta.pedir(A.NENHUMA, Vector2.ZERO, true))
+	AjudaLuta.aparar(l, 20)
 	assert_int(l.lutadores[1].veneno_vezes).is_equal(0)
 	assert_int(AjudaLuta.ate(l, 60, func() -> bool: return l.lutadores[0].veneno_vezes > 0)).is_greater_equal(0)
 

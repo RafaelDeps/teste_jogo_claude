@@ -78,3 +78,11 @@ func test_validacao_acusa_dado_que_nao_da_para_ler_ou_incompleto() -> void:
 	var q: DadosDado = load("res://dados/golpes/dado.tres").duplicate()
 	q.explosao = q.leque
 	assert_array(Array(q.validar())).is_not_empty()
+
+
+func test_validacao_acusa_parry_e_defesa_impossiveis() -> void:
+	for caso: Array in [["parry_janela", 0], ["parry_erro", -1], ["defesa_passa_poder", 1.2], ["defesa_passa_comum", -0.1]]:
+		var g := AjudaLuta.gerais()
+		var antes := g.validar().size()
+		g.set(caso[0], caso[1])
+		assert_int(g.validar().size()).override_failure_message(caso[0]).is_equal(antes + 1)

@@ -28,6 +28,12 @@ const GINGA := 5.2
 const MARCA_CALMA := 0.12
 const MARCA_SOBE := 7.0
 const MARCA_DESCE := 2.4
+## Energia do parry no corpo e no contorno. Nenhum outro sinal usa este azul no corpo.
+const ENERGIA := Color(0.1, 0.45, 1.0)
+const ENERGIA_CONTORNO := Color(0.35, 0.85, 1.0)
+const ENERGIA_GROSSA := 2.6
+## Clarao de quem perdeu vida atras da defesa.
+const DOEU := Color(1.0, 0.45, 0.05)
 
 var kit := ""
 ## Entrada, provocacao ou vitoria em andamento, e o momento dela.
@@ -47,6 +53,10 @@ var _pose := Poses.DESCANSO.duplicate()
 var _passada := 0.0
 var _tempo := 0.0
 var _brilho := 0.0
+var _cor_brilho := Color.WHITE
+var _energia := false
+## Cor e grossura do contorno sem energia.
+var _contorno := []
 var _amassa := 0.0
 var _acende := 0.0
 var _no_ar := false
@@ -89,8 +99,17 @@ func montar(nome: String, cor: Color, giro_cor := 0.0) -> void:
 	_montar_aro(cor)
 
 
-func brilhar(forca := 1.0) -> void:
+func brilhar(forca := 1.0, cor := Color.WHITE) -> void:
 	_brilho = maxf(_brilho, forca * 0.85)
+	_cor_brilho = cor
+
+
+func com_energia() -> bool:
+	return _energia
+
+
+func material() -> ShaderMaterial:
+	return _material
 
 
 ## Troca a pose da luta pela de uma cena. Vazio volta para a luta.
@@ -159,7 +178,7 @@ func mostrar(l: Lutador, posicao: Vector3, vencendo: bool, delta: float) -> void
 		alvo.mao_e = Vector3(-0.35, 1.55, -0.1).lerp(Vector3(-0.2, 1.2, -1.0), minf(1.0, solta * 2.5))
 	_jogando = maxf(0.0, _jogando - delta)
 	var batendo := l.golpe_atual != null and l.passos_no_estado > l.golpe_atual.preparo
-	var k := 1.0 - exp(-(PRESSA_GOLPE if batendo else PRESSA) * delta)
+	var k := 1.0 - exp(-(PRESSA_GOLPE if batendo or l.estado == E.APARANDO else PRESSA) * delta)
 	# Depois de uma volta inteira de lado ele segue dali, em vez de desfazer o giro.
 	if absf(_pose.corpo.z - alvo.corpo.z) > PI:
 		_pose.corpo.z = alvo.corpo.z + wrapf(_pose.corpo.z - alvo.corpo.z, -PI, PI)
@@ -196,6 +215,8 @@ func _escolher_pose(l: Lutador, vencendo: bool, delta: float) -> Dictionary:
 			return Poses.completa(Poses.PUXADO_DE_LADO if _puxado_de_lado(l) else Poses.PUXADO)
 		E.DEFENDENDO:
 			return Poses.completa(Poses.GUARDA)
+		E.APARANDO:
+			return Poses.completa(Poses.PARRY if l.aparando() else Poses.PARRY_ERROU)
 		E.ATORDOADO:
 			var tonto := Poses.completa(Poses.ATORDOADO)
 			tonto.quadril += Vector3(sin(_tempo * 70.0) * 0.04, 0, 0)
@@ -391,7 +412,22 @@ func _pintar(l: Lutador, delta: float) -> void:
 	_acende = move_toward(_acende, 1.0 if forte else MARCA_CALMA, delta * (MARCA_SOBE if forte else MARCA_DESCE))
 	if corpo:
 		_material.set_shader_parameter("acende", _acende)
-	_material.set_shader_parameter("clarao", clampf(maxf(_brilho, pisca), 0.0, 1.0))
+	_energizar(l.aparando())
+	var energia := 0.27 + 0.06 * sin(_tempo * 40.0) if _energia else 0.0
+	_material.set_shader_parameter("cor_clarao", ENERGIA if energia > maxf(_brilho, pisca) else _cor_brilho if _brilho > pisca else Color.WHITE)
+	_material.set_shader_parameter("clarao", clampf(maxf(maxf(_brilho, pisca), energia), 0.0, 1.0))
+
+
+## Sem transicao: a luz diz exatamente quando o parry vale.
+func _energizar(ligada: bool) -> void:
+	if ligada == _energia:
+		return
+	_energia = ligada
+	var casca := _material.next_pass as ShaderMaterial
+	if ligada:
+		_contorno = [casca.get_shader_parameter("cor"), casca.get_shader_parameter("espessura")]
+	casca.set_shader_parameter("cor", ENERGIA_CONTORNO if ligada else _contorno[0])
+	casca.set_shader_parameter("espessura", CorpoOssos.CONTORNO * ENERGIA_GROSSA if ligada else _contorno[1])
 
 
 func aro() -> MeshInstance3D:

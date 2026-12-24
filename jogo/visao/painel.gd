@@ -11,6 +11,10 @@ const BOTOES := { JOY_BUTTON_A: "A", JOY_BUTTON_B: "B", JOY_BUTTON_X: "X", JOY_B
 		JOY_BUTTON_RIGHT_SHOULDER: "RB", JOY_BUTTON_LEFT_STICK: "L3", JOY_BUTTON_RIGHT_STICK: "R3", JOY_BUTTON_DPAD_UP: "CIMA",
 		JOY_BUTTON_DPAD_DOWN: "BAIXO", JOY_BUTTON_DPAD_LEFT: "ESQ", JOY_BUTTON_DPAD_RIGHT: "DIR", JOY_BUTTON_BACK: "SELECT" }
 const DURA_ESPECIAL := 0.85
+const LETRA_DAS_DICAS := 26
+## Vida que passou pela defesa: fica na barra um instante e depois escorre.
+const PASSOU := Color(1.0, 0.5, 0.08)
+const ESPERA_PASSOU := 0.4
 
 var luta: Luta
 var cores: Array[Color] = [Color.WHITE, Color.WHITE]
@@ -19,6 +23,8 @@ var leitor: Leitor
 var calado := false
 ## Vida que ainda escorre atras da barra, para o dano ficar visivel.
 var _rastro: Array[float] = [1.0, 1.0, 1.0, 1.0]
+var _passou: Array[float] = [0.0, 0.0, 0.0, 0.0]
+var _passou_espera: Array[float] = [0.0, 0.0, 0.0, 0.0]
 var _fonte: Font = Estilo.fonte()
 var _inimigo := Vector2.ZERO
 var _longe := false
@@ -49,11 +55,26 @@ func _process(delta: float) -> void:
 	for i in luta.lutadores.size():
 		var v := luta.lutadores[i].vida / luta.lutadores[i].vida_cheia(luta.gerais)
 		_rastro[i] = v if v > _rastro[i] else move_toward(_rastro[i], v, delta * 0.35)
+		_passou_espera[i] = maxf(0.0, _passou_espera[i] - delta)
+		if _passou_espera[i] == 0.0:
+			_passou[i] = move_toward(_passou[i], 0.0, delta * 0.35)
+		_passou[i] = minf(_passou[i], 1.0 - v)
 	_especial_idade += delta
 	for i in 3:
 		var falta := i < luta.lutadores[0].dados.poderes.size() and not tem_poder(luta.lutadores[0], i)
 		_pronto[i] = 1.0 if falta else maxf(0.0, _pronto[i] - delta * 3.0)
 	_conferir()
+
+
+## Uma habilidade tirou `dano` de quem estava na defesa.
+func passou_da_defesa(i: int, dano: float) -> void:
+	_passou[i] += dano / luta.lutadores[i].vida_cheia(luta.gerais)
+	_passou_espera[i] = ESPERA_PASSOU
+
+
+## Quanto da barra ainda mostra o que passou pela defesa.
+func na_defesa(i: int) -> float:
+	return _passou[i]
 
 
 ## Faixa com o nome do especial, atravessando a tela.
@@ -145,9 +166,9 @@ func _conferir() -> void:
 	for i in luta.lutadores.size():
 		var l := luta.lutadores[i]
 		if _pedacos.has("outro %d" % i):
-			_ver("outro %d" % i, [l.vida, _rastro[i], l.especial, luta.partida.vitorias[l.time]])
+			_ver("outro %d" % i, [l.vida, _rastro[i], _passou[i], l.especial, luta.partida.vitorias[l.time]])
 			continue
-		_ver("vida %d" % i, [l.vida, _rastro[i], l.cargas_dash, luta.partida.vitorias[i]])
+		_ver("vida %d" % i, [l.vida, _rastro[i], _passou[i], l.cargas_dash, luta.partida.vitorias[i]])
 		_ver("especial %d" % i, [l.especial, pulsa if l.especial >= Especial.CHEIO else 0, no_controle])
 	_ver("relogio", _segundos())
 	var eu := luta.lutadores[0]
@@ -183,6 +204,8 @@ func _vida(i: int) -> void:
 	_faixa(x - 6, y - 6, largura + 12, 46, ESCURO)
 	_barra(i, x, y, largura, _rastro[i], Color(0.95, 0.95, 0.9))
 	var vida := l.vida / l.vida_cheia(luta.gerais)
+	if _passou[i] > 0.0:
+		_barra(i, x, y, largura, vida + _passou[i], PASSOU)
 	_barra(i, x, y, largura, vida, cores[i] if vida > 0.3 else Color(0.95, 0.18, 0.2))
 	var texto_x := x if i == 0 else x + largura - 110.0
 	_texto(NOMES[i], Vector2(texto_x + 8, y - 14), 30, Color.WHITE)
@@ -207,7 +230,7 @@ func _outro(i: int) -> void:
 	var y := (204.0 if amigo else 62.0) + na_frente * 62.0
 	_faixa(x - 4, y - 4, largura + 8, 30, ESCURO)
 	var vida := l.vida / l.vida_cheia(luta.gerais)
-	for par: Array in [[_rastro[i], Color(0.95, 0.95, 0.9)], [vida, cores[i] if vida > 0.3 else Color(0.95, 0.18, 0.2)]]:
+	for par: Array in [[_rastro[i], Color(0.95, 0.95, 0.9)], [vida + _passou[i], PASSOU], [vida, cores[i] if vida > 0.3 else Color(0.95, 0.18, 0.2)]]:
 		var w := largura * clampf(par[0], 0.0, 1.0)
 		if w > 1.0:
 			_faixa(x if amigo else x + largura - w, y, w, 22, par[1])
@@ -443,7 +466,8 @@ func _avisos() -> void:
 	match p.fase:
 		Partida.Fase.ABERTURA:
 			_centro(_nome_do_round(p), meio, 130, Color(1, 0.8, 0.15))
-			_centro(_dicas(), size.y - 60, 30, Color.WHITE)
+			for i in 2:
+				_centro(_dicas()[i], size.y - 82 + i * 38, LETRA_DAS_DICAS, Color.WHITE)
 		Partida.Fase.LUTANDO:
 			if p.passos_na_fase < 40:
 				_centro("PORRADA!", meio, 170, Color(1, 0.35, 0.2))
@@ -461,10 +485,11 @@ func _nome_do_round(p: Partida) -> String:
 	return "ROUND FINAL" if todos_no_ultimo else "ROUND %d" % soma
 
 
-func _dicas() -> String:
+## Duas linhas: cabem entre os botoes dos poderes e a outra ponta da tela.
+func _dicas() -> PackedStringArray:
 	if leitor and leitor.usando_controle:
-		return "A pula   B dash   X leve   Y pesado   LT defende (na hora certa: parry)   Cima provoca   R3 trava a mira   Start pausa"
-	return "WASD anda   Espaço pula   Shift dash   Mouse bate   Ctrl defende (na hora certa: parry)   T provoca   Tab trava a mira   C troca   Esc pausa"
+		return ["A pula   B dash   X leve   Y pesado   LT defende   Baixo parry", "L3 especial   Cima provoca   R3 trava a mira   Start pausa"]
+	return ["WASD anda   Espaço pula   Shift dash   Mouse bate   Ctrl defende   G parry", "F especial   T provoca   Tab trava a mira   C troca   Esc pausa"]
 
 
 func _fim_do_round() -> String:

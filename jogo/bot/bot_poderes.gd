@@ -189,18 +189,22 @@ static func pede_dash(luta: Luta, eu: Lutador, area: Efeito) -> bool:
 	return falta > (area.golpe.preparo - area.idade) * eu.corrida(luta.gerais) / Movimento.PASSOS_POR_SEGUNDO
 
 
-## Passos ate um tiro inimigo ja visto chegar, ou -1.
-static func tiro_chega_em(luta: Luta, eu: Lutador, atraso: int) -> int:
+## O tiro inimigo ja visto que chega primeiro: em quantos passos (-1 se nenhum), e se da para aparar.
+static func tiro_chegando(luta: Luta, eu: Lutador, atraso: int) -> Array:
 	var menor := -1
+	var aparavel := true
 	for e in luta.efeitos:
 		var bote := _bote_chega_em(luta, eu, e, atraso)
 		if bote >= 0 and (menor < 0 or bote < menor):
 			menor = bote
+			aparavel = e.golpe.filho.aparavel
 		if e.tipo == Efeito.Tipo.ECO and e.numero == eu.indice and luta.ameaca(e, eu) and e.idade >= atraso and (menor < 0 or e.passos_restantes < menor):
 			menor = e.passos_restantes
+			aparavel = e.golpe.aparavel
 		if e.tipo == Efeito.Tipo.PACOTE and e.fase != KitEntregadora.Pacote.VOANDO:
 			if e.fase == KitEntregadora.Pacote.GRUDADO and e.numero == eu.indice and luta.ameaca(e, eu) and (menor < 0 or e.passos_restantes < menor):
 				menor = e.passos_restantes
+				aparavel = e.golpe.filho.aparavel
 			continue
 		if not e.tipo in [Efeito.Tipo.RAJADA, Efeito.Tipo.ONDA, Efeito.Tipo.PACOTE, Efeito.Tipo.SUCATA] or e.golpe.continuo or not luta.ameaca(e, eu) or e.idade < atraso or eu.indice in e.feridos:
 			continue
@@ -215,7 +219,8 @@ static func tiro_chega_em(luta: Luta, eu: Lutador, atraso: int) -> int:
 		var falta := maxi(0, int((frente - toque) / por_passo))
 		if menor < 0 or falta < menor:
 			menor = falta
-	return menor
+			aparavel = e.golpe.aparavel
+	return [menor, aparavel]
 
 
 ## Rastro queimando logo a frente de quem anda para `rumo`, ja visto.

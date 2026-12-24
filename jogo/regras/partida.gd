@@ -5,7 +5,6 @@ extends RefCounted
 enum Fase { ABERTURA, LUTANDO, FIM_DE_ROUND, FIM_DE_PARTIDA }
 
 const EMPATES_PARA_DECIDIR := 2
-const NUNCA_DEFENDEU := 9999
 ## Quanto a roda de tres ou quatro e maior que a distancia do duelo.
 const AFASTA_A_RODA := 1.7
 const RODA_DO_MAPA := [0, 2, 1, 3]
@@ -47,9 +46,7 @@ func preparar_round(luta: Luta) -> void:
 		l.comando_guardado = Comando.Acao.NENHUMA
 		l.dado_guardado = Comando.Acao.NENHUMA
 		l.passos_dado = 0
-		l.passos_sem_defender = NUNCA_DEFENDEU
 		l.janela_parry = 0
-		l.parry_livre = false
 		l.queima_vezes = 0
 		Condicoes.limpar(l)
 		l.passos_arma = 0

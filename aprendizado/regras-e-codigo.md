@@ -24,6 +24,9 @@
 - Valor novo no fim de um `enum`, para não mudar os números antigos.
 - Estado novo tem que ser zerado no começo do round em `partida.gd`.
 - Primeira ideia grande demais costuma afetar outro lutador. No parry do leque do Sombra, a regra geral mudou a Tinta; a certa valia só para o leque.
+- **Parry e defesa (010)**: parry é ação própria (estado `APARANDO`): 15 passos valendo e 15 aberto se errar. Perguntar sempre por `aparando()`, nunca pelo estado: depois de um acerto o parry ainda vale por 15 passos com o lutador livre.
+- Golpe comum na defesa não tira vida; habilidade tira 30%. Quem decide é a classe do golpe: `DadosPoder` é habilidade, `DadosGolpe` puro é comum.
+- Ação nova no fim do `enum` quebra conta feita com o número dela. Usar `Comando.e_poder()`.
 - Decidido pelo usuário: a barra de especial passa de um round para o outro, e quem derruba do mapa enche a barra.
 
 ## Bot
@@ -31,6 +34,8 @@
 - Usa os mesmos comandos do jogador e vê a luta com atraso. A dificuldade muda só atraso, erro e repertório.
 - Se o bot fácil defende melhor que o difícil, a defesa está saindo por sorte, e não por leitura.
 - Poder novo precisa de peso alto o bastante para ser usado: contar os usos em 8 partidas.
+- Para aparar tiro, somar o tempo de voo. Pela hora do lançamento, o bot aperta cedo e erra.
+- Só vale aparar o que fere na chegada. O disco do DJ estoura depois, e o bot aparava à toa (`Vista.fere`).
 - Em mapa com vão, dash, golpe no ar e especial precisam olhar onde vão cair.
 
 ## GDScript e Godot

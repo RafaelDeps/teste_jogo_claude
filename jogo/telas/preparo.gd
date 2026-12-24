@@ -6,7 +6,7 @@ extends RefCounted
 const ARQUIVO := "user://preparo.cfg"
 const SECAO := "preparo"
 const DESENHOS := "res://jogo/visao/shaders/"
-const ACOES: Array[Comando.Acao] = [Comando.Acao.PODER_1, Comando.Acao.PODER_2, Comando.Acao.PODER_3, Comando.Acao.LEVE, Comando.Acao.PESADO, Comando.Acao.PROVOCAR, Comando.Acao.ESPECIAL]
+const ACOES: Array[Comando.Acao] = [Comando.Acao.PODER_1, Comando.Acao.PODER_2, Comando.Acao.PODER_3, Comando.Acao.LEVE, Comando.Acao.PESADO, Comando.Acao.PROVOCAR, Comando.Acao.APARAR, Comando.Acao.ESPECIAL]
 const PASSOS_DA_ACAO := 72
 const PASSOS_DO_ESPECIAL := 160
 ## Passos da luta de mentira em cada quadro desenhado.

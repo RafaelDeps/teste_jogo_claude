@@ -61,8 +61,11 @@ func _conjunto_parry(pasta: String) -> void:
 				await _passar(12, guarda)
 			await _passar(1, guarda if cedo else null, pesado)
 			# O pesado acerta no 15o passo; agora quem defende e o jogador.
-			await _passar(9, null if not cedo else guarda)
-			await _passar(5 + depois, guarda)
+			await _passar(9, guarda if cedo else null)
+			var apara := Comando.new()
+			apara.apertar(A.APARAR)
+			await _passar(1, guarda if cedo else apara)
+			await _passar(4 + depois, guarda if cedo else null)
 			await _guardar()
 	await _folha(pasta + "/parry_e_defesa.png")
 

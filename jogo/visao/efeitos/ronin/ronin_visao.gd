@@ -163,9 +163,9 @@ func _empunhar(l: Lutador, m: Mao, boneco: LutadorVisao, delta: float) -> void:
 	# Sai de uma vez, no corte; para guardar ele tem calma.
 	m.guardada = move_toward(m.guardada, 1.0 if na_bainha else 0.0, delta * (SACA if na_bainha else 60.0))
 	m.angulo = lerpf(m.angulo, NO_CORTE if batendo and not em_postura else EM_GUARDA, 1.0 - exp(-VIRA * delta))
-	var escudo := em_postura or l.estado == Lutador.Estado.DEFENDENDO
+	var escudo := em_postura or l.estado == Lutador.Estado.DEFENDENDO or l.aparando()
 	if escudo:
-		m.rumo = NA_POSTURA if em_postura else NA_DEFESA
+		m.rumo = NA_POSTURA if em_postura or l.aparando() else NA_DEFESA
 	m.firme = lerpf(m.firme, 1.0 if escudo else 0.0, 1.0 - exp(-VIRA * delta))
 	var na_mao := _na_mao(boneco, m)
 	var preso := _presa(boneco)

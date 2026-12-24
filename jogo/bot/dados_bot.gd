@@ -6,8 +6,8 @@ extends Resource
 @export var atraso := 0
 ## Chance de errar a escolha, de 0 a 1.
 @export var erro := 0.0
-## Chance de tentar defender no ultimo instante um golpe que viu a tempo, de 0 a 1.
-@export var defesa_perfeita := 0.0
+## Chance de tentar aparar um golpe que viu a tempo, de 0 a 1.
+@export var parry := 0.0
 ## Chance de usar um poder pronto que serve para a situacao, de 0 a 1.
 @export var poder := 0.0
 ## Quantos golpes leves emenda.

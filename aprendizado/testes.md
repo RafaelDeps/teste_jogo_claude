@@ -39,6 +39,8 @@
 | `percorrer.gd` | o caminho inteiro com teclas; tem que dizer "FLUXO INTEIRO CERTO" |
 | `test_partidas_gravadas.gd` | se as regras mudaram sem querer |
 
+`percorrer.gd` ficou quebrado desde a tela de carregamento, porque esperava um tempo fixo e ninguém rodou depois. Esperar por acontecimento (`_ate`), nunca por segundos, e rodar no fim de cada spec.
+
 A bagunça já achou lutador dentro da parede e poder que quebrava quando o dono morria. Vale rodar depois de todo lutador ou mapa novo.
 Regra mudou de propósito: gravar de novo com `ferramentas/gravar_partidas.gd`.
 

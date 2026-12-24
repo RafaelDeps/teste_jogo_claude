@@ -22,14 +22,16 @@ extends Resource
 @export var dash_cancela := 0
 @export_group("Combate")
 @export var guarda_comando := 0
-@export var defesa_reducao := 0.0
-@export var defesa_perfeita := 0
+## Parte do dano que passa pela defesa: de habilidade, e de golpe comum.
+@export var defesa_passa_poder := 0.0
+@export var defesa_passa_comum := 0.0
+@export var defesa_presa := 0
+## Passos em que o parry vale, e passos aberto se nada veio.
+@export var parry_janela := 0
+@export var parry_erro := 0
 ## Ganho de especial e congelada de um parry.
 @export var parry_especial := 0.0
 @export var parry_pausa := 0
-## Passos sem defender ate a defesa perfeita valer de novo.
-@export var defesa_espera := 0
-@export var defesa_presa := 0
 @export var exposto := 0
 @export var levantar := 0
 @export_group("Muro")
@@ -64,7 +66,12 @@ func validar() -> PackedStringArray:
 	var p := PackedStringArray()
 	for campo: StringName in [&"vida", &"velocidade", &"gravidade", &"forca_pulo", &"dash_passos",
 			&"dash_cargas", &"raio_arena", &"raio_corpo", &"altura_corpo", &"passos_round",
-			&"rounds_para_vencer", &"vida_desempate", &"passos_aceleracao", &"passos_aceleracao_ar"]:
+			&"rounds_para_vencer", &"vida_desempate", &"passos_aceleracao", &"passos_aceleracao_ar", &"parry_janela"]:
 		if get(campo) <= 0:
 			p.append("%s deve ser maior que zero" % campo)
+	for campo: StringName in [&"defesa_passa_poder", &"defesa_passa_comum"]:
+		if get(campo) < 0.0 or get(campo) > 1.0:
+			p.append("%s deve ficar entre 0 e 1" % campo)
+	if parry_erro < 0:
+		p.append("parry_erro nao pode ser negativo")
 	return p

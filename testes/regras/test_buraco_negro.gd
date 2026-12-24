@@ -46,12 +46,18 @@ func test_andando_da_para_fugir_e_um_dash_sai_da_beirada() -> void:
 
 
 func test_nao_pode_ser_aparado_mas_defender_segura() -> void:
+	var aparando := _luta(Vector3(0, 0, -1.2), Vector3.ZERO)
+	AjudaLuta.passar(aparando, _p(aparando).preparo - 2)
+	for i in 6:
+		aparando.avancar(Comando.new(), AjudaLuta.pedir(A.APARAR if i == 0 else A.NENHUMA))
+		assert_bool(AjudaLuta.teve(aparando, Evento.Tipo.DEFESA_PERFEITA)).is_false()
+	assert_float(aparando.lutadores[1].vida).is_equal_approx(1000.0 - _p(aparando).dano, 0.01)
 	var l := _luta(Vector3(0, 0, -1.2), Vector3.ZERO)
 	AjudaLuta.passar(l, _p(l).preparo - 2)
 	for i in 6:
 		l.avancar(Comando.new(), AjudaLuta.pedir(A.NENHUMA, Vector2.ZERO, true))
 		assert_bool(AjudaLuta.teve(l, Evento.Tipo.DEFESA_PERFEITA)).is_false()
-	assert_float(l.lutadores[1].vida).is_equal_approx(1000.0 - _p(l).dano * 0.2, 0.01)
+	assert_float(l.lutadores[1].vida).is_equal_approx(1000.0 - _p(l).dano * l.gerais.defesa_passa_poder, 0.01)
 	assert_int(l.efeitos.size()).is_equal(0)
 
 

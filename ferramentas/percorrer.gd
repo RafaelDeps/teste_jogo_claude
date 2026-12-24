@@ -32,7 +32,9 @@ func _initialize() -> void:
 	await _espere(0.3)
 	_diz("depois dos lutadores vem o mapa", (current_scene as Escolha).no_mapa)
 	await _tecla(KEY_ENTER)
-	await _espere(1.4)
+	await _ate(func() -> bool: return current_scene is LutaVisao, 20.0)
+	# A cortina ainda come as teclas enquanto sai.
+	await _espere(0.6)
 	_diz("escolher os dois e o mapa leva a luta", current_scene is LutaVisao)
 	if not current_scene is LutaVisao:
 		_fim()
@@ -65,6 +67,20 @@ func _initialize() -> void:
 			break
 	_diz("Shift da dash e gasta uma carga", eu.cargas_dash < cena.luta.gerais.dash_cargas)
 	await _espere(0.6)
+	for i in 5:
+		await _ate(func() -> bool: return eu.estado == Lutador.Estado.LIVRE, 3.0)
+		await _tecla(KEY_G)
+		if eu.estado == Lutador.Estado.APARANDO:
+			break
+	_diz("G abre o parry, com o azul no corpo", eu.estado == Lutador.Estado.APARANDO and cena.bonecos[0].com_energia() == eu.aparando())
+	for i in 5:
+		await _ate(func() -> bool: return eu.estado == Lutador.Estado.LIVRE, 3.0)
+		eu.especial = 100.0
+		await _tecla(KEY_F)
+		if eu.especial < 100.0:
+			break
+	_diz("F solta o especial", eu.especial < 100.0)
+	await _ate(func() -> bool: return eu.estado == Lutador.Estado.LIVRE, 5.0)
 	await _tecla(KEY_ESCAPE)
 	_diz("Esc pausa", cena.pausada and cena.menu.visible)
 	var passo := cena.luta.passo

@@ -94,7 +94,7 @@ func test_meia_lua_quebra_a_defesa_segurada_ha_muito_tempo() -> void:
 		if caso[1]:
 			assert_float(tirou).is_equal_approx(p.dano, 0.1)
 		else:
-			assert_float(tirou).is_equal_approx(p.dano * 0.2, 0.1)
+			assert_float(tirou).is_equal_approx(p.dano * l.gerais.defesa_passa_poder, 0.1)
 
 
 func test_golpes_diferentes_em_seguida_doem_cada_vez_mais() -> void:

@@ -25,7 +25,7 @@ static func mover(luta: Luta, l: Lutador, c: Comando) -> void:
 			plano = _impulso(l, plano)
 		Lutador.Estado.DASH:
 			l.velocidade.y = 0.0
-		Lutador.Estado.DEFENDENDO when l.no_ar():
+		Lutador.Estado.APARANDO when l.no_ar():
 			pass
 		Lutador.Estado.ARREMESSADO, Lutador.Estado.PUXADO:
 			pass

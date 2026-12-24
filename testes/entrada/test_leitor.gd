@@ -71,3 +71,31 @@ func test_pulo_e_dash_juntos_nao_se_perdem() -> void:
 		assert_int(leitor.comando(0.0).acao).is_equal(A.DASH)
 		assert_int(leitor.comando(0.0).acao).is_equal(A.PULO)
 		assert_int(leitor.comando(0.0).acao).is_equal(A.NENHUMA)
+
+
+func test_parry_tem_tecla_propria_e_o_especial_fica_no_f() -> void:
+	for caso: Array in [[KEY_G, JOY_BUTTON_DPAD_DOWN, A.APARAR], [KEY_F, JOY_BUTTON_LEFT_STICK, A.ESPECIAL]]:
+		var leitor := Leitor.new()
+		var tecla := InputEventKey.new()
+		tecla.physical_keycode = caso[0]
+		tecla.pressed = true
+		leitor.receber(tecla)
+		assert_int(leitor.comando(0.0).acao).is_equal(caso[2])
+		assert_int(leitor.comando(0.0).acao).is_equal(A.NENHUMA)
+		var botao := InputEventJoypadButton.new()
+		botao.button_index = caso[1]
+		botao.pressed = true
+		leitor.receber(botao)
+		assert_int(leitor.comando(0.0).acao).is_equal(caso[2])
+
+
+## Cada tecla e cada botao da luta faz uma coisa so.
+func test_nenhuma_tecla_da_luta_serve_para_duas_acoes() -> void:
+	var dono := {}
+	for acao in InputMap.get_actions():
+		if String(acao).begins_with("ui_"):
+			continue
+		for e in InputMap.action_get_events(acao):
+			var chave := "%s %s" % [e.get_class(), e.as_text()]
+			assert_bool(dono.has(chave)).override_failure_message("%s: %s e %s" % [chave, acao, dono.get(chave, "")]).is_false()
+			dono[chave] = acao

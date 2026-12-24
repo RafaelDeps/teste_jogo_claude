@@ -1,6 +1,7 @@
 # Feature Specification: Parry
 
 **Feature Branch**: `001-duelo-arena` (same working branch) | **Created**: 2026-12-22 | **Status**: Ready
+**Changed by**: [010-parry-rework](../010-parry-rework/spec.md) on 2026-12-24: own key (G), new window, miss and opening. FR-001, FR-002, FR-005 and FR-009 below are history.
 **Input**: "I want a parry mechanic in the game", refined with the user: same button as defense, reward for
 timing, works in the air, projectiles go back, specials cannot be parried.
 

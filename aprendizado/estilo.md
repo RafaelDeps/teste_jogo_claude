@@ -33,6 +33,7 @@
 ## Leitura da luta
 
 - Cada lutador tem que ser reconhecido só pela silhueta (`capturar.gd ... silhuetas`).
+- Uma cor para cada coisa: azul no corpo é só parry; defesa é creme; dano que passou da defesa é laranja. A defesa azulada era parte da confusão com o parry.
 - Efeito nunca tapa os lutadores: clarão, fumaça, anel e letreiro grandes demais já tiveram que diminuir várias vezes.
 - Líquido e luz muito claros estouram para branco no jogo. Usar cor mais escura e saturada do que parece certo no Blender.
 - Todo texto do jogo em português do Brasil. Já escapou português de Portugal ("Escolhe o teu lutador").

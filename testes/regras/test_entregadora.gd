@@ -92,7 +92,7 @@ func test_encomenda_aparada_volta_e_gruda_nela() -> void:
 	var l := AjudaLuta.luta_com("entregadora", 5.0)
 	l.avancar(AjudaLuta.pedir(A.PODER_2), AjudaLuta.pedir())
 	AjudaLuta.ate(l, 60, func() -> bool: return _pacote(l) != null and _pacote(l).posicao.distance_to(l.lutadores[1].posicao + Vector3.UP) < 2.0)
-	AjudaLuta.passar(l, 6, null, AjudaLuta.pedir(A.NENHUMA, Vector2.ZERO, true))
+	AjudaLuta.aparar(l, 6)
 	assert_int(_pacote(l).dono).is_equal(1)
 	AjudaLuta.passar(l, 110)
 	assert_float(l.lutadores[0].vida).is_less(1000.0)
@@ -167,7 +167,7 @@ func test_atalho_aparado_deixa_ela_exposta() -> void:
 	l.lutadores[0].posicao = Vector3(0, 0, -5)
 	l.avancar(AjudaLuta.pedir(A.PODER_3), AjudaLuta.pedir())
 	AjudaLuta.passar(l, _poder(l, 2).filho.preparo - 2)
-	AjudaLuta.passar(l, 5, null, AjudaLuta.pedir(A.NENHUMA, Vector2.ZERO, true))
+	AjudaLuta.aparar(l, 5)
 	assert_int(l.lutadores[0].estado).is_equal(E.EXPOSTO)
 	assert_float(l.lutadores[1].vida).is_equal(1000.0)
 

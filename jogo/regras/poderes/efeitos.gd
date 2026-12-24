@@ -212,7 +212,7 @@ static func _chegou(luta: Luta, e: Efeito, dono: Lutador, alvo: Lutador) -> bool
 	var ponto := ponto_do_tiro(e, alvo.posicao)
 	if e.golpe.limite > 0 and e.salva.size() > e.golpe.limite:
 		return true
-	if e.golpe.continuo and alvo.estado != Lutador.Estado.DEFENDENDO:
+	if e.golpe.continuo and alvo.estado != Lutador.Estado.DEFENDENDO and not alvo.aparando():
 		Combate.dano_continuo(luta, dono, alvo, e.golpe.dano, e.golpe.nome)
 		return false
 	var rumo := Vector3(e.velocidade.x, 0, e.velocidade.z).normalized()

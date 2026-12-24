@@ -112,7 +112,7 @@ static func puxar(luta: Luta, l: Lutador, p: DadosPoder) -> void:
 		var ate := Alvo.plano(l.posicao - alvo.posicao)
 		if ate.length() > p.distancia or ate.length() <= ENCOSTA or not alvo.vulneravel(luta.gerais) or -ate.normalized().dot(l.direcao) < CONE:
 			continue
-		if alvo.estado == Lutador.Estado.DEFENDENDO:
+		if alvo.estado == Lutador.Estado.DEFENDENDO or alvo.aparando():
 			continue
 		alvo.arrasto = PASSOS_ARRASTO
 		alvo.derrubado_por = l.indice
@@ -124,7 +124,7 @@ static func puxar(luta: Luta, l: Lutador, p: DadosPoder) -> void:
 static func arrastar(l: Lutador) -> Vector3:
 	if l.arrasto <= 0:
 		return Vector3.ZERO
-	if l.estado in [Lutador.Estado.DASH, Lutador.Estado.DEFENDENDO, Lutador.Estado.DERROTADO, Lutador.Estado.AGARRADO, Lutador.Estado.EM_ESPECIAL]:
+	if l.aparando() or l.estado in [Lutador.Estado.DASH, Lutador.Estado.DEFENDENDO, Lutador.Estado.DERROTADO, Lutador.Estado.AGARRADO, Lutador.Estado.EM_ESPECIAL]:
 		l.arrasto = 0
 		return Vector3.ZERO
 	l.arrasto -= 1

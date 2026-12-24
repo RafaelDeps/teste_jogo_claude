@@ -409,6 +409,9 @@ func _reagir(e: Evento) -> void:
 				bonecos[e.em].brilhar(1.0)
 		Evento.Tipo.BATEU_NO_MURO, Evento.Tipo.DEFESA_PERFEITA:
 			bonecos[e.quem].brilhar(1.0)
+		Evento.Tipo.DEFENDIDO when e.forca > 0.0:
+			bonecos[e.quem].brilhar(0.7, LutadorVisao.DOEU)
+			painel.passou_da_defesa(e.quem, e.forca)
 
 
 ## Quem aparece comemorando pelo time: o jogador, se for dele e estiver de pe.

@@ -35,8 +35,10 @@ static func contar(luta: Luta, l: Lutador) -> void:
 	KitCapoeirista.contar(l)
 	l.preso_na_defesa = maxi(0, l.preso_na_defesa - 1)
 	l.passos_arma = maxi(0, l.passos_arma - 1)
-	l.janela_parry = maxi(0, l.janela_parry - 1)
-	l.passos_sem_defender += 1
+	if l.janela_parry > 0:
+		l.janela_parry -= 1
+		if l.janela_parry == 0 and l.estado == Lutador.Estado.APARANDO:
+			luta.avisar(Evento.Tipo.PARRY_ERROU, l.indice, l.posicao)
 	if l.acertos_recebidos > 0:
 		l.passos_preso += 1
 	_escapar_no_limite(luta, l)
@@ -53,9 +55,8 @@ static func contar(luta: Luta, l: Lutador) -> void:
 
 
 static func decidir(luta: Luta, l: Lutador, c: Comando) -> void:
-	_ler_defesa(luta.gerais, l, c)
 	l.pedido = c.mover
-	if l.estado in [Lutador.Estado.LIVRE, Lutador.Estado.DEFENDENDO]:
+	if l.estado in [Lutador.Estado.LIVRE, Lutador.Estado.DEFENDENDO, Lutador.Estado.APARANDO]:
 		if not l.solto:
 			Movimento.olhar_para(l, luta.inimigo_de(l).posicao)
 		elif c.mover.length() > 0.1:
@@ -70,12 +71,11 @@ static func decidir(luta: Luta, l: Lutador, c: Comando) -> void:
 			return
 		l.passos_guardado -= 1
 		if l.passos_guardado <= 0:
-			if l.comando_guardado >= Comando.Acao.PODER_1 and not l.dados.poderes.is_empty():
+			if (Comando.e_poder(l.comando_guardado) or l.comando_guardado == Comando.Acao.ESPECIAL) and not l.dados.poderes.is_empty():
 				luta.avisar(Evento.Tipo.PODER_NEGADO, l.indice, l.posicao)
 			l.comando_guardado = Comando.Acao.NENHUMA
-	if l.estado == Lutador.Estado.LIVRE and c.defender and (l.janela_parry > 0 or not l.no_ar()):
-		# No ar so existe o parry: a postura acaba junto com a janela.
-		l.mudar(Lutador.Estado.DEFENDENDO, l.janela_parry if l.no_ar() else 0)
+	if l.estado == Lutador.Estado.LIVRE and c.defender and not l.no_ar():
+		l.mudar(Lutador.Estado.DEFENDENDO)
 	elif l.estado == Lutador.Estado.DEFENDENDO and not c.defender and l.preso_na_defesa == 0:
 		l.mudar(Lutador.Estado.LIVRE)
 
@@ -95,17 +95,6 @@ static func _soltar_dado(luta: Luta, l: Lutador) -> void:
 	elif l.passos_dado <= 0:
 		l.dado_guardado = Comando.Acao.NENHUMA
 		luta.avisar(Evento.Tipo.PODER_NEGADO, l.indice, l.posicao)
-
-
-## A janela do parry conta do aperto: segurar o botao nunca da um parry de graca.
-static func _ler_defesa(g: DadosGerais, l: Lutador, c: Comando) -> void:
-	if c.defender:
-		if not l.segurava_defesa:
-			if l.parry_livre or l.passos_sem_defender >= g.defesa_espera:
-				l.janela_parry = g.defesa_perfeita
-			l.parry_livre = false
-		l.passos_sem_defender = 0
-	l.segurava_defesa = c.defender
 
 
 ## Acha todos os acertos do passo e so entao aplica, para a ordem nao dar vantagem.
@@ -134,17 +123,17 @@ static func atingir(luta: Luta, de: Lutador, em: Lutador, golpe: DadosGolpe, pon
 	if KitRonin.segurou(luta, de, em, golpe):
 		return Resultado.DEFENDIDO
 	dano *= de.dados.fator_dano * KitDj.ritmo(luta, de, golpe)
-	if em.estado == Lutador.Estado.DEFENDENDO:
-		if em.janela_parry > 0 and golpe.aparavel:
-			_premiar_parry(luta, em)
-			luta.avisar(Evento.Tipo.DEFESA_PERFEITA, em.indice, ponto, dano, golpe.nome, de.indice)
-			return Resultado.APARADO
-		if not em.no_ar() and not KitCapoeirista.quebra(luta, em, golpe, ponto):
-			_defender(luta, de, em, golpe, ponto, rumo, dano)
-			return Resultado.DEFENDIDO
+	if em.aparando() and golpe.aparavel:
+		_premiar_parry(luta, em)
+		luta.avisar(Evento.Tipo.DEFESA_PERFEITA, em.indice, ponto, dano, golpe.nome, de.indice)
+		return Resultado.APARADO
+	if em.estado == Lutador.Estado.DEFENDENDO and not em.no_ar() and not KitCapoeirista.quebra(luta, em, golpe, ponto):
+		_defender(luta, de, em, golpe, ponto, rumo, dano)
+		return Resultado.DEFENDIDO
 	if KitSucateiro.segurou(luta, de, em, golpe, ponto):
 		return Resultado.DEFENDIDO
 	dano *= KitRonin.gastar_fio(de, golpe) * KitEntregadora.gastar(de, golpe) * KitMedica.diagnostico(de, em, golpe) * KitCapoeirista.gingar(luta, de, golpe)
+	em.janela_parry = 0
 	em.preso_por = de.indice
 	em.derrubado_por = de.indice
 	if primeira:
@@ -201,12 +190,15 @@ static func _pode(luta: Luta, l: Lutador, acao: Comando.Acao) -> bool:
 	if acao == Comando.Acao.ESPECIAL:
 		if not Especial.pode(luta, l):
 			return false
-	elif acao >= Comando.Acao.PODER_1 and not Poder.pode(luta, l, acao):
+	elif Comando.e_poder(acao) and not Poder.pode(luta, l, acao):
 		return false
 	if acao == Comando.Acao.PULO and l.pulos_restantes <= 0 and not Corrente.pode(l):
 		return false
 	if acao == Comando.Acao.DASH and l.cargas_dash <= 0:
 		return false
+	if acao == Comando.Acao.APARAR:
+		# Vale ate preso num golpe defendido: e a saida de quem esta sendo pressionado.
+		return l.estado in [Lutador.Estado.LIVRE, Lutador.Estado.DEFENDENDO]
 	match l.estado:
 		Lutador.Estado.LIVRE:
 			return true
@@ -228,7 +220,10 @@ static func _pode(luta: Luta, l: Lutador, acao: Comando.Acao) -> bool:
 
 
 static func _executar(luta: Luta, l: Lutador, acao: Comando.Acao, c: Comando) -> void:
+	l.janela_parry = 0
 	match acao:
+		Comando.Acao.APARAR:
+			_aparar(luta, l)
 		Comando.Acao.PODER_1, Comando.Acao.PODER_2, Comando.Acao.PODER_3:
 			Poder.usar(luta, l, acao)
 		Comando.Acao.ESPECIAL:
@@ -254,6 +249,14 @@ static func _executar(luta: Luta, l: Lutador, acao: Comando.Acao, c: Comando) ->
 			var continua := l.estado == Lutador.Estado.ATACANDO
 			l.indice_leve = l.indice_leve + 1 if continua else l.proximo_leve
 			golpear(luta, l, l.dados.leves[l.indice_leve])
+
+
+## Primeiro o tempo em que o parry vale, depois o tempo aberto de quem errou.
+static func _aparar(luta: Luta, l: Lutador) -> void:
+	l.mudar(Lutador.Estado.APARANDO, luta.gerais.parry_janela + luta.gerais.parry_erro)
+	l.janela_parry = luta.gerais.parry_janela
+	l.passos_recuo = 0
+	luta.avisar(Evento.Tipo.PARRY_ABRIU, l.indice, l.posicao)
 
 
 static func golpear(luta: Luta, l: Lutador, golpe: DadosGolpe) -> void:
@@ -313,7 +316,7 @@ static func _pela_area(golpe: DadosGolpe) -> bool:
 
 static func _defender(luta: Luta, de: Lutador, em: Lutador, golpe: DadosGolpe, ponto: Vector3, rumo: Vector3, dano: float) -> void:
 	var g := luta.gerais
-	var real := dano * (1.0 - g.defesa_reducao)
+	var real := dano * (g.defesa_passa_poder if golpe is DadosPoder else g.defesa_passa_comum)
 	em.vida = maxf(0.0, em.vida - real)
 	Especial.por_dano(de, em, real)
 	em.preso_na_defesa = g.defesa_presa
@@ -326,8 +329,7 @@ static func _defender(luta: Luta, de: Lutador, em: Lutador, golpe: DadosGolpe, p
 static func _premiar_parry(luta: Luta, l: Lutador) -> void:
 	var g := luta.gerais
 	l.mudar(Lutador.Estado.LIVRE)
-	l.janela_parry = g.defesa_perfeita
-	l.parry_livre = true
+	l.janela_parry = g.parry_janela
 	Especial.ganhar(l, g.parry_especial)
 	KitRonin.acender(l)
 	if l.cargas_dash < g.dash_cargas:

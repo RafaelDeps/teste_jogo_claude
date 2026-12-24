@@ -19,10 +19,11 @@ static func gerais() -> DadosGerais:
 	g.dash_recarga = 45
 	g.dash_cancela = 8
 	g.guarda_comando = 8
-	g.defesa_reducao = 0.8
-	g.defesa_perfeita = 6
+	g.defesa_passa_poder = 0.3
+	g.defesa_passa_comum = 0.0
+	g.parry_janela = 15
+	g.parry_erro = 15
 	g.parry_especial = 10.0
-	g.defesa_espera = 20
 	g.defesa_presa = 8
 	g.exposto = 30
 	g.muro_dano = 40.0
@@ -164,6 +165,12 @@ static func pedir(acao := Comando.Acao.NENHUMA, mover := Vector2.ZERO, defender 
 static func passar(l: Luta, n: int, a: Comando = null, b: Comando = null) -> void:
 	for i in n:
 		l.avancar(a if a else Comando.new(), b if b else Comando.new())
+
+
+## Aperta o parry e espera, `n` passos ao todo.
+static func aparar(l: Luta, n: int, quem := 1) -> void:
+	l.avancar(pedir(Comando.Acao.APARAR if quem == 0 else Comando.Acao.NENHUMA), pedir(Comando.Acao.APARAR if quem == 1 else Comando.Acao.NENHUMA))
+	passar(l, n - 1)
 
 
 ## Avanca ate a condicao valer. Devolve quantos passos levou, ou -1.

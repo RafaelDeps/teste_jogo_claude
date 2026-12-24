@@ -4,7 +4,7 @@ extends RefCounted
 
 enum Estado {
 	LIVRE, ATACANDO, DASH, DEFENDENDO, ATORDOADO, ARREMESSADO, LEVANTANDO, EXPOSTO, PROVOCANDO,
-	MERGULHADO, EM_ESPECIAL, DERROTADO, PUXADO, AGARRADO,
+	MERGULHADO, EM_ESPECIAL, DERROTADO, PUXADO, AGARRADO, APARANDO,
 }
 
 var indice: int
@@ -104,13 +104,8 @@ var passos_guardado := 0
 var dado_guardado := Comando.Acao.NENHUMA
 var passos_dado := 0
 
-## Passos desde que soltou a defesa. Comeca alto para o primeiro aperto do round valer.
-var passos_sem_defender := 1000
-## Passos que faltam para o parry, contados do aperto.
+## Passos em que o parry ainda vale. Cada acerto renova, para um aperto segurar uma rajada.
 var janela_parry := 0
-var segurava_defesa := false
-## Acabou de aparar: o proximo aperto nao espera.
-var parry_livre := false
 var preso_na_defesa := 0
 ## Para onde vai o golpe lancado, com altura e tudo.
 var mira := Vector3.ZERO
@@ -216,6 +211,11 @@ func atravessando() -> bool:
 	return p != null and p.atravessa and passos_recuo > 0
 
 
+## Um golpe que chegar agora e aparado?
+func aparando() -> bool:
+	return janela_parry > 0 and estado in [Estado.APARANDO, Estado.LIVRE, Estado.DEFENDENDO]
+
+
 func golpe_ativo() -> bool:
 	return (estado == Estado.ATACANDO and passos_no_estado > golpe_atual.preparo
 			and passos_no_estado <= golpe_atual.preparo + golpe_atual.ativo)
@@ -224,7 +224,7 @@ func golpe_ativo() -> bool:
 func resumo() -> int:
 	return hash([posicao, velocidade, direcao, vida, especial, estado, passos_no_estado, duracao,
 			indice_leve, proximo_leve, ja_acertou, conectou, prendeu, pulos_restantes, cargas_dash, recarga_dash, recargas,
-			comando_guardado, passos_guardado, dado_guardado, passos_dado, mira, passos_sem_defender, janela_parry, segurava_defesa, parry_livre, preso_na_defesa,
+			comando_guardado, passos_guardado, dado_guardado, passos_dado, mira, janela_parry, preso_na_defesa,
 			recuo, passos_recuo, destino, emergiu, ultima_arma, passos_arma, queima_vezes, queima_falta, acertos_recebidos, passos_preso, bateu_no_muro, imune,
 			corrente_usada, rumo_corrente, janela_corrente, guardados, pressa, pressa_fator, vida_maxima, alvo, solto, olhar, queima_de, preso_por, derrubado_por, chao, seguro,
 			feridos, corte_em, fio, embalo, trilha, firme, blindado, segurando, preso_a, jogado_por, couro, pedido, lento, lento_fator, veneno_vezes, veneno_falta, veneno_dano, veneno_de, marca, marca_de, chapas, chapas_passos, chapa_vez, chapa_passo, arrasto, arrasto_por_passo, ginga, ginga_vale, ginga_golpe, ginga_acao, ginga_passos])

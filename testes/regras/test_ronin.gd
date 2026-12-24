@@ -27,9 +27,8 @@ func test_saque_de_longe_nao_chega() -> void:
 func test_saque_aparado_deixa_ele_exposto_e_parado() -> void:
 	var l := AjudaLuta.luta_com("ronin", 4.0)
 	l.avancar(AjudaLuta.pedir(A.PODER_1), AjudaLuta.pedir())
-	var defende := AjudaLuta.pedir(A.NENHUMA, Vector2.ZERO, true)
 	AjudaLuta.passar(l, _poder(l, 0).preparo)
-	AjudaLuta.passar(l, 10, null, defende)
+	AjudaLuta.aparar(l, 10)
 	assert_int(l.lutadores[0].estado).is_equal(E.EXPOSTO)
 	assert_float(l.lutadores[1].vida).is_equal(1000.0)
 
@@ -126,7 +125,7 @@ func test_parry_quebra_a_onda() -> void:
 		if e and e.posicao.distance_to(l.lutadores[1].posicao) < 2.2:
 			break
 		AjudaLuta.passar(l, 1)
-	AjudaLuta.passar(l, 8, null, AjudaLuta.pedir(A.NENHUMA, Vector2.ZERO, true))
+	AjudaLuta.aparar(l, 8)
 	assert_object(_onda(l)).is_null()
 	assert_float(l.lutadores[1].vida).is_equal(1000.0)
 
@@ -135,7 +134,7 @@ func test_parry_acende_o_fio_e_o_proximo_acerto_bate_mais() -> void:
 	var l := AjudaLuta.luta_com("ronin", 1.6)
 	l.avancar(AjudaLuta.pedir(), AjudaLuta.pedir(A.LEVE))
 	AjudaLuta.passar(l, 2)
-	AjudaLuta.passar(l, 6, AjudaLuta.pedir(A.NENHUMA, Vector2.ZERO, true))
+	AjudaLuta.aparar(l, 6, 0)
 	assert_int(l.lutadores[0].fio).is_greater(0)
 	var g := AjudaLuta.golpe(&"x", 1, 1, 1, 100.0, 10)
 	l.lutadores[1].vida = 1000.0
@@ -155,7 +154,7 @@ func test_fio_apaga_sozinho_e_so_ele_tem() -> void:
 	l = AjudaLuta.luta_com("tinta", 1.6)
 	l.avancar(AjudaLuta.pedir(), AjudaLuta.pedir(A.LEVE))
 	AjudaLuta.passar(l, 2)
-	AjudaLuta.passar(l, 6, AjudaLuta.pedir(A.NENHUMA, Vector2.ZERO, true))
+	AjudaLuta.aparar(l, 6, 0)
 	assert_int(l.lutadores[0].fio).is_equal(0)
 
 

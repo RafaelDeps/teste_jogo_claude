@@ -32,7 +32,7 @@ func test_porta_aparada_volta_e_nao_fica_no_chao_de_quem_nao_tem_ima() -> void:
 	var l := AjudaLuta.luta_com("sucateiro", 6.0)
 	l.avancar(AjudaLuta.pedir(A.PODER_1), AjudaLuta.pedir())
 	AjudaLuta.ate(l, 60, func() -> bool: return not l.efeitos.is_empty() and l.efeitos[0].posicao.distance_to(l.lutadores[1].posicao + Vector3.UP) < 2.0)
-	AjudaLuta.passar(l, 40, null, AjudaLuta.pedir(A.NENHUMA, Vector2.ZERO, true))
+	AjudaLuta.aparar(l, 40)
 	assert_float(l.lutadores[1].vida).is_equal(1000.0)
 	assert_float(l.lutadores[0].vida).is_less(1000.0)
 	AjudaLuta.passar(l, 60)

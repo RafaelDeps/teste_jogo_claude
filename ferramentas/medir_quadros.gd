@@ -6,11 +6,11 @@ extends SceneTree
 ##     sempre com o especial cheio e sem recarga; com Tinta na luta, o chao fica com 40 pocas;
 ##     com o Apostador caem seis dados de cada vez, uma vez so com 4 e outra so com 6
 ##   partida: uma partida inteira, com abertura e golpe final
-##   resposta: aperta golpe, pulo e dash em momentos quaisquer e conta ate a pose nova ser desenhada
+##   resposta: aperta golpe, pulo, dash e parry em momentos quaisquer e conta ate a pose nova ser desenhada
 
 const AQUECER := 2.0
 const DURAR := 15.0
-const REPETICOES := 24
+const REPETICOES := 32
 ## Numeros que mais enchem a tela: 12 cartas cada, ou um buraco cada.
 const PIORES := [4, 6]
 
@@ -132,9 +132,9 @@ func _resposta() -> void:
 		await process_frame
 	var sorteio := RandomNumberGenerator.new()
 	sorteio.seed = 5
-	var tempos := { "golpe": [] as Array[float], "pulo": [] as Array[float], "dash": [] as Array[float] }
+	var tempos := { "golpe": [] as Array[float], "pulo": [] as Array[float], "dash": [] as Array[float], "parry": [] as Array[float] }
 	var nomes: Array = tempos.keys()
-	var acoes := [&"leve", &"pulo", &"dash"]
+	var acoes := [&"leve", &"pulo", &"dash", &"aparar"]
 	for i in REPETICOES:
 		_cena.bot = Bot.new(parado, i)
 		await create_timer(0.75 + sorteio.randf() * 0.05).timeout
@@ -145,13 +145,13 @@ func _resposta() -> void:
 		var corpo := _cena.bonecos[0].corpo
 		var de := corpo.junta("mao_d").origin
 		var aperto := Time.get_ticks_usec()
-		_apertar(acoes[i % 3], true)
+		_apertar(acoes[i % acoes.size()], true)
 		while corpo.junta("mao_d").origin.distance_to(de) < 0.06 and Time.get_ticks_usec() - aperto < 300000:
 			await process_frame
 			# process_frame vem antes do _process das cenas: espera o desenho deste quadro.
 			await RenderingServer.frame_post_draw
-		(tempos[nomes[i % 3]] as Array).append((Time.get_ticks_usec() - aperto) / 1000.0)
-		_apertar(acoes[i % 3], false)
+		(tempos[nomes[i % nomes.size()]] as Array).append((Time.get_ticks_usec() - aperto) / 1000.0)
+		_apertar(acoes[i % acoes.size()], false)
 	for nome: String in tempos:
 		_resumir(nome, tempos[nome])
 

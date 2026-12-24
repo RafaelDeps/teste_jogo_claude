@@ -1,5 +1,5 @@
 extends GdUnitTestSuite
-## specs/002-parry, historia 3.
+## Parry contra poderes (002, historia 3, com a tecla propria da 010).
 
 const A := Comando.Acao
 
@@ -18,10 +18,10 @@ func test_tiro_aparado_volta_e_fere_quem_atirou() -> void:
 func test_tiro_devolvido_pode_ser_aparado_de_novo() -> void:
 	var l := AjudaLuta.luta_com("elementos", 7.0)
 	_aparar(l, A.PODER_1)
-	var guarda := AjudaLuta.pedir(A.NENHUMA, Vector2.ZERO, true)
 	var esperar := func() -> bool: return l.efeitos.is_empty() or l.efeitos[0].posicao.z > 0.5
 	AjudaLuta.ate(l, 40, esperar)
-	AjudaLuta.ate(l, 8, func() -> bool: return AjudaLuta.teve(l, Evento.Tipo.DEFESA_PERFEITA), guarda)
+	l.avancar(AjudaLuta.pedir(A.APARAR), AjudaLuta.pedir())
+	AjudaLuta.ate(l, 14, func() -> bool: return AjudaLuta.teve(l, Evento.Tipo.DEFESA_PERFEITA))
 	assert_float(l.lutadores[0].vida).is_equal(1000.0)
 	assert_int(l.efeitos[0].dono).is_equal(0)
 
@@ -46,7 +46,7 @@ func test_especial_nao_pode_ser_aparado() -> void:
 	assert_float(l.lutadores[1].vida).is_less(1000.0)
 
 
-## Usa o poder e aperta a defesa 3 passos antes do acerto, medido numa luta igual.
+## Usa o poder e aperta o parry 3 passos antes do acerto, medido numa luta igual.
 func _aparar(l: Luta, acao: Comando.Acao) -> void:
 	var ensaio := Luta.new(l.config, 1)
 	ensaio.lutadores[0].especial = l.lutadores[0].especial
@@ -55,5 +55,4 @@ func _aparar(l: Luta, acao: Comando.Acao) -> void:
 	assert_int(quando).is_greater(3)
 	l.avancar(AjudaLuta.pedir(acao), AjudaLuta.pedir())
 	AjudaLuta.passar(l, quando - 3)
-	var guarda := AjudaLuta.pedir(A.NENHUMA, Vector2.ZERO, true)
-	AjudaLuta.passar(l, 3, null, guarda)
+	AjudaLuta.aparar(l, 3)

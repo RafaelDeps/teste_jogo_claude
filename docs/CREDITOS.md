@@ -8,7 +8,7 @@ Lutadores, armas, arena, efeitos dos poderes, telas e golpes marcantes são feit
 | GdUnit4 6.2.3 | `addons/gdUnit4` | https://github.com/godot-gdunit-labs/gdUnit4 | MIT (`addons/gdUnit4/LICENSE`) |
 | Conceito da arena | `docs/conceito/arena_01.png` | Gerado por IA no Antigravity em 2026-12-22 | Referência interna; conferir os termos do serviço antes de publicar |
 | Rascunho da arena | `prototipos/arena` | Feito neste projeto pelo script `arena.py` | Próprio |
-| Sons da luta | `arte/sons/*.wav` | Criados do zero neste projeto por `ferramentas/gerar_sons.py` | Próprio |
+| Sons da luta | `arte/sons/*.wav` | Criados do zero neste projeto por `ferramentas/gerar_sons.py` (inclui `parry_abre` e `parry_erra`, da 010) | Próprio |
 | Opções de trilha (veludo, soda, beco) | `arte/sons/musica/*.wav` | Compostas neste projeto por `ferramentas/gerar_musica.py`; o usuário ainda não escolheu | Próprio |
 | Som de cada mapa e da queda | `arte/sons/ambiente/*.wav`, `arte/sons/queda.wav` | Criados do zero neste projeto por `ferramentas/gerar_ambiente.py` | Próprio |
 | Mapas (modelos, cartazes, letreiros e céus) | `arte/modelos/mapas/`, `jogo/visao/mapas/`, `jogo/visao/shaders/{lugar,ceu_mapa,chuva,vapor,filme,facho}.gdshader` | Feitos neste projeto pelos scripts ao lado; as letras dos letreiros usam a fonte DejaVu Sans Bold (licença livre) convertida em malha | Próprio |

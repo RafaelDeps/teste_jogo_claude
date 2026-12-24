@@ -9,6 +9,7 @@ const ACOES := {
 	&"pulo": Comando.Acao.PULO, &"dash": Comando.Acao.DASH, &"leve": Comando.Acao.LEVE,
 	&"pesado": Comando.Acao.PESADO, &"poder_1": Comando.Acao.PODER_1, &"poder_2": Comando.Acao.PODER_2,
 	&"poder_3": Comando.Acao.PODER_3, &"especial": Comando.Acao.ESPECIAL, &"provocar": Comando.Acao.PROVOCAR,
+	&"aparar": Comando.Acao.APARAR,
 }
 
 const RADIANOS_POR_PONTO := 0.0026

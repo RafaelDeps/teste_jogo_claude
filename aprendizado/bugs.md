@@ -56,5 +56,5 @@ Tudo em [desempenho.md](desempenho.md).
 
 ## Conhecidos e aceitos
 
-- Bagunça: "agarrado solto" por um passo no fim do round. Resolve sozinho.
+- Round que acaba por tempo no meio do golpe final da Campeã: quem ela segura fica preso um quadro a mais. Não aparece no jogo; a bagunça só confere durante a luta.
 - Quatro quadros atrasados em 29 minutos de jogo, por milésimos. Causa não encontrada.

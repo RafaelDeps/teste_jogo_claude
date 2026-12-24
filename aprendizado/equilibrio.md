@@ -27,5 +27,9 @@ ferramentas/torneio.sh 100 medio "" saida.txt
 - Correção exagerada é comum: o Sucateiro foi de 73% para 42% e depois voltou ao meio. Mudar menos por vez.
 - Mexer primeiro no poder que mais pesa, visto no dano por round. Vida e dano gerais só no fim.
 - Lutador com pouco uso de um poder pode ser fraqueza do bot, não do lutador.
+- Mudou uma regra geral (parry da 010): o médio passou de primeira e o difícil não. O bot difícil apara 90% do que dá para aparar, então cresce quem fere com golpe que não se apara (Tinta, Médica). Medir sempre os dois níveis.
+- 5 a 6% de dano geral a menos mexeu de 6 a 12 pontos no lutador, somando com a mudança dos vizinhos. É mais que "1 por 1".
+- Par com 72% em 100 lutas virou 67% em 300. Antes de mexer por causa de um par, repetir com 300: `torneio.gd -- a b nivel primeira quantas`, em 4 pedaços ao mesmo tempo, leva menos de um minuto.
+- `torneio.sh` sai com erro quando algo está fora da régua antiga: não usar `&&` depois dele.
 - "FORA DA META" escrito pelo `torneio.sh` usa a régua antiga, mais apertada.
 - Não dizer que está equilibrado antes de ler o resultado final. Já fiz isso com o arquivo ainda vazio.

@@ -131,8 +131,7 @@ func test_parry_na_mordida_derruba_a_fera_e_nao_expoe_ela() -> void:
 	AjudaLuta.ate(l, 240, func() -> bool: return lobo.fase == KitInvocadora.BOTE)
 	var vida := lobo.vida
 	for i in 20:
-		l.avancar(AjudaLuta.pedir(), AjudaLuta.pedir(A.NENHUMA, Vector2.ZERO, true))
-		l.lutadores[1].janela_parry = 6
+		l.avancar(AjudaLuta.pedir(), AjudaLuta.pedir(A.APARAR))
 	assert_float(l.lutadores[1].vida).is_equal(1000.0)
 	assert_float(lobo.vida).is_less(vida)
 	assert_int(l.lutadores[0].estado).is_not_equal(E.EXPOSTO)

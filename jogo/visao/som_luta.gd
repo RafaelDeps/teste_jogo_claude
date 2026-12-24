@@ -14,7 +14,8 @@ const NOMES := ["impacto_leve", "impacto_pesado", "defesa", "defesa_perfeita", "
 		"neon", "fita", "bipes", "pino", "volta", "zunido", "interfone", "buzina",
 		"seringa", "vidro", "gas", "batimento", "ferveu", "valvula", "peteleco",
 		"porta", "lataria", "ima", "chapas", "chapa", "prensa", "guincho",
-		"berimbau", "palmas", "atabaque", "varre", "perna", "quebrou"]
+		"berimbau", "palmas", "atabaque", "varre", "perna", "quebrou",
+		"parry_abre", "parry_erra"]
 ## Quantas gravacoes cada som repetido tem; o resto tem uma.
 const VERSOES := { "impacto_leve": 4, "impacto_pesado": 3, "vento": 3, "defesa": 3, "spray": 3, "tirinho": 3, "dash": 2, "pulo": 2, "carta": 3 }
 ## Som de cada poder ao sair, ou ao nascer na arena.
@@ -64,8 +65,15 @@ func reagir(e: Evento, camera: CameraLuta) -> void:
 			if NO_CONTATO.has(e.nome):
 				_tocar(NO_CONTATO[e.nome], -5.0)
 		Evento.Tipo.DEFENDIDO:
-			_tocar("defesa", -5.0)
-			camera.tremer(0.2)
+			# Habilidade passa pela defesa: o baque junto avisa que doeu.
+			_tocar("defesa", -2.0 if e.forca > 0.0 else -5.0)
+			if e.forca > 0.0:
+				_tocar("impacto_leve", -7.0)
+			camera.tremer(0.35 if e.forca > 0.0 else 0.2)
+		Evento.Tipo.PARRY_ABRIU:
+			_tocar("parry_abre", -4.0)
+		Evento.Tipo.PARRY_ERROU:
+			_tocar("parry_erra", -5.0)
 		Evento.Tipo.DEFESA_PERFEITA:
 			_tocar("defesa_perfeita", 2.0)
 			_tocar("impacto_pesado", -5.0)
