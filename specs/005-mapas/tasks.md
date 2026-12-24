@@ -27,7 +27,7 @@
 
 - [X] T013 200 bot matches per map in ferramentas/maratona.gd (SC-001, SC-002)
 - [X] T014 Frames per map with 4 fighters, captures, note in medicoes.md, local commit
-- [ ] T015 **GATE**: the user plays and approves
+- [X] T015 **GATE**: the user plays and approves (approved by the user on 2026-12-24: "everything approved", answering about the 8 new fighters, the maps, the aim and the sounds)
 
 ## Phase 5: Rule asked by the user on 2026-12-24
 

@@ -32,4 +32,4 @@ textures, **d** poses, effects, sounds and scenes, **e** captures and local comm
 
 - [X] T018 Tournament with every pair, balance until SC-001
 - [X] T019 Silhouettes, frames, notes in medicoes.md
-- [ ] T020 **GATE**: the user plays each one and approves
+- [X] T020 **GATE**: the user plays each one and approves (approved by the user on 2026-12-24: "everything approved", answering about the 8 new fighters, the maps, the aim and the sounds)

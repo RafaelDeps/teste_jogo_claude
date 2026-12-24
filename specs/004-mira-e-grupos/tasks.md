@@ -39,4 +39,4 @@
 - [X] T018 500 matches per format in ferramentas/torneio_grupo.sh (SC-003, SC-005)
 - [X] T019 Frames with 4 fighters under stress, walk through the game, captures
 - [X] T020 Suite, note in specs/004-mira-e-grupos/medicoes.md, local commit
-- [ ] T021 **GATE**: the user plays and approves
+- [X] T021 **GATE**: the user plays and approves (approved by the user on 2026-12-24: "everything approved", answering about the 8 new fighters, the maps, the aim and the sounds)

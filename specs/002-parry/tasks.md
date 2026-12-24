@@ -21,6 +21,6 @@
 
 ## Phase 5: Gate
 
-- [ ] T008 **GATE**: the user plays and approves (SC-004)
+- [X] T008 **GATE**: the user plays and approves (SC-004) (closed by 010, played and approved on 2026-12-24)
 
 Order: T001 → T002 → T003 → T004; T005 → T006 after T002; T007 after 001 T059.

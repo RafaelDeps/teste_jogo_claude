@@ -4,7 +4,7 @@
 - [X] T002 [US2] Values for the five fighters, name Sombra, tools accept `sombra`
 - [X] T003 [US3] Marks on the card, bars against the full life; tests in testes/telas/test_ficha.gd
 - [X] T004 Tournament, tuning until SC-001, new base in specs/007-status-proprios/torneio.txt
-- [ ] T005 **GATE**: the user plays and says if each one feels right
+- [X] T005 **GATE**: the user plays and says if each one feels right (approved together with the fighters on 2026-12-24, without comments on each one)
 
 ## Notes
 
