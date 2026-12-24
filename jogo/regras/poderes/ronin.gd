@@ -121,7 +121,7 @@ static func mil_cortes(luta: Luta, l: Lutador, p: DadosPoder, vez: int) -> void:
 			alvo.mudar(Lutador.Estado.ATORDOADO, p.intervalo + 6)
 			l.feridos.append(alvo.indice)
 		Efeitos.ferir_na_linha(luta, l, de, ate, p.raio, p.dano)
-		_correr(luta, l, p, ate)
+		_correr(luta, l, p, _na_beirada(luta, l, ate))
 		return
 	for i in l.feridos:
 		var alvo := luta.lutadores[i]
@@ -135,6 +135,18 @@ static func _correr(luta: Luta, l: Lutador, p: DadosPoder, ate: Vector3) -> void
 	l.recuo = Vector3(ate.x - l.posicao.x, 0, ate.z - l.posicao.z)
 	l.passos_recuo = Movimento.PASSOS_RECUO
 	luta.avisar(Evento.Tipo.EFEITO_NASCEU, l.indice, l.posicao, l.recuo.length(), p.nome)
+
+
+## Ultimo lugar com chao ate ali: guardando a espada ele nao se mexe, e parado sobre um vao cairia sem defesa.
+static func _na_beirada(luta: Luta, l: Lutador, ate: Vector3) -> Vector3:
+	if luta.config.mapa == null:
+		return ate
+	var pedacos := ceili(l.posicao.distance_to(ate) / 0.3)
+	for i in pedacos:
+		var ponto := ate.lerp(l.posicao, float(i) / pedacos)
+		if Mapa.chao(luta, ponto, ponto.y + Mapa.DEGRAU, -0.4) != Mapa.VAZIO:
+			return ponto
+	return ate if l.chao == Mapa.VAZIO else l.posicao
 
 
 ## Travado, para logo atras do alvo; solto ou longe demais, vai o passo inteiro.

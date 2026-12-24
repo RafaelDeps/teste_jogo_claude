@@ -134,6 +134,13 @@ func test_especial_de_quem_caiu_no_mesmo_passo_nao_quebra_a_tela() -> void:
 	assert_float(_cena.painel._especial_idade).is_greater(1.0)
 
 
+## O golpe acertou e, antes de a tela ler, o veneno derrubou quem bateu.
+@warning_ignore("unused_parameter")
+func test_efeito_do_golpe_de_quem_caiu_nao_quebra_a_tela(tipo: Evento.Tipo, golpe: StringName, test_parameters := [[Evento.Tipo.ACERTO, &"quatro_elementos"], [Evento.Tipo.EFEITO_NASCEU, &"mil_cortes"], [Evento.Tipo.EFEITO_NASCEU, &"pisao"], [Evento.Tipo.ACERTO, &"pesado"]]) -> void:
+	_cena.luta.lutadores[0].mudar(Lutador.Estado.DERROTADO)
+	await assert_error(func() -> void: _cena.poderes.reagir(Evento.new(tipo, 0, Vector3.UP, 3.0, golpe, 1), _cena.luta)).is_success()
+
+
 func test_recomecar_guarda_as_armas_que_estavam_na_mao() -> void:
 	var c := Comando.new()
 	c.apertar(Comando.Acao.PODER_2)

@@ -30,6 +30,6 @@ textures, **d** poses, effects, sounds and scenes, **e** captures and local comm
 
 ## Phase 3: Polish
 
-- [ ] T018 Tournament with every pair, balance until SC-001
-- [ ] T019 Silhouettes, frames, notes in medicoes.md
+- [X] T018 Tournament with every pair, balance until SC-001
+- [X] T019 Silhouettes, frames, notes in medicoes.md
 - [ ] T020 **GATE**: the user plays each one and approves

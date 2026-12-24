@@ -88,6 +88,52 @@ func test_mergulho_some_e_ataca_pela_poca_mais_perto_do_inimigo() -> void:
 	assert_int(l.lutadores[0].estado).is_equal(E.LIVRE)
 
 
+## Poca encostada no muro e a mira solta apontando para fora: a beira dela fica do outro lado.
+func test_mergulho_nunca_sai_atras_do_muro() -> void:
+	var l := AjudaLuta.luta_com("tinta", 10.0)
+	_poca(l, Vector3(0, 0, -11.0), 2.5)
+	var c := AjudaLuta.solto(Vector3.FORWARD)
+	c.acao = A.PODER_3
+	_sair_do_mergulho(l, c)
+	var onde := l.lutadores[0].posicao
+	assert_float(Vector2(onde.x, onde.z).length()).is_less_equal(l.gerais.raio_arena - l.gerais.raio_corpo + 0.001)
+
+
+func test_mergulho_nao_atravessa_parede_nem_sai_no_vao() -> void:
+	# Com a parede no meio da poca; depois, com o fim do telhado no meio dela.
+	for parede: bool in [true, false]:
+		var m := DadosMapa.new()
+		m.limite = Vector2(30, 30)
+		m.queda_altura = -8.0
+		m.lugares = PackedVector3Array([Vector3(0, 0, 1), Vector3(3, 0, 1)])
+		m.tem_chao = parede
+		m.blocos.append(_bloco(Vector3(0, 0, -5), Vector3(8, 3, 0.4)) if parede else _bloco(Vector3(0, -4, 1), Vector3(12, 4, 12)))
+		var antes := AjudaLuta.luta_com("tinta", 6.0)
+		antes.config.mapa = m
+		var l := Luta.new(antes.config, 1)
+		l.partida.fase = Partida.Fase.LUTANDO
+		_poca(l, Vector3(0, 0, -4.0), 2.5)
+		l.lutadores[1].posicao = Vector3(0, 0, -9)
+		_sair_do_mergulho(l)
+		assert_float(l.lutadores[0].posicao.z).is_greater(-4.8 if parede else -5.4)
+
+
+func _sair_do_mergulho(l: Luta, c := AjudaLuta.pedir(A.PODER_3)) -> void:
+	l.lutadores[0].posicao = Vector3(0, 0, 1)
+	for i in 60:
+		l.avancar(c, AjudaLuta.pedir())
+		if l.lutadores[0].estado == E.ATACANDO and l.lutadores[0].emergiu:
+			return
+	fail("nao saiu do mergulho")
+
+
+func _bloco(centro: Vector3, tamanho: Vector3) -> BlocoMapa:
+	var b := BlocoMapa.new()
+	b.centro = centro
+	b.tamanho = tamanho
+	return b
+
+
 func test_mergulho_avisa_onde_vai_sair() -> void:
 	var l := AjudaLuta.luta_com("tinta", 10.0)
 	_poca(l, Vector3(0, 0, -4.6), 1.0)

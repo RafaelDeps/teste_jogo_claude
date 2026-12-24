@@ -186,6 +186,31 @@ func test_quem_sai_da_linha_escapa_dos_mil_cortes() -> void:
 	assert_float(l.lutadores[1].vida).is_equal(1000.0)
 
 
+## O corte atravessa o vao, mas o corpo dele para na ultima beirada.
+func test_corte_que_cruza_um_vao_nao_deixa_ele_parado_no_ar() -> void:
+	var m := DadosMapa.new()
+	m.tem_chao = false
+	m.queda_altura = -8.0
+	m.limite = Vector2(30, 30)
+	m.lugares = PackedVector3Array([Vector3(0, 0, 3), Vector3(0, 0, 0.6)])
+	var b := BlocoMapa.new()
+	b.centro = Vector3(0, -10, 3)
+	b.tamanho = Vector3(12, 10, 10)
+	m.blocos.append(b)
+	var antes := AjudaLuta.luta_com("ronin", 5.0)
+	antes.config.mapa = m
+	var l := Luta.new(antes.config, 1)
+	l.partida.fase = Partida.Fase.LUTANDO
+	l.lutadores[0].especial = 100.0
+	var p := l.lutadores[0].dados.especial
+	assert_float(p.distancia).is_greater(6.0)
+	l.avancar(AjudaLuta.pedir(A.ESPECIAL), AjudaLuta.pedir())
+	for i in p.duracao() + 40:
+		l.avancar(AjudaLuta.pedir(), AjudaLuta.pedir())
+		assert_bool(l.eventos.any(func(e: Evento) -> bool: return e.tipo == Evento.Tipo.CAIU and e.quem == 0)).is_false()
+	assert_float(l.lutadores[0].posicao.z).is_between(-2.6, 0.0)
+
+
 func _poder(l: Luta, i: int) -> DadosPoder:
 	return l.lutadores[0].dados.poderes[i]
 

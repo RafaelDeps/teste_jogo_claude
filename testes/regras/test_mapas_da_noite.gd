@@ -2,10 +2,38 @@ extends GdUnitTestSuite
 ## Parque, drive-in e porto (005, US3): o que cada um tem de proprio.
 
 const E := Lutador.Estado
+const PASSO_DA_BUSCA := 0.4
 
 
 func test_os_seis_lugares_estao_na_tela() -> void:
 	assert_array(Mapas.ORDEM).contains(["parque", "drive_in", "porto"])
+
+
+## Fresta mais estreita que um corpo, entre duas coisas ou entre uma coisa e a borda, enfia quem entra na parede.
+@warning_ignore("unused_parameter")
+func test_nenhuma_fresta_prende_alguem_dentro_da_parede(nome: String, test_parameters := [["telhados_cidade"], ["telhados_japao"], ["parque"], ["drive_in"], ["porto"]]) -> void:
+	var l := _luta(nome)
+	var g := l.gerais
+	var ate := l.config.mapa.limite
+	var ruins := {}
+	for alto: float in [0.0, 1.6]:
+		for i in int(ate.x * 2.0 / PASSO_DA_BUSCA) + 1:
+			for j in int(ate.y * 2.0 / PASSO_DA_BUSCA) + 1:
+				var de := Vector3(i * PASSO_DA_BUSCA - ate.x, alto, j * PASSO_DA_BUSCA - ate.y)
+				de.y = Mapa.chao(l, de, alto)
+				if de.y == Mapa.VAZIO or l.config.mapa.perto(de).is_empty() or Mapa.empurrar(l, de, g.raio_corpo, g.altura_corpo)[1] != Vector3.ZERO:
+					continue
+				# Longe de tudo nao ha o que conferir.
+				if Mapa.empurrar(l, de, g.raio_corpo + PASSO_DA_BUSCA, g.altura_corpo)[1] == Vector3.ZERO:
+					continue
+				for rumo: Vector3 in [Vector3.LEFT, Vector3.RIGHT, Vector3.FORWARD, Vector3.BACK]:
+					var onde := de
+					# Insiste para o mesmo lado, como quem corre contra a parede.
+					for k in 6:
+						onde = Mapa.empurrar(l, onde + rumo * 0.2, g.raio_corpo, g.altura_corpo)[0]
+					if Mapa.empurrar(l, onde, g.raio_corpo * 0.7, g.altura_corpo)[1] != Vector3.ZERO:
+						ruins[onde.snappedf(0.5)] = true
+	assert_array(ruins.keys()).is_empty()
 
 
 func test_o_carrossel_leva_quem_esta_nele() -> void:

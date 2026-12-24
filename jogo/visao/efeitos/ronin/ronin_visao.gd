@@ -242,9 +242,9 @@ func _passar_cortando(l: Lutador, e: Evento) -> void:
 	_novo().riscar(Transform3D(Basis(l.direcao, Vector3.UP, lado).scaled_local(Vector3(e.forca * 0.5 + 0.6, 0.2, 1.0)), meio), cor, false, 0.07, 0.26)
 	for i in 8:
 		casa.baforadas.soltar(e.posicao + l.direcao * e.forca * randf() + lado * randf_range(-0.3, 0.3) + Vector3.UP * 0.1, Vector3.UP * randf_range(0.4, 1.4) - l.direcao * 2.0, Color(0.95, 0.92, 0.85), Color(0.6, 0.56, 0.5), randf_range(0.18, 0.36), 0.04, 0.4)
-	if e.nome != &"mil_cortes":
-		return
 	var p := l.golpe_atual as DadosPoder
+	if e.nome != &"mil_cortes" or p == null:
+		return
 	var tempo := p.intervalo / 60.0
 	for i in MIL:
 		var onde := e.posicao + l.direcao * e.forca * randf_range(0.1, 0.95) + lado * randf_range(-0.8, 0.8) + Vector3.UP * randf_range(0.5, 1.9)

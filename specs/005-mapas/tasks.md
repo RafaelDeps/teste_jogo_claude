@@ -25,6 +25,6 @@
 
 ## Phase 4: Polish
 
-- [ ] T013 200 bot matches per map in ferramentas/maratona.gd (SC-001, SC-002)
-- [ ] T014 Frames per map with 4 fighters, captures, note in medicoes.md, local commit
+- [X] T013 200 bot matches per map in ferramentas/maratona.gd (SC-001, SC-002)
+- [X] T014 Frames per map with 4 fighters, captures, note in medicoes.md, local commit
 - [ ] T015 **GATE**: the user plays and approves

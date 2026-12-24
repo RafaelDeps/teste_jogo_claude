@@ -220,4 +220,10 @@ m.ceu = dict(alto=(.24, .16, .38), meio=(.82, .34, .36), baixo=(1.0, .68, .32), 
 m.ar = dict(ambient_light_color=(.86, .58, .62), ambient_light_energy=.66, fog_enabled="true", fog_mode=1, fog_light_color=(.98, .55, .36), fog_depth_begin=40.0, fog_depth_end=210.0, fog_density=.6, fog_sky_affect=0.0, glow_enabled="true", glow_intensity=.45, glow_bloom=.03, glow_hdr_threshold=1.0)
 m.sol = dict(rumo=(-27, -112, 0), light_color=(1.0, .74, .46), light_energy=1.35)
 m.clima = "poeira"
+# Frestas mais estreitas que um corpo ficam cheias, so nas regras.
+for c, t in [((-12.2, 0, 16.8), (.9, 1.9, 1.0)),
+    ((-11.3, 0, 17.7), (1.2, 1.1, .9)),
+    ((-11.4, 0, 19.6), (1.3, 1.1, .9)),
+    ((5.0, 0, 19.9), (4.0, 1.5, .6))]:
+    m.bloco(c, t)
 m.grava()

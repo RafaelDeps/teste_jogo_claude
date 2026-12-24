@@ -22,6 +22,8 @@ static func ajustar(luta: Luta, eu: Lutador, c: Comando, lado: float) -> void:
 	if eu.no_ar():
 		_no_ar(luta, eu, c)
 		return
+	if _pisaria_no_vao(luta, eu, c):
+		c.acao = Comando.Acao.NENHUMA
 	if c.mover.length() < 0.1:
 		if c.acao == Comando.Acao.DASH and not _tem_chao(luta, eu.posicao + eu.direcao * DASH, eu.posicao.y):
 			c.acao = Comando.Acao.NENHUMA
@@ -37,6 +39,14 @@ static func ajustar(luta: Luta, eu: Lutador, c: Comando, lado: float) -> void:
 			c.acao = Comando.Acao.PULO
 		else:
 			_desviar(luta, eu, c, rumo, lado)
+
+
+## O pisao cai onde o inimigo esta: sem chao ali, ela desceria com ele.
+static func _pisaria_no_vao(luta: Luta, eu: Lutador, c: Comando) -> bool:
+	var qual := c.acao - Comando.Acao.PODER_1
+	if qual < 0 or qual >= eu.dados.poderes.size() or eu.dados.poderes[qual].nome != &"pisao":
+		return false
+	return not _tem_chao(luta, luta.inimigo_de(eu).posicao, luta.inimigo_de(eu).posicao.y)
 
 
 ## Sobre o vao so importa pousar: escolhe onde, vai ate la, e caindo gasta o pulo e o dash.

@@ -206,4 +206,9 @@ m.ar = dict(ambient_light_color=(.50, .40, .78), ambient_light_energy=.62, fog_e
             glow_enabled="true", glow_intensity=.55, glow_bloom=.04, glow_hdr_threshold=1.0)
 m.sol = dict(rumo=(-52, 38, 0), light_color=(.66, .72, 1.0), light_energy=.85)
 m.clima = "chuva"
+# Frestas mais estreitas que um corpo ficam cheias, so nas regras.
+for c, t in [((10.2, -1.2, 17.3), (1.4, .95, 1.2)), ((-3.1, 0, 9.6), (.9, 1.15, 1.5)),
+    ((20.42, 1.6, -1.2), (.85, .95, 3.6)),
+    ((20.42, -1.2, 8.4), (.85, .95, 2.4))]:
+    m.bloco(c, t)
 m.grava()

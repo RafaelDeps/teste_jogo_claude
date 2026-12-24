@@ -475,11 +475,81 @@ centro = Vector3(25.25, 0.0, -0.0)
 tamanho = Vector3(43.0, 2.6, 0.5)
 giro = -1.5708
 
+[sub_resource type="Resource" id="b85"]
+script = ExtResource("2")
+centro = Vector3(-24.85, 0.0, -2.6)
+tamanho = Vector3(0.5, 2.9, 4.4)
+
+[sub_resource type="Resource" id="b86"]
+script = ExtResource("2")
+centro = Vector3(-24.55, 0.0, 10.0)
+tamanho = Vector3(0.95, 0.6, 1.0)
+
+[sub_resource type="Resource" id="b87"]
+script = ExtResource("2")
+centro = Vector3(-9.6, 0.0, 20.8)
+tamanho = Vector3(0.44, 8.2, 0.5)
+
+[sub_resource type="Resource" id="b88"]
+script = ExtResource("2")
+centro = Vector3(-9.6, 0.0, 20.92)
+tamanho = Vector3(1.0, 0.6, 0.2)
+
+[sub_resource type="Resource" id="b89"]
+script = ExtResource("2")
+centro = Vector3(12.2, 0.0, 20.7)
+tamanho = Vector3(0.44, 8.2, 0.65)
+
+[sub_resource type="Resource" id="b90"]
+script = ExtResource("2")
+centro = Vector3(12.2, 0.0, 20.85)
+tamanho = Vector3(1.0, 0.6, 0.35)
+
+[sub_resource type="Resource" id="b91"]
+script = ExtResource("2")
+centro = Vector3(16.2, 0.0, -20.6)
+tamanho = Vector3(0.44, 8.2, 0.85)
+
+[sub_resource type="Resource" id="b92"]
+script = ExtResource("2")
+centro = Vector3(16.2, 0.0, -20.75)
+tamanho = Vector3(1.0, 0.6, 0.55)
+
+[sub_resource type="Resource" id="b93"]
+script = ExtResource("2")
+centro = Vector3(24.5, 0.0, 1.2)
+tamanho = Vector3(1.05, 8.2, 0.44)
+
+[sub_resource type="Resource" id="b94"]
+script = ExtResource("2")
+centro = Vector3(24.65, 0.0, 1.2)
+tamanho = Vector3(0.75, 0.6, 1.0)
+
+[sub_resource type="Resource" id="b95"]
+script = ExtResource("2")
+centro = Vector3(-3.8, 0.0, 20.7)
+tamanho = Vector3(6.2, 2.5, 0.7)
+
+[sub_resource type="Resource" id="b96"]
+script = ExtResource("2")
+centro = Vector3(9.7, 0.0, 20.5)
+tamanho = Vector3(1.7, 2.5, 1.0)
+
+[sub_resource type="Resource" id="b97"]
+script = ExtResource("2")
+centro = Vector3(8.5, 0.55, -12.0)
+tamanho = Vector3(0.8, 1.1, 0.6)
+
+[sub_resource type="Resource" id="b98"]
+script = ExtResource("2")
+centro = Vector3(18.0, 0.0, 16.1)
+tamanho = Vector3(0.9, 2.5, 6.0)
+
 [resource]
 script = ExtResource("1")
 nome = "Porto na Chuva"
 cena = "res://jogo/visao/mapas/porto.tscn"
-blocos = Array[ExtResource("2")]([SubResource("b0"), SubResource("b1"), SubResource("b2"), SubResource("b3"), SubResource("b4"), SubResource("b5"), SubResource("b6"), SubResource("b7"), SubResource("b8"), SubResource("b9"), SubResource("b10"), SubResource("b11"), SubResource("b12"), SubResource("b13"), SubResource("b14"), SubResource("b15"), SubResource("b16"), SubResource("b17"), SubResource("b18"), SubResource("b19"), SubResource("b20"), SubResource("b21"), SubResource("b22"), SubResource("b23"), SubResource("b24"), SubResource("b25"), SubResource("b26"), SubResource("b27"), SubResource("b28"), SubResource("b29"), SubResource("b30"), SubResource("b31"), SubResource("b32"), SubResource("b33"), SubResource("b34"), SubResource("b35"), SubResource("b36"), SubResource("b37"), SubResource("b38"), SubResource("b39"), SubResource("b40"), SubResource("b41"), SubResource("b42"), SubResource("b43"), SubResource("b44"), SubResource("b45"), SubResource("b46"), SubResource("b47"), SubResource("b48"), SubResource("b49"), SubResource("b50"), SubResource("b51"), SubResource("b52"), SubResource("b53"), SubResource("b54"), SubResource("b55"), SubResource("b56"), SubResource("b57"), SubResource("b58"), SubResource("b59"), SubResource("b60"), SubResource("b61"), SubResource("b62"), SubResource("b63"), SubResource("b64"), SubResource("b65"), SubResource("b66"), SubResource("b67"), SubResource("b68"), SubResource("b69"), SubResource("b70"), SubResource("b71"), SubResource("b72"), SubResource("b73"), SubResource("b74"), SubResource("b75"), SubResource("b76"), SubResource("b77"), SubResource("b78"), SubResource("b79"), SubResource("b80"), SubResource("b81"), SubResource("b82"), SubResource("b83"), SubResource("b84")])
+blocos = Array[ExtResource("2")]([SubResource("b0"), SubResource("b1"), SubResource("b2"), SubResource("b3"), SubResource("b4"), SubResource("b5"), SubResource("b6"), SubResource("b7"), SubResource("b8"), SubResource("b9"), SubResource("b10"), SubResource("b11"), SubResource("b12"), SubResource("b13"), SubResource("b14"), SubResource("b15"), SubResource("b16"), SubResource("b17"), SubResource("b18"), SubResource("b19"), SubResource("b20"), SubResource("b21"), SubResource("b22"), SubResource("b23"), SubResource("b24"), SubResource("b25"), SubResource("b26"), SubResource("b27"), SubResource("b28"), SubResource("b29"), SubResource("b30"), SubResource("b31"), SubResource("b32"), SubResource("b33"), SubResource("b34"), SubResource("b35"), SubResource("b36"), SubResource("b37"), SubResource("b38"), SubResource("b39"), SubResource("b40"), SubResource("b41"), SubResource("b42"), SubResource("b43"), SubResource("b44"), SubResource("b45"), SubResource("b46"), SubResource("b47"), SubResource("b48"), SubResource("b49"), SubResource("b50"), SubResource("b51"), SubResource("b52"), SubResource("b53"), SubResource("b54"), SubResource("b55"), SubResource("b56"), SubResource("b57"), SubResource("b58"), SubResource("b59"), SubResource("b60"), SubResource("b61"), SubResource("b62"), SubResource("b63"), SubResource("b64"), SubResource("b65"), SubResource("b66"), SubResource("b67"), SubResource("b68"), SubResource("b69"), SubResource("b70"), SubResource("b71"), SubResource("b72"), SubResource("b73"), SubResource("b74"), SubResource("b75"), SubResource("b76"), SubResource("b77"), SubResource("b78"), SubResource("b79"), SubResource("b80"), SubResource("b81"), SubResource("b82"), SubResource("b83"), SubResource("b84"), SubResource("b85"), SubResource("b86"), SubResource("b87"), SubResource("b88"), SubResource("b89"), SubResource("b90"), SubResource("b91"), SubResource("b92"), SubResource("b93"), SubResource("b94"), SubResource("b95"), SubResource("b96"), SubResource("b97"), SubResource("b98")])
 tem_chao = false
 limite = Vector2(25.0, 21.0)
 altura_maxima = 14.0

@@ -145,6 +145,8 @@ func _encenar(l: Lutador, boneco: LutadorVisao, tempo: float, delta: float) -> v
 func _batida(e: Evento, luta: Luta) -> void:
 	var b := casa.baforadas
 	var l := luta.lutadores[e.quem]
+	if not _usando(l, &"quatro_elementos"):
+		return
 	var alvo := luta.inimigo_de(l)
 	match _qual_batida(l):
 		0:

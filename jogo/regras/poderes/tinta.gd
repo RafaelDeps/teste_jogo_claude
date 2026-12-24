@@ -12,6 +12,8 @@ const ALTURA := 2.0
 ## Ate onde, solto, ele procura a poca de saida.
 const LONGE_DO_MERGULHO := 14.0
 const RAIO_AMOSTRA := 0.9
+## De quanto em quanto se confere o caminho ate a beira da poca.
+const PEDACO_DA_SAIDA := 0.25
 ## No lugar do dono, quando a tinta de qualquer um serve.
 const QUALQUER := -1
 
@@ -73,7 +75,7 @@ static func mergulhar(luta: Luta, l: Lutador, p: DadosPoder) -> void:
 	if l.passos_no_estado == SUBMERSO - BORBULHA + 1:
 		var poca := mais_perto(luta, l.indice, inimigo)
 		if poca:
-			l.destino = _saida(luta.gerais, poca, inimigo)
+			l.destino = _saida(luta, poca, inimigo)
 		luta.avisar(Evento.Tipo.EFEITO_NASCEU, l.indice, l.destino, p.raio, &"borbulha")
 	elif l.passos_no_estado > SUBMERSO:
 		l.posicao = l.destino
@@ -120,10 +122,22 @@ static func cobertura(luta: Luta, dono: int, onde: Vector3) -> float:
 	return pontos / 13.0
 
 
-## Sai na beira da poca do lado do inimigo, para o golpe alcancar.
-static func _saida(g: DadosGerais, poca: Efeito, inimigo: Vector3) -> Vector3:
+## Sai na beira da poca do lado do inimigo, para o golpe alcancar, sem passar por parede, vao nem muro.
+static func _saida(luta: Luta, poca: Efeito, inimigo: Vector3) -> Vector3:
+	var g := luta.gerais
 	var ate := Vector3(inimigo.x - poca.posicao.x, 0, inimigo.z - poca.posicao.z)
-	return poca.posicao + ate.limit_length(maxf(0.0, minf(poca.raio, ate.length() - 2.0 * g.raio_corpo)))
+	ate = ate.limit_length(maxf(0.0, minf(poca.raio, ate.length() - 2.0 * g.raio_corpo)))
+	if luta.config.mapa == null:
+		return Efeitos.dentro(g, poca.posicao + ate)
+	var onde: Vector3 = Mapa.empurrar(luta, poca.posicao, g.raio_corpo, g.altura_corpo)[0]
+	var pedacos := ceili(ate.length() / PEDACO_DA_SAIDA)
+	for i in pedacos:
+		var novo := poca.posicao + ate * (i + 1.0) / pedacos
+		novo.y = Mapa.chao(luta, novo, onde.y)
+		if novo.y == Mapa.VAZIO or novo.y < onde.y - ALTURA or Mapa.empurrar(luta, novo, g.raio_corpo, g.altura_corpo)[1] != Vector3.ZERO:
+			break
+		onde = novo
+	return onde
 
 
 static func _plano(a: Vector3, b: Vector3) -> float:

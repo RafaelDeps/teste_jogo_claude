@@ -30,6 +30,27 @@ func test_do_meio_do_vao_sempre_chega_num_telhado() -> void:
 		assert_bool(caiu).override_failure_message("caiu indo para %d" % q).is_false()
 
 
+## O pisao cai em cima do inimigo: com ele voando sobre o vao, nao ha onde cair.
+func test_nao_pisa_em_quem_esta_em_cima_do_vao() -> void:
+	for sobre_o_vao: bool in [true, false]:
+		var l := _no_meio_do_vao(Vector3.ZERO)
+		l.lutadores[0].dados = load("res://dados/lutadores/campea.tres")
+		l.lutadores[0].posicao = Vector3(-4, 0, 0)
+		l.lutadores[0].chao = 0.0
+		l.lutadores[0].velocidade = Vector3.ZERO
+		l.lutadores[1].posicao = Vector3(0, 1.5, 0) if sobre_o_vao else Vector3(-7, 0, 0)
+		var c := AjudaLuta.pedir(_acao_de(l.lutadores[0], &"pisao"))
+		Caminho.ajustar(l, l.lutadores[0], c, 1.0)
+		assert_bool(c.acao == Comando.Acao.NENHUMA).is_equal(sobre_o_vao)
+
+
+func _acao_de(l: Lutador, golpe: StringName) -> Comando.Acao:
+	for i in l.dados.poderes.size():
+		if l.dados.poderes[i].nome == golpe:
+			return (Comando.Acao.PODER_1 + i) as Comando.Acao
+	return Comando.Acao.NENHUMA
+
+
 func _no_meio_do_vao(velocidade: Vector3) -> Luta:
 	var m := DadosMapa.new()
 	m.nome = "vao"

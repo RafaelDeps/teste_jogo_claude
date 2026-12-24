@@ -302,4 +302,8 @@ m.ceu = dict(alto=(.10, .19, .20), meio=(.27, .42, .34), baixo=(.86, .74, .38), 
 m.ar = dict(ambient_light_color=(.56, .66, .56), ambient_light_energy=.72, fog_enabled="true", fog_mode=1, fog_light_color=(.60, .60, .38), fog_depth_begin=24.0, fog_depth_end=125.0, fog_density=.72, fog_sky_affect=0.0, glow_enabled="true", glow_intensity=.5, glow_bloom=.03, glow_hdr_threshold=1.0)
 m.sol = dict(rumo=(-34, 151, 0), light_color=(1.0, .86, .58), light_energy=1.15)
 m.clima = "cinzas"
+# Frestas mais estreitas que um corpo ficam cheias, so nas regras.
+for c, t in [((6.4, 0, -13.45), (.9, 1.0, .7)),
+    ((15.9, .3, -2.6), (1.9, .62, .7))]:
+    m.bloco(c, t)
 m.grava()

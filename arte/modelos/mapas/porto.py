@@ -180,4 +180,20 @@ m.ceu = dict(alto=(.05, .09, .14), meio=(.12, .20, .27), baixo=(.42, .47, .44), 
 m.ar = dict(ambient_light_color=(.48, .62, .74), ambient_light_energy=.66, fog_enabled="true", fog_mode=1, fog_light_color=(.24, .33, .38), fog_depth_begin=28.0, fog_depth_end=170.0, fog_density=.78, fog_sky_affect=0.0, glow_enabled="true", glow_intensity=.5, glow_bloom=.03, glow_hdr_threshold=1.0)
 m.sol = dict(rumo=(-50, -28, 0), light_color=(.70, .84, 1.0), light_energy=.85)
 m.clima = "chuva"
+# Frestas mais estreitas que um corpo ficam cheias, so nas regras.
+for c, t in [((-24.85, 0, -2.6), (.5, 2.9, 4.4)),
+    ((-24.55, 0, 10.0), (.95, .6, 1.0)),
+    ((-9.6, 0, 20.8), (.44, 8.2, .5)),
+    ((-9.6, 0, 20.92), (1.0, .6, .2)),
+    ((12.2, 0, 20.7), (.44, 8.2, .65)),
+    ((12.2, 0, 20.85), (1.0, .6, .35)),
+    ((16.2, 0, -20.6), (.44, 8.2, .85)),
+    ((16.2, 0, -20.75), (1.0, .6, .55)),
+    ((24.5, 0, 1.2), (1.05, 8.2, .44)),
+    ((24.65, 0, 1.2), (.75, .6, 1.0)),
+    ((-3.8, 0, 20.7), (6.2, 2.5, .7)),
+    ((9.7, 0, 20.5), (1.7, 2.5, 1.0)),
+    ((8.5, .55, -12.0), (.8, 1.1, .6)),
+    ((18.0, 0, 16.1), (.9, 2.5, 6.0))]:
+    m.bloco(c, t)
 m.grava()
