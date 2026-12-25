@@ -4,3 +4,4 @@ T_=(.09,.065,.05,1)
 SUJO={"couro":(T_,.50,.75),"couro2":(T_,.50,.75),"couro3":(T_,.45,.75),"calca":(T_,.45,.6),"bronze":((.05,.12,.09,1),.45,1.2),"osso":((.22,.14,.07,1),.45,1.2),"faixa":(T_,.55,.4),"cinto":(T_,.4,1.1),"la":(T_,.3,1.2)}
 VERT=("pele","olho","cabelo","pelo")   # cor pintada por vertice
 PANO=("la","calca","faixa")
+FRESTA={"cabelo":((.78,.78,.82,1),(1,1,1,1),None)}      # branco sem a sombra roxa padrao

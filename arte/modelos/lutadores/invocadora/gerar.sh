@@ -1,4 +1,5 @@
 #!/usr/bin/env bash
+# 021: ../oficina/rosto.sh poe o rosto do retrato (desenho/), cabelo_novo.py troca o cabelo e grava desenho.blend, ../oficina/veste.sh pinta a roupa e roda leve.py em cima dele.
 # Monta a Invocadora em pronto.blend, com os panos ja prontos (p_*.blend). `./gerar.sh calca casaco` refaz esses panos.
 # Depois, `blender -b --factory-startup -P cara.py -- novo` põe a cabeça e a pintura do estilo novo (novo.blend, 014) e
 # `blender -b novo.blend -P leve.py` faz a versao do jogo (../invocadora.glb, ../invocadora_armas.glb e as texturas).

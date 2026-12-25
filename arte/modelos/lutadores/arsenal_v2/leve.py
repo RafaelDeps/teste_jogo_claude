@@ -4,6 +4,13 @@ import os, sys; P=os.path.dirname(os.path.abspath(__file__))+"/"; sys.path[:0]=[
 from jogo import *
 from tintas import ASP,SUJO,VERT,PANO
 import tinta
+# A testa nova veio para a frente: a faixa do capacete fica por fora dela.
+from mathutils.bvhtree import BVHTree
+pele_=BVHTree.FromObject(bpy.data.objects["corpo"],bpy.context.evaluated_depsgraph_get())
+for o in sc.objects:
+    if o.type=='MESH' and nome(o)=="cinta":
+        for v in o.data.vertices:
+            p,n,*_=pele_.find_nearest(v.co); d=(v.co-p).dot(n); v.co+=n*max(0,.0035+max(0,d)*.6-d)
 C=Corpo(P); O_=[o for o in sc.objects if o.type=='MESH']; de=lambda *n:[o for o in O_ if nome(o) in n and "arma" not in o]
 aba=Saia(C,de("aba","manga"),[22,60,105,145,215,255,300,337],1.075)      # as mangas amarradas pendem na frente; a aba da a volta
 # Cabelo: um lado, o outro e a nuca.
@@ -24,7 +31,7 @@ def dono(o):
     if n=="tira": return ("joelheira" if m.z<.75 else "luva"),True
     return JUNTA.get(n,n),True
 JUNTA={"vivo":"regata","bolso":"calca2","botao":"calca2","remendo":"calca2","barra":"calca2","manga":"no","friso":"mascara","visor":"mascara","pivo":"mascara","cinta":"mascara","cano_luva":"luva","debrum":"luva","fivela":"luva","solda":"soqueira","porca":"soqueira","gola_bota":"bota","lingua":"bota","biqueira":"bota","vira":"solado","salto":"solado","sola_frente":"solado","ilhos":"cadarco"}
-ALVO={"olho":900,"cabelo":10500,"mascara":2600,"regata":1900,"calca":5000,"calca2":1500,"rolo":2000,"aba":1900,"no":1700,"joelheira":700,"luva":5200,"soqueira":900,"bota":4600,"solado":800,"cadarco":1500,"suporte":2600,"correia":900,"escopeta":1000,"marreta":1000,"torreta":1000}
+ALVO={"olho":900,"cabelo":10500,"mascara":2600,"regata":2900,"calca":5000,"calca2":1500,"rolo":2000,"aba":1900,"no":1700,"joelheira":700,"luva":5200,"soqueira":900,"bota":4600,"solado":800,"cadarco":1500,"suporte":2600,"correia":900,"escopeta":1000,"marreta":1000,"torreta":1000}
 def pesos(g,c):
     k=lado(c)
     if g in ARMAS: return {"arma_"+g:1}
@@ -50,7 +57,24 @@ rosto=lambda c:c.z>1.48 and abs(c.x)<.12
 def corpo_(b):
     cob=[(arvore_de(L.grupos["regata"]),.014,lambda c:c.z<1.56 and abs(c.x)<.17),(arvore_de(L.grupos["luva"]),.05,lambda c:abs(c.x)>.30 and c.z<1.20),(arvore_de(L.grupos["mascara"]),.03,lambda c:c.z>1.74)]
     pele_leve(b,[(rosto,5000),(lambda c:not rosto(c),1700)],cob)
-L.malhas({"corpo":corpo_},total=28900,rosto=rosto,inteiros=ARMAS)
+def cachos(b):
+    """Cada cacho vira um canudo torcido de poucos lados; a mola de verdade fica gravada na textura. Reduzir a mola amassava tudo."""
+    import cabelo, comum; comum.MAT["cabelo"]=bpy.data.materials["cabelo"]; antes=set(bpy.data.objects); cabelo.CURVAS.clear(); cabelo.cabelo(bpy.data.objects["corpo"]); [bpy.data.objects.remove(o) for o in set(bpy.data.objects)-antes]; vs=[]; fs=[]
+    for i,(pts,raio,larg,volt) in enumerate(cabelo.CURVAS):
+        if i<78 and i%2: continue                                       # os de dentro quase nao aparecem
+        solto=larg<.0051; n=4 if solto else 6 if i<78 else 7; lados=4 if solto or i<78 else 5; c=cabelo.curva(pts,n); X=None; ini=len(vs)
+        for k,p in enumerate(c):
+            t=k/n; T=(c[min(n,k+1)]-c[max(0,k-1)]).normalized(); X=(X-T*X.dot(T)).normalized() if X else T.orthogonal().normalized(); Y=T.cross(X); g=math.tau*volt*t*.35+i
+            r=(raio+larg*.35)*(.55+.45*suave(0,.25,t))*(1-.80*suave(.62,1,t))*(1+.16*(-1)**k*(0<k<n))
+            for q in range(lados): a=math.tau*q/lados+g; vs.append(p+(X*math.cos(a)*1.12+Y*math.sin(a)*.88)*r)
+        for k in range(n):
+            for q in range(lados): a_,b_=ini+k*lados+q,ini+k*lados+(q+1)%lados; fs.append((a_,b_,b_+lados,a_+lados))
+        fs.append(tuple(range(ini+n*lados,ini+n*lados+lados)))
+    me=bpy.data.meshes.new("cachos"); me.from_pydata(vs,[],fs); bm=bmesh.new(); bm.from_mesh(me); bmesh.ops.recalc_face_normals(bm,faces=bm.faces); bmesh.ops.triangulate(bm,faces=bm.faces); bm.to_mesh(me); bm.free()
+    for m in b.data.materials: me.materials.append(m)
+    for a in b.data.color_attributes: me.color_attributes.new(a.name,a.data_type,a.domain)
+    b.data=me; print("CACHOS",len(cabelo.CURVAS),"triangulos",len(me.polygons))
+L.malhas({"corpo":corpo_,"cabelo":cachos},total=28900,rosto=rosto,inteiros=ARMAS+("cabelo",))
 L.uvs({"olho":2.4,"mascara":1.7,"regata":1.2,"torreta":1.6,"marreta":1.35,"escopeta":1.35,"solado":.5,"cadarco":.7,"suporte":.9,"cabelo":.8,"calca":.95},lambda c:(2.6 if c.y<.02 else 1.4) if c.z>1.53 else 1.1)
 L.grava()
 

@@ -23,6 +23,9 @@
 | Elementalista como monge ou com membros de elemento | "não gostei de nenhum dos dois" | ele prefere gente com história, não arquétipo |
 | Boné vermelho, bigode e calça azul no Sucateiro | (percebi antes de mostrar) | conferir se as cores lembram alguém famoso |
 | Primeiros treze modelos (até a 013) | "muito feios, cai tudo em um vale da estranheza, nada é muito realista, mas também não é cartoon" | não ficar no meio do caminho: cabeça maior, rosto desenhado, planos largos, cabelo em blocos, pintura limpa sem ruído de foto |
+| Modelos da 014: cabeça feita por medidas, planos lisos, cabelo em blocos | "ficaram piores, vc só tirou os detalhes, e os rostos que eram feios ficaram mais feios ainda" | estilizado não é liso: LoL e Deadlock têm muito detalhe pintado. Rosto sai de um desenho, não de números (ver [modelar-lutadores.md](modelar-lutadores.md)) |
+
+**Aprovado como padrão (25/12/2026): a Tinta da 021.** "Agora parece um rosto de verdade". Sem queixo de triângulo, sem bochecha afundada nem inchada, e cada lutador com um rosto só dele.
 
 ## Ordem que evita retrabalho
 

@@ -1,12 +1,13 @@
-"""Versao do jogo: malha leve, pesos por osso, textura gravada da malha densa. Abre pronto.blend.
-uso: blender -b pronto.blend -P leve.py [-- semtextura]      grava ../tinta.glb e as duas texturas; semtextura so refaz a malha"""
+"""Versao do jogo: malha leve, pesos por osso, textura gravada da malha densa. Abre desenho.blend (021), que ja tem o rosto e
+as fotos pintadas da pasta desenho/.
+uso: blender -b desenho.blend -P leve.py [-- semtextura]      grava ../tinta.glb e as duas texturas; semtextura so refaz a malha"""
 import bpy, bmesh, math, os, sys, time, functools
 print=functools.partial(print,flush=True)
 from mathutils import Vector, Matrix
 from mathutils.kdtree import KDTree
 P=os.path.dirname(os.path.abspath(__file__))+"/"; sys.path.insert(0,P)
 sys.path.append(P+"../oficina"); from tintas import ASP, pintar; import jogo as oficina
-SEM="semtextura" in sys.argv; LADO=2048; ESCALA=.93
+SEM="semtextura" in sys.argv; LADO=4096; FINO=2048; ESCALA=.93
 sc=bpy.context.scene; t0=time.time()
 def suave(a,b,v):
     t=min(1,max(0,(v-a)/(b-a))); return t*t*(3-2*t)
@@ -112,7 +113,10 @@ def pesos(n,c,meio):
     raise SystemExit("sem dono: "+n)
 
 # ---------- malha leve
-ALVO={"cabelo":10000,"corpo":13000,"tinta":4200,"calca":6000,"bota":4600,"fraque":4600,"cauda":4200,"regata":900,"lapela":1300,"gola":1100,"faixa":1800,"cadarco":2000,"ilhos":1700,"olho":900,"brinco":300,"salto":350,"sola_frente":400,"lingua":300,"biqueira":300,"gola_bota":400,"vira":400}
+# Fio solto na axila: com o braco no alto ele estica do pano ate o braco.
+for o in list(sc.objects):
+    if o.type=='MESH' and nome(o)=="fiapo" and centro(o).z<J("braco.L").z-.07: bpy.data.objects.remove(o); print("LEVE fio da axila fora")
+ALVO={"cabelo":10000,"corpo":13000,"tinta":4200,"calca":6000,"bota":4600,"fraque":4600,"cauda":4200,"regata":900,"lapela":1300,"gola":1100,"faixa":1800,"cadarco":2000,"ilhos":1700,"olho":900,"brinco":700,"salto":350,"sola_frente":400,"lingua":300,"biqueira":300,"gola_bota":400,"vira":400}
 NO_ROSTO=8000   # triangulos do corpo reservados para a cabeca
 SOLTOS={"brilho":"olho"}   # so existem na textura; os rabiscos vao para o pano mais perto
 def dono(o):
@@ -251,13 +255,13 @@ bpy.ops.export_scene.gltf(filepath=P+"../tinta.glb",export_format='GLB',use_sele
 print("PRONTO",round(time.time()-t0))
 for o in(c,a): bpy.data.objects.remove(o)
 # ---------- textura
-img=bpy.data.images.new("tinta_cor",LADO,LADO,alpha=False); nor=bpy.data.images.new("tinta_relevo",LADO,LADO,alpha=False); nor.colorspace_settings.name='Non-Color'; nor.generated_color=(.5,.5,1,1)
+img=bpy.data.images.new("tinta_cor",LADO,LADO,alpha=False); nor=bpy.data.images.new("tinta_relevo",FINO,FINO,alpha=False); nor.colorspace_settings.name='Non-Color'; nor.generated_color=(.5,.5,1,1)
 mat=bpy.data.materials.new("tinta_jogo"); mat.use_nodes=True; N=mat.node_tree.nodes; K=mat.node_tree.links.new
 tc=N.new("ShaderNodeTexImage"); tc.image=img; tn=N.new("ShaderNodeTexImage"); tn.image=nor
 if not SEM:
-    import pincel, tintas; pincel.pintar(tintas.ASP,tintas.VERT,emitir=True)
+    import pinta_foto; pintar(emitir=True); pinta_foto.aplica(P+"desenho")
     sc.render.engine='CYCLES'; pr=bpy.context.preferences.addons['cycles'].preferences; pr.compute_device_type='OPTIX'; pr.get_devices(); [setattr(d,"use",d.type!='CPU') for d in pr.devices]; sc.cycles.device='GPU'
-    bk=sc.render.bake; bk.margin=4; bk.use_selected_to_active=True
+    bk=sc.render.bake; bk.margin=8; bk.use_selected_to_active=True
     # Cada gravacao custa segundos so para montar a cena: pecas que nao se encostam gravam juntas.
     LOTES=[("cabelo","calca"),("tinta",),("fraque","bota"),("cauda","cadarco"),("regata","faixa","gola_bota"),("lapela","lingua"),("gola","ilhos","salto"),("olho",),("corpo",)]
     LOTES.insert(0,tuple(g for g in grupos if not any(g in l for l in LOTES))); juntos=[]
@@ -277,7 +281,7 @@ if not SEM:
         dens=l[0] in ALVO; bk.cage_extrusion=.010 if dens else .003; bk.max_ray_distance=.030 if dens else .010
         if l[0] in("corpo","olho"): bk.cage_extrusion=.006; bk.max_ray_distance=.016
         for tipo,no,am in(('EMIT',tc,24),('NORMAL',tn,4)):
-            N.active=no; no.select=True; sc.cycles.samples=am; bpy.ops.object.bake(type=tipo,use_clear=False,margin=4)
+            N.active=no; no.select=True; sc.cycles.samples=am; bpy.ops.object.bake(type=tipo,use_clear=False,margin=8)
         b_.hide_render=True; print('GRAVOU',l,round(time.time()-t0,1))
     baixos=juntos
     for i,n in((img,"tinta_cor"),(nor,"tinta_relevo")): i.filepath_raw=P+"../../../texturas/lutadores/"+n+".png"; i.file_format='PNG'; i.save()

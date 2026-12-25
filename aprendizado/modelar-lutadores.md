@@ -161,3 +161,73 @@ Conferir sem cabelo, de costas, de lado, a 30 graus e de cima.
 - Barba em bico: poucas mechas próprias. Casca em volta do queixo sobe pela boca.
 - Raio que acerta pano com grossura pega a parede de dentro: dar folga de 1,5 cm para o que fica por fora.
 - `corpo.py`: mudar `VOLTA` de fora exige mudar também `_grade.__defaults__`, senão o Blender fecha sozinho.
+
+## Rosto e pintura a partir de desenho (021)
+
+O caminho que deu certo depois de a 014 ser recusada. Cabeça feita por medidas nunca chegou perto.
+
+1. **Retrato reto, de frente e de perfil**, da mesma pessoa do conceito: cabelo para trás, olhos, orelhas e queixo à mostra, luz lisa, fundo cinza.
+2. **Forma primeiro** (`oficina/projeta.py`): marcar uns 50 pontos iguais no modelo e no desenho e puxar a malha com uma superfície lisa. Conferir o perfil: testa e sobrancelha recuadas fazem o nariz parecer enorme.
+3. **Depois a pintura**, projetada de frente e de lado. A borda da pálpebra e a íris caem no globo pela mesma projeção, então nunca desencontram.
+4. Tudo que é do desenho de frente (olho, sobrancelha, cicatriz, narina) se apaga do de perfil, senão aparece um segundo olho na têmpora. O contorno preto da asa do nariz também sai: ele escorre pela lateral.
+5. **Corpo e roupa**: `reta.py` fotografa o modelo reto em metades (frente, costas, lados), a pintura é feita por cima da foto sem mudar o enquadramento e `pinta_foto.py` devolve. Frente e costas primeiro; os lados se fotografam já com elas.
+6. Sempre misturar a pintura com a foto a 50% antes de usar: uma em oito veio com a mão fora do lugar. Perna e bota de um lado servem para o outro, espelhadas.
+7. Luz do jogo macia (`pintura.gdshader`): a pintura já tem luz. A chapada da 014 cobria o detalhe com manchas.
+8. 32 mil triângulos bastam. O que faltava era pintura, não malha.
+
+**Cota**: o Antigravity deu umas 15 imagens e parou por 4 dias e meio. Um lutador gasta dez (dois retratos e oito fotos): juntar tudo antes de pedir.
+
+**Para os outros lutadores**: a ficha de cada rosto fica em `specs/021-pintura-a-mao/faces.md` e se escreve antes do desenho. `reta.py` mede o lutador e grava `quadro.json` junto das fotos; `pinta_foto.py` lê dali (sem o arquivo vale o da Tinta). Base: `pronto.blend`, menos Motoqueira e Vocalista, que só têm cabeça no `novo.blend`. Frente e perfil num pedido só economiza cota. As fotos dos 16 levam uns 5 minutos.
+
+### Sem cota e sem marcar ponto: o caminho automático (Arsenal, 25/12/2026)
+
+O gerador de imagens roda neste PC (`~/gerador_de_imagens`, FLUX.2 klein 4B, licença livre): 22 s por retrato, 35 s editando uma foto, até 3 GB da placa. Nunca junto com o Blender na placa: falta memória e um dos dois cai.
+
+0. **Primeiro a atitude, depois a forma.** Retrato neutro, reto e sem cabelo, tipo foto de documento, foi recusado: fica genérico. `oficina/atitude.py` parte da foto do nosso modelo (roupa e cabelo certos), troca só o rosto e pede uma expressão forte, sobrancelhas diferentes e cabeça inclinada. Mostrar esse para aprovar; a frente limpa para modelar sai dele e guarda a expressão. Palavras como "scar" viram o mesmo X em todo mundo: dar cicatriz a poucos. Mulher forte ou idosa vira homem se o pedido não disser cílios, batom e queixo fino.
+1. `oficina/atitude.py pasta ids modelar` escreve os pedidos de frente limpa e perfil, com o que tem de continuar igual em cada rosto. **Não dar o rosto de outro lutador como referência de estilo**: ele copia os traços, até as cicatrizes. Só texto, ou o conceito do próprio.
+2. Perfil: pedir a partir do retrato ("exact 90 degree side profile facing left, only one eye visible"); duas sementes, escolher a que não mostra o outro olho.
+3. `cabeca_reta.py` fotografa a cabeça, `casa_rosto.py` acha 468 pontos nos dois e alinha, `rosto_desenhado.py` puxa a malha e pinta. Um minuto no total.
+4. `reta.py` fotografa o corpo, `desenha.py` pinta por cima, `veste_foto.py` aproveita **só o detalhe fino e mantém a cor do modelo**: o gerador troca as cores e às vezes a peça.
+5. Pasta com `desenho/f_cima.png` faz o `jogo.py` gravar a cor em 4096 com a pintura. Pôr o nome em `PINTADOS_A_MAO`.
+
+6. **Conferir a largura do rosto contra o conceito, não contra a frente limpa.** O gerador sempre devolve a frente mais larga e curta, e o crânio do modelo também é largo: a bochecha sobra e o rosto vira triângulo (Maldita, recusada por isso). Medir comprimento (raiz do cabelo ao queixo) dividido pela largura na maçã: a arte dela dá 1,43 e o modelo dava 1,24. `forma.json` na pasta de trabalho corrige: `cranio` estreita a cabeça, `largura` por altura estreita em cima e alarga mandíbula e queixo, `macas` murcha a bochecha, `pescoco` engrossa. Pescoço fino também faz o rosto parecer triângulo.
+   **Nem triângulo nem caixa.** Alargar mandíbula e queixo para fugir do triângulo deixou a Maldita quadradona (recusada também). Olhando a Silver (Deadlock) e a Vi (LoL), só como proporção: o ponto mais largo é a maçã, alta; dali a lateral desce quase reta e inclinada; o canto da mandíbula fica na altura da boca; o queixo é pequeno e reto embaixo. Na boca o rosto tem uns 3/4 da largura da maçã. `largura` dela: 0,91 na maçã, 0,84 na boca, 0,91 no queixo.
+   `mandibula` (linha do osso vista de lado, em pixels) levanta a borda e afunda a carne logo abaixo: sem isso a bochecha escorre para o pescoço. `olhos` e `boca` aumentam ou encolhem cada um; não encolher boca que tem sorriso de deboche.
+   **Olhar a forma sem pintura.** A bochecha da Maldita ficou "estranha" e na foto pintada não dava para ver por quê: só cinza, com luz de lado (`oficina/barro.py`), apareceram vincos deitados e covinhas. Duas causas no `rosto_desenhado.py`: a diferença do perfil, linha por linha, era levada até a bochecha (agora só a parte suave vai), e cada um dos 468 pontos puxava a pele um pouco diferente (agora `bochecha` alisa fora de olho, nariz, boca e queixo). Depois disso `maca` levanta 1,6 mm no osso, afunda 1,6 mm embaixo e pinta a sombra quente ali: bochecha lisa e sem sombra parece inchada.
+   Mostrar o rosto ao usuário ANTES de pintar e gravar a versão do jogo: são 10 minutos jogados fora se ele recusar.
+7. Cabelo: tubo reduzido vira tira dura. Fazer a lista de mechas uma vez e gerar dela o cheio (sulcos, vai para a textura) e o leve pronto (`maldita/juba.py`, `troca_malha` no `jogo.py`). Panos largos na frente, camada de fora curta e pontuda, raiz escura.
+8. Sobrancelha de malha sai: a pintada segue a expressão. `afasta` no `jogo.py` impede a pele de furar alça e faixa.
+9. Cabelo claro sai lilás no jogo: `tinta.pintar` escurece fresta com roxo e cabelo de mechas é só fresta. `tinta.FRESTA["cabelo"]` troca por sombra quente (Maldita). Cabelo que já vem pintado mecha por mecha não recebe a pintura da roupa (`medido` no `leve.py` dela).
+10. Blusa e alça: `tira_avesso` apaga a camada de dentro (na versão leve ela briga com a de fora), `por_cima` levanta o pano acima da pele já reduzida, e a alça usa o MESMO peso da pele de baixo, senão fura ao levantar o braço. Em pé parece certo; conferir na pose de guarda.
+11. O que está na frente do corpo (corrente, colar) sai desenhado na pele pela pintura das fotos e aparece duas vezes: zerar a pintura naquela faixa.
+
+Tropeços: o fundo do perfil vaza no queixo (o meio do rosto sempre vem da frente); corte seco de altura vira linha reta na queixada; limpar traço escuro não pode pegar a ponta da sobrancelha; testa que avança fura faixa e chapéu.
+
+**Cacho e mola não se reduzem**: viram papel amassado. Fazer um canudo torcido de 5 lados no mesmo caminho e gravar nele o cacho detalhado (`cachos` em `arsenal_v2/leve.py`).
+
+**Antes de criar arquivo na oficina, ver se o nome já existe.** `desenho.py` já era de outra coisa e foi sobrescrito (voltou pelo git).
+
+### Rosto de gente velha, barba e cabelo preso (Invocadora, DJ e Ronin, 25/12/2026)
+
+- **Medir a largura na arte antes de mexer:** `oficina/medida_da_arte.py` compara o retrato aprovado com o desenho de frente, altura por altura. O desenho de frente sai sempre mais largo embaixo que o retrato (até 13%). A razão vai direto em `largura` do `forma.json`. Com isso o formato saiu certo na primeira.
+- A linha da mandíbula sai sozinha do perfil quando `mandibula` não está no `forma.json`.
+- Chaves novas do `forma.json`: `ruga` (0 a 1: tira mancha larga da bochecha e guarda a ruga fina), `lisa` (voltas de alisar o rosto quase todo), `vao` (força da covinha debaixo da maçã; 1 deixa buraco em rosto magro, usar 0,3 a 0,5), `clara` (sobrancelha branca, que antes sumia como se fosse brilho), `testa` ([linha do cabelo, onde a pintura já vale] em px, para pintura que sobe até o cabelo), `cavanhaque`, `pescoco_limpo` (tira barba velha pintada).
+- **Pintura de guerra no perfil atrapalha:** pedir o perfil de rosto limpo. A faixa vem só da frente.
+- **Cabelo preso ou em cacho:** `oficina/penteado.py` + `cabelo_novo.py` de cada um. `leque` reparte as mechas em volta do nó; repartir pelo ângulo da testa deixa buraco no alto. A largura da mecha acompanha o vão até a vizinha. A raiz começa fina e dentro da pele, senão parece telha cortada. `couro` pinta a sombra do cabelo na pele.
+- **Raio que procura a pele precisa de limite:** sem distância máxima ele passa do centro e acha o outro lado do crânio, e de longe ele para no ombro. Os dois casos viram mecha em lugar absurdo.
+- Conferir a nuca: no jogo a câmera fica atrás.
+- **Primeira versão da Invocadora e do Ronin recusada ("rosto feio, principalmente a barba", 25/12):** o desenho de frente tinha perdido a raiva da arte (sobrancelha fina, traço claro) e a luz lavou o resto. Pedir a frente com o traço grosso e a expressão escritos ("same bold comic line art with thick dark ink lines", sobrancelha grossa, olhar bravo) e **comparar a expressão com a arte antes de modelar**.
+- `plana` no `forma.json` (0,30): tira a sombra larga que vem pintada no desenho e deixa só o traço. Sem isso o lado escuro vira mancha preta na bochecha. Olho, sobrancelha, cicatriz branca e pintura azul ficam com a cor do desenho. `forca` (0,45) escurece o traço, `olho` (1,12) acende o olho, `lado_liso` (0,9) tira os riscos do perfil, que viram rachadura na têmpora.
+- **Barba:** mechas finas e iguais parecem macarrão. Funciona: bigode grosso que faz a curva por fora da boca, barba em duas camadas que nasce no lábio e fecha no cordão, ponta depois dele (`ronin/cabelo_novo.py`). Sobrancelha grossa ganha malha (`penteado.sobrancelhas`).
+- Cabelo preso tem que chegar perto do fim da sobrancelha; linha recuada deixa a têmpora pelada.
+- **Objeto que parece outro, quebrado, tem que sair:** a corneta rosa do DJ lia como boné bugado, e na arte já era boné. Boné: aba que anda para a frente sem abrir em leque, costura entre os gomos, sem fita na base (com fita vira chapéu).
+
+### Vestir vários de uma vez e o que quebra na versão leve (25/12/2026)
+
+- **Vários juntos:** fotografar os três ao mesmo tempo, mandar os 24 pedidos numa carga só do gerador e gravar os três ao mesmo tempo. Deu 27 minutos para três, contra 11 a 15 cada um. Antes de gastar isso, rodar `leve.py -- semtextura` (1 minuto) para conferir triângulos e pesos.
+- **Manga larga:** a pele tapada pela roupa é apagada, e com o braço no alto aparece um buraco no cotovelo (Ronin). A cobertura do pano vale só até perto do ombro (`abs(c.x)<.20`), e o braço entra em `rosto=` do `L.malhas`, senão o `enxuga` apaga de novo.
+- **Cabelo e pele:** só apagar a pele debaixo do cabelo atrás da testa (`c.y>-.06`). Fio solto na frente apagava pedaço de têmpora. Cabelo de cachos separados não esconde pele: não entra na cobertura.
+- **Gola e camisa justa:** `tira_avesso`, tamanho garantido em `inteiros` e `por_cima` no fim. Sem isso a pele fura o pano.
+- **Peça presa no cabelo ou na barba** (argola, cordão) precisa de grupo próprio: `troca_malha` apaga o que estiver junto.
+- `penteado.nao_repinta()` protege o cabelo já pintado; `penteado.leve(..., na=, nl=, raiz=)` controla o tamanho; `penteado.petalas` faz o cacho leve em gota (16 triângulos): o tubo reduzido virava pipoca quadrada.
+- **Furo que continua depois de tirar as coberturas** já está no corpo denso (`desenho.blend`): contar arestas com uma face só na região. `tapa_furo(corpo, onde)` no `leve.py` fecha com a cor da beira. O corpo dos outros feitos do mesmo manequim pode ter o mesmo furo na dobra do cotovelo.

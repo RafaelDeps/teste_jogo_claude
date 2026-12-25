@@ -4,3 +4,4 @@ T_=(.09,.065,.05,1)
 SUJO={"madeira":(T_,.60,1.5),"calca":(T_,.40,.35),"tenis":(T_,.45,.02),"tenis2":(T_,.45,.02),"sola":(T_,.55,.0),"ferro":((.16,.06,.025,1),.42,1.2),"tela":(T_,.4,1.4),"fitaprata":(T_,.4,1.4),"camisa":(T_,.2,.9)}
 VERT=("pele","olho","cabelo","lente")   # cor pintada por vertice
 PANO=("camisa","calca","faixa","faixa2","forro")
+FRESTA={"cabelo":((.78,.56,.34,1),(1,.98,.90,1),None)}      # loiro sem a sombra roxa padrao

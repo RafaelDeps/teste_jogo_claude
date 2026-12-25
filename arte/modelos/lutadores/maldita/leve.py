@@ -4,6 +4,7 @@ import os, sys; P=os.path.dirname(os.path.abspath(__file__))+"/"; sys.path[:0]=[
 from jogo import *
 from tintas import ASP,SUJO,VERT,PANO
 import tinta
+afasta(("regata",),.004); import juba; JUBA=juba.tiras(juba.mechas(bpy.data.objects["corpo"]),True)[:2]
 C=Corpo(P); O_=[o for o in sc.objects if o.type=='MESH']; de=lambda *n:[o for o in O_ if nome(o) in n]
 ZC=C.J("cintura").z; TOPO=ZC-.02
 aba=Saia(C,de("aba"),[50,82,114,147,180,213,246,280,312],TOPO,aberta=True)
@@ -18,7 +19,7 @@ def dono(o):
     if n=="risco": return "calca",False
     if n in("fiapo","ilhos"): return JUNTA[n],False
     return JUNTA.get(n,"bota" if n.startswith("bota") else n),True
-ALVO={"olho":160,"cabelo":8600,"sobrancelha":320,"regata":1300,"calca":2100,"casaco":3600,"aba":2900,"gola":6200,"pelo_barra":5200,"pelo_frente":2100,"pelo_punho":2700,"cinto":1700,"bota":4300,"faixa":900,"racha":300,"unha":500,"coleira":1300,"corrente":900}
+ALVO={"olho":160,"cabelo":8600,"sobrancelha":320,"regata":2600,"calca":2100,"casaco":3600,"aba":2900,"gola":6200,"pelo_barra":5200,"pelo_frente":2100,"pelo_punho":2700,"cinto":1700,"bota":4300,"faixa":900,"racha":300,"unha":500,"coleira":1300,"corrente":900}
 sem_cabeca=lambda w:norma({("peito" if k=="cabeca" else k):x+(w.get("peito",0) if k=="cabeca" else 0) for k,x in w.items() if not(k=="peito" and "cabeca" in w)})
 def pesos(g,c):
     k=lado(c)
@@ -31,6 +32,7 @@ def pesos(g,c):
     if g=="corpo": return C.na_mao(c) if abs(c.x)>.37 and c.z<1.02 else C.na_cava(c,C.perto(c))
     if g=="unha": return C.na_mao(c)
     if g in("faixa","racha"): return C.na_mao(c)
+    if g=="regata" and c.z>1.34: return C.na_cava(c,C.perto(c))      # alca: igual a pele de baixo, senao o ombro fura
     if g=="regata": return C.na_cava(c,sem_coxa(sem_braco(C.perto(c)) if abs(c.x)<.10 else C.perto(c)))
     if g=="calca": return sem_coxa(sem_braco(C.perto(c)),suave(.95,1.05,c.z))
     if g=="cinto": return sem_coxa(sem_braco(C.perto(Vector((c.x,c.y,max(c.z,1.03))))))
@@ -44,13 +46,20 @@ L=Lutador("maldita",P,C,dono,ALVO,pesos,ASP,quinas=())
 print("GRUPOS",{g:len(o) for g,o in L.grupos.items()},"SO COR",{g:len(o) for g,o in L.so_cor.items()})
 rosto=lambda c:c.z>1.545 and abs(c.x)<.12
 def corpo_(b):
-    cob=[(arvore_de(L.grupos["casaco"]),.07,lambda c:(c.x<-.10 and c.z<1.50) or (abs(c.x)>.10 and c.z<1.28)),(arvore_de(L.grupos["regata"]),.02,lambda c:c.z<1.36 and abs(c.x)<.17),(arvore_de(L.grupos["calca"]),.018,lambda c:c.z<1.02),(arvore_de(L.grupos["bota"]),.05,lambda c:c.z<.33),(arvore_de(L.grupos["faixa"]),.016,lambda c:c.x<-.29),(arvore_de(L.grupos["cabelo"]),.02,lambda c:c.z>1.74)]
+    cob=[(arvore_de(L.grupos["casaco"]),.07,lambda c:(c.x<-.10 and c.z<1.50) or (abs(c.x)>.10 and c.z<1.28)),(arvore_de(L.grupos["regata"]),.02,lambda c:c.z<1.36 and abs(c.x)<.17),(arvore_de(L.grupos["calca"]),.018,lambda c:c.z<1.02),(arvore_de(L.grupos["bota"]),.05,lambda c:c.z<.33),(arvore_de(L.grupos["faixa"]),.016,lambda c:c.x<-.29),(arvore_de(L.grupos["cabelo"]),.02,lambda c:c.z>1.74 and c.y>-.02)]
     pele_leve(b,[(rosto,4600),(lambda c:not rosto(c),3000)],cob)
 def liso(n):
     """O pelo miudo fica so na textura: a malha leve segue o vulto do casaco."""
     def f(b): m=b.modifiers.new("s","SMOOTH"); m.factor=.5; m.iterations=12; ativo(b); bpy.ops.object.modifier_apply(modifier="s"); decima(b,n/tris(b)); limpa_fiapo(b,.0004)
     return f
-L.malhas({"corpo":corpo_,"casaco":liso(2300),"aba":liso(1900)},{"casaco":2},total=31800,rosto=rosto)
+def blusa(b): tira_avesso(b,bpy.data.objects["corpo"]); decima(b,2000/tris(b)); limpa_fiapo(b,.0004)
+L.malhas({"corpo":corpo_,"casaco":liso(2300),"aba":liso(1900),"regata":blusa,"cabelo":lambda b:troca_malha(b,*JUBA)},{"casaco":2},total=31000,rosto=rosto,inteiros=("cabelo","regata"))
+por_={b["n"]:b for b in L.baixos}; por_cima(por_["regata"],por_["corpo"])
 L.uvs({"olho":2.4,"casaco":1.05,"aba":.95,"regata":.9,"calca":.75,"gola":.62,"pelo_barra":.55,"pelo_frente":.6,"pelo_punho":.6,"cinto":1.0,"bota":.8,"cabelo":.75,"faixa":1.3,"coleira":1.4,"corrente":.8,"unha":1.0},lambda c:(2.6 if c.y<.02 else 1.2) if c.z>1.545 else 1.0)
-L.grava()
+L.grava(); tinta.FRESTA["cabelo"]=((.70,.65,.57,1),(1,.98,.92,1),(1.22,1.21,1.14,1))
+# O cabelo ja vem pintado mecha por mecha e a corrente desenhada na pele apareceria duas vezes: a pintura da roupa nao entra neles.
+import pinta_foto, numpy as np; medido_=pinta_foto.rosto_medido
+def medido(pasta):
+    f=medido_(pasta); return lambda n,P: np.zeros(len(P)) if n=="cabelo" else f(n,P)*(pinta_foto.sv(.05,.09,np.abs(P[:,0])) if n=="pele" else 1)
+pinta_foto.rosto_medido=medido
 L.textura([("corpo",),("olho","casaco"),("cabelo","aba"),("gola","calca"),("regata","pelo_barra"),("pelo_frente","bota"),("pelo_punho","coleira","cinto"),("faixa","corrente"),("racha",),("unha","sobrancelha")],functools.partial(tinta.pintar,ASP,SUJO,VERT,PANO))

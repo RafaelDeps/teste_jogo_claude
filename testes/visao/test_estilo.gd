@@ -20,6 +20,17 @@ func test_o_traco_dos_cenarios_pula_os_lutadores() -> void:
 	assert_str(FileAccess.get_file_as_string("res://jogo/visao/shaders/traco.gdshader")).contains("normal_roughness")
 
 
+## A pintura feita a mao ja tem luz dentro dela (021): luz dura por cima apagaria costura e traco.
+func test_quem_tem_pintura_a_mao_usa_luz_macia_e_textura_grande() -> void:
+	assert_array(CorpoOssos.PINTADOS_A_MAO).contains(["tinta", "arsenal", "maldita", "invocadora", "dj", "ronin"])
+	assert_str(FileAccess.get_file_as_string("res://jogo/visao/shaders/pintura.gdshader")).contains("ROUGHNESS")
+	for id: String in TODOS:
+		var a_mao := id in CorpoOssos.PINTADOS_A_MAO
+		assert_str(CorpoOssos.desenho(id)).is_equal("pintura" if a_mao else "pintado")
+		if a_mao:
+			assert_int((load(CorpoOssos.COR % id) as Texture2D).get_width()).override_failure_message(id).is_equal(4096)
+
+
 ## A casca preta fica atras do corpo: so aparece em volta dele.
 func test_o_contorno_e_fino_e_fica_por_fora() -> void:
 	assert_float(CorpoOssos.CONTORNO).is_less_equal(0.006)

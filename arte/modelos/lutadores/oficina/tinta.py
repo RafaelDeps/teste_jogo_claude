@@ -1,5 +1,6 @@
 """Pintura de cada material: usada na foto e na textura que vai para o jogo. As receitas ficam no tintas.py de cada lutador."""
 import bpy
+FRESTA={}      # material: (cor da fresta, cor da quina, tom por cima). Sem entrada vale a sombra roxa de sempre, que apaga loiro.
 def pintar(ASP,SUJO,VERT,PANO,emitir=False):
     """Monta os materiais. Com `emitir`, a cor pronta sai como luz, para gravar em textura."""
     for n,(ru,me,bo) in ASP.items():
@@ -29,8 +30,10 @@ def pintar(ASP,SUJO,VERT,PANO,emitir=False):
                 tom,quanto,alt=SUJO[n]; s1=N.new("ShaderNodeTexNoise"); s1.inputs["Scale"].default_value=5.5; s1.inputs["Detail"].default_value=7; s1.inputs["Roughness"].default_value=.68; s1.inputs["Distortion"].default_value=.7; K(tc.outputs["Object"],s1.inputs["Vector"])
                 baixo=faixa(sp.outputs[2],alt+.55,alt-.05,0,.11); som=N.new("ShaderNodeMath"); som.operation='ADD'; K(s1.outputs[0],som.inputs[0]); K(baixo,som.inputs[1])
                 cor=mix('MIX',faixa(som.outputs[0],.57,.70,0,quanto),cor,tom)
-            cor=mix('MULTIPLY',.85,cor,mix('MIX',faixa(ao.outputs[1],.25,.95),(.30,.22,.46,1),(1,1,1,1)))
-            cor=mix('SCREEN',faixa(pt,.545,.68,0,bo*.42),cor,mix('MIX',.5,cor,(.80,.72,.92,1) if me==0 else (1,.95,.85,1)))
+            fr,qu,tm=FRESTA.get(n,((.30,.22,.46,1),(.80,.72,.92,1) if me==0 else (1,.95,.85,1),None))
+            cor=mix('MULTIPLY',.85,cor,mix('MIX',faixa(ao.outputs[1],.25,.95),fr,(1,1,1,1)))
+            cor=mix('SCREEN',faixa(pt,.545,.68,0,bo*.42),cor,mix('MIX',.5,cor,qu))
+            if tm: cor=mix('MULTIPLY',1.0,cor,tm)
         K(cor,b.inputs["Base Color"]); b.inputs["Roughness"].default_value=ru; b.inputs["Metallic"].default_value=me*.85
         if n=="cabelo": b.inputs["Specular IOR Level"].default_value=.18
         if n in PANO: b.inputs["Sheen Weight"].default_value=.10; b.inputs["Sheen Roughness"].default_value=.4

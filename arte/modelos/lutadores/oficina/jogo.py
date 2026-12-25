@@ -147,6 +147,54 @@ def pele_leve(c,partes,cobertas,margem=4):
         ativo(c); bpy.ops.object.mode_set(mode='EDIT'); bpy.ops.mesh.select_mode(type='VERT'); bpy.ops.mesh.decimate(ratio=min(1,alvo/max(1,tot))); bpy.ops.object.mode_set(mode='OBJECT')
     limpa_fiapo(c)
 
+def troca_malha(b,vs,fs,vira=True):
+    """Poe no grupo leve uma malha ja feita leve, com o material e as camadas que o resto do caminho espera."""
+    me=bpy.data.meshes.new("leve"); me.from_pydata([tuple(v) for v in vs],[],fs); bm=bmesh.new(); bm.from_mesh(me); vira and bmesh.ops.recalc_face_normals(bm,faces=bm.faces); bmesh.ops.triangulate(bm,faces=bm.faces); bm.to_mesh(me); bm.free()
+    for m in b.data.materials: me.materials.append(m)
+    for a in b.data.color_attributes: me.color_attributes.new(a.name,a.data_type,a.domain)
+    b.data=me; print("LEVE PRONTA",b.name,len(me.polygons))
+def tapa_furo(o,vale):
+    """Fecha buraco antigo da pele que a roupa parada escondia e o braco no alto mostra. A cor vem da beira."""
+    me=o.data; bm=bmesh.new(); bm.from_mesh(me); es=[e for e in bm.edges if len(e.link_faces)==1 and all(vale(v.co) for v in e.verts)]; canto=[(d,l) for d in("float_color","color") for l in(getattr(bm.loops.layers,d).values(),) if l]
+    cor={(d,l.name,v):f[l].copy() for d,ls in canto for l in ls for e in es for v in e.verts for f in v.link_loops[:1]}
+    novas=bmesh.ops.triangulate(bm,faces=bmesh.ops.holes_fill(bm,edges=es,sides=0)["faces"])["faces"]
+    for d,ls in canto:
+        for l in ls:
+            for f in novas:
+                for lo in f.loops:
+                    if (d,l.name,lo.vert) in cor: lo[l]=cor[(d,l.name,lo.vert)]
+    bmesh.ops.recalc_face_normals(bm,faces=bm.faces)
+    for f in novas: f.smooth=True
+    sobra=sum(1 for e in bm.edges if len(e.link_faces)==1 and all(vale(v.co) for v in e.verts)); bm.to_mesh(me); bm.free(); me.update(); print("TAPA FURO beira",len(es),"faces",len(novas),"sobra",sobra)
+def tira_avesso(b,pele):
+    """Pano com espessura: some a camada virada para a pele, que na versao leve encosta na de fora e as duas brigam."""
+    from mathutils.bvhtree import BVHTree
+    ar=BVHTree.FromObject(pele,bpy.context.evaluated_depsgraph_get()); bm=bmesh.new(); bm.from_mesh(b.data); q=[]
+    for f in bm.faces:
+        h=ar.find_nearest(f.calc_center_median())
+        if h[0] and f.normal.dot(h[1])<-.25: q.append(f)
+    print("AVESSO",b.name,len(q),"de",len(bm.faces)); bmesh.ops.delete(bm,geom=q,context='FACES'); bm.to_mesh(b.data); bm.free()
+def por_cima(b,pele,folga=.005,perto=.012):
+    """Depois da reducao: triangulo grande de pele atravessa pano fino. Levanta o pano ate ficar todo acima da pele leve."""
+    from mathutils.bvhtree import BVHTree
+    ar=BVHTree.FromObject(pele,bpy.context.evaluated_depsgraph_get()); vs=b.data.vertices; k=KDTree(len(vs)); [k.insert(v.co,v.index) for v in vs]; k.balance(); d=[]
+    for v in vs:
+        h,n,_,q=ar.find_nearest(v.co); x=(v.co-h).dot(n) if h else 1; d.append((max(0,folga-x) if h and q<.03 else 0,n))
+    novo=[v.co+d[v.index][1]*max(d[j][0]*(1-r/perto) for _,j,r in k.find_range(v.co,perto)) if d[v.index][1] else v.co.copy() for v in vs]
+    for v,c in zip(vs,novo): v.co=c
+    b.data.update(); print("POR CIMA",b.name,sum(1 for x in d if x[0]>0),"de",len(vs),"maior mm",round(max(x[0] for x in d)*1000,1))
+def afasta(nomes,folga,vale=lambda c:True):
+    """Peca colada na pele fica a `folga` metros dela: na versao leve a pele furava a alca, a faixa e a mecha."""
+    from mathutils.bvhtree import BVHTree; pele=BVHTree.FromObject(bpy.data.objects["corpo"],bpy.context.evaluated_depsgraph_get()); q=0
+    for o in sc.objects:
+        if o.type!='MESH' or nome(o) not in nomes: continue
+        for v in o.data.vertices:
+            if not vale(v.co): continue
+            p,n,_,longe=pele.find_nearest(v.co,.04)
+            if p is None: continue
+            d=(v.co-p).dot(n)
+            if d<folga and (d>=0 or longe<.03): v.co+=n*(folga+max(0,d)*.5-d); q+=1
+    print("AFASTA",nomes,q)
 def tira_pele(c,roupas,folga,longe=.10):
     """Pele embaixo do pano some; sobra uma beirada (folga, por ponto) contada a partir da pele que aparece."""
     cs=[]; fs=[]
@@ -298,11 +346,14 @@ class Lutador:
     def textura(s,lotes,pintar,extra=None,curto=("corpo","olho")):
         """lotes: grupos que nao se encostam gravam juntos, porque montar a cena custa segundos. extra: material cuja mancha vai para o alfa."""
         if SEM: return
-        faz=lambda n,c:bpy.data.images.new(n,LADO,LADO,alpha=False); img=faz(s.n+"_cor",0); nor=faz(s.n+"_relevo",0); nor.colorspace_settings.name='Non-Color'; nor.generated_color=(.5,.5,1,1); mas=faz(s.n+"_mancha",0); mas.colorspace_settings.name='Non-Color'
+        fotos=s.p+"desenho"; a_mao=os.path.exists(fotos+"/f_cima.png"); GRANDE=4096 if a_mao else LADO      # quem tem pintura a mao precisa da cor maior
+        faz=lambda n,c,l=LADO:bpy.data.images.new(n,l,l,alpha=False); img=faz(s.n+"_cor",0,GRANDE); nor=faz(s.n+"_relevo",0); nor.colorspace_settings.name='Non-Color'; nor.generated_color=(.5,.5,1,1); mas=faz(s.n+"_mancha",0,GRANDE); mas.colorspace_settings.name='Non-Color'
         mat=bpy.data.materials.new(s.n+"_jogo"); mat.use_nodes=True; N=mat.node_tree.nodes; no={}
         for i in(img,nor,mas): no[i.name]=N.new("ShaderNodeTexImage"); no[i.name].image=i
         sc.render.engine='CYCLES'; pr=bpy.context.preferences.addons['cycles'].preferences; pr.compute_device_type='OPTIX'; pr.get_devices(); [setattr(d,"use",d.type!='CPU') for d in pr.devices]; sc.cycles.device='GPU'
-        bk=sc.render.bake; bk.use_selected_to_active=True; import pincel, tintas; pincel.pintar(tintas.ASP,tintas.VERT,emitir=True)
+        bk=sc.render.bake; bk.use_selected_to_active=True; import pincel, tintas
+        if a_mao: import pinta_foto; pintar(emitir=True); pinta_foto.aplica(fotos)
+        else: pincel.pintar(tintas.ASP,tintas.VERT,emitir=True)
         lotes=[l for l in(tuple(g for g in l if g in s.grupos) for l in lotes) if l]; dentro=[g for l in lotes for g in l]; assert len(dentro)==len(set(dentro)),"grupo em dois lotes"
         lotes=[l for l in [tuple(g for g in s.grupos if g not in dentro)]+list(lotes) if l]; por={b["n"]:b for b in s.baixos}
         for b in s.baixos: b.data.materials.clear(); b.data.materials.append(mat)
@@ -312,7 +363,7 @@ class Lutador:
             for l,b,alto in zip(lotes,baixos,altos):
                 if quais and not set(quais)&set(l): continue
                 b.hide_render=False; ativo(alto,b); f=l[0] in curto; bk.cage_extrusion=.006 if f else .010; bk.max_ray_distance=.016 if f else .030
-                N.active=no[imagem.name]; no[imagem.name].select=True; sc.cycles.samples=am; bpy.ops.object.bake(type=tipo,use_clear=False,margin=4); b.hide_render=True
+                N.active=no[imagem.name]; no[imagem.name].select=True; sc.cycles.samples=am; bpy.ops.object.bake(type=tipo,use_clear=False,margin=8 if a_mao else 4); b.hide_render=True
             tempo("PASSADA",tipo,imagem.name)
         passada('EMIT',img,24); passada('NORMAL',nor,4)
         import numpy as np
@@ -322,6 +373,6 @@ class Lutador:
                 if m.use_nodes and m!=mat:
                     t=m.node_tree; t.nodes.clear(); e=t.nodes.new("ShaderNodeEmission"); v=1.0 if m.name==extra[0] else 0.0; e.inputs[0].default_value=(v,v,v,1); t.links.new(e.outputs[0],t.nodes.new("ShaderNodeOutputMaterial").inputs[0])
             passada('EMIT',mas,16,extra[1]); q=px(mas)[:,0]; cor[:,3]=1-.8*np.clip(q,0,1); print("MANCHA cobre",round(float((q>.5).mean())*100,2),"%")
-            fim=bpy.data.images.new(s.n+"_fim",LADO,LADO,alpha=True); fim.alpha_mode='CHANNEL_PACKED'; fim.pixels=cor.ravel().tolist(); img=fim
+            fim=bpy.data.images.new(s.n+"_fim",GRANDE,GRANDE,alpha=True); fim.alpha_mode='CHANNEL_PACKED'; fim.pixels=cor.ravel().tolist(); img=fim
         for i,n in((img,"_cor"),(nor,"_relevo")): i.filepath_raw=pasta+s.n+n+".png"; i.file_format='PNG'; i.save()
         tempo("TEXTURAS prontas")

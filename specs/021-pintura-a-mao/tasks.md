@@ -1,0 +1,26 @@
+# Tasks: Hand-Painted Fighters
+
+- [X] T001 [US1] Test in testes/visao/test_estilo.gd: painted fighters use their own light and large texture
+- [X] T002 [US1] Front and side drawings in arte/modelos/lutadores/tinta_v2/desenho/
+- [X] T003 [US1] Shape and face paint: oficina/projeta.py, tinta_v2/rosto_desenho.py
+- [X] T004 [US1] Straight pictures, painted over, and projected back: oficina/reta.py, oficina/pinta_foto.py
+- [X] T005 [US1] Game version: tinta_v2/leve.py, jogo/visao/shaders/pintura.gdshader, jogo/visao/corpo_ossos.gd
+- [X] T006 [US1] Before/after pictures in docs/capturas/021/
+- [X] T007 [US1] Whole suite, four fighters at 60 fps
+- [X] T008 [US1] The user approves the pilot
+- [X] T009 [US2] Face sheet for every fighter in specs/021-pintura-a-mao/faces.md
+- [X] T011 [US2] Straight pictures for any size of fighter: oficina/reta.py, oficina/pinta_foto.py (quadro.json)
+- [X] T012 [US2] Portrait of each fighter in docs/conceito/rostos_021/ (oficina/atitude.py, oficina/desenha.py), side by side in docs/capturas/021/rostos_dos_outros.jpg
+- [X] T015 [US2] Arsenal: face, clothes, curls, arte/modelos/lutadores/arsenal_v2/, in the game
+- [X] T016 [US2] The user approves Arsenal (25/12). The twelve neutral portraits were rejected: generic, no attitude
+- [X] T017 [US2] Twelve new portraits with attitude (oficina/atitude.py), docs/conceito/rostos_021/ and docs/capturas/021/rostos_dos_outros.jpg
+- [X] T018 [US2] The user approves the twelve new portraits before any modelling
+- [X] T019 [US2] Maldita: face shape measured on Silver (Deadlock) and Vi (LoL), smooth cheek with a marked cheekbone, new hair (maldita/juba.py). The user approves the face (25/12)
+- [X] T020 [US2] Maldita in the game: clothes, whole suite, four fighters at 60 fps
+- [X] T021 [US2] Faces and hair of Invocadora, DJ and Ronin: oficina/penteado.py, <id>/cabelo_novo.py, oficina/medida_da_arte.py, docs/capturas/021/rostos_invocadora_dj_ronin.jpg
+- [X] T023 [US2] First faces refused: new front drawings with the art's anger for Ronin and Invocadora, flat skin with ink lines (plana, forca, lado_liso), thick beard and brows, temple hairline, rolled collar, real cap instead of the horn on the DJ's back
+- [X] T022 [US2] The user approves the three faces before they go into the game (25/12)
+- [X] T024 [US2] Invocadora, DJ and Ronin in the game: clothes, light hair, earrings, whole suite, four fighters at 60 fps
+- [ ] T013 [US2] Shape and paint for each fighter, one at a time, whole suite after each
+- [ ] T014 [US2] All faces side by side without hair in docs/capturas/021/, the user looks
+- [X] T010 aprendizado/, docs/CREDITOS.md

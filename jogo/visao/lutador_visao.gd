@@ -82,7 +82,7 @@ func montar(nome: String, cor: Color, giro_cor := 0.0) -> void:
 	var caminho := MODELOS % nome
 	var cena: Node = (load(caminho if ResourceLoader.exists(caminho) else MODELOS % MODELO_PADRAO) as PackedScene).instantiate()
 	var inteiro := CorpoOssos.tem_esqueleto(cena)
-	_material = Objetos.novo_material("pintado" if inteiro else "lutador")
+	_material = Objetos.novo_material(CorpoOssos.desenho(nome) if inteiro else "lutador")
 	_material.set_shader_parameter("giro_cor", giro_cor)
 	if inteiro:
 		corpo = CorpoOssos.new(self, cena, nome, _material)
@@ -112,7 +112,7 @@ func montar(nome: String, cor: Color, giro_cor := 0.0) -> void:
 
 func _montar_outro(nome: String, giro_cor: float) -> void:
 	var cena: Node = (load(MODELOS % nome) as PackedScene).instantiate()
-	var dele := Objetos.novo_material("pintado")
+	var dele := Objetos.novo_material(CorpoOssos.desenho(nome))
 	dele.set_shader_parameter("giro_cor", giro_cor)
 	_corpos.append(CorpoOssos.new(self, cena, nome, dele))
 	_corpos[1].aparecer(false)

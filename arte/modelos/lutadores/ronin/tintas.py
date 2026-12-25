@@ -4,3 +4,4 @@ T_=(.09,.065,.05,1)
 SUJO={"hakama":(T_,.55,.45),"quimono":(T_,.35,.95),"gola":(T_,.35,1.1),"pano":(T_,.55,.5),"palha":((.16,.10,.045,1),.50,1.2),"palha2":(T_,.5,.0),"laca":(T_,.40,.9),"laca2":(T_,.40,1.2),"ferro":((.16,.06,.025,1),.45,1.2),"faixa":(T_,.35,1.0),"couro":(T_,.4,1.0)}
 VERT=("pele","olho","cabelo")   # cor pintada por vertice
 PANO=("quimono","hakama","faixa","faixa2","gola","pano")
+FRESTA={"cabelo":((.60,.60,.63,1),(1,1,1,1),None)}      # cinza sem a sombra roxa padrao

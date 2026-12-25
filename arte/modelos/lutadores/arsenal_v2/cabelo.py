@@ -1,6 +1,7 @@
 """Cabelo cacheado enorme. Chamado por duro.py; rodando sozinho grava junto.blend com o cabelo e a mascara."""
 import sys, os; A_=os.path.dirname(os.path.abspath(__file__)); sys.path[:0]=[A_,A_+"/../oficina"]
 from desenho import *
+CURVAS=[]      # caminho, grossura e largura de cada cacho: a versao do jogo faz os dela por aqui
 def cabeca_(corpo): q=corpo["cabeca"]; return Matrix([q[i*4:i*4+4] for i in range(4)])
 def tab(z,t):
     if z>=t[0][0]: return t[0][1]
@@ -22,7 +23,7 @@ def cabelo(corpo):
         h=ar.ray_cast(M@(C+Vector((0,0,z))+dir_(a)*.4),(M.to_3x3()@-dir_(a)).normalized(),1)[0]; return (M.inverted()@h) if h else C+Vector((0,0,z))+dir_(a)*.08
     def cacho(P,raio,volt,larg,esp,tom,fase,mao=1):
         """Mola achatada em volta de uma curva; aperta na raiz e abre na ponta."""
-        n=max(14,int(volt*13)); c=curva(P,n); X=None; L=[]
+        CURVAS.append(([M@p for p in P],raio,larg,volt)); n=max(14,int(volt*13)); c=curva(P,n); X=None; L=[]
         for i,p in enumerate(c):
             t=i/n; T=(c[min(n,i+1)]-c[max(0,i-1)]).normalized(); X=(X-T*X.dot(T)).normalized() if X else T.orthogonal().normalized(); Y=T.cross(X); g=mao*math.tau*volt*t+fase; ra=raio*suave(-.05,.25,t)*(1-.55*suave(.75,1,t)); L.append((p+(X*math.cos(g)+Y*math.sin(g))*ra,X*math.cos(g)+Y*math.sin(g)))
         A=[];U=[]
