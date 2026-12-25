@@ -32,6 +32,7 @@ func preparar_round(luta: Luta) -> void:
 		vitorias.append(0)
 	_por_no_lugar(luta)
 	for l in luta.lutadores:
+		KitMaldita.zerar(l)
 		l.velocidade = Vector3.ZERO
 		l.vida = g.vida_desempate if empates_seguidos >= EMPATES_PARA_DECIDIR else l.vida_cheia(g)
 		l.pulos_restantes = l.dados.pulos

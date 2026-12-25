@@ -60,3 +60,11 @@ Todo lutador tem sete, com comandos só dele. Os dados primeiro, o visual depois
 - O roubo do Sombra usa o especial de **todos**: `test_roubo` é o primeiro a quebrar.
 - Poder que anda pode acabar dentro da parede ou em cima do vão. Testar os dois casos.
 - Passiva que aumenta dano não deve valer para especial roubado.
+
+## Lutador com dois corpos (013)
+
+- A outra forma é outra ficha (`DadosLutador.outra`). Trocar `l.dados` troca golpes, combos, velocidade e poderes de uma vez. O que é guardado por posição (recargas) precisa de um par.
+- Na tela, os dois corpos são montados antes da luta e só um aparece (`LutadorVisao.OUTRO_CORPO`). O pano do que volta precisa de `largar()`, senão atravessa a arena esticado.
+- Ferramenta ou teste que usa a árvore de combos da ficha escolhida se engana quando ela vira: ler `l.dados.arvore()` na hora, ou pular a outra forma.
+- Para fotografar: garantir a forma antes de cada golpe. O poder que vira deixa a próxima foto com o corpo errado.
+- Página COMBOS, ícones e ensaio da cortina precisam das duas formas.

@@ -212,7 +212,7 @@ func _escolher(acao: StringName) -> void:
 		&"continuar":
 			pausar(false)
 		&"combos":
-			menu.abrir_lista(luta.lutadores[0].dados, leitor)
+			menu.abrir_lista(luta.lutadores[0], leitor)
 		&"revanche":
 			comecar(luta.passo + 1)
 		&"dificuldade":

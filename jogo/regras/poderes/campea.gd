@@ -117,12 +117,12 @@ static func pisar(luta: Luta, l: Lutador, p: DadosPoder) -> void:
 		return
 	if not l.golpe_ativo() or l.ja_acertou or l.no_ar():
 		return
-	_onda(luta, l, p, p.dano)
+	onda(luta, l, p, p.dano)
 	_parar(l, p)
 
 
 ## Tudo em volta que esta com o pe no chao sobe. Fica fora quem ja levou.
-static func _onda(luta: Luta, l: Lutador, p: DadosPoder, dano: float, menos := -1) -> void:
+static func onda(luta: Luta, l: Lutador, p: DadosPoder, dano: float, menos := -1) -> void:
 	luta.avisar(Evento.Tipo.EFEITO_ACABOU, l.indice, l.posicao, p.raio, p.nome)
 	Efeitos.ferir_quebraveis(luta, l, l.posicao, p.raio, dano)
 	for alvo in luta.inimigos_de(l):
@@ -165,7 +165,7 @@ static func cravar(luta: Luta, l: Lutador, p: DadosPoder) -> void:
 	if preso:
 		preso.posicao = l.posicao + l.direcao * NA_FRENTE * 0.7
 		Combate.atingir(luta, l, preso, p, preso.posicao + Vector3.UP * 0.3, l.direcao, p.dano)
-	_onda(luta, l, p, p.dano_minimo, preso.indice if preso else -1)
+	onda(luta, l, p, p.dano_minimo, preso.indice if preso else -1)
 
 
 static func _altura_da_cravada(luta: Luta, l: Lutador, t: float) -> float:

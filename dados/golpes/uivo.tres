@@ -1,0 +1,29 @@
+[gd_resource type="Resource" script_class="DadosPoder" format=3]
+
+[ext_resource type="Script" path="res://jogo/regras/dados/dados_poder.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+nome = &"uivo"
+titulo = "UIVO"
+preparo = 18
+ativo = 6
+recuperacao = 18
+dano = 80.0
+atordoamento = 16
+empurrao = 0.6
+levanta = 2.0
+pausa_impacto = 4
+aparavel = false
+alcance = 0.0
+altura = 0.6
+raio = 0.8
+recarga = 330
+distancia = 5.0
+velocidade_tiro = 11.0
+lento_passos = 110
+lento_fator = 0.65
+cancela_em = 264
+bot_de = 0.0
+bot_ate = 4.6
+bot_combo = true

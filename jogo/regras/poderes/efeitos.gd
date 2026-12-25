@@ -173,11 +173,28 @@ static func avancar(luta: Luta) -> void:
 				continua = KitSucateiro.prensa(luta, e)
 			Efeito.Tipo.CHUTE:
 				continua = KitCapoeirista.chute(luta, e)
+			Efeito.Tipo.BOCA:
+				continua = KitMaldita.boca(luta, e)
 		if not continua or e.passos_restantes <= 0:
 			luta.efeitos.erase(e)
 			luta.avisar(Evento.Tipo.EFEITO_ACABOU, e.dono, e.posicao, e.raio, &"poca" if e.tipo == Efeito.Tipo.POCA else e.golpe.nome)
 			if e.tipo == Efeito.Tipo.RAJADA and e.golpe.efeito_raio > 0.0 and not e.devolvido:
 				pintar(luta, e.dono, e.golpe, e.posicao, e.golpe.efeito_raio)
+
+
+## Pancada que cai de uma vez numa area redonda do chao. Diz se feriu alguem.
+static func esmagar(luta: Luta, e: Efeito) -> bool:
+	var dono := luta.lutadores[e.dono]
+	var feriu := false
+	ferir_quebraveis(luta, dono, e.posicao, e.raio, e.golpe.dano, e)
+	for alvo in luta.inimigos_perto(dono, e.posicao):
+		var fora := Alvo.plano(alvo.posicao - e.posicao)
+		if not alvo.vulneravel(luta.gerais) or fora.length() > e.raio + luta.gerais.raio_corpo or absf(alvo.posicao.y - e.posicao.y) > e.golpe.altura:
+			continue
+		var rumo := fora.normalized() if fora.length() > 0.05 else dono.direcao
+		if Combate.atingir(luta, dono, alvo, e.golpe, alvo.posicao + Vector3.UP, rumo, e.golpe.dano) == Combate.Resultado.ACERTOU:
+			feriu = true
+	return feriu
 
 
 static func toca(g: DadosGerais, onde: Vector3, raio: float, alvo: Lutador) -> bool:

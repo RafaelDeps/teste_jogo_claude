@@ -96,3 +96,20 @@ func test_cabe_na_tela_e_nada_se_encosta() -> void:
 				assert_float(lista.fim_do_titulo(linha)).override_failure_message(linha.titulo).is_less(ListaCombos.X_BOTOES)
 				assert_float(ListaCombos.X_BOTOES + lista.largura_dos_toques(linha)).override_failure_message(linha.titulo).is_less(ListaCombos.X_MARCAS)
 			assert_float(lista.sair.get_combined_minimum_size().y + fim).is_less(TELA.y - 60.0)
+
+
+func test_quem_tem_duas_formas_mostra_as_duas_listas() -> void:
+	var lista := _abrir("maldita")
+	lista.size = TELA
+	var dela := _cena.luta.lutadores[0].dados
+	assert_bool(lista.virar.visible).is_true()
+	assert_str(lista.linhas()[0].titulo).is_equal(dela.combos[0].titulo)
+	lista.virar.pressed.emit()
+	assert_str(lista.linhas()[0].titulo).is_equal(dela.outra.combos[0].titulo)
+	assert_int(lista.linhas().size()).is_equal(7)
+	for linha in lista.linhas():
+		assert_float(lista.fim_do_titulo(linha)).override_failure_message(linha.titulo).is_less(ListaCombos.X_BOTOES)
+	assert_bool(lista.virar.get_rect().intersects(lista.sair.get_rect())).is_false()
+	lista.virar.pressed.emit()
+	assert_str(lista.linhas()[0].titulo).is_equal(dela.combos[0].titulo)
+	assert_bool(_abrir("tinta").virar.visible).is_false()

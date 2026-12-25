@@ -1,0 +1,22 @@
+[gd_resource type="Resource" script_class="DadosAssinatura" format=3]
+
+[ext_resource type="Script" path="res://jogo/regras/dados/dados_assinatura.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+nome = &"maldita_fera_despedaca"
+cancela_em = 492
+pausa_impacto = 3
+altura = 1.1
+atordoamento = 20
+preparo = 9
+ativo = 14
+recuperacao = 20
+dano = 24.0
+dano_final = 44.0
+batidas = 3
+intervalo = 6
+arremesso = Vector2(12, 7)
+alcance = 1.3
+raio = 1.3
+avanco = 1.4

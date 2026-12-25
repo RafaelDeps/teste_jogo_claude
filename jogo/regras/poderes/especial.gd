@@ -80,6 +80,9 @@ static func agir(luta: Luta, l: Lutador) -> void:
 		&"prensa":
 			KitSucateiro.chamar_prensa(luta, l, p)
 			return
+		&"fome":
+			KitMaldita.abrir_boca(luta, l, p)
+			return
 		&"roda":
 			KitCapoeirista.roda(luta, l, p, batida)
 			return

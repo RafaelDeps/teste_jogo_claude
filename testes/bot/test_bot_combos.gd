@@ -66,6 +66,10 @@ static func parte(args: PackedStringArray) -> Array:
 			var eu := l.lutadores[0]
 			var esperou := eu.combo_no > 0 and eu.combo_espera > l.gerais.ritmo_folga
 			l.avancar(x.decidir(l, 0), y.decidir(l, 1))
+			# A outra forma tem a propria lista: aqui so conta a da ficha escolhida.
+			if eu.fera():
+				acao = eu.acao
+				continue
 			if eu.combo_no > 0 and eu.acao != acao:
 				if arvore.nos[eu.combo_no].toques == 1:
 					dano[0 if ultimo in so_leve else 1] += corrida

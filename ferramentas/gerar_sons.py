@@ -1051,6 +1051,49 @@ COMBOS = {
 }
 
 
+def urro(dura, notas, fundo=1.0):
+    """Garganta da fera da Maldita: dois rosnados fora de tom e o ar rasgando."""
+    return junta(dura, (garganta(dura, notas, ((340 * fundo, 1.0), (820 * fundo, 0.8), (1900, 0.35)), 0.6, 31) * onda(dura, 0.3), 1.0),
+                 (garganta(dura, [n * 0.52 for n in notas], ((210 * fundo, 1.0), (560, 0.6)), 0.7, 23) * onda(dura, 0.35), 0.8), (chiado(dura, 700, 4200) * onda(dura, 0.25), 0.22))
+
+
+def unha(k=1.0, dura=0.22):
+    """Tres garras rasgando o ar, uma logo depois da outra."""
+    return junta(dura, *[(varre_chiado(dura * 0.7, 3600 * k * (1 + 0.15 * i), 700 * k, 0.45) * onda(dura * 0.7, 0.2), 0.7, 0.018 * i) for i in range(3)])
+
+
+def elos(dura, quantos=9):
+    """Corrente de ferro correndo."""
+    return junta(dura, *[(metal(0.07, float(sorte.uniform(1500, 3400)), 60, (1, 1.47, 2.3)), 0.5 + 0.3 * sorte.random(), dura * 0.75 * i / quantos) for i in range(quantos)])
+
+
+# Maldita (013): primeiro os poderes das duas formas, depois os golpes de combo.
+COMBOS.update({
+    "rasgo": (lambda: (0.7, (unha(0.8, 0.36), 1.2), (fogareu(0.5), 0.8, 0.05), (desce(0.3, 220, 70) * cai(0.3, 12), 0.5)), 0.18, 0.45, -8.0),
+    "coice": (lambda: (0.7, (zas(0.7, 0.2), 0.8), (baque(0.95, 0.4), 1.2, 0.08), (pedacos(0.35, 20, 400, 2600), 0.5, 0.12)), 0.15, 0.4, -7.0),
+    "surto": (lambda: (1.7, (urro(1.1, (70, 120, 210, 230, 150, 80)), 1.2, 0.1), (cai_no_chao(0.8, 0.9), 1.1, 0.12), (fogareu(0.9), 0.7, 0.1), (metal(0.3, 640, 14), 0.4, 0.12)), 0.28, 0.9, -4.5),
+    "voltar": (lambda: (0.9, (assopro(0.5, 2200, 500), 1.0), (garganta(0.4, (190, 150, 90), ((600, 1.0), (1200, 0.6)), 0.3, 30) * onda(0.4, 0.3), 0.6), (elos(0.4, 5), 0.3, 0.2)), 0.2, 0.6, -11.0),
+    "bote": (lambda: (0.6, (urro(0.4, (110, 170, 120), 1.2), 0.9), (zas(0.6, 0.35), 1.0, 0.05)), 0.15, 0.4, -8.0),
+    "uivo": (lambda: (1.9, (garganta(1.4, (180, 330, 420, 410, 380, 240), ((560, 1.0), (1180, 0.7), (2300, 0.25)), 0.22, 27) * onda(1.4, 0.35), 1.1), (garganta(1.4, (90, 165, 210, 205, 190, 120), ((330, 1.0), (800, 0.5)), 0.4, 21) * onda(1.4, 0.35), 0.6)), 0.4, 1.2, -6.5),
+    "boca_abre": (lambda: (1.0, (rosna(0.9, 48, 92), 1.0), (pedacos(0.8, 34, 200, 1800, 40), 0.7), (sobe(0.8, 40, 120) * onda(0.8, 0.9), 0.5)), 0.2, 0.6, -9.0),
+    "boca_fecha": (lambda: (1.2, (baque(0.7, 0.6), 1.3), (chiado(0.04, 1200, 9000) * cai(0.04, 90), 1.3), (metal(0.25, 880, 22, (1, 1.37, 2.2)), 0.5), (cai_no_chao(0.9, 0.8), 0.8, 0.02), (pedacos(0.5, 30, 900, 5000), 0.5, 0.03)), 0.24, 0.7, -4.0),
+    "maldita_unhadas": (lambda: (0.6, (unha(1.1), 1.0, 0.09), (tapa(1.1), 0.6, 0.14), (unha(1.25), 1.0, 0.19), (tapa(1.25), 0.7, 0.24)), 0.13, 0.35, -9.0),
+    "maldita_chicotada": (lambda: (0.8, (elos(0.24, 8), 0.7), (zas(1.2, 0.16), 0.9, 0.1), (chiado(0.03, 2200, 12000) * cai(0.03, 110), 1.5, 0.21), (metal(0.3, 1320, 18), 0.6, 0.21), (elos(0.35, 7), 0.5, 0.28)), 0.2, 0.5, -7.0),
+    "maldita_casaco": (lambda: (0.6, (assopro(0.3, 300, 1500), 1.2), (tapa(0.55), 1.1, 0.2), (chiado(0.16, 200, 900) * cai(0.16, 18), 0.8, 0.2)), 0.13, 0.35, -8.5),
+    "maldita_cabecada": (lambda: (0.6, (zas(0.6, 0.14), 0.6, 0.04), (baque(1.35, 0.3), 1.2, 0.17), (metal(0.12, 420, 34, (1, 1.6)), 0.6, 0.17)), 0.13, 0.35, -7.0),
+    "maldita_bota": (lambda: (0.7, (zas(0.9, 0.22), 0.9, 0.04), (baque(1.1, 0.35), 1.1, 0.17), (metal(0.2, 1750, 26), 0.35, 0.17)), 0.15, 0.4, -7.5),
+    "maldita_arranhao": (lambda: (0.5, (unha(0.95, 0.28), 1.1, 0.08), (tapa(0.9), 0.7, 0.14)), 0.13, 0.35, -9.0),
+    "maldita_salto": (lambda: (1.0, (zas(0.7, 0.28), 0.7), (cai_no_chao(1.1, 0.7), 1.2, 0.3), (metal(0.25, 900, 20), 0.35, 0.3)), 0.17, 0.5, -6.0),
+    "maldita_fera_despedaca": (lambda: (0.8, (rosna(0.6, 95, 70), 0.6), *[(unha(0.7 + 0.08 * i, 0.24), 1.0, 0.1 + 0.1 * i) for i in range(3)], *[(molhado(0.8, 0.2), 0.6, 0.15 + 0.1 * i) for i in range(3)]), 0.16, 0.4, -7.0),
+    "maldita_fera_mandibula": (lambda: (0.9, (urro(0.26, (130, 210, 160)), 0.8), (chiado(0.03, 1400, 9000) * cai(0.03, 110), 1.4, 0.23), (baque(1.0, 0.35), 1.1, 0.23), (pedacos(0.3, 18, 1800, 7000), 0.6, 0.24), (rosna(0.45, 110, 60), 0.8, 0.3)), 0.18, 0.5, -6.0),
+    "maldita_fera_garras": (lambda: (0.7, (unha(0.65, 0.34), 1.2, 0.12), (unha(0.8, 0.3), 1.0, 0.14), (baque(0.9, 0.35), 0.9, 0.19), (rosna(0.4, 85, 65), 0.5)), 0.16, 0.45, -6.8),
+    "maldita_fera_esmaga": (lambda: (1.4, (urro(0.35, (90, 170, 190)), 0.7), (cai_no_chao(0.7, 1.1), 1.4, 0.27), (baque(0.6, 0.6), 1.1, 0.27), (fogareu(0.6), 0.5, 0.3)), 0.22, 0.7, -4.0),
+    "maldita_fera_chifrada": (lambda: (0.8, (rosna(0.25, 70, 130), 0.8), (zas(0.6, 0.26), 0.9, 0.1), (baque(0.85, 0.4), 1.2, 0.17), (metal(0.18, 520, 26, (1, 1.7)), 0.5, 0.17)), 0.17, 0.45, -6.5),
+    "maldita_fera_rasante": (lambda: (0.6, (unha(0.7, 0.36), 1.2, 0.06), (rosna(0.35, 120, 80), 0.6)), 0.15, 0.4, -8.0),
+    "maldita_fera_queda": (lambda: (1.3, (urro(0.35, (190, 150, 100)), 0.6), (cai_no_chao(0.75, 1.0), 1.3, 0.32), (fogareu(0.6), 0.6, 0.33)), 0.22, 0.7, -4.5),
+})
+
+
 def do_combo(partes, quanto, dura):
     return lambda _: sala(junta(*partes()), quanto, dura)
 

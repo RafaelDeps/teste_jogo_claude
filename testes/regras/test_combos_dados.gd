@@ -171,6 +171,8 @@ func _com_lista() -> Array[String]:
 		if not _dados(nome).combos.is_empty():
 			nomes.append(nome)
 	assert_int(nomes.size()).is_equal(Escolha.LUTADORES.size())
+	# A segunda forma de quem muda de corpo tem a propria lista.
+	nomes.append("maldita_fera")
 	return nomes
 
 

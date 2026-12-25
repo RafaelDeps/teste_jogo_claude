@@ -1,7 +1,8 @@
 """Objetos dos golpes de combo (011). Uso: blender -b --factory-startup -P arte/modelos/efeitos/combos.py -- arte/modelos/efeitos
 Sombra: garra que sai do chao (aberta e fechada), punho e braco. Arsenal: chave inglesa e pistola.
 Campea: estalo. Sucateiro: motor, gancho e calota. Elementalista: punho de pedra, labareda e redemoinho. Tinta: mao aberta e fechada.
-DJ: disco. Entregadora: mochila e rampa. Medica: bisturi, seringa grande e raio."""
+DJ: disco. Entregadora: mochila e rampa. Medica: bisturi, seringa grande e raio.
+Maldita: mandibula (013)."""
 import math
 import os
 import sys
@@ -280,5 +281,25 @@ for vira, cor, k in ((0.0, "#3df0a4", 1.0), (math.pi / 2, "#ffe05a", 0.8)):
     p.placa([(u, v * k + g) for (u, v), g in zip(zigue, largo)] + [(u, v * k - g) for (u, v), g in reversed(list(zip(zigue, largo))[:-1])], 0.03, cor, 0.7)
     for v in p.verts[antes:]:
         v.x, v.y, v.z = v.y * math.cos(vira) - v.z * math.sin(vira), v.y * math.sin(vira) + v.z * math.cos(vira), -v.x
+
+# Meia mandibula: arco de raio 1 do lado de -Z, dentes para cima. Duas, giradas em X, fecham como armadilha.
+GENGIVA, OSSO, BRASA_VIVA = "#6a1420", "#eadcb8", "#ff5a14"
+p = Parte("mandibula")
+VOLTAS = 14
+arcada = [(math.cos(math.pi * i / VOLTAS), 0.0, -math.sin(math.pi * i / VOLTAS)) for i in range(VOLTAS + 1)]
+for i in range(VOLTAS):
+    grosso = 0.055 + 0.015 * (i % 2)
+    p.tubo(arcada[i], arcada[i + 1], grosso, 0.055 + 0.015 * ((i + 1) % 2), GENGIVA)
+    # Racha acesa por fora da gengiva.
+    if i % 2:
+        a, b = (tuple(c * 1.05 for c in arcada[i + k]) for k in (0, 1))
+        p.tubo((a[0], 0.02, a[2]), (b[0], -0.035, b[2]), 0.02, 0.012, BRASA_VIVA, 0.8)
+for i in range(9):
+    a = math.pi * (i + 0.5) / 9
+    x, z = math.cos(a), -math.sin(a)
+    alto = (0.66 if i % 2 == 0 else 0.44) * (0.8 + 0.2 * math.sin(a))
+    dentro = 0.52 if i % 2 == 0 else 0.68
+    p.ponta((x, 0.02, z), (x * dentro, alto, z * dentro), 0.13 if i % 2 == 0 else 0.095, OSSO)
+    p.torno((x, 0.05, z), [(0.03, -0.04), (0.125 if i % 2 == 0 else 0.1, -0.02), (0.1 if i % 2 == 0 else 0.08, 0.06), (0.02, 0.07)], GENGIVA)
 
 salvar("combos")

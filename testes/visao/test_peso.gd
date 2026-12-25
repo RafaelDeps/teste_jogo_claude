@@ -37,7 +37,7 @@ func test_as_pinturas_ja_vem_prontas_para_a_placa() -> void:
 
 
 ## Limites de specs/009-otimizacao/data-model.md. Quem passar deles pesa em toda sombra e em todo contorno.
-func test_nenhum_lutador_passa_do_limite_de_triangulos(nome: String, test_parameters := [["apostador"], ["tinta"], ["elementos"], ["arsenal"], ["invocadora"], ["dj"], ["ronin"], ["campea"], ["entregadora"], ["medica"], ["sucateiro"], ["capoeirista"]]) -> void:
+func test_nenhum_lutador_passa_do_limite_de_triangulos(nome: String, test_parameters := [["apostador"], ["tinta"], ["elementos"], ["arsenal"], ["invocadora"], ["dj"], ["ronin"], ["campea"], ["entregadora"], ["medica"], ["sucateiro"], ["capoeirista"], ["maldita"], ["maldita_fera"]]) -> void:
 	var caminho := "res://arte/modelos/lutadores/%s" % nome
 	var armas := _triangulos(caminho + "_armas.glb") if ResourceLoader.exists(caminho + "_armas.glb") else 0
 	assert_int(_triangulos(caminho + ".glb") + armas).is_between(20000, 32000)

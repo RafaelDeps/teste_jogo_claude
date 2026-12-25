@@ -55,6 +55,11 @@ func pontos() -> PackedVector3Array:
 	return _pontos
 
 
+## O corpo ficou escondido: a proxima vez comeca do lugar certo.
+func largar() -> void:
+	_pontos.clear()
+
+
 ## `mundo` e o lugar do lutador; `volta`, o caminho contrario; `pernas`, vazio para o que nao pende do quadril.
 func balancar(tempo: float, delta: float, mundo: Transform3D, volta: Transform3D, pernas: PackedVector3Array) -> void:
 	var junta := _corpo.junta(_preso)

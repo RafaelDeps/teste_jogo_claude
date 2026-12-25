@@ -34,6 +34,9 @@ const DESENHOS := {
 	&"porta": preload("res://jogo/visao/efeitos/sucateiro/sucata_visao.gd"),
 	&"prensa": preload("res://jogo/visao/efeitos/sucateiro/prensa_visao.gd"),
 	&"roda": preload("res://jogo/visao/efeitos/capoeirista/roda_visao.gd"),
+	&"rasgo": preload("res://jogo/visao/efeitos/maldita/rasgo_visao.gd"),
+	&"uivo": preload("res://jogo/visao/efeitos/maldita/uivo_visao.gd"),
+	&"fome": preload("res://jogo/visao/efeitos/maldita/boca_visao.gd"),
 }
 ## Quem desenha os golpes de combo de cada lutador. Sombra e Arsenal tem os seus dentro do proprio kit.
 const COMBOS := {
@@ -47,6 +50,7 @@ const COMBOS := {
 	&"entregadora": preload("res://jogo/visao/efeitos/entregadora/entregadora_combo.gd"),
 	&"medica": preload("res://jogo/visao/efeitos/medica/medica_combo.gd"),
 	&"capoeirista": preload("res://jogo/visao/efeitos/capoeirista/capoeirista_combo.gd"),
+	&"maldita": preload("res://jogo/visao/efeitos/maldita/maldita_combo.gd"),
 }
 ## Quantos de cada ja nascem prontos, para nada travar no meio da luta.
 const PRONTOS := 2
@@ -71,7 +75,8 @@ var _ativos := {}
 var _saindo: Array[EfeitoVisao] = []
 var _kits := { &"elementos": ElementosVisao.new(), &"tinta": TintaVisao.new(), &"arsenal": ArsenalVisao.new(), &"apostador": ApostadorVisao.new(),
 		&"invocadora": InvocadoraVisao.new(), &"dj": DjVisao.new(), &"ronin": RoninVisao.new(), &"campea": CampeaVisao.new(),
-		&"entregadora": EntregadoraVisao.new(), &"medica": MedicaVisao.new(), &"sucateiro": SucateiroVisao.new(), &"capoeirista": CapoeiristaVisao.new(), &"condicoes": condicoes }
+		&"entregadora": EntregadoraVisao.new(), &"medica": MedicaVisao.new(), &"sucateiro": SucateiroVisao.new(), &"capoeirista": CapoeiristaVisao.new(),
+		&"maldita": MalditaVisao.new(), &"condicoes": condicoes }
 ## So os de quem esta na luta: o poder roubado tambem vem de alguem dela.
 var _acordados: Array[KitVisao] = []
 ## Um por lutador da luta que tenha desenho de combo.

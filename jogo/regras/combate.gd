@@ -10,6 +10,8 @@ static func guardar(luta: Luta, l: Lutador, c: Comando) -> void:
 	if Poder.em_paralelo(l, c.acao):
 		l.dado_guardado = c.acao
 		l.passos_dado = luta.gerais.guarda_comando
+	elif c.acao == Comando.Acao.APARAR and l.fera():
+		luta.avisar(Evento.Tipo.EFEITO_NASCEU, l.indice, l.posicao, 0.0, &"rosnou")
 	elif c.acao != Comando.Acao.NENHUMA:
 		l.comando_guardado = c.acao
 		l.passos_guardado = luta.gerais.guarda_comando
@@ -32,6 +34,7 @@ static func contar(luta: Luta, l: Lutador) -> void:
 	l.firme = maxi(0, l.firme - 1)
 	KitSucateiro.contar(l)
 	KitCapoeirista.contar(l)
+	KitMaldita.contar(luta, l)
 	l.preso_na_defesa = maxi(0, l.preso_na_defesa - 1)
 	l.passos_arma = maxi(0, l.passos_arma - 1)
 	if l.janela_parry > 0:
@@ -78,7 +81,7 @@ static func decidir(luta: Luta, l: Lutador, c: Comando) -> void:
 			if (Comando.e_poder(l.comando_guardado) or l.comando_guardado == Comando.Acao.ESPECIAL) and not l.dados.poderes.is_empty():
 				luta.avisar(Evento.Tipo.PODER_NEGADO, l.indice, l.posicao)
 			l.comando_guardado = Comando.Acao.NENHUMA
-	if l.estado == Lutador.Estado.LIVRE and c.defender and not l.no_ar():
+	if l.estado == Lutador.Estado.LIVRE and c.defender and not l.no_ar() and not l.fera():
 		l.mudar(Lutador.Estado.DEFENDENDO)
 	elif l.estado == Lutador.Estado.DEFENDENDO and not c.defender and l.preso_na_defesa == 0:
 		l.mudar(Lutador.Estado.LIVRE)
@@ -140,6 +143,8 @@ static func atingir(luta: Luta, de: Lutador, em: Lutador, golpe: DadosGolpe, pon
 	if KitSucateiro.segurou(luta, de, em, golpe, ponto):
 		return Resultado.DEFENDIDO
 	dano *= KitRonin.gastar_fio(de, golpe) * KitEntregadora.gastar(de, golpe) * KitMedica.diagnostico(de, em, golpe) * KitCapoeirista.gingar(luta, de, golpe)
+	if em.fera():
+		dano *= KitMaldita.COURO
 	em.janela_parry = 0
 	em.preso_por = de.indice
 	em.derrubado_por = de.indice
@@ -148,6 +153,7 @@ static func atingir(luta: Luta, de: Lutador, em: Lutador, golpe: DadosGolpe, pon
 	var real := dano * fator(luta.gerais, maxi(1, em.acertos_recebidos))
 	em.vida = maxf(0.0, em.vida - real)
 	Especial.por_dano(de, em, real)
+	KitMaldita.por_dano(de, em, real, primeira)
 	luta.avisar(Evento.Tipo.ACERTO, de.indice, ponto, real, golpe.nome, em.indice)
 	KitSucateiro.ferro_velho(luta, em, golpe, real, rumo)
 	Provocacao.interromper(luta, em)
@@ -169,7 +175,7 @@ static func atingir(luta: Luta, de: Lutador, em: Lutador, golpe: DadosGolpe, pon
 
 
 static func expor(luta: Luta, l: Lutador) -> void:
-	l.mudar(Lutador.Estado.EXPOSTO, luta.gerais.exposto)
+	l.mudar(Lutador.Estado.EXPOSTO, int(luta.gerais.exposto * (KitMaldita.SE_SOLTA if l.fera() else 1.0)))
 
 
 ## Dano que nao prende, nao pausa e nao conta no combo.

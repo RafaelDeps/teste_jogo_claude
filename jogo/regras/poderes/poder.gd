@@ -69,6 +69,9 @@ static func usar(luta: Luta, l: Lutador, acao: Comando.Acao) -> void:
 			KitElementos.marcar_terra(luta, l, p)
 		&"atalho":
 			l.recargas[i] = KitEntregadora.ENTRE
+		&"surto", &"voltar":
+			# Interrompida, nao gasta nada. O descanso comeca quando ela troca.
+			l.recargas[i] = 0
 
 
 ## Um passo do poder ou especial em andamento.
@@ -148,6 +151,19 @@ static func agir(luta: Luta, l: Lutador) -> void:
 			KitSucateiro.blindar(luta, l, p)
 		&"au":
 			KitCapoeirista.au(luta, l, p)
+		&"rasgo":
+			if na_hora(l, p):
+				Efeitos.atirar(luta, l, p, Efeito.Tipo.RAJADA)
+		&"coice":
+			KitMaldita.coice(luta, l, p)
+		&"surto":
+			KitMaldita.surtar(luta, l, p)
+		&"bote":
+			KitMaldita.bote(luta, l, p)
+		&"uivo":
+			KitDj.grave(luta, l, p)
+		&"voltar":
+			KitMaldita.voltar(luta, l, p)
 
 
 ## Primeiro passo depois do preparo.
@@ -162,6 +178,10 @@ static func _condicao(luta: Luta, l: Lutador, p: DadosPoder) -> bool:
 		return KitInvocadora.dela(luta, l.indice, p.nome) == null
 	if p.nome == &"caixa_som":
 		return KitDj.dele(luta, l.indice) == null
+	if p.nome == &"surto":
+		return l.furia >= KitMaldita.MINIMO
+	if p.nome == &"voltar":
+		return l.fera()
 	if p.nome == &"postura":
 		return not l.no_ar()
 	return true

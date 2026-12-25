@@ -1,0 +1,22 @@
+[gd_resource type="Resource" script_class="DadosAssinatura" format=3]
+
+[ext_resource type="Script" path="res://jogo/regras/dados/dados_assinatura.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+nome = &"maldita_unhadas"
+cancela_em = 492
+pausa_impacto = 6
+altura = 1.1
+atordoamento = 20
+preparo = 8
+ativo = 9
+recuperacao = 18
+dano = 38.0
+dano_final = 46.0
+batidas = 2
+intervalo = 6
+arremesso = Vector2(11, 6)
+alcance = 1.2
+raio = 1.1
+avanco = 1.0

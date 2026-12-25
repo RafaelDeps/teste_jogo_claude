@@ -1,0 +1,19 @@
+[gd_resource type="Resource" script_class="DadosPoder" format=3]
+
+[ext_resource type="Script" path="res://jogo/regras/dados/dados_poder.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+nome = &"voltar"
+titulo = "VOLTAR A SI"
+preparo = 8
+ativo = 1
+recuperacao = 6
+dano = 0.0
+aparavel = false
+alcance = 0.0
+raio = 0.5
+recarga = 60
+cancela_em = 264
+bot_de = 0.0
+bot_ate = 30.0

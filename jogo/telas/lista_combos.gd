@@ -17,9 +17,14 @@ const BOTAO := 62.0
 const VAO := 18.0
 const BARRA := 92.0
 const LETRA := 34
+## Metade da distancia entre os dois botoes de baixo.
+const ABRE_BOTOES := 250.0
 
 var sair: Button
+## Mostra os golpes da outra forma. So aparece para quem tem duas.
+var virar: Button
 var _dados: DadosLutador
+var _formas: Array[DadosLutador] = []
 var _leitor: Leitor
 
 
@@ -27,15 +32,36 @@ func _ready() -> void:
 	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	sair = Estilo.botao("VOLTAR")
 	add_child(sair)
-	sair.set_anchors_and_offsets_preset(Control.PRESET_CENTER_BOTTOM, Control.PRESET_MODE_MINSIZE, 56)
+	virar = Estilo.botao("")
+	add_child(virar)
+	virar.pressed.connect(_virar)
+	for b: Button in [sair, virar]:
+		b.set_anchors_and_offsets_preset(Control.PRESET_CENTER_BOTTOM, Control.PRESET_MODE_MINSIZE, 56)
 	hide()
 
 
-func abrir(dados: DadosLutador, leitor: Leitor) -> void:
-	_dados = dados
+func abrir(dados: DadosLutador, leitor: Leitor, na_outra := false) -> void:
+	_formas.assign([dados, dados.outra] if dados.outra else [dados])
 	_leitor = leitor
+	virar.visible = _formas.size() > 1
+	var abre := ABRE_BOTOES if virar.visible else 0.0
+	for par: Array in [[sair, abre], [virar, -abre]]:
+		var b: Button = par[0]
+		b.offset_left = par[1] - b.custom_minimum_size.x / 2
+		b.offset_right = par[1] + b.custom_minimum_size.x / 2
+	_mostrar(int(na_outra and virar.visible))
 	show()
 	sair.grab_focus()
+
+
+func _virar() -> void:
+	_mostrar(1 - _formas.find(_dados))
+
+
+func _mostrar(qual: int) -> void:
+	_dados = _formas[qual]
+	if virar.visible:
+		virar.text = "VER: %s" % _formas[1 - qual].nome.to_upper()
 	queue_redraw()
 
 

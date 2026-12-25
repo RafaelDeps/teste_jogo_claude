@@ -1,0 +1,23 @@
+[gd_resource type="Resource" script_class="DadosPoder" format=3]
+
+[ext_resource type="Script" path="res://jogo/regras/dados/dados_poder.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+nome = &"fome"
+titulo = "A FOME"
+preparo = 22
+ativo = 6
+recuperacao = 20
+dano = 430.0
+atordoamento = 30
+arremesso = Vector2(4, 11)
+pausa_impacto = 12
+aparavel = false
+alcance = 0.5
+altura = 2.2
+raio = 2.7
+distancia = 14.0
+estopim = 48
+bot_de = 0.0
+bot_ate = 11.0

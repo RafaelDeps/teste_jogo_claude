@@ -44,19 +44,21 @@ No violations.
 | `recargas_outra` | `Lutador` | recharges of the form that is not in use; they also run |
 
 Constants in `jogo/regras/poderes/maldita.gd` (`KitMaldita`): `MINIMO` 34, `DURA` 720 steps for 100, `POR_ACERTO` 4,
-`ABERTA` 22 steps.
+`ABERTA` 22 steps, `COURO` .86, `SE_SOLTA` .5.
 
-First values: woman speed 1.03, damage .93; beast speed 1.15, damage 1.14; both life .98, dash .95.
+Final values: woman speed 1.04, damage 1.0; beast speed 1.13, damage 1.18 (the Sombra keeps the highest); both life 1.05,
+dash .95. The hide of the beast lets 86% of the damage through (`COURO`), and a parried beast is open for half the time
+(`SE_SOLTA`): without them she was weaker than the woman, since she has neither defense nor parry.
 
 | Attack | prep / active / recovery | Damage | Notes |
 |---|---|---|---|
 | `rasgo` | 14 / - / 16 | 115 | shot, 17 m/s, breaks on solid things |
 | `coice` | 10 / 5 / 18 | 95 | pushes 11 m/s, slides her back 3.5 m |
-| `surto` | 16 / 6 / 10 | 60 | radius 2.6; changes on the first active step |
+| `surto` | 16 / 6 / 10 | 90 | radius 2.6; changes on the first active step |
 | `bote` | 12 / 24 / 18 | 135 | up to 8 m, `derruba` |
-| `uivo` | 18 / 6 / 18 | 45 | ring of 5 m, slows for 110 steps |
+| `uivo` | 18 / 6 / 18 | 80 | ring of 5 m, slows for 110 steps |
 | `voltar` | 8 / 1 / 6 | 0 | |
-| `fome` | special, mark 48 steps | 430 | radius 2.4, on the ground under the enemy |
+| `fome` | special, mark 48 steps | 430 | radius 2.7, on the ground under the enemy |
 
 ### Combos (final values are measured with the tool of 011)
 
@@ -64,11 +66,11 @@ First values: woman speed 1.03, damage .93; beast speed 1.15, damage 1.14; both 
 |---|---|---|---|---|
 | UNHADAS | L L L L | | DESPEDAÇA | L L L |
 | CHICOTADA (chain of the collar) | L L ... L | | MANDÍBULA | L ... P |
-| CASACO NA CARA | L P L | | CHIFRADA | P L (up) |
-| BOTA NO QUEIXO | L ... P (up) | | ESMAGA | P ... P |
-| TROPEÇO | P P | | GARRA DUPLA | L L P |
-| ar: ARRANHÃO | ar: L L L | | ar: RASANTE | ar: L L |
-| ar: SALTO DA BOTA | ar: L P (down) | | ar: QUEDA DA FERA | ar: P (down) |
+| CASACO NA CARA | L P L | | GARRA DUPLA | P L L |
+| CABEÇADA | L ... P L | | ESMAGA | P ... P |
+| BOTA NO QUEIXO | P L (up) | | CHIFRADA | P P (up) |
+| ar: ARRANHÃO | ar: L L L | | ar: RASANTE | ar: L L L |
+| ar: PISADA DE BOTA | ar: L P (down) | | ar: QUEDA DA FERA | ar: P L (down) |
 
 ## Files
 

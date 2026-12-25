@@ -13,6 +13,7 @@ const PARTIDAS := [
 	["sucateiro_capoeirista", ["sucateiro", "capoeirista"], "duelo", "porto", 16],
 	["quatro", ["capoeirista", "sucateiro", "tinta", "invocadora"], "todos", "porto", 17],
 	["times", ["medica", "apostador", "dj", "ronin"], "2x2", "telhados_cidade", 18],
+	["maldita_maldita", ["maldita", "maldita"], "duelo", "barracao", 19],
 ]
 
 

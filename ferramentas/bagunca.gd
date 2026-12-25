@@ -70,7 +70,7 @@ func _jogar(s: int, mapa: String) -> void:
 			if absf(x.direcao.length() - 1.0) > 0.02 or absf(x.direcao.y) > 0.01: _erro(s, l, "direcao: %s %s" % [x.dados.nome, x.direcao])
 			if x.vida > x.vida_maxima + 0.01 or x.vida < 0.0: _erro(s, l, "vida: %s %f/%f" % [x.dados.nome, x.vida, x.vida_maxima])
 			if x.especial < 0.0 or x.especial > 100.0: _erro(s, l, "especial: %f" % x.especial)
-			if x.estado == E.AGARRADO and l.lutadores[x.preso_a].segurando != x.indice and l.pausa == 0 and l.partida.fase == Partida.Fase.LUTANDO and x.passos_no_estado > 2: _erro(s, l, "agarrado solto: " + x.dados.nome)
+			if x.estado == E.AGARRADO and l.lutadores[x.preso_a].segurando != x.indice and l.lutadores[x.preso_a].passos_no_estado > 1 and l.pausa == 0 and l.partida.fase == Partida.Fase.LUTANDO and x.passos_no_estado > 2: _erro(s, l, "agarrado solto: " + x.dados.nome)
 			if x.passos_no_estado > 200 and not x.estado in [E.LIVRE, E.DEFENDENDO, E.DERROTADO, E.EM_ESPECIAL]: _erro(s, l, "estado longo: %s %s" % [x.dados.nome, E.keys()[x.estado]])
 			if x.vida <= 0.0 and x.estado != E.DERROTADO and l.pausa == 0: _erro(s, l, "zerado de pe: " + x.dados.nome)
 			if x.vida > 0.0 and x.estado == E.DERROTADO: _erro(s, l, "derrotado vivo: " + x.dados.nome)

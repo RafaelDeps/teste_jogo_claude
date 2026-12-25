@@ -1,0 +1,26 @@
+[gd_resource type="Resource" script_class="DadosPoder" format=3]
+
+[ext_resource type="Script" path="res://jogo/regras/dados/dados_poder.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+nome = &"rasgo"
+titulo = "RASGO"
+preparo = 14
+ativo = 2
+recuperacao = 16
+dano = 115.0
+atordoamento = 22
+empurrao = 1.2
+levanta = 3.0
+pausa_impacto = 5
+alcance = 0.9
+altura = 1.0
+raio = 0.45
+meia_largura = 0.8
+recarga = 300
+distancia = 11.0
+velocidade_tiro = 17.0
+cancela_em = 264
+bot_de = 3.0
+bot_ate = 10.0

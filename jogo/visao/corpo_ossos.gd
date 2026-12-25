@@ -6,7 +6,7 @@ extends RefCounted
 const COR := "res://arte/texturas/lutadores/%s_cor.png"
 const RELEVO := "res://arte/texturas/lutadores/%s_relevo.png"
 ## Quanto a arena clareia a textura de quem veste claro; os outros usam o valor do desenho.
-const GANHO := { "tinta": 1.45, "elementos": 1.5, "arsenal": 1.5, "invocadora": 1.55, "dj": 1.5, "ronin": 1.5, "campea": 1.5, "entregadora": 1.5, "medica": 1.5, "sucateiro": 1.5, "capoeirista": 1.5 }
+const GANHO := { "tinta": 1.45, "elementos": 1.5, "arsenal": 1.5, "invocadora": 1.55, "dj": 1.5, "ronin": 1.5, "campea": 1.5, "entregadora": 1.5, "medica": 1.5, "sucateiro": 1.5, "capoeirista": 1.5, "maldita": 1.5, "maldita_fera": 1.5 }
 ## Perna mais grossa que a comum empurra o pano para mais longe.
 const GROSSO := { "elementos": 1.35 }
 ## As poses foram feitas para um corpo destas medidas.
@@ -22,6 +22,8 @@ const ESTICA_PERNA := 1.06
 const PUNHO := 0.22
 const FECHA_NO_DEDO := 1.6
 const FECHA_NO_POLEGAR := 1.0
+## Quanto o queixo solto da fera desce com a boca toda aberta.
+const ABRE_BOCA := 0.62
 const CONTORNO := 0.009
 const RECUO_DO_CONTORNO := 0.03
 const LADOS: Array[String] = ["e", "d"]
@@ -30,7 +32,7 @@ const LADOS: Array[String] = ["e", "d"]
 const PANOS := [["saia_", "quadril", 0.35, INF], ["cauda_", "quadril", 0.3, INF], ["capa_", "peito", 0.6, INF],
 	["mecha_", "cabeca", 0.7, 0.07], ["dread_", "cabeca", 0.7, 0.045], ["barba_", "cabeca", 0.6, 0.06], ["tranca_", "cabeca", 0.35, 0.09], ["trancao_", "peito", 0.3, 0.13],
 	["cabaca_", "quadril", 0.35, 0.06], ["dados_", "quadril", 0.04, INF], ["ponta_", "quadril", 0.35, 0.16], ["vareta_", "peito", 0.55, 0.16],
-	["soroe_", "peito", 0.22, 0.13], ["sorod_", "peito", 0.26, 0.11]]
+	["corrente_", "peito", 0.12, 0.2], ["soroe_", "peito", 0.22, 0.13], ["sorod_", "peito", 0.26, 0.11]]
 
 ## Arma presa nas costas: some dali quando vai para a mao.
 const ARMA := "arma_%s"
@@ -67,6 +69,9 @@ class Meio:
 	var cintura: int
 	var peito: int
 	var cabeca: int
+	## So quem tem o queixo solto; os outros, -1.
+	var queixo := -1
+	var ate_queixo: Vector3
 	var ate_cintura: Vector3
 	var ate_peito: Vector3
 	var ate_cabeca: Vector3
@@ -200,6 +205,9 @@ func posar(pose: Dictionary, no_chao: bool) -> void:
 		por_osso(_ossos[ARMA % arma], Transform3D(peito.basis * Basis.from_scale(Vector3.ONE * quanto), peito * (_tronco.ate_arma[arma] as Vector3)))
 	var olhar := q.basis * Basis.from_euler(Vector3(inclina.x * 0.35, inclina.y * 0.2, 0) + pose.cabeca)
 	por_osso(_tronco.cabeca, Transform3D(olhar, peito * _tronco.ate_cabeca))
+	if _tronco.queixo >= 0:
+		var cabeca := junta("cabeca")
+		por_osso(_tronco.queixo, Transform3D(cabeca.basis * Basis(Vector3.RIGHT, -ABRE_BOCA * pose.boca), cabeca * _tronco.ate_queixo))
 	for l in _lados:
 		_braco(pose, q, peito, l)
 		_por_perna(pose, q, l, no_chao)
@@ -213,6 +221,13 @@ func guardar(arma: String, quanto: float) -> void:
 
 func guardada(arma: String) -> float:
 	return _guardadas.get(arma, 0.0)
+
+
+## Guardado enquanto o outro corpo do mesmo lutador esta a vista.
+func aparecer(sim: bool) -> void:
+	esqueleto.visible = sim
+	for p in _panos:
+		p.largar()
 
 
 func balancar(tempo: float, delta: float) -> void:
@@ -300,6 +315,9 @@ func _medir_meio() -> void:
 	m.ate_cintura = _salto("quadril", "cintura")
 	m.ate_peito = _salto("cintura", "peito")
 	m.ate_cabeca = _salto("peito", "cabeca")
+	if _ossos.has("queixo"):
+		m.queixo = _ossos["queixo"]
+		m.ate_queixo = _salto("cabeca", "queixo")
 	for arma: String in _guardadas:
 		m.ate_arma[arma] = _salto("peito", ARMA % arma)
 	_tronco = m

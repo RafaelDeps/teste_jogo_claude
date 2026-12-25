@@ -108,8 +108,26 @@ func decidir(luta: Luta, i: int) -> Comando:
 	c.alvo = alvo
 	_pular_rastro(luta, eu, c)
 	_socorrer(luta, eu, c)
+	if eu.fera():
+		_sem_defesa(luta, eu, c)
 	Caminho.ajustar(luta, eu, c, _lado)
 	return c
+
+
+## Quem nao pode se defender anda de lado em vez de esperar, sai com um dash na hora em que apararia, e volta batendo.
+func _sem_defesa(luta: Luta, eu: Lutador, c: Comando) -> void:
+	var ate := luta.inimigo_de(eu).posicao - eu.posicao
+	var lado := Vector2(ate.x, ate.z).orthogonal().normalized() * _lado
+	if c.defender:
+		c.defender = false
+		c.mover = lado
+	if c.acao != Comando.Acao.APARAR:
+		return
+	c.acao = Comando.Acao.NENHUMA
+	c.mover = lado
+	if eu.cargas_dash > 0:
+		c.apertar(Comando.Acao.DASH)
+		_mudar_plano(Plano.ATACAR, 30)
 
 
 func _escolher(luta: Luta, eu: Lutador) -> Comando:
@@ -436,6 +454,9 @@ func _emendar(luta: Luta, eu: Lutador, rumo: Vector2, c: Comando) -> void:
 		return
 	var tem_lista := not eu.dados.combos.is_empty()
 	if tem_lista and BotCombos.sobe(eu, eu.combo_no):
+		if dados.le_pausa and BotPoderes.boca_pronta(luta, eu):
+			c.apertar(Comando.Acao.ESPECIAL)
+			return
 		_pular_atras(eu, rumo, c)
 		return
 	var fim := eu.golpe_atual.arremessa() or eu.dados.arvore().nos[eu.combo_no].toques >= dados.combo
@@ -584,6 +605,9 @@ func _planejar(luta: Luta, eu: Lutador, alvo: Vista, distancia: float) -> void:
 	if distancia < PERTO:
 		pesos = { Plano.ATACAR: 55, Plano.PESADO: 14, Plano.GUARDAR: 13, Plano.RECUAR: 6, Plano.SALTAR: 7, Plano.RODEAR: 5,
 				Plano.APARAR: int(dados.parry * PESO_APARAR) }
+		if eu.fera():
+			pesos.erase(Plano.GUARDAR)
+			pesos.erase(Plano.APARAR)
 	elif distancia < MEDIO:
 		pesos = { Plano.ATACAR: 38, Plano.INVESTIR: 26, Plano.SALTAR: 16, Plano.RODEAR: 14, Plano.PESADO: 6 }
 	else:

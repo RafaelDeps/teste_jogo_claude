@@ -15,6 +15,10 @@ const LETRA_DAS_DICAS := 26
 ## Vida que passou pela defesa: fica na barra um instante e depois escorre.
 const PASSOU := Color(1.0, 0.5, 0.08)
 const ESPERA_PASSOU := 0.4
+const RAIVA := Color(1.0, 0.3, 0.05)
+const RAIVA_CLARA := Color(1.0, 0.72, 0.3)
+## Antes da marca, a barra ainda nao serve para nada: cor apagada.
+const RAIVA_FRIA := Color(0.55, 0.13, 0.12)
 
 var luta: Luta
 var cores: Array[Color] = [Color.WHITE, Color.WHITE]
@@ -127,6 +131,8 @@ func _montar_pedacos() -> void:
 	for i in 2 if duelo else 1:
 		_novo_pedaco("vida %d" % i, _vida.bind(i))
 		_novo_pedaco("especial %d" % i, _barra_especial.bind(i))
+		if luta.lutadores[i].dados.passiva == &"maldicao":
+			_novo_pedaco("raiva %d" % i, _barra_raiva.bind(i))
 	if not duelo:
 		for i in range(1, luta.lutadores.size()):
 			_novo_pedaco("outro %d" % i, _outro.bind(i))
@@ -170,6 +176,10 @@ func _conferir() -> void:
 			continue
 		_ver("vida %d" % i, [l.vida, _rastro[i], _passou[i], l.cargas_dash, luta.partida.vitorias[i]])
 		_ver("especial %d" % i, [l.especial, pulsa if l.especial >= Especial.CHEIO else 0, no_controle])
+	for i in luta.lutadores.size():
+		if _pedacos.has("raiva %d" % i):
+			var dela := luta.lutadores[i]
+			_ver("raiva %d" % i, [dela.furia, dela.fera(), pulsa if dela.fera() or dela.furia >= KitMaldita.MINIMO else 0])
 	_ver("relogio", _segundos())
 	var eu := luta.lutadores[0]
 	for i in eu.dados.poderes.size():
@@ -317,6 +327,28 @@ func _barra_especial(i: int) -> void:
 		_faixa(x if i == 0 else x + largura - w, y, w, 16, Color(1.0, 0.82, 0.2) if cheia else Color(0.95, 0.5, 0.15))
 	if cheia and i == 0:
 		_texto("ESPECIAL  " + tecla(&"especial"), Vector2(x + largura + 22, y + 18), 26, Color(1, 0.9, 0.4))
+
+
+## A raiva dela: enche batendo e apanhando, com a marca de onde ja da para virar; na fera, escorre.
+func _barra_raiva(i: int) -> void:
+	var l := luta.lutadores[i]
+	var largura := size.x * 0.17
+	var x := 62.0 + size.x * 0.24 - largura if i == 0 else size.x - 60.0 - largura
+	var y := 140.0
+	var parte := l.furia / KitMaldita.CHEIA
+	var pode := l.fera() or l.furia >= KitMaldita.MINIMO
+	var pulsa := 0.5 + 0.5 * sin(Time.get_ticks_msec() * (0.018 if l.fera() else 0.009))
+	_faixa(x - 4, y - 4, largura + 8, 22, RAIVA.lerp(RAIVA_CLARA, pulsa) if pode else ESCURO)
+	_faixa(x, y, largura, 14, Color(0.2, 0.06, 0.09))
+	var w := largura * parte
+	if w > 1.0:
+		_faixa(x if i == 0 else x + largura - w, y, w, 14, RAIVA.lerp(RAIVA_CLARA, 0.35 + 0.4 * pulsa) if pode else RAIVA_FRIA)
+	if not l.fera():
+		var marca := largura * KitMaldita.MINIMO / KitMaldita.CHEIA
+		_tela.draw_rect(Rect2(x + marca if i == 0 else x + largura - marca, y - 6, 4, 26), Color.WHITE)
+	var texto := "FERA" if l.fera() else "RAIVA"
+	var onde := x + largura + 20 if i == 0 else x - 20 - _fonte.get_string_size(texto, HORIZONTAL_ALIGNMENT_LEFT, -1, 22).x
+	_texto(texto, Vector2(onde, y + 16), 22, RAIVA_CLARA if pode else Color(1, 1, 1, 0.75))
 
 
 ## Tres medalhas embaixo a esquerda, que enchem enquanto recarregam.

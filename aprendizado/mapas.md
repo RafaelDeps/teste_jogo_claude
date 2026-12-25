@@ -50,3 +50,4 @@ Cada mapa é um script em `arte/modelos/mapas/<nome>.py`, feito com `oficina.py`
 - A oficina escreve o céu com `process_mode = 2` (aos poucos). Escrevia 1, e gerar um mapa de novo traria o problema de volta.
 - Céu nunca no modo "quality": sozinho era o maior gasto da placa ([desempenho.md](desempenho.md)).
 - Ruído, água e outros sons de fundo são gerados em `ferramentas/gerar_ambiente.py`.
+- Vão estreito entre uma coisa alta e a parede: quem corre não entra, mas quem **cai de cima** pousa nele e fica com meio corpo na parede (sai pulando). Encostar caixa e contêiner na parede, ou deixar mais de 1 m. No Barracão foi corrigido e tem teste; no Porto (contêineres do fundo) e no Drive-in ainda há alguns.

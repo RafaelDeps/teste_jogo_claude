@@ -73,7 +73,7 @@ func seguir(dele: Lutador, passou: float) -> void:
 	_onda.passar(delta)
 	g = l.golpe_atual as DadosAssinatura if l.estado == Lutador.Estado.ATACANDO else null
 	# O nome do golpe comeca com o do dono: ninguem desenha o golpe de outro.
-	var agora := String(g.nome).get_slice("_", 1) if g else ""
+	var agora := String(g.nome).trim_prefix(boneco.kit + "_") if g else ""
 	if agora != curto or (g and l.passos_no_estado < n):
 		batida = -1
 		_caiu = false

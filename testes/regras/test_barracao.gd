@@ -142,3 +142,17 @@ func _luta(gerais: DadosGerais = AjudaLuta.gerais()) -> Luta:
 	c.lutadores = [load("res://dados/lutadores/tinta.tres"), load("res://dados/lutadores/ronin.tres")]
 	c.mapa = Mapas.carregar("barracao")
 	return Luta.new(c, 1)
+
+
+## Caindo de cima da caixa, ninguem fica enfiado entre ela e a parede.
+func test_as_caixas_encostam_na_parede() -> void:
+	var c := ConfigLuta.new()
+	c.gerais = load("res://dados/geral.tres")
+	c.mapa = Mapas.carregar("barracao")
+	c.lutadores = [load("res://dados/lutadores/boneco.tres"), load("res://dados/lutadores/boneco.tres")]
+	var l := Luta.new(c, 1)
+	for de: Vector3 in [Vector3(-22.6, 0, 3.0), Vector3(-22.6, 0, 2.2), Vector3(22.6, 0, 2.6), Vector3(22.6, 0, 1.9)]:
+		var onde := de
+		for k in 12:
+			onde = Mapa.empurrar(l, onde, l.gerais.raio_corpo, l.gerais.altura_corpo)[0]
+		assert_vector(Mapa.empurrar(l, onde, l.gerais.raio_corpo * 0.7, l.gerais.altura_corpo)[1]).override_failure_message(str(de)).is_equal(Vector3.ZERO)

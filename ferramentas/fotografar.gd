@@ -138,6 +138,15 @@ func _combos(so: String) -> void:
 			todos.append(p)
 		for g in todos:
 			await _golpe_em_luta(cena, nome, g)
+		if dados.outra:
+			var ela := cena.luta.lutadores[0]
+			ela.furia = KitMaldita.CHEIA
+			if not ela.fera():
+				KitMaldita._trocar(cena.luta, ela)
+			for i in 90:
+				cena._process(1.0 / 60.0)
+			for g: DadosGolpe in dados.outra.combos.map(func(c: DadosCombo) -> DadosGolpe: return c.golpe) + dados.outra.poderes:
+				await _golpe_em_luta(cena, nome, g)
 		root.remove_child(_camera)
 		cena.free()
 

@@ -1,0 +1,25 @@
+[gd_resource type="Resource" script_class="DadosPoder" format=3]
+
+[ext_resource type="Script" path="res://jogo/regras/dados/dados_poder.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+nome = &"surto"
+titulo = "SURTO"
+preparo = 16
+ativo = 6
+recuperacao = 10
+dano = 90.0
+atordoamento = 20
+empurrao = 3.0
+levanta = 3.0
+pausa_impacto = 6
+aparavel = false
+alcance = 0.0
+altura = 1.0
+raio = 2.6
+recarga = 300
+cancela_em = 264
+bot_de = 0.0
+bot_ate = 5.0
+bot_combo = true

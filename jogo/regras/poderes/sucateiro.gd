@@ -205,7 +205,7 @@ static func ferro_velho(luta: Luta, em: Lutador, golpe: DadosGolpe, dano: float,
 
 
 static func chamar_prensa(luta: Luta, l: Lutador, p: DadosPoder) -> void:
-	var onde := _debaixo(luta, luta.inimigo_de(l))
+	var onde := debaixo(luta, luta.inimigo_de(l))
 	Efeitos.criar(luta, Efeito.new(Efeito.Tipo.PRENSA, l.indice, p, onde, p.raio, p.estopim))
 
 
@@ -213,23 +213,17 @@ static func chamar_prensa(luta: Luta, l: Lutador, p: DadosPoder) -> void:
 static func prensa(luta: Luta, e: Efeito) -> bool:
 	var dono := luta.lutadores[e.dono]
 	if e.idade <= SEGUE:
-		e.posicao = _debaixo(luta, luta.inimigo_de(dono))
+		e.posicao = debaixo(luta, luta.inimigo_de(dono))
 	if e.passos_restantes > 0:
 		return true
-	Efeitos.ferir_quebraveis(luta, dono, e.posicao, e.raio, e.golpe.dano, e)
-	for alvo in luta.inimigos_perto(dono, e.posicao):
-		var fora := Alvo.plano(alvo.posicao - e.posicao)
-		if not alvo.vulneravel(luta.gerais) or fora.length() > e.raio + luta.gerais.raio_corpo or absf(alvo.posicao.y - e.posicao.y) > e.golpe.altura:
-			continue
-		var rumo := fora.normalized() if fora.length() > 0.05 else dono.direcao
-		Combate.atingir(luta, dono, alvo, e.golpe, alvo.posicao + Vector3.UP, rumo, e.golpe.dano)
+	Efeitos.esmagar(luta, e)
 	for i in DA_PRENSA:
 		largar(luta, e.dono, e.posicao + Vector3.FORWARD.rotated(Vector3.UP, TAU * i / DA_PRENSA) * (e.raio + 0.4))
 	return false
 
 
 ## Chao firme embaixo dele; em cima de um vao, o ultimo lugar em que pisou.
-static func _debaixo(luta: Luta, x: Lutador) -> Vector3:
+static func debaixo(luta: Luta, x: Lutador) -> Vector3:
 	if luta.config.mapa == null:
 		return Vector3(x.posicao.x, 0, x.posicao.z)
 	return Mapa.apoio(luta, x, x.posicao, x.posicao.y)

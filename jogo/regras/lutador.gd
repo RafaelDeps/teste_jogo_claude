@@ -80,6 +80,10 @@ var ginga_vale := 0
 var ginga_golpe := &""
 var ginga_acao := -1
 var ginga_passos := 0
+## Raiva de 0 a 100, a ficha de humana enquanto ela e fera, e as recargas da forma que esta guardada. Ver KitMaldita.
+var furia := 0.0
+var humana: DadosLutador
+var recargas_outra := PackedInt32Array([0, 0, 0])
 ## Direcao pedida neste passo, para mirar um arremesso.
 var pedido := Vector2.ZERO
 ## Numero da acao, para um golpe nao ferir a mesma torreta duas vezes.
@@ -165,6 +169,10 @@ func recarga_do_dash(g: DadosGerais) -> int:
 	return maxi(1, roundi(g.dash_recarga * dados.fator_dash))
 
 
+func fera() -> bool:
+	return humana != null
+
+
 func no_ar() -> bool:
 	return posicao.y > chao
 
@@ -232,4 +240,4 @@ func resumo() -> int:
 			comando_guardado, passos_guardado, dado_guardado, passos_dado, mira, janela_parry, preso_na_defesa,
 			recuo, passos_recuo, destino, emergiu, ultima_arma, passos_arma, queima_vezes, queima_falta, acertos_recebidos, passos_preso, bateu_no_muro, imune,
 			corrente_usada, rumo_corrente, janela_corrente, guardados, pressa, pressa_fator, vida_maxima, alvo, solto, olhar, queima_de, preso_por, derrubado_por, chao, seguro,
-			feridos, corte_em, fio, embalo, trilha, firme, blindado, segurando, preso_a, jogado_por, couro, pedido, lento, lento_fator, veneno_vezes, veneno_falta, veneno_dano, veneno_de, marca, marca_de, chapas, chapas_passos, chapa_vez, chapa_passo, arrasto, arrasto_por_passo, ginga, ginga_vale, ginga_golpe, ginga_acao, ginga_passos])
+			feridos, corte_em, fio, embalo, trilha, firme, blindado, segurando, preso_a, jogado_por, couro, pedido, lento, lento_fator, veneno_vezes, veneno_falta, veneno_dano, veneno_de, marca, marca_de, chapas, chapas_passos, chapa_vez, chapa_passo, arrasto, arrasto_por_passo, ginga, ginga_vale, ginga_golpe, ginga_acao, ginga_passos, furia, fera(), recargas_outra])

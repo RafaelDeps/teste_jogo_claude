@@ -1,0 +1,99 @@
+[gd_resource type="Resource" script_class="DadosLutador" format=3]
+
+[ext_resource type="Script" path="res://jogo/regras/dados/dados_lutador.gd" id="s"]
+[ext_resource type="Script" path="res://jogo/regras/dados/dados_golpe.gd" id="g"]
+[ext_resource type="Script" path="res://jogo/regras/dados/dados_poder.gd" id="p"]
+[ext_resource type="Resource" path="res://dados/golpes/leve_1.tres" id="leve_1"]
+[ext_resource type="Resource" path="res://dados/golpes/leve_2.tres" id="leve_2"]
+[ext_resource type="Resource" path="res://dados/golpes/leve_3.tres" id="leve_3"]
+[ext_resource type="Resource" path="res://dados/golpes/leve_4.tres" id="leve_4"]
+[ext_resource type="Resource" path="res://dados/golpes/pesado.tres" id="pesado"]
+[ext_resource type="Resource" path="res://dados/golpes/aereo.tres" id="aereo"]
+[ext_resource type="Resource" path="res://dados/golpes/leve_ritmo.tres" id="leve_ritmo"]
+[ext_resource type="Resource" path="res://dados/golpes/pesado_abre.tres" id="pesado_abre"]
+[ext_resource type="Resource" path="res://dados/golpes/pesado_meio.tres" id="pesado_meio"]
+[ext_resource type="Resource" path="res://dados/golpes/aereo_2.tres" id="aereo_2"]
+[ext_resource type="Resource" path="res://dados/golpes/aereo_3.tres" id="aereo_3"]
+[ext_resource type="Resource" path="res://dados/golpes/rasgo.tres" id="rasgo"]
+[ext_resource type="Resource" path="res://dados/golpes/coice.tres" id="coice"]
+[ext_resource type="Resource" path="res://dados/golpes/surto.tres" id="surto"]
+[ext_resource type="Resource" path="res://dados/golpes/fome.tres" id="fome"]
+[ext_resource type="Resource" path="res://dados/lutadores/maldita_fera.tres" id="outra"]
+[ext_resource type="Script" path="res://jogo/regras/dados/dados_combo.gd" id="combo"]
+[ext_resource type="Resource" path="res://dados/golpes/combos/maldita/unhadas.tres" id="g_unhadas"]
+[ext_resource type="Resource" path="res://dados/golpes/combos/maldita/chicotada.tres" id="g_chicotada"]
+[ext_resource type="Resource" path="res://dados/golpes/combos/maldita/casaco.tres" id="g_casaco"]
+[ext_resource type="Resource" path="res://dados/golpes/combos/maldita/cabecada.tres" id="g_cabecada"]
+[ext_resource type="Resource" path="res://dados/golpes/combos/maldita/bota.tres" id="g_bota"]
+[ext_resource type="Resource" path="res://dados/golpes/combos/maldita/arranhao.tres" id="g_arranhao"]
+[ext_resource type="Resource" path="res://dados/golpes/combos/maldita/salto.tres" id="g_salto"]
+
+[sub_resource type="Resource" id="c_unhadas"]
+script = ExtResource("combo")
+titulo = "UNHADAS"
+comando = "L L L L"
+golpe = ExtResource("g_unhadas")
+
+[sub_resource type="Resource" id="c_chicotada"]
+script = ExtResource("combo")
+titulo = "CHICOTADA"
+comando = "L L ... L"
+golpe = ExtResource("g_chicotada")
+
+[sub_resource type="Resource" id="c_casaco"]
+script = ExtResource("combo")
+titulo = "CASACO NA CARA"
+comando = "L P L"
+golpe = ExtResource("g_casaco")
+
+[sub_resource type="Resource" id="c_cabecada"]
+script = ExtResource("combo")
+titulo = "CABEÇADA"
+comando = "L ... P L"
+golpe = ExtResource("g_cabecada")
+
+[sub_resource type="Resource" id="c_bota"]
+script = ExtResource("combo")
+titulo = "BOTA NO QUEIXO"
+comando = "P L"
+golpe = ExtResource("g_bota")
+papel = 1
+
+[sub_resource type="Resource" id="c_arranhao"]
+script = ExtResource("combo")
+titulo = "ARRANHÃO"
+comando = "ar: L L L"
+golpe = ExtResource("g_arranhao")
+
+[sub_resource type="Resource" id="c_salto"]
+script = ExtResource("combo")
+titulo = "PISADA DE BOTA"
+comando = "ar: L P"
+golpe = ExtResource("g_salto")
+papel = 2
+
+[resource]
+script = ExtResource("s")
+nome = "Maldita"
+em_teste = true
+cor = Color(0.86, 0.1, 0.26, 1)
+cor_alternativa = Color(0.94, 0.88, 0.74, 1)
+pulos = 2
+fator_vida = 1.05
+fator_velocidade = 1.04
+fator_dano = 1.0
+fator_dash = 0.95
+leves = Array[ExtResource("g")]([ExtResource("leve_1"), ExtResource("leve_2"), ExtResource("leve_3"), ExtResource("leve_4")])
+pesado = ExtResource("pesado")
+aereo = ExtResource("aereo")
+poderes = Array[ExtResource("p")]([ExtResource("rasgo"), ExtResource("coice"), ExtResource("surto")])
+passiva = &"maldicao"
+especial = ExtResource("fome")
+jeito = "Junta raiva até virar outra coisa."
+combos = Array[ExtResource("combo")]([SubResource("c_unhadas"), SubResource("c_chicotada"), SubResource("c_casaco"), SubResource("c_cabecada"), SubResource("c_bota"), SubResource("c_arranhao"), SubResource("c_salto")])
+leve_ritmo = ExtResource("leve_ritmo")
+pesado_abre = ExtResource("pesado_abre")
+pesado_meio = ExtResource("pesado_meio")
+aereo_2 = ExtResource("aereo_2")
+aereo_3 = ExtResource("aereo_3")
+outra = ExtResource("outra")

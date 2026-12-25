@@ -58,3 +58,10 @@
 - Tecla apertada numa tela não pode valer na próxima.
 - Página por cima da pausa (COMBOS): Esc, B e Start voltam para a pausa, com o foco no botão de onde ela saiu.
 - O ensaio da cortina (`Preparo.ensaiar`) precisa mostrar todo golpe novo uma vez. Golpe curto: os dois lutadores juntos, longe um do outro, senão um corta o golpe do outro.
+
+## Da Maldita (013)
+
+- `Baforadas`: o miolo clareia sozinho. Cor quase preta vira cinza sujo; usar cor viva e escurecer no fim.
+- Risco de garra visto pela câmera de trás é só um fio: inclinar o arco para ela (`ABRE` em `rasgo_visao.gd`). Largura negativa em rachaduras vira mancha.
+- `Elos` (`efeitos/elos.gd`): corrente que segue uma curva, elo por elo.
+- Fotografar com o inimigo longe **e** perto: garra que voa não aparece na foto de perto.

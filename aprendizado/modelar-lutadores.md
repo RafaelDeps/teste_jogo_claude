@@ -110,3 +110,10 @@ Os doze foram de 60 a 71 mil para menos de 32 mil. Quem faz é `enxuga()`, em `o
 | `KeyError` de cor | a cor tem que ser criada antes da peça que usa |
 | Aviso de HIP | é inofensivo |
 | Textura marcada `valid=false` no `.import` | Blender gravou enquanto a Godot importava: apagar a linha, tocar no png e importar de novo |
+
+## Escultura por volume, para bicho, osso e pedra (013)
+
+- `oficina/massa.py`: formas simples (`capsula`, `ovo`) fundidas com `funde` e furadas com `fura`; `massa()` devolve a malha. Usa o `openvdb` que já vem no Blender. Bom para crânio, chifre e corpo de fera, onde o manequim não serve.
+- Pelo: tufos **finos e compridos**, em camadas. Tufo largo parece escama. Alisar o pelo antes de reduzir, senão a redução come as pontas.
+- `aceso` só brilha em peça que tem malha própria.
+- `L.malhas(..., total=...)` precisa sempre de `rosto=`.

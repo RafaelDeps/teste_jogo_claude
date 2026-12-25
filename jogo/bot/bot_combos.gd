@@ -43,7 +43,7 @@ func seguir(luta: Luta, eu: Lutador, d: DadosBot, rng: RandomNumberGenerator) ->
 		_meta = -1
 	var passos := _caminho(arvore, eu.combo_no, _meta)
 	if passos.is_empty():
-		_meta = _escolher(eu, arvore, d, rng)
+		_meta = _escolher(luta, eu, arvore, d, rng)
 		passos = _caminho(arvore, eu.combo_no, _meta)
 	if passos.is_empty():
 		return Comando.Acao.NENHUMA
@@ -77,8 +77,9 @@ func esperar(eu: Lutador) -> Comando.Acao:
 
 
 ## Fim de comando ao alcance daqui, por sorteio. Erguer so interessa a quem ainda pode pular.
-func _escolher(eu: Lutador, arvore: ArvoreCombos, d: DadosBot, rng: RandomNumberGenerator) -> int:
+func _escolher(luta: Luta, eu: Lutador, arvore: ArvoreCombos, d: DadosBot, rng: RandomNumberGenerator) -> int:
 	var metas: Array[int] = []
+	var chance := CHANCE_DE_ERGUER if not (d.le_pausa and BotPoderes.boca_pronta(luta, eu)) else 1.0
 	var ergue := -1
 	for i in arvore.nos.size():
 		if not arvore.nos[i].fim or i == eu.combo_no:
@@ -90,7 +91,7 @@ func _escolher(eu: Lutador, arvore: ArvoreCombos, d: DadosBot, rng: RandomNumber
 			ergue = i
 		else:
 			metas.append(i)
-	if ergue >= 0 and eu.pulos_restantes > 0 and (metas.is_empty() or rng.randf() < CHANCE_DE_ERGUER):
+	if ergue >= 0 and eu.pulos_restantes > 0 and (metas.is_empty() or rng.randf() < chance):
 		return ergue
 	return metas[rng.randi_range(0, metas.size() - 1)] if not metas.is_empty() else -1
 

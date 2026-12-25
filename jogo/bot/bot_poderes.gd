@@ -7,6 +7,9 @@ const LONGE_PARA_JOGAR := 6.0
 const PERTO_DA_TINTA := 5.0
 ## Parte do alcance do buraco em que vale fugir; mais para fora ele quase nao puxa.
 const BEIRA_DO_BURACO := 0.8
+## Raiva com que vale virar fera, e a que resta quando ja vale voltar sem ficar aberta.
+const RAIVA_BOA := 55.0
+const RAIVA_NO_FIM := 7.0
 const PERTO_DO_BURACO := 2.8
 const PERTO_DO_RASTRO := 1.1
 const MARCA_SUMINDO := 50
@@ -32,7 +35,13 @@ static func servir(luta: Luta, eu: Lutador, distancia: float, em_combo: bool, rn
 			alcanca = alcanca or sucata_no_caminho(luta, eu)
 		if p.nome == &"rasteira" and luta.inimigo_de(eu).no_ar():
 			continue
+		if p.nome == &"surto" and eu.furia < RAIVA_BOA:
+			continue
+		if p.nome == &"voltar" and eu.furia > RAIVA_NO_FIM:
+			continue
 		if alcanca and Poder.pode(luta, eu, acao):
+			if p.nome in [&"surto", &"voltar"]:
+				return acao
 			if p.nome == &"meia_lua" and guarda_velha(luta, eu):
 				return acao
 			opcoes.append(acao)
@@ -114,6 +123,11 @@ static func especial_serve(luta: Luta, eu: Lutador, distancia: float) -> bool:
 	return na_tinta or _na_faixa(p, distancia)
 
 
+## A boca demora a fechar: quem joga bem aproveita para erguer o inimigo, que cai dentro dela.
+static func boca_pronta(luta: Luta, eu: Lutador) -> bool:
+	return eu.dados.especial != null and eu.dados.especial.nome == &"fome" and Especial.pode(luta, eu)
+
+
 ## O dele, ou o do outro se for roubo: e do alcance desse que o bot precisa saber.
 static func especial_que_sai(luta: Luta, eu: Lutador) -> DadosPoder:
 	var meu := eu.dados.especial
@@ -163,7 +177,7 @@ static func area_perigosa(luta: Luta, eu: Lutador, atraso: int) -> Efeito:
 			return e
 		if e.tipo == Efeito.Tipo.PRENSA and e.idade > KitSucateiro.SEGUE and longe < e.raio + luta.gerais.raio_corpo + FOLGA:
 			return e
-		if e.tipo == Efeito.Tipo.CHUTE and longe < e.raio + luta.gerais.raio_corpo + FOLGA:
+		if e.tipo in [Efeito.Tipo.CHUTE, Efeito.Tipo.BOCA] and longe < e.raio + luta.gerais.raio_corpo + FOLGA:
 			return e
 		if e.tipo == Efeito.Tipo.EXPLOSAO and longe < e.raio + luta.gerais.raio_corpo + FOLGA:
 			return e
@@ -181,7 +195,7 @@ static func pede_dash(luta: Luta, eu: Lutador, area: Efeito) -> bool:
 		return false
 	if area.tipo == Efeito.Tipo.BURACO:
 		return longe < PERTO_DO_BURACO
-	if area.tipo in [Efeito.Tipo.PRENSA, Efeito.Tipo.CHUTE]:
+	if area.tipo in [Efeito.Tipo.PRENSA, Efeito.Tipo.CHUTE, Efeito.Tipo.BOCA]:
 		return area.raio + luta.gerais.raio_corpo + FOLGA - longe > area.passos_restantes * eu.corrida(luta.gerais) / Movimento.PASSOS_POR_SEGUNDO
 	if area.tipo == Efeito.Tipo.PACOTE:
 		return area.golpe.filho.raio + luta.gerais.raio_corpo + FOLGA - longe > area.passos_restantes * eu.corrida(luta.gerais) / Movimento.PASSOS_POR_SEGUNDO

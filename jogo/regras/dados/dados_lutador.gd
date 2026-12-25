@@ -36,6 +36,8 @@ extends Resource
 @export var especial: DadosPoder
 ## Terceiro pulo que puxa. So quem tem, usa.
 @export var corrente: DadosCorrente
+## A outra forma de quem muda de corpo no meio da luta.
+@export var outra: DadosLutador
 
 
 const FAIXAS := { &"fator_vida": Vector2(0.7, 1.4), &"fator_velocidade": Vector2(0.85, 1.25), &"fator_dano": Vector2(0.7, 1.4),
@@ -82,6 +84,13 @@ func validar() -> PackedStringArray:
 		p.append_array(_validar_combos())
 	if corrente:
 		p.append_array(corrente.validar())
+	if outra:
+		p.append_array(outra.validar())
+		for campo: String in ["fator_vida", "fator_dash", "pulos", "passiva", "especial"]:
+			if get(campo) != outra.get(campo):
+				p.append("as duas formas tem %s diferente" % campo)
+		if (poderes + outra.poderes).any(func(x: DadosPoder) -> bool: return x.cargas > 1):
+			p.append("quem muda de corpo nao guarda usos")
 	return p
 
 

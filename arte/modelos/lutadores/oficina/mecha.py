@@ -1,7 +1,7 @@
 """Mechas grossas de cabelo e barba, desenhadas uma a uma."""
 from comum import *
 class Mechas:
-    """centro: de onde o cabelo se afasta. tons: (escuro, claro, grisalho, ponta) em cor linear."""
+    """centro: de onde o cabelo se afasta. tons: (escuro, claro, grisalho, ponta) em cor linear; um quinto, se houver, e a sombra da ponta."""
     def __init__(s,arv,centro,tons,mat="cabelo"): s.ar=arv; s.C=centro; s.tons=tons; s.mat=mat; s.feitas=[]
     def fora(s,p,d):
         """Empurra o ponto para ficar a pelo menos d da pele."""
@@ -17,11 +17,11 @@ class Mechas:
             for k in range(m):
                 a=math.tau*k/m; x,y=math.cos(a),math.sin(a); r=1+.24*math.cos(x*11+1.6*t) if y>0 else .75; an.append(p+B*(w*x)+N*(e*y*r)); T_.append((t,x,y))
             A.append(an)
-        o=loft("mecha",A,s.mat,tampa=True); ESC,CLA,GRI,PON=s.tons
+        o=loft("mecha",A,s.mat,tampa=True); ESC,CLA,GRI,PON,*FUN=s.tons
         def cor(v):
             t,x,y=T_[v.index]; q=mistura(ESC,CLA,max(0,.25+.75*y)*(.38+.46*math.cos(x*11+1.6*t))*(.45+.55*math.sin(math.pi*min(1,t*1.2))))
             if gris: q=mistura(q,GRI,gris*max(0,math.cos(x*7+larg*999))**2*suave(.05,.4,t))
-            if ponta is not None: q=mistura(q,PON,suave(ponta-.10+.06*math.cos(x*13+larg*999),ponta+.10+.06*math.cos(x*13+larg*999),t))
+            if ponta is not None: q=mistura(q,mistura(FUN[0],PON,max(0,.45+.55*y)*(.55+.45*math.cos(x*11+1.6*t+larg*999))) if FUN else PON,suave(ponta-.10+.06*math.cos(x*13+larg*999),ponta+.10+.06*math.cos(x*13+larg*999),t))
             return q
         colore(o,cor); s.feitas.append(o); return o
     def junta(s,nome):

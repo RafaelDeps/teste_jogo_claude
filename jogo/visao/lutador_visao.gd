@@ -4,6 +4,8 @@ extends Node3D
 ## primeiro passo de cada acao. Bracos e pernas esticam um pouco para alcancar o alvo, como em desenho.
 
 const E := Lutador.Estado
+## Quem muda de corpo no meio da luta. So um dos dois aparece.
+const OUTRO_CORPO := { "maldita": "maldita_fera" }
 const MODELOS := "res://arte/modelos/lutadores/%s.glb"
 const MODELO_PADRAO := "elementos"
 ## Quanto o corpo corre atras da pose, por segundo. No golpe ele estala.
@@ -44,6 +46,7 @@ var tempo_cena := 0.0
 var _cena_antes := -1.0
 ## Corpo de malha unica com esqueleto; vazio nos lutadores de partes soltas.
 var corpo: CorpoOssos
+var _corpos: Array[CorpoOssos] = []
 var _partes := {}
 var _fitas: Array[Fita] = []
 ## Abas de casaco: como as fitas, mas presas na cintura.
@@ -80,6 +83,9 @@ func montar(nome: String, cor: Color, giro_cor := 0.0) -> void:
 	_material.set_shader_parameter("giro_cor", giro_cor)
 	if inteiro:
 		corpo = CorpoOssos.new(self, cena, nome, _material)
+		_corpos.append(corpo)
+		if OUTRO_CORPO.has(nome):
+			_montar_outro(OUTRO_CORPO[nome], giro_cor)
 	for no in cena.get_children():
 		var parte := no as MeshInstance3D
 		if parte == null:
@@ -99,6 +105,25 @@ func montar(nome: String, cor: Color, giro_cor := 0.0) -> void:
 		_partes[String(parte.name)] = m
 	cena.free()
 	_montar_aro(cor)
+
+
+func _montar_outro(nome: String, giro_cor: float) -> void:
+	var cena: Node = (load(MODELOS % nome) as PackedScene).instantiate()
+	var dele := Objetos.novo_material("heroi")
+	dele.set_shader_parameter("giro_cor", giro_cor)
+	_corpos.append(CorpoOssos.new(self, cena, nome, dele))
+	_corpos[1].aparecer(false)
+	cena.free()
+
+
+## O corpo novo ja nasce na pose do antigo, encolhido, e estica.
+func _trocar_corpo(qual: int) -> void:
+	_energizar(false)
+	corpo.aparecer(false)
+	corpo = _corpos[qual]
+	corpo.aparecer(true)
+	_material = corpo.malha.material_override
+	_amassa = -0.32
 
 
 func brilhar(forca := 1.0, cor := Color.WHITE) -> void:
@@ -165,11 +190,13 @@ func _onde(parte: String) -> Transform3D:
 
 func mostrar(l: Lutador, posicao: Vector3, vencendo: bool, delta: float) -> void:
 	_tempo += delta
+	if _corpos.size() > 1 and corpo != _corpos[int(l.fera())]:
+		_trocar_corpo(int(l.fera()))
 	position = posicao
 	var frente := Vector3(l.velocidade.x, 0, l.velocidade.z) if l.estado == E.DASH or _puxado_de_lado(l) else l.direcao
 	if frente.length() > 0.1:
 		rotation.y = lerp_angle(rotation.y, atan2(-frente.x, -frente.z), 1.0 - exp(-(90.0 if l.estado == E.AGARRADO or l.segurando >= 0 else 30.0) * delta))
-	var alvo := _escolher_pose(l, vencendo, delta) if cena == &"" else Cenas.pose(kit, cena, tempo_cena)
+	var alvo := _escolher_pose(l, vencendo, delta) if cena == &"" else Cenas.pose(OUTRO_CORPO[kit] if l.fera() else kit, cena, tempo_cena)
 	if cena != &"":
 		_pose.corpo = alvo.corpo
 	if _aparando > 0.0 and l.estado == E.LIVRE:
@@ -269,6 +296,11 @@ func _livre(l: Lutador, vencendo: bool, delta: float) -> Dictionary:
 	if absf(_pose.corpo.x) > PI:
 		_pose.corpo = Vector3.ZERO
 	var andar := Vector2(local.x, local.z).length()
+	if l.fera() and not vencendo:
+		if andar > 0.8:
+			_passada += andar * delta * 1.25
+			return PosesFera.galope(_passada, Vector3(local.x, 0, local.z) / 8.0)
+		return PosesFera.espreita(_tempo)
 	if andar > 0.8:
 		return _patinar(local, andar, delta) if kit == "entregadora" else _correr(local, andar, delta)
 	if kit == "capoeirista" and not vencendo:
@@ -411,7 +443,9 @@ func _pintar(l: Lutador, delta: float) -> void:
 	elif l.estado == E.DASH and l.passos_no_estado <= 6:
 		pisca = 0.5
 	var forte := l.golpe_atual is DadosPoder or cena in [Cenas.ENTRADA, Cenas.VITORIA]
-	_acende = move_toward(_acende, 1.0 if forte else MARCA_CALMA, delta * (MARCA_SOBE if forte else MARCA_DESCE))
+	# A raiva dela se le no corpo: brasa acesa conforme a barra enche.
+	var calma := maxf(MARCA_CALMA, l.furia / KitMaldita.CHEIA)
+	_acende = move_toward(_acende, 1.0 if forte else calma, delta * (MARCA_SOBE if forte else MARCA_DESCE))
 	if corpo:
 		_material.set_shader_parameter("acende", _acende)
 	_energizar(l.aparando())

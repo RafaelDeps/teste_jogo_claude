@@ -1,0 +1,24 @@
+[gd_resource type="Resource" script_class="DadosPoder" format=3]
+
+[ext_resource type="Script" path="res://jogo/regras/dados/dados_poder.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+nome = &"coice"
+titulo = "COICE"
+preparo = 10
+ativo = 5
+recuperacao = 18
+dano = 95.0
+arremesso = Vector2(13, 6)
+pausa_impacto = 7
+corpo_a_corpo = true
+alcance = 1.1
+altura = 1.1
+raio = 1.0
+impulso = -3.5
+recarga = 330
+cancela_em = 264
+bot_de = 0.0
+bot_ate = 2.0
+bot_combo = true

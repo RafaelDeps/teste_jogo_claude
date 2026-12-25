@@ -159,8 +159,8 @@ func _medir(quem: String, contra: String, distancia: float) -> Array:
 				saiu = l.passo
 		if feriu < 0 and l.lutadores[1].vida < 1000.0:
 			feriu = l.passo - saiu
-		# O carro do Sucateiro ainda vem caindo quando o gesto acaba.
-		if saiu > 0 and l.lutadores[0].estado == E.LIVRE and not l.efeitos.any(func(e: Efeito) -> bool: return e.tipo == Efeito.Tipo.PRENSA):
+		# O carro do Sucateiro e a boca da Maldita ainda vem quando o gesto acaba.
+		if saiu > 0 and l.lutadores[0].estado == E.LIVRE and not l.efeitos.any(func(e: Efeito) -> bool: return e.tipo in [Efeito.Tipo.PRENSA, Efeito.Tipo.BOCA]):
 			break
 		AjudaLuta.passar(l, 1)
 	return [snappedf(1000.0 - l.lutadores[1].vida, 0.01), feriu, l.passo - saiu]

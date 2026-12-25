@@ -5,13 +5,14 @@ extends RefCounted
 ##
 ## quadril: deslocamento do quadril. corpo: giro do corpo inteiro. tronco: inclina e torce so o tronco.
 ## cabeca: para onde olha. mao_*, pe_*: alvo de punho e tornozelo. punho_*: tamanho do punho.
+## boca: 0 fechada, 1 aberta; so vale para quem tem o queixo solto.
 ## dedos_*: 0 aberta, 1 fechada; punho grande fecha a mao, e valor negativo a mantem aberta.
 
 const DESCANSO := {
 	"quadril": Vector3(0, -0.07, 0), "corpo": Vector3.ZERO, "tronco": Vector3(-0.14, -0.4, 0), "cabeca": Vector3(-0.05, 0, 0),
 	"mao_e": Vector3(-0.27, 1.17, -0.4), "mao_d": Vector3(0.3, 1.05, -0.2),
 	"pe_e": Vector3(-0.2, 0.12, -0.24), "pe_d": Vector3(0.24, 0.12, 0.24), "punho_e": 1.0, "punho_d": 1.0,
-	"dedos_e": 0.35, "dedos_d": 0.35,
+	"dedos_e": 0.35, "dedos_d": 0.35, "boca": 0.0,
 }
 
 ## Por golpe: `preparo`, uma pose por batida em `acerto`, e `volta` se a recuperacao tiver gesto proprio.
@@ -53,7 +54,7 @@ const BASE := {
 }
 
 ## Quem tem golpes comuns so seus, pela passiva.
-const DE_QUEM := { &"no_ritmo": PosesDj.COMUNS, &"ar": PosesElementos.COMUNS, &"tinta_fresca": PosesTinta.COMUNS, &"coleira": PosesInvocadora.COMUNS, &"corrente": PosesApostador.COMUNS, &"troca_quente": PosesArsenal.COMUNS, &"fio": PosesRonin.COMUNS, &"plateia": PosesCampea.COMUNS, &"embalo": PosesEntregadora.COMUNS, &"diagnostico": PosesMedica.COMUNS, &"ferro_velho": PosesSucateiro.COMUNS, &"ginga": PosesCapoeirista.COMUNS }
+const DE_QUEM := { &"no_ritmo": PosesDj.COMUNS, &"ar": PosesElementos.COMUNS, &"tinta_fresca": PosesTinta.COMUNS, &"coleira": PosesInvocadora.COMUNS, &"corrente": PosesApostador.COMUNS, &"troca_quente": PosesArsenal.COMUNS, &"fio": PosesRonin.COMUNS, &"plateia": PosesCampea.COMUNS, &"embalo": PosesEntregadora.COMUNS, &"diagnostico": PosesMedica.COMUNS, &"ferro_velho": PosesSucateiro.COMUNS, &"ginga": PosesCapoeirista.COMUNS, &"maldicao": PosesMaldita.COMUNS }
 ## Todos os golpes com nome, de todos: o roubo do Sombra faz o especial de qualquer um.
 static var GOLPES := _juntar()
 
@@ -102,7 +103,7 @@ const VITORIA := { "tronco": Vector3(0.15, 0, 0), "cabeca": Vector3(0.2, 0, 0), 
 
 static func _juntar() -> Dictionary:
 	var tudo := BASE.duplicate()
-	for dele: Dictionary in [PosesElementos.GOLPES, PosesTinta.GOLPES, PosesInvocadora.GOLPES, PosesDj.GOLPES, PosesRonin.GOLPES, PosesCampea.GOLPES, PosesMedica.GOLPES, PosesCapoeirista.GOLPES, PosesSucateiro.GOLPES, PosesEntregadora.GOLPES, PosesApostador.GOLPES, PosesArsenal.GOLPES]:
+	for dele: Dictionary in [PosesElementos.GOLPES, PosesTinta.GOLPES, PosesInvocadora.GOLPES, PosesDj.GOLPES, PosesRonin.GOLPES, PosesCampea.GOLPES, PosesMedica.GOLPES, PosesCapoeirista.GOLPES, PosesSucateiro.GOLPES, PosesEntregadora.GOLPES, PosesApostador.GOLPES, PosesArsenal.GOLPES, PosesMaldita.GOLPES, PosesFera.GOLPES]:
 		tudo.merge(dele)
 	return tudo
 
@@ -114,7 +115,8 @@ static func completa(mudancas: Dictionary) -> Dictionary:
 
 static func golpe(l: Lutador) -> Dictionary:
 	var g := l.golpe_atual
-	var tabela: Dictionary = DE_QUEM.get(l.dados.passiva, {}).get(g.nome, GOLPES.get(g.nome, GOLPES[&"pesado"]))
+	var comuns: Dictionary = PosesFera.COMUNS if l.fera() else DE_QUEM.get(l.dados.passiva, {})
+	var tabela: Dictionary = comuns.get(g.nome, GOLPES.get(g.nome, GOLPES[&"pesado"]))
 	var n := l.passos_no_estado
 	if n <= g.preparo:
 		return completa(tabela.preparo)

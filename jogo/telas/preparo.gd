@@ -146,13 +146,20 @@ static func ensaiar_combos(cena: LutaVisao) -> void:
 	var mais := 0
 	for l in luta.lutadores:
 		mais = maxi(mais, l.dados.combos.size())
+	# Quem tem outra forma ensaia tambem os golpes dela, no corpo dela.
+	if luta.lutadores.any(func(l: Lutador) -> bool: return l.dados.outra != null and not l.fera()):
+		mais *= 2
 	for i in mais:
 		_prontos(luta, luta.lutadores[0], LONGE)
 		for l in luta.lutadores:
-			if i < l.dados.combos.size():
-				if DadosCombo.no_ar(l.dados.combos[i].comando):
+			if i == l.dados.combos.size() and l.dados.outra:
+				l.furia = KitMaldita.CHEIA
+				KitMaldita._trocar(luta, l)
+			var qual := i % l.dados.combos.size() if l.fera() else i
+			if qual < l.dados.combos.size():
+				if DadosCombo.no_ar(l.dados.combos[qual].comando):
 					l.posicao.y += NO_ALTO
-				Combate.golpear(luta, l, l.dados.combos[i].golpe)
+				Combate.golpear(luta, l, l.dados.combos[qual].golpe)
 		for passo in PASSOS_DO_COMBO:
 			var comandos: Array[Comando] = []
 			for l in luta.lutadores:

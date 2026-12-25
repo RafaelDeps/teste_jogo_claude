@@ -58,9 +58,9 @@ func mostrar_fim(ganhou: bool) -> void:
 	fundo.color.a = 0.2
 
 
-func abrir_lista(dados: DadosLutador, leitor: Leitor) -> void:
+func abrir_lista(l: Lutador, leitor: Leitor) -> void:
 	_centro.hide()
-	lista.abrir(dados, leitor)
+	lista.abrir(l.humana if l.fera() else l.dados, leitor, l.fera())
 
 
 func fechar_lista() -> void:

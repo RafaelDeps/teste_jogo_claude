@@ -1,0 +1,19 @@
+[gd_resource type="Resource" script_class="DadosAssinatura" format=3]
+
+[ext_resource type="Script" path="res://jogo/regras/dados/dados_assinatura.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+nome = &"maldita_fera_garras"
+cancela_em = 492
+pausa_impacto = 6
+altura = 1.1
+atordoamento = 0
+preparo = 11
+ativo = 6
+recuperacao = 20
+dano = 46.0
+arremesso = Vector2(14, 6)
+alcance = 1.4
+raio = 1.4
+avanco = 1.6

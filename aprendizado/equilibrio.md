@@ -39,3 +39,6 @@ ferramentas/torneio.sh 100 medio "" saida.txt
 - Combos dos doze (011): a primeira rodada, com 20 lutas por par nos dois níveis, já mostrou quem estava longe (Capoeirista 78%, DJ 23%). Rodada curta para achar, 100 para conferir, 300 só nos pares duvidosos.
 - Quem só tem um comando sem pausa (DJ) fica fraco no bot médio, que não usa a pausa, e normal no difícil. Mexer no golpe que o nível fraco usa, não no lutador inteiro.
 - Round curto para todos: subir a `vida` de `geral.tres` (1800 para 2000 na 011), não descer o dano de um por um.
+- Bot difícil muito pior que o médio (013: 55% contra 37%): medir por segundo, em cada forma, quanto ela dá, quanto toma e quantas vezes fica aberta. Quem não apara sofre muito mais no difícil, porque lá quase todo golpe é aparado.
+- Poder que demora a cair (a boca) acerta 1 em 4 no susto e 7 em 10 em quem está caindo. Ensinar o bot difícil a emendar valeu 8 pontos; **guardar** só para essa hora piorou, porque o especial quase não saía.
+- Fraqueza de forma se resolve na forma (couro, soltar antes), não nos status gerais, que mexem nos dois níveis juntos.
