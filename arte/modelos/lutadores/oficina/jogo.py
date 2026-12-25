@@ -4,6 +4,7 @@ import bpy, bmesh, math, os, re, sys, time, functools
 print=functools.partial(print,flush=True)
 from mathutils import Vector, Matrix
 from mathutils.kdtree import KDTree
+import proporcao
 LADO=2048; ESCALA=.93; t0=time.time(); sc=bpy.context.scene
 SEM="semtextura" in sys.argv
 def tempo(q,*a): print(q,*a,"| tempo",round(time.time()-t0))
@@ -283,7 +284,7 @@ class Lutador:
         tempo("GRAVOU",arquivo)
     def grava(s):
         """Junta, gira para a frente do jogo, amarra nos ossos e grava o glb."""
-        O=s.c.ossos; c=s.copia(*[b["n"] for b in s.baixos if b["n"] not in s.soltas]); c.name="corpo"; G=Matrix.Scale(ESCALA,4)@Matrix.Rotation(math.pi,4,'Z'); c.data.transform(G)
+        O=s.c.ossos; c=s.copia(*[b["n"] for b in s.baixos if b["n"] not in s.soltas]); c.name="corpo"; proporcao.aplica(s.n,O,c); G=Matrix.Scale(ESCALA,4)@Matrix.Rotation(math.pi,4,'Z'); c.data.transform(G)
         arm=bpy.data.armatures.new("esqueleto"); a=bpy.data.objects.new("esqueleto",arm); sc.collection.objects.link(a); ativo(a); bpy.ops.object.mode_set(mode='EDIT')
         for n,(p,_) in O.items(): e=arm.edit_bones.new(n); e.head=G@p; e.tail=e.head+Vector((0,0,.05))
         # Ossos longos apontam para a junta seguinte: assim podem esticar sem entortar.
@@ -301,8 +302,8 @@ class Lutador:
         mat=bpy.data.materials.new(s.n+"_jogo"); mat.use_nodes=True; N=mat.node_tree.nodes; no={}
         for i in(img,nor,mas): no[i.name]=N.new("ShaderNodeTexImage"); no[i.name].image=i
         sc.render.engine='CYCLES'; pr=bpy.context.preferences.addons['cycles'].preferences; pr.compute_device_type='OPTIX'; pr.get_devices(); [setattr(d,"use",d.type!='CPU') for d in pr.devices]; sc.cycles.device='GPU'
-        bk=sc.render.bake; bk.use_selected_to_active=True; pintar(emitir=True)
-        dentro=[g for l in lotes for g in l]; assert len(dentro)==len(set(dentro)),"grupo em dois lotes"; assert set(dentro)<=set(s.grupos),set(dentro)-set(s.grupos)
+        bk=sc.render.bake; bk.use_selected_to_active=True; import pincel, tintas; pincel.pintar(tintas.ASP,tintas.VERT,emitir=True)
+        lotes=[l for l in(tuple(g for g in l if g in s.grupos) for l in lotes) if l]; dentro=[g for l in lotes for g in l]; assert len(dentro)==len(set(dentro)),"grupo em dois lotes"
         lotes=[l for l in [tuple(g for g in s.grupos if g not in dentro)]+list(lotes) if l]; por={b["n"]:b for b in s.baixos}
         for b in s.baixos: b.data.materials.clear(); b.data.materials.append(mat)
         baixos=[junta(*[por[g] for g in l]) for l in lotes]; altos=[junta(*[o for g in l for o in s.grupos[g]+s.so_cor.get(g,[])]) for l in lotes]

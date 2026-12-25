@@ -17,7 +17,7 @@ func test_acha_tudo_que_a_luta_e_as_telas_usam() -> void:
 	for nome in Mapas.ORDEM:
 		assert_array(todos).contains([Mapas.foto(nome)])
 	assert_array(todos).contains(["res://arte/modelos/efeitos/feras.glb", "res://arte/modelos/efeitos/efeitos.glb", "res://jogo/visao/mapas/porto.tscn", "res://dados/mapas/porto.tres",
-			"res://arte/sons/gongo.wav", "res://jogo/visao/shaders/heroi.gdshader", "res://jogo/telas/luta.tscn"])
+			"res://arte/sons/gongo.wav", "res://jogo/visao/shaders/pintado.gdshader", "res://jogo/telas/luta.tscn"])
 	for caminho in todos:
 		assert_bool(ResourceLoader.exists(caminho)).override_failure_message(caminho).is_true()
 

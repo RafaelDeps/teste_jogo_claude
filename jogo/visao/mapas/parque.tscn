@@ -4,7 +4,7 @@
 [ext_resource type="PackedScene" path="res://arte/modelos/mapas/parque.glb" id="2"]
 [ext_resource type="Resource" path="res://arte/modelos/mapas/parque_tintas.tres" id="3"]
 [ext_resource type="Shader" path="res://jogo/visao/shaders/ceu_mapa.gdshader" id="4"]
-[ext_resource type="Shader" path="res://jogo/visao/shaders/contorno.gdshader" id="5"]
+[ext_resource type="Shader" path="res://jogo/visao/shaders/traco.gdshader" id="5"]
 [ext_resource type="Script" path="res://jogo/visao/clima.gd" id="6"]
 
 [sub_resource type="ShaderMaterial" id="ceu"]

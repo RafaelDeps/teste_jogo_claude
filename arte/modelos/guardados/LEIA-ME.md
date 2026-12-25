@@ -13,3 +13,9 @@ git checkout 483061a -- 'arte/modelos/lutadores/capoeirista*.glb' 'arte/texturas
 - Voltar um mapa (trocar `parque`): `git checkout 483061a -- arte/modelos/mapas/parque.glb`
 
 Depois de voltar, importar: `godot --headless --path . --import`. O limite em `testes/visao/test_peso.gd` vai acusar quem voltou.
+
+# Modelos de antes do estilo novo (014)
+
+Os lutadores com rosto realista, de antes de 25/12/2026, estão no commit `766dfb0`. O desenho deles no jogo também era outro, então
+para ver um deles como era é melhor abrir o jogo inteiro daquele dia: `git stash; git checkout 766dfb0` (e `git checkout -` para voltar).
+

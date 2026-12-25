@@ -2,6 +2,7 @@
 import bpy
 # nome: (aspereza, metal, forca da borda clara)
 ASP={"pano":(.8,0,.35),"pano2":(.85,0,.4),"forro":(.5,0,.3),"colete":(.65,0,.3),"calca":(.85,0,.3),"couro":(.55,0,.6),"couro2":(.5,0,.6),"ouro":(.32,1,.7),"metal":(.35,1,.7),"metal2":(.4,.9,.8),"mascara":(.38,.15,.5),"osso":(.5,0,.4),"aceso":(.5,0,0),"pele":(.9,0,0)}
+VERT=("mascara",)   # cor pintada por ponto
 def pintar(emitir=False):
     """Monta os materiais. Com `emitir`, a cor pronta sai como luz, para gravar em textura."""
     for n,(ru,me,bo) in ASP.items():

@@ -4,7 +4,7 @@ import bpy
 ASP={"fraque":(.82,0,.35),"fraque2":(.8,0,.4),"forro":(.6,0,.3),"regata":(.8,0,.35),"calca":(.78,0,.35),"costura":(.9,0,0),"couro":(.48,0,.65),"couro2":(.45,0,.7),"sola":(.85,0,.4),"metal":(.38,1,.6),"faixa":(.9,0,.4),"tinta":(.16,0,.25),"lima":(.55,0,0),"roxo":(.55,0,0),"corda":(.8,0,.3),"pele":(.52,0,.10),"olho":(.12,0,0),"cabelo":(.46,0,.08)}
 # Encardido: (cor, quanto cobre, altura em que comeca a pesar para baixo)
 SUJO={"fraque":((.23,.13,.065,1),.62,.75),"fraque2":((.23,.13,.065,1),.5,.9),"forro":((.2,.12,.08,1),.5,.8),"calca":((.12,.07,.04,1),.38,.50),"couro":((.16,.09,.05,1),.55,.12),"couro2":((.17,.10,.055,1),.65,.12),"sola":((.17,.10,.055,1),.6,.05),"faixa":((.25,.14,.08,1),.5,.9)}
-VERT=("pele","olho","cabelo","tinta")   # cor pintada por vertice
+VERT=("pele","olho","cabelo","tinta","fraque","calca")   # cor pintada por vertice
 def pintar(emitir=False):
     """Monta os materiais. Com `emitir`, a cor pronta sai como luz, para gravar em textura."""
     for n,(ru,me,bo) in ASP.items():

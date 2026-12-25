@@ -168,7 +168,7 @@ class Mapa:
         val = lambda x: ("Vector3(%s)" % ", ".join(num(i) for i in x[1]) if x[0] == "v" else cor(x)) if isinstance(x, tuple) else num(x) if isinstance(x, float) else str(x)
         t = '[gd_scene format=3]\n\n'
         for i, (tipo, onde) in enumerate([("Script", "jogo/visao/mapa_visao.gd"), ("PackedScene", "arte/modelos/mapas/%s.glb" % s.nome), ("Resource", "arte/modelos/mapas/%s_tintas.tres" % s.nome),
-                ("Shader", "jogo/visao/shaders/ceu_mapa.gdshader"), ("Shader", "jogo/visao/shaders/contorno.gdshader"), ("Script", "jogo/visao/clima.gd")]):
+                ("Shader", "jogo/visao/shaders/ceu_mapa.gdshader"), ("Shader", "jogo/visao/shaders/traco.gdshader"), ("Script", "jogo/visao/clima.gd")]):
             t += '[ext_resource type="%s" path="res://%s" id="%d"]\n' % (tipo, onde, i + 1)
         t += '\n[sub_resource type="ShaderMaterial" id="ceu"]\nshader = ExtResource("4")\n' + "".join("shader_parameter/%s = %s\n" % (k, val(x)) for k, x in s.ceu.items())
         t += '\n[sub_resource type="Sky" id="sky"]\nsky_material = SubResource("ceu")\nprocess_mode = 2\n'

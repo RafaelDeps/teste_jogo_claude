@@ -11,11 +11,11 @@ q=tres("pontas"); PT=[[q[k*9+i] for i in(0,3,6,8)] for k in(0,1)]; [C.fila(f"pon
 q=tres("lencos"); ME=[q[0:4],q[4:8]]; cb=[v.co.copy() for o in de("cabelo") for v in o.data.vertices]; topo=max(c.z for c in cb); baixo=min(c.z for c in cb)
 def cacho(vale):
     r=[]
-    q=[c for c in cb if vale(c)]; fim=min(c.z for c in q)+.02; ini=1.785; print("CACHO",round(fim,3),round(topo,3))
+    q=[c for c in cb if vale(c)]; fim=min(min(c.z for c in q)+.02,1.655); ini=1.785; print("CACHO",round(fim,3),round(topo,3))
     for k in range(4): z=ini+(fim-ini)*k/3; w=sorted(q,key=lambda c:abs(c.z-z))[:400]; r.append(sum(w,Vector())/len(w))
     for k in range(4): r[k].z=r[0].z+(fim-.02-r[0].z)*k/3  # a media sobe a ponta: juntas espacadas por igual
     return r
-LADO_=[lambda c:c.x>.05 and c.y<.09,lambda c:c.x<-.05 and c.y<.09,lambda c:c.y>=.09]; ME+=[cacho(f) for f in LADO_]; [C.fila(f"dread_{i}_","cabeca",p) for i,p in enumerate(ME)]
+LADO_=[lambda c:c.x>.05 and c.y<.05,lambda c:c.x<-.05 and c.y<.05,lambda c:c.y>=.05]; ME+=[cacho(f) for f in LADO_]; [C.fila(f"dread_{i}_","cabeca",p) for i,p in enumerate(ME)]
 Q=Matrix([list(sc["berimbau"])[i*4:i*4+4] for i in range(4)]); C.ossos["arma_berimbau"]=(Q.to_translation(),"peito")
 GRANDES={g:arvore_de(de(*n)) for g,n in{"calca":("calca",),"colete":("colete",)}.items()}
 JUNTA={"barra":"calca","remendo":"calca","debrum":"colete","casca":"cabelo","moeda":"alca","brinco":"olho","punho":"pulso","lenco_p":"lenco"}

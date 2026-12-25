@@ -175,6 +175,7 @@ print("UV tempo",round(time.time()-t0))
 copias=[]
 for b_ in baixos: x=b_.copy(); x.data=b_.data.copy(); sc.collection.objects.link(x); copias.append(x)
 ativo(*copias); bpy.ops.object.join(); c=bpy.context.view_layer.objects.active; c.name="corpo"; c.data.materials.clear()
+oficina.proporcao.aplica("apostador",OSSOS,c)
 G=Matrix.Scale(ESCALA,4)@Matrix.Rotation(math.pi,4,'Z'); c.data.transform(G)
 arm=bpy.data.armatures.new("esqueleto"); a=bpy.data.objects.new("esqueleto",arm); sc.collection.objects.link(a); ativo(a); bpy.ops.object.mode_set(mode='EDIT')
 for n,(p,_) in OSSOS.items(): e=arm.edit_bones.new(n); e.head=G@p; e.tail=e.head+Vector((0,0,.05))
@@ -195,7 +196,7 @@ img=bpy.data.images.new("apostador_cor",LADO,LADO,alpha=False); nor=bpy.data.ima
 mat=bpy.data.materials.new("apostador"); mat.use_nodes=True; N=mat.node_tree.nodes; K=mat.node_tree.links.new
 tc=N.new("ShaderNodeTexImage"); tc.image=img; tn=N.new("ShaderNodeTexImage"); tn.image=nor
 if not SEM:
-    pintar(emitir=True)
+    import pincel, tintas; pincel.pintar(tintas.ASP,tintas.VERT,emitir=True)
     sc.render.engine='CYCLES'; pr=bpy.context.preferences.addons['cycles'].preferences; pr.compute_device_type='OPTIX'; pr.get_devices(); [setattr(d,"use",d.type!='CPU') for d in pr.devices]; sc.cycles.device='GPU'
     bk=sc.render.bake; bk.margin=6; bk.use_selected_to_active=True
     # Cada gravacao custa segundos so para montar a cena: pecas que nao se encostam gravam juntas.

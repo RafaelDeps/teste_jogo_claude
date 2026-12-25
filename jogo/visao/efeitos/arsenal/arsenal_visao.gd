@@ -51,10 +51,10 @@ static func malha(nome: String) -> Mesh:
 
 
 static func novo_material() -> ShaderMaterial:
-	var m := Objetos.novo_material("heroi")
+	var m := Objetos.novo_material("pintado")
 	m.set_shader_parameter("cor", load(CorpoOssos.COR % "arsenal"))
 	m.set_shader_parameter("relevo", load(CorpoOssos.RELEVO % "arsenal"))
-	m.set_shader_parameter("ganho", CorpoOssos.GANHO.get("arsenal", 2.1))
+	m.set_shader_parameter("ganho", CorpoOssos.GANHO.get("arsenal", 1.0))
 	(m.next_pass as ShaderMaterial).set_shader_parameter("espessura", CorpoOssos.CONTORNO)
 	return m
 

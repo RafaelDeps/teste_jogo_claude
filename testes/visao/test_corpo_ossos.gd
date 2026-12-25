@@ -318,7 +318,13 @@ func test_as_marcas_ficam_no_lado_nu_e_acendem_so_no_poder() -> void:
 			marcas += 1
 			# A profecia vai do pulso direito a tempora direita.
 			assert_float(_ponto(i).x).is_greater(-0.01)
-	assert_int(marcas).is_greater(40)
+	assert_int(marcas).is_greater(20)
+	# Pelos pontos so se sabe onde elas estao; o tamanho do desenho se mede na pintura.
+	var pintados := 0
+	for y in range(0, pintura.get_height(), 2):
+		for x in range(0, pintura.get_width(), 2):
+			pintados += int(pintura.get_pixel(x, y).a < 0.5)
+	assert_int(pintados).is_greater(1000)
 	var l := _lutador("elementos")
 	var material := _boneco.corpo.malha.material_override as ShaderMaterial
 	for i in 30:

@@ -96,7 +96,7 @@ def na_cava(c,w):
         r[k]=r.get(k,0)+x
     return norma(r)
 def na_bota(c): t=suave(.08,.17,c.z); return norma({"pe_"+lado(c):1-t,"canela_"+lado(c):t})
-FIXO={"olho":"cabeca","brinco":"cabeca","gola":"peito","cinto":"quadril","cos":"quadril","fivela":"quadril","pino_cinto":"quadril","passador":"quadril"}
+FIXO={"olho":"cabeca","brinco":"cabeca","argola":"cabeca","gola":"peito","cinto":"quadril","cos":"quadril","fivela":"quadril","pino_cinto":"quadril","passador":"quadril"}
 def pesos(n,c,meio):
     if n in FIXO: return {FIXO[n]:1}
     if n in("corpo","tinta","faixa"): return na_mao(c) if abs(c.x)>.33 and c.z<1.05 else na_cava(c,do_corpo(c))
@@ -234,6 +234,7 @@ print("UV tempo",round(time.time()-t0))
 copias=[]
 for b_ in baixos: x=b_.copy(); x.data=b_.data.copy(); sc.collection.objects.link(x); copias.append(x)
 ativo(*copias); bpy.ops.object.join(); c=bpy.context.view_layer.objects.active; c.name="corpo"; c.data.materials.clear()
+oficina.proporcao.aplica("tinta",OSSOS,c)
 G=Matrix.Scale(ESCALA,4)@Matrix.Rotation(math.pi,4,'Z'); c.data.transform(G)
 arm=bpy.data.armatures.new("esqueleto"); a=bpy.data.objects.new("esqueleto",arm); sc.collection.objects.link(a); ativo(a); bpy.ops.object.mode_set(mode='EDIT')
 for n,(p,_) in OSSOS.items(): e=arm.edit_bones.new(n); e.head=G@p; e.tail=e.head+Vector((0,0,.05))
@@ -254,11 +255,11 @@ img=bpy.data.images.new("tinta_cor",LADO,LADO,alpha=False); nor=bpy.data.images.
 mat=bpy.data.materials.new("tinta_jogo"); mat.use_nodes=True; N=mat.node_tree.nodes; K=mat.node_tree.links.new
 tc=N.new("ShaderNodeTexImage"); tc.image=img; tn=N.new("ShaderNodeTexImage"); tn.image=nor
 if not SEM:
-    pintar(emitir=True)
+    import pincel, tintas; pincel.pintar(tintas.ASP,tintas.VERT,emitir=True)
     sc.render.engine='CYCLES'; pr=bpy.context.preferences.addons['cycles'].preferences; pr.compute_device_type='OPTIX'; pr.get_devices(); [setattr(d,"use",d.type!='CPU') for d in pr.devices]; sc.cycles.device='GPU'
     bk=sc.render.bake; bk.margin=4; bk.use_selected_to_active=True
     # Cada gravacao custa segundos so para montar a cena: pecas que nao se encostam gravam juntas.
-    LOTES=[("cabelo","calca"),("tinta","brinco"),("fraque","bota"),("cauda","cadarco"),("regata","faixa","gola_bota"),("lapela","lingua"),("gola","ilhos","salto"),("olho",),("corpo",)]
+    LOTES=[("cabelo","calca"),("tinta",),("fraque","bota"),("cauda","cadarco"),("regata","faixa","gola_bota"),("lapela","lingua"),("gola","ilhos","salto"),("olho",),("corpo",)]
     LOTES.insert(0,tuple(g for g in grupos if not any(g in l for l in LOTES))); juntos=[]
     for b_ in baixos: b_.data.materials.clear(); b_.data.materials.append(mat)
     por={b_["n"]:b_ for b_ in baixos}

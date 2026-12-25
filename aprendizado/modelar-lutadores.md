@@ -2,6 +2,7 @@
 
 Tudo é feito por script no Blender 5.2, sem abrir a janela. Cada lutador tem uma pasta em `arte/modelos/lutadores/<id>/`, e o que é comum fica em `arte/modelos/lutadores/oficina/`.
 O melhor exemplo para copiar é o mais novo: `capoeirista/` ou `medica/`. Antes de tudo: [estilo.md](estilo.md).
+**Desde a 014 há um passo a mais, o `cara.py`: a cabeça e a pintura são do estilo novo.** Ver a última parte desta página.
 
 ## As etapas
 
@@ -16,7 +17,7 @@ O melhor exemplo para copiar é o mais novo: `capoeirista/` ou `medica/`. Antes 
 | `leve.py` | versão do jogo: reduz, põe pesos, grava textura | `<id>.glb`, `<id>_armas.glb` e as duas pinturas |
 
 - `./gerar.sh` refaz do corpo ao `pronto.blend`. `./gerar.sh calca jaleco` também simula essas roupas de novo.
-- Depois: `blender -b pronto.blend -P leve.py`. Com `-- semtextura` sai rápido, mas só serve para olhar a forma: as cores embaralham.
+- Depois: `blender -b --factory-startup -P cara.py -- novo` (gera `novo.blend`, 45 s) e `blender -b novo.blend -P leve.py` (2 min). Com `-- semtextura` sai rápido, mas só serve para olhar a forma: as cores embaralham.
 - O corpo base são os manequins CC0 da Blender Studio. O masculino e o feminino têm **a mesma malha**, então dá para misturar os dois ponto a ponto e aproveitar os pesos pelo número do ponto.
 
 ## Medidas e lados
@@ -117,3 +118,29 @@ Os doze foram de 60 a 71 mil para menos de 32 mil. Quem faz é `enxuga()`, em `o
 - Pelo: tufos **finos e compridos**, em camadas. Tufo largo parece escama. Alisar o pelo antes de reduzir, senão a redução come as pontas.
 - `aceso` só brilha em peça que tem malha própria.
 - `L.malhas(..., total=...)` precisa sempre de `rosto=`.
+
+## Estilo de personagem de jogo: cabeça, planos e pintura (014)
+
+Os catorze modelos foram refeitos porque caíam "no vale da estranheza": proporção de gente, pele com ruído de foto e rosto pequeno de manequim. O que resolveu, por ordem de efeito:
+
+1. **Cabeça maior e desenhada por medidas** (`oficina/cabeca.py`): olho, nariz, queixo, maçã do rosto e boca são números no `cara.py` de cada um. Cada rosto tem que sair diferente já sem cabelo e sem cor.
+2. **Cabelo em blocos** (`oficina/blocos.py`): uma casca por baixo e 10 a 20 placas grandes por cima, com luz pintada. Fio fino nunca.
+3. **Planos largos** (`oficina/estilo.py`): alisa a ruga miúda do pano e quebra a forma em planos, com quina marcada.
+4. **Pintura sem ruído** (`oficina/pincel.py`): cor limpa, luz de cima, sombra colorida nas covas, fio claro nas quinas. Nada de poro, mancha e trama.
+5. **Mão, antebraço e pé maiores, cintura mais fina** (`oficina/proporcao.py`), na malha e nos ossos ao mesmo tempo, na saída.
+6. **No jogo**, shader próprio (`pintado.gdshader`) e contorno fino só no lutador. Ganho igual para todos (1,1).
+
+Quem usa máscara ou é bicho (Sombra, fera) entra com `sem_cabeca=True`: só planos e pintura.
+
+### Emendar a cabeça nova no corpo
+
+O pescoço foi o que deu mais trabalho. Costurar os dois contornos, esticar tubo e só encostar uma malha na outra deixam degrau ou dobra. Funcionou `Cabeca.poe()`:
+
+- fundir em volume (remesh por voxel de 2,6 mm) o toco do pescoço antigo com o pé do pescoço novo, alisar só perto da junta e usar isso como remendo;
+- **medir o meio do pescoço pela nuca.** Pela frente, o queixo entra na conta e o centro sai até 4 cm errado;
+- **remesh por voxel só vale com a malha fechada.** Um buraco que o Blender não tapou faz o volume inteiro sumir, sem erro. Tirar aresta com três faces e fechar em leque o que sobrar;
+- cortar a malha com plano (`bisect_plane`), não apagando ponto: beira reta tapa, beira em dente dobra;
+- pintar cada parte de uma cor (corpo, remendo, cabeça) mostra em uma foto o que a cor de pele esconde;
+- `pescoco=` alto demais traz o ombro da cabeça nova junto; baixo demais corta o trapézio de quem é forte.
+
+Conferir sem cabelo, de costas, de lado, a 30 graus e de cima.

@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
 # Monta a Invocadora em pronto.blend, com os panos ja prontos (p_*.blend). `./gerar.sh calca casaco` refaz esses panos.
-# Depois, `blender -b pronto.blend -P leve.py` faz a versao do jogo (../invocadora.glb, ../invocadora_armas.glb e as texturas).
+# Depois, `blender -b --factory-startup -P cara.py -- novo` põe a cabeça e a pintura do estilo novo (novo.blend, 014) e
+# `blender -b novo.blend -P leve.py` faz a versao do jogo (../invocadora.glb, ../invocadora_armas.glb e as texturas).
 # Usa ../apostador_v2/heroi.blend (pesos) e ../tinta_v2/corpo.blend (rosto): se faltarem, rode antes o gerar.sh de la.
 # As feras saem de ../../efeitos/feras.py.
 set -eo pipefail; cd "$(dirname "$0")"

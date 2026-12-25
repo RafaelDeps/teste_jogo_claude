@@ -22,6 +22,7 @@
 | Maquinista com a boca aberta e dentes | "muito feio" | em rosto feminino, boca fechada e sorriso de canto |
 | Elementalista como monge ou com membros de elemento | "não gostei de nenhum dos dois" | ele prefere gente com história, não arquétipo |
 | Boné vermelho, bigode e calça azul no Sucateiro | (percebi antes de mostrar) | conferir se as cores lembram alguém famoso |
+| Primeiros treze modelos (até a 013) | "muito feios, cai tudo em um vale da estranheza, nada é muito realista, mas também não é cartoon" | não ficar no meio do caminho: cabeça maior, rosto desenhado, planos largos, cabelo em blocos, pintura limpa sem ruído de foto |
 
 ## Ordem que evita retrabalho
 
