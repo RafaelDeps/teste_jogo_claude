@@ -18,7 +18,7 @@ func test_confete_tem_varias_cores_e_nenhuma_e_o_azul_do_parry() -> void:
 
 
 func test_as_outras_folhas_continuam_de_uma_cor() -> void:
-	for tipo: String in ["petalas", "poeira", "cinzas"]:
+	for tipo: String in ["petalas", "poeira", "cinzas", "neve"]:
 		var clima := ClimaVisao.new()
 		clima.tipo = tipo
 		add_child(clima)

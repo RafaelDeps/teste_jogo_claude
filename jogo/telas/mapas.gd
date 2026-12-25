@@ -4,7 +4,7 @@ extends RefCounted
 
 const COLISEU := ""
 const SURPRESA := "surpresa"
-const ORDEM: Array[String] = ["", "telhados_cidade", "telhados_japao", "parque", "drive_in", "porto", "barracao"]
+const ORDEM: Array[String] = ["", "telhados_cidade", "telhados_japao", "parque", "drive_in", "porto", "barracao", "navio"]
 
 
 static func carregar(nome: String) -> DadosMapa:

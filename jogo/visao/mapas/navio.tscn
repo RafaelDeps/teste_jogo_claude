@@ -1,0 +1,93 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://jogo/visao/mapa_visao.gd" id="1"]
+[ext_resource type="PackedScene" path="res://arte/modelos/mapas/navio.glb" id="2"]
+[ext_resource type="Resource" path="res://arte/modelos/mapas/navio_tintas.tres" id="3"]
+[ext_resource type="Shader" path="res://jogo/visao/shaders/ceu_mapa.gdshader" id="4"]
+[ext_resource type="Shader" path="res://jogo/visao/shaders/traco.gdshader" id="5"]
+[ext_resource type="Script" path="res://jogo/visao/clima.gd" id="6"]
+
+[sub_resource type="ShaderMaterial" id="ceu"]
+shader = ExtResource("4")
+shader_parameter/alto = Color(0.24, 0.19, 0.42, 1)
+shader_parameter/meio = Color(0.72, 0.38, 0.5, 1)
+shader_parameter/baixo = Color(1.0, 0.66, 0.4, 1)
+shader_parameter/nuvem = Color(1.0, 0.62, 0.5, 1)
+shader_parameter/nuvem_sombra = Color(0.62, 0.34, 0.52, 1)
+shader_parameter/nublado = 0.4
+shader_parameter/estrelas = 0.35
+shader_parameter/astro_onde = Vector3(-0.78, 0.16, 0.62)
+shader_parameter/astro_raio = 0.13
+shader_parameter/astro_cor = Color(1.0, 0.84, 0.52, 1)
+shader_parameter/astro_mancha = Color(1.0, 0.76, 0.44, 1)
+shader_parameter/astro_faixas = 1.0
+
+[sub_resource type="Sky" id="sky"]
+sky_material = SubResource("ceu")
+process_mode = 2
+
+[sub_resource type="Environment" id="ambiente"]
+background_mode = 2
+sky = SubResource("sky")
+ambient_light_source = 2
+reflected_light_source = 1
+ambient_light_color = Color(0.62, 0.54, 0.78, 1)
+ambient_light_energy = 0.8
+fog_enabled = true
+fog_mode = 1
+fog_light_color = Color(0.86, 0.54, 0.52, 1)
+fog_depth_begin = 34.0
+fog_depth_end = 170.0
+fog_density = 0.62
+fog_sky_affect = 0.0
+glow_enabled = true
+glow_intensity = 0.45
+glow_bloom = 0.02
+glow_blend_mode = 1
+
+[sub_resource type="ShaderMaterial" id="traco"]
+render_priority = -10
+shader = ExtResource("5")
+
+[sub_resource type="QuadMesh" id="quadro"]
+
+[node name="Mapa" type="Node3D"]
+script = ExtResource("1")
+tintas = ExtResource("3")
+
+[node name="Modelo" parent="." instance=ExtResource("2")]
+
+[node name="Ambiente" type="WorldEnvironment" parent="."]
+environment = SubResource("ambiente")
+
+[node name="Sol" type="DirectionalLight3D" parent="."]
+rotation_degrees = Vector3(-34.0, -52.0, 0.0)
+light_energy = 1.15
+shadow_enabled = true
+shadow_blur = 0.5
+directional_shadow_max_distance = 60.0
+light_color = Color(1.0, 0.78, 0.58, 1)
+
+[node name="Contorno" type="MeshInstance3D" parent="."]
+material_override = SubResource("traco")
+cast_shadow = 0
+extra_cull_margin = 16384.0
+mesh = SubResource("quadro")
+
+[node name="Luz0" type="OmniLight3D" parent="."]
+position = Vector3(-1.5, 2.2, -16.4)
+light_color = Color(1.0, 0.58, 0.28, 1)
+light_energy = 2.4
+omni_range = 9.0
+omni_attenuation = 1.2
+
+[node name="Luz1" type="OmniLight3D" parent="."]
+position = Vector3(-15.0, 1.9, 11.6)
+light_color = Color(1.0, 0.52, 0.2, 1)
+light_energy = 3.0
+omni_range = 9.0
+omni_attenuation = 1.2
+
+[node name="Clima" type="Node3D" parent="."]
+script = ExtResource("6")
+tipo = "neve"

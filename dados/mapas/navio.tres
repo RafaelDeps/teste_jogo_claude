@@ -1,0 +1,339 @@
+[gd_resource type="Resource" script_class="DadosMapa" format=3]
+
+[ext_resource type="Script" path="res://jogo/regras/dados/dados_mapa.gd" id="1"]
+[ext_resource type="Script" path="res://jogo/regras/dados/bloco_mapa.gd" id="2"]
+
+[sub_resource type="Resource" id="b0"]
+script = ExtResource("2")
+centro = Vector3(-10.75, -4.0, 0.0)
+tamanho = Vector3(29.5, 4.0, 43.0)
+
+[sub_resource type="Resource" id="b1"]
+script = ExtResource("2")
+centro = Vector3(14.75, -4.0, -8.25)
+tamanho = Vector3(21.5, 4.0, 26.5)
+
+[sub_resource type="Resource" id="b2"]
+script = ExtResource("2")
+centro = Vector3(23.25, -4.0, 13.25)
+tamanho = Vector3(4.5, 4.0, 16.5)
+
+[sub_resource type="Resource" id="b3"]
+script = ExtResource("2")
+centro = Vector3(12.5, -4.0, 18.75)
+tamanho = Vector3(17.0, 4.0, 5.5)
+
+[sub_resource type="Resource" id="b4"]
+script = ExtResource("2")
+centro = Vector3(4.0, -4.0, 5.0)
+tamanho = Vector3(4.2, 4.0, 4.2)
+giro = 0.7854
+
+[sub_resource type="Resource" id="b5"]
+script = ExtResource("2")
+centro = Vector3(4.0, -4.0, 16.0)
+tamanho = Vector3(4.2, 4.0, 4.2)
+giro = 0.7854
+
+[sub_resource type="Resource" id="b6"]
+script = ExtResource("2")
+centro = Vector3(21.0, -4.0, 5.0)
+tamanho = Vector3(4.2, 4.0, 4.2)
+giro = 0.7854
+
+[sub_resource type="Resource" id="b7"]
+script = ExtResource("2")
+centro = Vector3(21.0, -4.0, 16.0)
+tamanho = Vector3(4.2, 4.0, 4.2)
+giro = 0.7854
+
+[sub_resource type="Resource" id="b8"]
+script = ExtResource("2")
+centro = Vector3(9.8, -4.25, 10.5)
+tamanho = Vector3(7.2, 5.0, 3.0)
+balanca = Vector3(0.0, 0.6, 0.0)
+periodo = 540
+
+[sub_resource type="Resource" id="b9"]
+script = ExtResource("2")
+centro = Vector3(5.4, -9.0, 6.7)
+tamanho = Vector3(0.1, 0.1, 0.1)
+balanca = Vector3(0.0, -1.0, 0.0)
+periodo = 540
+
+[sub_resource type="Resource" id="b10"]
+script = ExtResource("2")
+centro = Vector3(12.7, -9.0, 10.5)
+tamanho = Vector3(0.1, 0.1, 0.1)
+balanca = Vector3(0.0, 1.55, 0.0)
+periodo = 540
+
+[sub_resource type="Resource" id="b11"]
+script = ExtResource("2")
+centro = Vector3(17.2, -4.0, 10.5)
+tamanho = Vector3(4.6, 4.12, 4.6)
+gira = 0.5
+redondo = true
+
+[sub_resource type="Resource" id="b12"]
+script = ExtResource("2")
+centro = Vector3(-15.5, 0.0, -16.0)
+tamanho = Vector3(20.0, 2.4, 10.0)
+
+[sub_resource type="Resource" id="b13"]
+script = ExtResource("2")
+centro = Vector3(-21.45, 2.4, -17.3)
+tamanho = Vector3(8.1, 2.6, 7.4)
+
+[sub_resource type="Resource" id="b14"]
+script = ExtResource("2")
+centro = Vector3(-22.95, 5.0, -18.1)
+tamanho = Vector3(5.1, 2.5, 5.8)
+
+[sub_resource type="Resource" id="b15"]
+script = ExtResource("2")
+centro = Vector3(-23.4, -9.0, -18.4)
+tamanho = Vector3(0.1, 0.1, 0.1)
+gira = 1.6
+
+[sub_resource type="Resource" id="b16"]
+script = ExtResource("2")
+centro = Vector3(-14.4, 2.4, -20.25)
+tamanho = Vector3(1.5, 1.2, 1.5)
+
+[sub_resource type="Resource" id="b17"]
+script = ExtResource("2")
+centro = Vector3(-12.4, 2.4, -20.15)
+tamanho = Vector3(2.4, 0.85, 1.7)
+
+[sub_resource type="Resource" id="b18"]
+script = ExtResource("2")
+centro = Vector3(-10.0, 2.4, -12.6)
+tamanho = Vector3(0.9, 1.05, 0.9)
+redondo = true
+
+[sub_resource type="Resource" id="b19"]
+script = ExtResource("2")
+centro = Vector3(-14.8, 2.4, -11.9)
+tamanho = Vector3(1.0, 0.58, 0.44)
+
+[sub_resource type="Resource" id="b20"]
+script = ExtResource("2")
+centro = Vector3(-10.6, 0.0, -9.9)
+tamanho = Vector3(6.6, 0.06, 2.2)
+rampa = 2.32
+
+[sub_resource type="Resource" id="b21"]
+script = ExtResource("2")
+centro = Vector3(-1.2, 2.46, -14.2)
+tamanho = Vector3(13.6, 0.74, 0.8)
+
+[sub_resource type="Resource" id="b22"]
+script = ExtResource("2")
+centro = Vector3(5.0, 1.6374, -14.2)
+tamanho = Vector3(1.0, 0.8226, 1.0)
+redondo = true
+
+[sub_resource type="Resource" id="b23"]
+script = ExtResource("2")
+centro = Vector3(-7.2, 2.4, -14.2)
+tamanho = Vector3(0.7, 0.08, 1.2)
+
+[sub_resource type="Resource" id="b24"]
+script = ExtResource("2")
+centro = Vector3(14.0, 0.0, -16.0)
+tamanho = Vector3(23.0, 1.4, 10.0)
+rampa = 2.6
+
+[sub_resource type="Resource" id="b25"]
+script = ExtResource("2")
+centro = Vector3(12.6, 2.2165, -17.2)
+tamanho = Vector3(5.4, 0.85, 4.2)
+rampa = 0.6104
+
+[sub_resource type="Resource" id="b26"]
+script = ExtResource("2")
+centro = Vector3(20.0, 3.2226, -18.6)
+tamanho = Vector3(2.4, 1.0, 2.0)
+rampa = 0.2713
+
+[sub_resource type="Resource" id="b27"]
+script = ExtResource("2")
+centro = Vector3(17.6, 0.0, -9.3)
+tamanho = Vector3(3.0, 1.25, 2.6)
+giro = 0.12
+
+[sub_resource type="Resource" id="b28"]
+script = ExtResource("2")
+centro = Vector3(20.6, 0.0, -9.5)
+tamanho = Vector3(2.6, 2.3, 2.4)
+giro = -0.06
+
+[sub_resource type="Resource" id="b29"]
+script = ExtResource("2")
+centro = Vector3(8.6, 0.0, -9.9)
+tamanho = Vector3(2.4, 0.95, 1.8)
+giro = 0.05
+
+[sub_resource type="Resource" id="b30"]
+script = ExtResource("2")
+centro = Vector3(-19.6, 0.0, 14.6)
+tamanho = Vector3(4.6, 1.716, 3.6)
+giro = -0.35
+
+[sub_resource type="Resource" id="b31"]
+script = ExtResource("2")
+centro = Vector3(-19.6, 1.716, 14.6)
+tamanho = Vector3(4.6, 0.484, 1.98)
+giro = -0.35
+
+[sub_resource type="Resource" id="b32"]
+script = ExtResource("2")
+centro = Vector3(-19.4, 0.0, 7.0)
+tamanho = Vector3(4.0, 1.56, 3.2)
+giro = 0.18
+
+[sub_resource type="Resource" id="b33"]
+script = ExtResource("2")
+centro = Vector3(-19.4, 1.56, 7.0)
+tamanho = Vector3(4.0, 0.44, 1.76)
+giro = 0.18
+
+[sub_resource type="Resource" id="b34"]
+script = ExtResource("2")
+centro = Vector3(-9.6, 0.0, 16.4)
+tamanho = Vector3(5.0, 1.5, 2.6)
+giro = 0.32
+
+[sub_resource type="Resource" id="b35"]
+script = ExtResource("2")
+centro = Vector3(-8.9355, 1.5, 16.1798)
+tamanho = Vector3(2.3, 1.36, 1.9)
+giro = 0.32
+
+[sub_resource type="Resource" id="b36"]
+script = ExtResource("2")
+centro = Vector3(-12.6, 0.0, 8.6)
+tamanho = Vector3(3.4, 1.15, 1.4)
+giro = -0.5
+
+[sub_resource type="Resource" id="b37"]
+script = ExtResource("2")
+centro = Vector3(-15.0, 0.0, 11.6)
+tamanho = Vector3(0.9, 0.85, 0.9)
+redondo = true
+
+[sub_resource type="Resource" id="b38"]
+script = ExtResource("2")
+centro = Vector3(-6.6, 0.0, 11.2)
+tamanho = Vector3(1.4, 1.1, 1.4)
+giro = 0.3
+
+[sub_resource type="Resource" id="b39"]
+script = ExtResource("2")
+centro = Vector3(-6.5, 1.1, 11.2)
+tamanho = Vector3(1.0, 0.8, 1.0)
+giro = -0.1
+
+[sub_resource type="Resource" id="b40"]
+script = ExtResource("2")
+centro = Vector3(-23.6, 0.0, 18.4)
+tamanho = Vector3(2.9, 1.0, 5.4)
+
+[sub_resource type="Resource" id="b41"]
+script = ExtResource("2")
+centro = Vector3(-23.4, 0.0, 2.4)
+tamanho = Vector3(3.4, 1.5, 3.4)
+
+[sub_resource type="Resource" id="b42"]
+script = ExtResource("2")
+centro = Vector3(12.6, 0.0, -4.2)
+tamanho = Vector3(4.6, 1.3, 1.9)
+giro = 0.28
+
+[sub_resource type="Resource" id="b43"]
+script = ExtResource("2")
+centro = Vector3(3.6, 0.0, -8.4)
+tamanho = Vector3(1.3, 1.0, 1.3)
+giro = 0.5
+
+[sub_resource type="Resource" id="b44"]
+script = ExtResource("2")
+centro = Vector3(-4.4, 0.0, -7.0)
+tamanho = Vector3(1.5, 0.8, 1.1)
+giro = -0.35
+
+[sub_resource type="Resource" id="b45"]
+script = ExtResource("2")
+centro = Vector3(1.9, 0.0, -8.9)
+tamanho = Vector3(0.8, 1.05, 0.8)
+redondo = true
+
+[sub_resource type="Resource" id="b46"]
+script = ExtResource("2")
+centro = Vector3(-6.9, 0.0, -10.58)
+tamanho = Vector3(0.8, 1.05, 0.8)
+redondo = true
+
+[sub_resource type="Resource" id="b47"]
+script = ExtResource("2")
+centro = Vector3(0.0, 0.0, -21.25)
+tamanho = Vector3(51.0, 2.6, 0.5)
+
+[sub_resource type="Resource" id="b48"]
+script = ExtResource("2")
+centro = Vector3(-0.0, 0.0, 21.25)
+tamanho = Vector3(51.0, 2.6, 0.5)
+giro = 3.1416
+
+[sub_resource type="Resource" id="b49"]
+script = ExtResource("2")
+centro = Vector3(-25.25, 0.0, -0.0)
+tamanho = Vector3(43.0, 2.6, 0.5)
+giro = 1.5708
+
+[sub_resource type="Resource" id="b50"]
+script = ExtResource("2")
+centro = Vector3(25.25, 0.0, -0.0)
+tamanho = Vector3(43.0, 2.6, 0.5)
+giro = -1.5708
+
+[sub_resource type="Resource" id="b51"]
+script = ExtResource("2")
+centro = Vector3(-27.0, -9.0, 4.6)
+tamanho = Vector3(0.1, 0.1, 0.1)
+balanca = Vector3(0.0, 0.16, 0.0)
+periodo = 72
+
+[sub_resource type="Resource" id="b52"]
+script = ExtResource("2")
+centro = Vector3(27.2, -9.0, 5.65)
+tamanho = Vector3(0.1, 0.1, 0.1)
+balanca = Vector3(0.0, 0.16, 0.0)
+periodo = 96
+
+[sub_resource type="Resource" id="b53"]
+script = ExtResource("2")
+centro = Vector3(-13.35, -9.0, 23.0)
+tamanho = Vector3(0.1, 0.1, 0.1)
+balanca = Vector3(0.0, 0.16, 0.0)
+periodo = 120
+
+[sub_resource type="Resource" id="b54"]
+script = ExtResource("2")
+centro = Vector3(12.6, -9.0, 23.0)
+tamanho = Vector3(0.1, 0.1, 0.1)
+balanca = Vector3(0.0, 0.16, 0.0)
+periodo = 144
+
+[resource]
+script = ExtResource("1")
+nome = "Navio no Gelo"
+cena = "res://jogo/visao/mapas/navio.tscn"
+blocos = Array[ExtResource("2")]([SubResource("b0"), SubResource("b1"), SubResource("b2"), SubResource("b3"), SubResource("b4"), SubResource("b5"), SubResource("b6"), SubResource("b7"), SubResource("b8"), SubResource("b9"), SubResource("b10"), SubResource("b11"), SubResource("b12"), SubResource("b13"), SubResource("b14"), SubResource("b15"), SubResource("b16"), SubResource("b17"), SubResource("b18"), SubResource("b19"), SubResource("b20"), SubResource("b21"), SubResource("b22"), SubResource("b23"), SubResource("b24"), SubResource("b25"), SubResource("b26"), SubResource("b27"), SubResource("b28"), SubResource("b29"), SubResource("b30"), SubResource("b31"), SubResource("b32"), SubResource("b33"), SubResource("b34"), SubResource("b35"), SubResource("b36"), SubResource("b37"), SubResource("b38"), SubResource("b39"), SubResource("b40"), SubResource("b41"), SubResource("b42"), SubResource("b43"), SubResource("b44"), SubResource("b45"), SubResource("b46"), SubResource("b47"), SubResource("b48"), SubResource("b49"), SubResource("b50"), SubResource("b51"), SubResource("b52"), SubResource("b53"), SubResource("b54")])
+tem_chao = false
+limite = Vector2(25.0, 21.0)
+altura_maxima = 14.0
+queda_altura = -4.0
+queda_dano = 60.0
+lugares = PackedVector3Array(-4.4, 0.0, 0.0, 4.4, 0.0, 0.0, -22.0, 0.0, -2.0, -1.5, 0.0, -15.5, 22.8, 0.0, 1.0, -1.0, 0.0, 17.6)

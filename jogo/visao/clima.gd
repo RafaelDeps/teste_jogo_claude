@@ -1,6 +1,6 @@
 class_name ClimaVisao
 extends Node3D
-## Chuva, petalas, poeira ou confete em volta da camera, onde quer que ela va.
+## Chuva, neve, petalas, poeira ou confete em volta da camera, onde quer que ela va.
 
 const CHUVA := preload("res://jogo/visao/shaders/chuva.gdshader")
 ## Raio de cada tubo de chuva, e quantos riscos ele tem.
@@ -10,6 +10,7 @@ const FOLHAS := {
 	"petalas": { quantas = 420, cor = Color(1.0, 0.62, 0.74), tamanho = 0.13, cai = 0.55, vento = Vector3(1.1, 0, 0.5), dura = 9.0 },
 	"poeira": { quantas = 110, cor = Color(1.0, 0.8, 0.55, 0.55), tamanho = 0.05, cai = 0.05, vento = Vector3(2.4, 0, 0.6), dura = 7.0 },
 	"cinzas": { quantas = 90, cor = Color(0.75, 0.78, 0.7, 0.8), tamanho = 0.07, cai = 0.3, vento = Vector3(0.5, 0, -0.3), dura = 9.0 },
+	"neve": { quantas = 260, cor = Color(1.0, 0.95, 0.97, 0.85), tamanho = 0.07, cai = 0.5, vento = Vector3(1.6, -0.5, 0.7), dura = 8.0 },
 	"confete": { quantas = 170, cor = Color.WHITE, cores = [Color(1.0, 0.25, 0.55), Color(1.0, 0.78, 0.2), Color(0.2, 0.85, 0.7), Color(1.0, 0.5, 0.15), Color(0.98, 0.95, 0.85)], tamanho = 0.1, cai = 0.45, vento = Vector3(0.5, 0, 0.3), dura = 9.0 },
 }
 

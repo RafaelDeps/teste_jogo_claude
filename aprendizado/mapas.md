@@ -39,7 +39,15 @@ Cada mapa é um script em `arte/modelos/mapas/<nome>.py`, feito com `oficina.py`
 - **Escultura**: `rolo` com raio (de lado, de alto) faz corpo de bicho; pintas e escamas são discos chapados por cima. Máscaras e penas dão cor à parede quase sem peso.
 - Chão, parede e teto de uma cor só cansados, e a cor forte só nas peças: o lugar fica alegre e o lutador continua fácil de ver.
 
+- **Vão sem medo** (lago do navio): placa que gira e bicho que sobe e desce servem de ponte; deu 0,5 queda por minuto, sem afastar os bots.
+- **Bicho grande que carrega gente** (baleia): bloco com `balanca`, e o desenho dele no `movel` de mesmo número. O jato em bolas ficou melhor do que em cone.
+- Rastro de esteira, pegadas e montinhos quebram o vazio de um chão liso e custam quase nada.
+
 ## O que deu errado
+
+- **Fotografar antes de importar**: a foto saiu com o modelo velho e as tintas novas, tudo trocado. Depois de rodar o Blender, sempre importar (`mapa.sh` já faz).
+- **Face dos dois lados com os mesmos pontos**: o Blender apaga uma delas e a que fica pode ser a errada (frente da barraca sumida). Desenhar só o lado que se vê.
+- **Poucas partidas enganam**: duelo deu 33 a 67 em 60 partidas e 49 a 51 em 300. Antes de mexer num canto, repetir com 300.
 
 - **Parede alta e larga no meio** (leque de penas): dois bots pararam um de cada lado, sem achar a volta. Encostar na parede do fundo.
 

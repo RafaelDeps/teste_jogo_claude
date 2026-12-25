@@ -102,6 +102,23 @@ def batucada():
     return faixa(y[:int(TOTAL * TAXA)], 45, 1500)
 
 
+def estalo_de_gelo():
+    """O mar congelado se ajeitando: um tranco grave e o assobio que corre pelo gelo."""
+    d = sorte.uniform(0.9, 1.5)
+    t = tempo(d)
+    f = 1900 * np.exp(-t * 7) + sorte.uniform(180, 260)
+    return np.sin(TAU * np.cumsum(f) / TAXA) * np.exp(-t * 5) * 0.4 + faixa(chiado(d, 60, 900) * np.exp(-t * 22), 60, 900) * 0.9
+
+
+def baleia():
+    """Canto comprido, ouvido por baixo do gelo."""
+    d = 4.2
+    t = tempo(d)
+    f = 150 + 70 * np.sin(TAU * 0.24 * t - 0.6) + 26 * np.sin(TAU * 0.9 * t)
+    y = np.sin(TAU * np.cumsum(f) / TAXA) + 0.35 * np.sin(TAU * np.cumsum(2.01 * f) / TAXA)
+    return faixa(y, 80, 700) * onda(d, 0.4) * 0.5
+
+
 AMBIENTES = {
     "telhados_cidade": lambda: chuva_() + faixa(chiado(TOTAL, 40, 160), 40, 160) * 0.5 + np.sin(TAU * 100 * tempo(TOTAL)) * 0.03 + espalha(sirene, 1, 2) * 0.10,
     "telhados_japao": lambda: chiado(TOTAL, 180, 700) * 0.35 * ondula(0.14, 0.3) + espalha(grilo, 26) * 0.14 + espalha(sino(880), 4) * 0.12,
@@ -109,6 +126,7 @@ AMBIENTES = {
     "drive_in": lambda: chiado(TOTAL, 150, 900) * 0.4 * ondula(0.21, 0.25) + espalha(grilo, 18) * 0.12 + pedacos(TOTAL, 240, 1500, 5000) * 0.10,
     "porto": lambda: chuva_(1.4) * 0.9 + chiado(TOTAL, 60, 420) * 0.6 * ondula(0.14, 0.15) + espalha(buzina, 1, 3) * 0.16 + espalha(corrente_balanca, 7) * 0.12,
     "barracao": lambda: chiado(TOTAL, 90, 420) * 0.22 * ondula(0.14, 0.4) + batucada() * 0.6 + espalha(corrente_balanca, 3) * 0.07,
+    "navio": lambda: chiado(TOTAL, 140, 620) * 0.5 * ondula(0.14, 0.25) + chiado(TOTAL, 700, 1500) * 0.12 * ondula(0.21, 0.1, 1.0) + espalha(estalo_de_gelo, 5) * 0.30 + espalha(baleia, 1, 4) * 0.22,
 }
 
 
