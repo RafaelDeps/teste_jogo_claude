@@ -35,6 +35,7 @@ static func contar(luta: Luta, l: Lutador) -> void:
 	KitSucateiro.contar(l)
 	KitCapoeirista.contar(l)
 	KitMaldita.contar(luta, l)
+	KitVocalista.contar(luta, l)
 	l.preso_na_defesa = maxi(0, l.preso_na_defesa - 1)
 	l.passos_arma = maxi(0, l.passos_arma - 1)
 	if l.janela_parry > 0:
@@ -142,7 +143,7 @@ static func atingir(luta: Luta, de: Lutador, em: Lutador, golpe: DadosGolpe, pon
 		return Resultado.DEFENDIDO
 	if KitSucateiro.segurou(luta, de, em, golpe, ponto):
 		return Resultado.DEFENDIDO
-	dano *= KitRonin.gastar_fio(de, golpe) * KitEntregadora.gastar(de, golpe) * KitMedica.diagnostico(de, em, golpe) * KitCapoeirista.gingar(luta, de, golpe) * KitMotoqueira.gasolina(de, em, golpe)
+	dano *= KitRonin.gastar_fio(de, golpe) * KitEntregadora.gastar(de, golpe) * KitMedica.diagnostico(de, em, golpe) * KitCapoeirista.gingar(luta, de, golpe) * KitMotoqueira.gasolina(de, em, golpe) * KitVocalista.forca(de, golpe)
 	if em.fera():
 		dano *= KitMaldita.COURO
 	em.janela_parry = 0
@@ -280,6 +281,7 @@ static func golpear(luta: Luta, l: Lutador, golpe: DadosGolpe) -> void:
 	l.conectou = false
 	l.feridos.clear()
 	l.corte_em = -1
+	KitVocalista.empunhar(luta, l, golpe)
 	if golpe is DadosAssinatura:
 		Assinatura.comecar(luta, l, golpe)
 	luta.avisar(Evento.Tipo.GOLPE_INICIOU, l.indice, l.posicao, golpe.dano, golpe.nome)

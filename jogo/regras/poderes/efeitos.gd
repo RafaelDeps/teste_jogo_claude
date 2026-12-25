@@ -177,6 +177,10 @@ static func avancar(luta: Luta) -> void:
 				continua = KitMaldita.boca(luta, e)
 			Efeito.Tipo.GLOBO:
 				continua = KitMotoqueira.globo(luta, e)
+			Efeito.Tipo.MASTRO:
+				continua = KitVocalista.mastro(luta, e)
+			Efeito.Tipo.MURO:
+				continua = KitVocalista.muro(luta, e)
 		if not continua or e.passos_restantes <= 0:
 			luta.efeitos.erase(e)
 			luta.avisar(Evento.Tipo.EFEITO_ACABOU, e.dono, e.posicao, e.raio, &"poca" if e.tipo == Efeito.Tipo.POCA else e.golpe.nome)

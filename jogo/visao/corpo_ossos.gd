@@ -6,7 +6,7 @@ extends RefCounted
 const COR := "res://arte/texturas/lutadores/%s_cor.png"
 const RELEVO := "res://arte/texturas/lutadores/%s_relevo.png"
 ## Quanto a arena clareia a textura de quem veste claro; os outros usam o valor do desenho.
-const GANHO := { "tinta": 1.1, "elementos": 1.1, "arsenal": 1.1, "invocadora": 1.1, "dj": 1.1, "ronin": 1.1, "campea": 1.1, "entregadora": 1.1, "medica": 1.1, "sucateiro": 1.1, "capoeirista": 1.1, "maldita": 1.1, "maldita_fera": 1.1, "motoqueira": 1.1, "apostador": 1.1 }
+const GANHO := { "tinta": 1.1, "elementos": 1.1, "arsenal": 1.1, "invocadora": 1.1, "dj": 1.1, "ronin": 1.1, "campea": 1.1, "entregadora": 1.1, "medica": 1.1, "sucateiro": 1.1, "capoeirista": 1.1, "maldita": 1.1, "maldita_fera": 1.1, "motoqueira": 1.1, "vocalista": 1.1, "apostador": 1.1 }
 ## Perna mais grossa que a comum empurra o pano para mais longe.
 const GROSSO := { "elementos": 1.35 }
 ## As poses foram feitas para um corpo destas medidas.

@@ -15,6 +15,7 @@ const PARTIDAS := [
 	["times", ["medica", "apostador", "dj", "ronin"], "2x2", "telhados_cidade", 18],
 	["maldita_maldita", ["maldita", "maldita"], "duelo", "barracao", 19],
 	["motoqueira_navio", ["motoqueira", "motoqueira"], "duelo", "navio", 20],
+	["vocalista_laje", ["vocalista", "vocalista"], "duelo", "laje", 21],
 ]
 
 

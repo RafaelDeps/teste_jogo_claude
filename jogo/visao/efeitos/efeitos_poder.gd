@@ -38,6 +38,8 @@ const DESENHOS := {
 	&"uivo": preload("res://jogo/visao/efeitos/maldita/uivo_visao.gd"),
 	&"fome": preload("res://jogo/visao/efeitos/maldita/boca_visao.gd"),
 	&"globo": preload("res://jogo/visao/efeitos/motoqueira/globo_visao.gd"),
+	&"pedestal": preload("res://jogo/visao/efeitos/vocalista/pedestal_visao.gd"),
+	&"muro": preload("res://jogo/visao/efeitos/vocalista/muro_visao.gd"),
 }
 ## Quem desenha os golpes de combo de cada lutador. Sombra e Arsenal tem os seus dentro do proprio kit.
 const COMBOS := {
@@ -53,6 +55,7 @@ const COMBOS := {
 	&"capoeirista": preload("res://jogo/visao/efeitos/capoeirista/capoeirista_combo.gd"),
 	&"maldita": preload("res://jogo/visao/efeitos/maldita/maldita_combo.gd"),
 	&"motoqueira": preload("res://jogo/visao/efeitos/motoqueira/motoqueira_combo.gd"),
+	&"vocalista": preload("res://jogo/visao/efeitos/vocalista/vocalista_combo.gd"),
 }
 ## Quantos de cada ja nascem prontos, para nada travar no meio da luta.
 const PRONTOS := 2
@@ -78,7 +81,7 @@ var _saindo: Array[EfeitoVisao] = []
 var _kits := { &"elementos": ElementosVisao.new(), &"tinta": TintaVisao.new(), &"arsenal": ArsenalVisao.new(), &"apostador": ApostadorVisao.new(),
 		&"invocadora": InvocadoraVisao.new(), &"dj": DjVisao.new(), &"ronin": RoninVisao.new(), &"campea": CampeaVisao.new(),
 		&"entregadora": EntregadoraVisao.new(), &"medica": MedicaVisao.new(), &"sucateiro": SucateiroVisao.new(), &"capoeirista": CapoeiristaVisao.new(),
-		&"maldita": MalditaVisao.new(), &"motoqueira": MotoqueiraVisao.new(), &"condicoes": condicoes }
+		&"maldita": MalditaVisao.new(), &"motoqueira": MotoqueiraVisao.new(), &"vocalista": VocalistaVisao.new(), &"condicoes": condicoes }
 ## So os de quem esta na luta: o poder roubado tambem vem de alguem dela.
 var _acordados: Array[KitVisao] = []
 ## Um por lutador da luta que tenha desenho de combo.

@@ -1,0 +1,21 @@
+[gd_resource type="Resource" script_class="DadosAssinatura" format=3]
+
+[ext_resource type="Script" path="res://jogo/regras/dados/dados_assinatura.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+nome = &"vocalista_refrao"
+cancela_em = 492
+pausa_impacto = 2
+altura = 1.2
+preparo = 12
+ativo = 19
+recuperacao = 20
+dano = 22.0
+dano_final = 60.0
+batidas = 4
+intervalo = 6
+atordoamento = 20
+arremesso = Vector2(15, 6)
+alcance = 1.9
+raio = 1.7

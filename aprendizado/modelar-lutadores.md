@@ -151,3 +151,13 @@ Conferir sem cabelo, de costas, de lado, a 30 graus e de cima.
 - `placa` com chanfro 0 dá erro de modificador; usar `loft`.
 - Fila de ossos com elos de menos de 2 cm entre si se amontoa quando balança. Três pontos bastam para uma ponta de corrente.
 - Cada fila que balança tem um começo de nome só dela em `PANOS`: `corrente_` já prende no peito, a do braço virou `elo_`.
+
+## Do Vocalista (018)
+
+- Cava cortada no casaco pode quebrar o pano em ilhas: cortar com oval e ficar só com o maior pedaço (`so_maior`).
+- A aba do casaco se mede na própria barra (`cintura(...)`), e uma tira com tachas esconde a costura.
+- Fenda atrás da saia deixa um fiapo de pontos que desce até o chão no meio das pernas. O sinal é `SAIA gomos` com dois números bem maiores. `leve.py` apaga o que está a menos de 7,5 cm do eixo do corpo.
+- Tatuagem fina só sai nítida se a malha dali for subdividida antes de pintar (`antes=aperta_malha`).
+- Barba em bico: poucas mechas próprias. Casca em volta do queixo sobe pela boca.
+- Raio que acerta pano com grossura pega a parede de dentro: dar folga de 1,5 cm para o que fica por fora.
+- `corpo.py`: mudar `VOLTA` de fora exige mudar também `_grade.__defaults__`, senão o Blender fecha sozinho.

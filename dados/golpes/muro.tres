@@ -1,0 +1,25 @@
+[gd_resource type="Resource" script_class="DadosPoder" format=3]
+
+[ext_resource type="Script" path="res://jogo/regras/dados/dados_poder.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+nome = &"muro"
+titulo = "MURO DA MORTE"
+preparo = 20
+ativo = 78
+recuperacao = 18
+dano = 375.0
+dano_minimo = 60.0
+atordoamento = 34
+arremesso = Vector2(3, 15)
+pausa_impacto = 9
+aparavel = false
+altura = 1.0
+raio = 1.8
+alcance = 0.5
+distancia = 14.0
+estopim = 45
+batidas = 1
+bot_de = 0.0
+bot_ate = 11.0

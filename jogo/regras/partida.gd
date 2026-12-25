@@ -58,6 +58,7 @@ func preparar_round(luta: Luta) -> void:
 		l.blindado = -1
 		l.chapas = 0
 		l.arrasto = 0
+		l.fiado = 0.0
 		KitCapoeirista.parar(l)
 		l.preso_na_defesa = 0
 		l.passos_recuo = 0

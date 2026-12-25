@@ -84,6 +84,10 @@ var ginga_passos := 0
 var furia := 0.0
 var humana: DadosLutador
 var recargas_outra := PackedInt32Array([0, 0, 0])
+## Vida gasta que ainda da para trazer de volta batendo. Ver KitVocalista.
+var fiado := 0.0
+## Quanto ja trouxe de volta na partida, para medir.
+var curado := 0.0
 ## Direcao pedida neste passo, para mirar um arremesso.
 var pedido := Vector2.ZERO
 ## Numero da acao, para um golpe nao ferir a mesma torreta duas vezes.
@@ -240,4 +244,4 @@ func resumo() -> int:
 			comando_guardado, passos_guardado, dado_guardado, passos_dado, mira, janela_parry, preso_na_defesa,
 			recuo, passos_recuo, destino, emergiu, ultima_arma, passos_arma, queima_vezes, queima_falta, acertos_recebidos, passos_preso, bateu_no_muro, imune,
 			corrente_usada, rumo_corrente, janela_corrente, guardados, pressa, pressa_fator, vida_maxima, alvo, solto, olhar, queima_de, preso_por, derrubado_por, chao, seguro,
-			feridos, corte_em, fio, embalo, trilha, firme, blindado, segurando, preso_a, jogado_por, couro, pedido, lento, lento_fator, veneno_vezes, veneno_falta, veneno_dano, veneno_de, marca, marca_de, chapas, chapas_passos, chapa_vez, chapa_passo, arrasto, arrasto_por_passo, ginga, ginga_vale, ginga_golpe, ginga_acao, ginga_passos, furia, fera(), recargas_outra])
+			feridos, corte_em, fio, embalo, trilha, firme, blindado, segurando, preso_a, jogado_por, couro, pedido, lento, lento_fator, veneno_vezes, veneno_falta, veneno_dano, veneno_de, marca, marca_de, chapas, chapas_passos, chapa_vez, chapa_passo, arrasto, arrasto_por_passo, ginga, ginga_vale, ginga_golpe, ginga_acao, ginga_passos, furia, fera(), recargas_outra, fiado])

@@ -1,0 +1,18 @@
+[gd_resource type="Resource" script_class="DadosAssinatura" format=3]
+
+[ext_resource type="Script" path="res://jogo/regras/dados/dados_assinatura.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+nome = &"vocalista_breakdown"
+cancela_em = 492
+pausa_impacto = 11
+altura = 0.9
+preparo = 16
+ativo = 5
+recuperacao = 26
+dano = 72.0
+arremesso = Vector2(8, 11)
+alcance = 1.7
+raio = 1.9
+arma = &"pedestal"

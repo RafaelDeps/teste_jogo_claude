@@ -6,7 +6,7 @@ extends RefCounted
 const ENTRADA := &"entrada"
 const PROVOCACAO := &"provocacao"
 const VITORIA := &"vitoria"
-const FRASES := { "motoqueira": "Sai da pista", "maldita": "Quem me acordou?", "elementos": "Quatro de uma vez", "tinta": "Essa parede é minha", "arsenal": "Trouxe tudo", "apostador": "A casa sempre perde", "invocadora": "Senta. Fica. Morde", "dj": "Aumenta o grave", "ronin": "Meia espada já basta", "campea": "Vem buscar o cinturão", "entregadora": "Chegou antes do prazo", "medica": "Vai arder só um pouquinho", "sucateiro": "Tudo tem conserto. Você, não", "capoeirista": "Entra na roda" }
+const FRASES := { "vocalista": "Abre a roda", "motoqueira": "Sai da pista", "maldita": "Quem me acordou?", "elementos": "Quatro de uma vez", "tinta": "Essa parede é minha", "arsenal": "Trouxe tudo", "apostador": "A casa sempre perde", "invocadora": "Senta. Fica. Morde", "dj": "Aumenta o grave", "ronin": "Meia espada já basta", "campea": "Vem buscar o cinturão", "entregadora": "Chegou antes do prazo", "medica": "Vai arder só um pouquinho", "sucateiro": "Tudo tem conserto. Você, não", "capoeirista": "Entra na roda" }
 ## De quanto em quanto tempo a vitoria se repete.
 const VOLTA := 1.2
 const QUEDA := 0.36
@@ -16,6 +16,8 @@ const EMERGE := 0.45
 const SALTO := 0.6
 ## Quando a Motoqueira larga a moto na entrada.
 const DESMONTA := 1.0
+## Quando o Vocalista solta a voz na entrada.
+const GRITA := 1.05
 
 const TABELA := {
 	"elementos": {
@@ -309,6 +311,26 @@ const TABELA := {
 		&"vitoria": [
 			[0, { "quadril": Vector3(0, -0.155, 0.3), "tronco": Vector3(0.05, 0.1, 0.05), "cabeca": Vector3(0.15, 0, 0.1), "mao_d": Vector3(0.42, 2.02, 0.15), "mao_e": Vector3(-0.355, 1.22, -0.34), "pe_d": Vector3(0.2, 0.28, -0.24), "pe_e": Vector3(-0.42, 0.13, -0.05), "dedos_d": 1.0, "dedos_e": 1.0 }],
 			[0.6, { "quadril": Vector3(0, -0.155, 0.3), "tronco": Vector3(-0.08, 0.2, -0.03), "cabeca": Vector3(0.05, 0, -0.1), "mao_d": Vector3(0.52, 1.8, 0.1), "mao_e": Vector3(-0.355, 1.22, -0.34), "pe_d": Vector3(0.2, 0.28, -0.24), "pe_e": Vector3(-0.42, 0.13, -0.05), "dedos_d": 1.0, "dedos_e": 1.0 }],
+		],
+	},
+	"vocalista": {
+		# Cai de joelho com o ferro fincado, levanta devagar e solta a voz.
+		&"entrada": [
+			[0, { "tronco": Vector3(-0.2, 0, 0), "cabeca": Vector3(-0.3, 0, 0), "mao_d": Vector3(0.7, 1.7, 0.1), "mao_e": Vector3(-0.42, 1.45, -0.42), "pe_e": Vector3(-0.2, 0.4, -0.1), "pe_d": Vector3(0.2, 0.25, 0.2), "dedos_e": 1.0 }],
+			[0.36, { "quadril": Vector3(0, -0.52, 0.05), "tronco": Vector3(-0.75, 0, 0), "cabeca": Vector3(-0.45, 0, 0), "mao_d": Vector3(0.45, 0.14, -0.4), "mao_e": Vector3(-0.42, 1.05, -0.42), "pe_e": Vector3(-0.35, 0.12, -0.35), "pe_d": Vector3(0.36, 0.12, 0.42), "dedos_e": 1.0 }],
+			[0.8, { "quadril": Vector3(0, -0.04, 0.04), "tronco": Vector3(-0.05, 0.1, 0), "cabeca": Vector3(-0.3, 0, 0), "mao_d": Vector3(0.42, 0.85, 0.0), "mao_e": Vector3(-0.42, 1.25, -0.42), "pe_e": Vector3(-0.24, 0.12, -0.14), "pe_d": Vector3(0.26, 0.12, 0.14), "dedos_e": 1.0 }],
+			[1.05, { "quadril": Vector3(0, -0.1, 0.06), "tronco": Vector3(0.35, 0.05, 0), "cabeca": Vector3(0.45, 0, 0), "mao_d": Vector3(0.85, 1.35, 0.0), "mao_e": Vector3(-0.42, 1.25, -0.42), "pe_e": Vector3(-0.3, 0.12, -0.2), "pe_d": Vector3(0.32, 0.12, 0.2), "dedos_e": 1.0, "dedos_d": -0.5 }],
+		],
+		# Mao em concha na orelha, e chama com os dedos: nao ouviu nada.
+		&"provocacao": [
+			[0, { "quadril": Vector3(0.05, -0.05, 0), "tronco": Vector3(-0.15, -0.35, 0.1), "cabeca": Vector3(0.05, 0.5, 0.15), "mao_d": Vector3(0.24, 1.66, -0.1), "mao_e": Vector3(-0.4, 0.95, -0.15), "pe_e": Vector3(-0.24, 0.12, -0.12), "pe_d": Vector3(0.26, 0.12, 0.12), "dedos_d": 0.35 }],
+			[0.42, { "quadril": Vector3(0, -0.02, 0.03), "tronco": Vector3(0.15, 0.2, 0), "cabeca": Vector3(0.1, -0.2, 0), "mao_d": Vector3(0.35, 1.3, -0.7), "mao_e": Vector3(-0.35, 1.3, -0.7), "pe_e": Vector3(-0.26, 0.12, -0.12), "pe_d": Vector3(0.28, 0.12, 0.12), "punho_d": -1.0, "punho_e": -1.0, "dedos_d": -0.3, "dedos_e": -0.3 }],
+			[0.62, { "quadril": Vector3(0, -0.04, 0.03), "tronco": Vector3(0.2, 0.2, 0), "cabeca": Vector3(0.15, -0.2, 0), "mao_d": Vector3(0.42, 1.62, -0.4), "mao_e": Vector3(-0.42, 1.62, -0.4), "pe_e": Vector3(-0.26, 0.12, -0.12), "pe_d": Vector3(0.28, 0.12, 0.12), "punho_d": -1.0, "punho_e": -1.0, "dedos_d": 0.8, "dedos_e": 0.8 }],
+		],
+		# Uma mao no ferro, a outra no alto, batendo cabeca devagar.
+		&"vitoria": [
+			[0, { "quadril": Vector3(0, -0.02, 0.04), "tronco": Vector3(0.25, 0.1, 0), "cabeca": Vector3(0.45, 0, 0), "mao_d": Vector3(0.5, 2.1, -0.05), "mao_e": Vector3(-0.42, 1.25, -0.42), "pe_e": Vector3(-0.28, 0.12, -0.14), "pe_d": Vector3(0.3, 0.12, 0.14), "dedos_e": 1.0, "dedos_d": 0.4 }],
+			[0.6, { "quadril": Vector3(0, -0.14, 0.04), "tronco": Vector3(-0.35, 0.1, 0), "cabeca": Vector3(-0.4, 0, 0), "mao_d": Vector3(0.45, 1.95, -0.3), "mao_e": Vector3(-0.42, 1.2, -0.42), "pe_e": Vector3(-0.28, 0.12, -0.14), "pe_d": Vector3(0.3, 0.12, 0.14), "dedos_e": 1.0, "dedos_d": 0.4 }],
 		],
 	},
 	# A mesma mulher, mas quem esta de pe e a fera.

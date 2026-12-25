@@ -64,7 +64,7 @@ static func recarregar(l: Lutador) -> void:
 
 static func usar(luta: Luta, l: Lutador, acao: Comando.Acao) -> void:
 	var i := espaco(acao)
-	var p := KitMotoqueira.escolher(l, KitEntregadora.escolher(luta, l, KitArsenal.escolher(luta, l, l.dados.poderes[i])))
+	var p := KitVocalista.escolher(luta, l, KitMotoqueira.escolher(l, KitEntregadora.escolher(luta, l, KitArsenal.escolher(luta, l, l.dados.poderes[i]))))
 	var vinha := l.direcao
 	Combate.golpear(luta, l, p)
 	_gastar(l, i, p)
@@ -74,6 +74,8 @@ static func usar(luta: Luta, l: Lutador, acao: Comando.Acao) -> void:
 			KitElementos.marcar_terra(luta, l, p)
 		&"atalho":
 			l.recargas[i] = KitEntregadora.ENTRE
+		&"pedestal":
+			l.recargas[i] = KitVocalista.ENTRE
 		&"cavalo_de_pau":
 			KitMotoqueira.escorregar(luta, l, vinha)
 		&"surto", &"voltar":
@@ -92,6 +94,7 @@ static func agir(luta: Luta, l: Lutador) -> void:
 	if p is DadosAssinatura:
 		Assinatura.agir(luta, l, p)
 		return
+	KitVocalista.pagar(luta, l, p)
 	match p.nome:
 		&"fogo":
 			KitElementos.fogo(luta, l, p)
@@ -166,6 +169,14 @@ static func agir(luta: Luta, l: Lutador) -> void:
 			KitMotoqueira.lacar(luta, l, p)
 		&"empinada":
 			KitMotoqueira.empinar(luta, l, p)
+		&"gutural":
+			KitVocalista.gritar(luta, l, p)
+		&"pedestal":
+			KitVocalista.lancar(luta, l, p)
+		&"volta_pedestal":
+			KitVocalista.chamar(luta, l, p)
+		&"sangria":
+			KitVocalista.sangrar(luta, l, p)
 		&"rasgo":
 			if na_hora(l, p):
 				Efeitos.atirar(luta, l, p, Efeito.Tipo.RAJADA)

@@ -17,7 +17,7 @@ godot --headless --path . --import >/dev/null 2>&1
 # Os pares do comeco ficam na ordem em que nasceram, para o arquivo guardado continuar comparavel.
 pares=("elementos tinta" "elementos arsenal" "tinta arsenal" "elementos apostador" "tinta apostador" "arsenal apostador")
 antes=(elementos tinta arsenal apostador)
-for novo in invocadora dj ronin campea entregadora medica sucateiro capoeirista maldita motoqueira; do
+for novo in invocadora dj ronin campea entregadora medica sucateiro capoeirista maldita motoqueira vocalista; do
 	[ -f "dados/lutadores/$novo.tres" ] || continue
 	for a in "${antes[@]}"; do pares+=("$a $novo"); done
 	antes+=("$novo")

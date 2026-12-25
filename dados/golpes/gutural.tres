@@ -1,0 +1,26 @@
+[gd_resource type="Resource" script_class="DadosPoder" format=3]
+
+[ext_resource type="Script" path="res://jogo/regras/dados/dados_poder.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+nome = &"gutural"
+titulo = "GUTURAL"
+preparo = 16
+ativo = 31
+recuperacao = 16
+dano = 145.0
+atordoamento = 14
+arremesso = Vector2(12, 6)
+empurrao = 0.15
+pausa_impacto = 1
+altura = 1.2
+raio = 1.0
+alcance = 1.0
+distancia = 6.0
+batidas = 6
+intervalo = 6
+recarga = 360
+custo = 34.0
+bot_de = 0.8
+bot_ate = 5.2

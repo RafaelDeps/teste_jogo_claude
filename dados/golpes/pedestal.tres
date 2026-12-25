@@ -1,0 +1,27 @@
+[gd_resource type="Resource" script_class="DadosPoder" format=3]
+
+[ext_resource type="Script" path="res://jogo/regras/dados/dados_poder.gd" id="1"]
+[ext_resource type="Resource" path="res://dados/golpes/volta_pedestal.tres" id="2"]
+
+[resource]
+script = ExtResource("1")
+nome = &"pedestal"
+titulo = "PEDESTAL"
+preparo = 13
+ativo = 4
+recuperacao = 14
+dano = 100.0
+atordoamento = 30
+empurrao = 1.2
+pausa_impacto = 7
+altura = 1.1
+raio = 0.45
+alcance = 0.8
+distancia = 12.0
+velocidade_tiro = 22.0
+recarga = 300
+custo = 22.0
+efeito_passos = 240
+bot_de = 3.0
+bot_ate = 11.0
+filho = ExtResource("2")

@@ -11,6 +11,9 @@ const BEIRA_DO_BURACO := 0.8
 const RAIVA_BOA := 55.0
 const RAIVA_NO_FIM := 7.0
 const PERTO_DO_BURACO := 2.8
+## Parte da vida que o Vocalista nao gasta, e passos em que o pedestal esquecido ja volta sozinho.
+const GUARDA_VIDA := 0.22
+const PEDESTAL_VOLTANDO := 40
 ## Folga alem do raio do cavalo de pau em que ainda vale frear.
 const ESCAPOU := 0.2
 const PERTO_DO_RASTRO := 1.1
@@ -33,6 +36,10 @@ static func servir(luta: Luta, eu: Lutador, distancia: float, em_combo: bool, rn
 		var alcanca := p.bot_combo if em_combo else _na_faixa(p, distancia)
 		if p.nome == &"atalho" and KitEntregadora.marca_de(luta, eu.indice):
 			alcanca = vale_voltar(luta, eu)
+		if p.nome == &"pedestal" and KitVocalista.mastro_de(luta, eu.indice):
+			alcanca = vale_chamar(luta, eu)
+		if p.custo > 0.0 and eu.vida - p.custo < eu.vida_maxima * GUARDA_VIDA:
+			continue
 		if p.nome == &"ima" and not em_combo:
 			alcanca = alcanca or sucata_no_caminho(luta, eu)
 		if p.nome == &"rasteira" and luta.inimigo_de(eu).no_ar():
@@ -125,6 +132,9 @@ static func lado_do_laco(luta: Luta, eu: Lutador) -> Vector2:
 
 ## Para onde sair de uma area. Do chute da roda, de lado, para onde sobra roda; do resto, para longe do meio.
 static func saida(luta: Luta, eu: Lutador, area: Efeito) -> Vector2:
+	if area.tipo == Efeito.Tipo.MURO:
+		var ponta := area.direcao if (eu.posicao - area.posicao).dot(area.direcao) >= 0.0 else -area.direcao
+		return Vector2(ponta.x, ponta.z)
 	if area.tipo != Efeito.Tipo.CHUTE:
 		return Vector2(eu.posicao.x - area.posicao.x, eu.posicao.z - area.posicao.z)
 	var lado := _direcao(luta.lutadores[area.dono].posicao, area.posicao).orthogonal()
@@ -138,6 +148,14 @@ static func saida(luta: Luta, eu: Lutador, area: Efeito) -> Vector2:
 static func vale_voltar(luta: Luta, eu: Lutador) -> bool:
 	var m := KitEntregadora.marca_de(luta, eu.indice)
 	return m != null and (m.passos_restantes < MARCA_SUMINDO or Efeitos.na_linha(luta, eu.posicao, m.posicao, m.golpe.filho, luta.inimigo_de(eu)))
+
+
+## Pedestal fincado: vale chamar se ele vem por dentro do inimigo, ou se ja ia voltar.
+static func vale_chamar(luta: Luta, eu: Lutador) -> bool:
+	var m := KitVocalista.mastro_de(luta, eu.indice)
+	if m == null or m.fase != KitVocalista.Mastro.FINCADO:
+		return false
+	return m.passos_restantes < PEDESTAL_VOLTANDO or Efeitos.na_linha(luta, eu.posicao, m.posicao, m.golpe.filho, luta.inimigo_de(eu))
 
 
 ## Dado que da para jogar no meio do golpe de agora, ou NENHUMA.
@@ -208,6 +226,8 @@ static func area_perigosa(luta: Luta, eu: Lutador, atraso: int) -> Efeito:
 		if not luta.ameaca(e, eu) or e.idade < atraso:
 			continue
 		var longe := _plano(eu.posicao - e.posicao).length()
+		if e.tipo == Efeito.Tipo.MURO and longe < KitVocalista.LONGE and KitVocalista.no_caminho(luta, e, eu.posicao, FOLGA):
+			return e
 		if e.tipo == Efeito.Tipo.PACOTE and e.fase == KitEntregadora.Pacote.NO_CHAO and longe < e.golpe.filho.raio + luta.gerais.raio_corpo + FOLGA:
 			return e
 		if e.tipo == Efeito.Tipo.PRENSA and e.idade > KitSucateiro.SEGUE and longe < e.raio + luta.gerais.raio_corpo + FOLGA:
@@ -228,6 +248,9 @@ static func pede_dash(luta: Luta, eu: Lutador, area: Efeito) -> bool:
 	var longe := _plano(eu.posicao - area.posicao).length()
 	if area.tipo == Efeito.Tipo.NUVEM:
 		return false
+	if area.tipo == Efeito.Tipo.MURO:
+		var resta := KitVocalista.METADE + luta.gerais.raio_corpo + FOLGA - absf((eu.posicao - area.posicao).dot(area.direcao))
+		return resta > (area.passos_restantes - KitVocalista.CORRE) * eu.corrida(luta.gerais) / Movimento.PASSOS_POR_SEGUNDO
 	if area.tipo == Efeito.Tipo.BURACO:
 		return longe < PERTO_DO_BURACO
 	if area.tipo in [Efeito.Tipo.PRENSA, Efeito.Tipo.CHUTE, Efeito.Tipo.BOCA, Efeito.Tipo.GLOBO]:
@@ -255,7 +278,7 @@ static func tiro_chegando(luta: Luta, eu: Lutador, atraso: int) -> Array:
 				menor = e.passos_restantes
 				aparavel = e.golpe.filho.aparavel
 			continue
-		if not e.tipo in [Efeito.Tipo.RAJADA, Efeito.Tipo.ONDA, Efeito.Tipo.PACOTE, Efeito.Tipo.SUCATA] or e.golpe.continuo or not luta.ameaca(e, eu) or e.idade < atraso or eu.indice in e.feridos:
+		if not e.tipo in [Efeito.Tipo.RAJADA, Efeito.Tipo.ONDA, Efeito.Tipo.PACOTE, Efeito.Tipo.SUCATA, Efeito.Tipo.MASTRO] or e.golpe.continuo or not luta.ameaca(e, eu) or e.idade < atraso or eu.indice in e.feridos:
 			continue
 		var ate := _plano(eu.posicao - e.posicao)
 		var rumo := _plano(e.velocidade)

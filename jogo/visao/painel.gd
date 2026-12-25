@@ -14,6 +14,8 @@ const DURA_ESPECIAL := 0.85
 const LETRA_DAS_DICAS := 26
 ## Vida que passou pela defesa: fica na barra um instante e depois escorre.
 const PASSOU := Color(1.0, 0.5, 0.08)
+## Vida que ele gastou e ainda pode buscar de volta.
+const DEVE := Color(0.56, 0.05, 0.14)
 const ESPERA_PASSOU := 0.4
 const RAIVA := Color(1.0, 0.3, 0.05)
 const RAIVA_CLARA := Color(1.0, 0.72, 0.3)
@@ -172,9 +174,9 @@ func _conferir() -> void:
 	for i in luta.lutadores.size():
 		var l := luta.lutadores[i]
 		if _pedacos.has("outro %d" % i):
-			_ver("outro %d" % i, [l.vida, _rastro[i], _passou[i], l.especial, luta.partida.vitorias[l.time]])
+			_ver("outro %d" % i, [l.vida, l.fiado, _rastro[i], _passou[i], l.especial, luta.partida.vitorias[l.time]])
 			continue
-		_ver("vida %d" % i, [l.vida, _rastro[i], _passou[i], l.cargas_dash, luta.partida.vitorias[i]])
+		_ver("vida %d" % i, [l.vida, l.fiado, _rastro[i], _passou[i], l.cargas_dash, luta.partida.vitorias[i]])
 		_ver("especial %d" % i, [l.especial, pulsa if l.especial >= Especial.CHEIO else 0, no_controle])
 	for i in luta.lutadores.size():
 		if _pedacos.has("raiva %d" % i):
@@ -214,6 +216,8 @@ func _vida(i: int) -> void:
 	_faixa(x - 6, y - 6, largura + 12, 46, ESCURO)
 	_barra(i, x, y, largura, _rastro[i], Color(0.95, 0.95, 0.9))
 	var vida := l.vida / l.vida_cheia(luta.gerais)
+	if l.fiado > 0.0:
+		_barra(i, x, y, largura, vida + l.fiado / l.vida_cheia(luta.gerais), DEVE)
 	if _passou[i] > 0.0:
 		_barra(i, x, y, largura, vida + _passou[i], PASSOU)
 	_barra(i, x, y, largura, vida, cores[i] if vida > 0.3 else Color(0.95, 0.18, 0.2))
@@ -240,7 +244,7 @@ func _outro(i: int) -> void:
 	var y := (204.0 if amigo else 62.0) + na_frente * 62.0
 	_faixa(x - 4, y - 4, largura + 8, 30, ESCURO)
 	var vida := l.vida / l.vida_cheia(luta.gerais)
-	for par: Array in [[_rastro[i], Color(0.95, 0.95, 0.9)], [vida + _passou[i], PASSOU], [vida, cores[i] if vida > 0.3 else Color(0.95, 0.18, 0.2)]]:
+	for par: Array in [[_rastro[i], Color(0.95, 0.95, 0.9)], [vida + l.fiado / l.vida_cheia(luta.gerais), DEVE], [vida + _passou[i], PASSOU], [vida, cores[i] if vida > 0.3 else Color(0.95, 0.18, 0.2)]]:
 		var w := largura * clampf(par[0], 0.0, 1.0)
 		if w > 1.0:
 			_faixa(x if amigo else x + largura - w, y, w, 22, par[1])
@@ -388,6 +392,8 @@ func _nome_do_poder(i: int) -> StringName:
 	var nome := luta.lutadores[0].dados.poderes[i].nome
 	if i == 0 and KitMotoqueira.correndo(luta.lutadores[0]):
 		return &"cavalo_de_pau"
+	if nome == &"pedestal" and KitVocalista.mastro_de(luta, 0):
+		return &"volta_pedestal"
 	return &"retorno" if nome == &"atalho" and KitEntregadora.marca_de(luta, 0) else nome
 
 

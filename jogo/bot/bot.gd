@@ -251,7 +251,7 @@ func _fotografar(inimigo: Lutador, passo: int) -> void:
 		v.aparavel = inimigo.golpe_atual.aparavel
 		if poder:
 			v.fere = poder.dano > 0.0 and (poder.velocidade_tiro > 0.0 or poder.estopim == 0)
-			v.rapidez = poder.velocidade_tiro / Movimento.PASSOS_POR_SEGUNDO if poder.velocidade_tiro > 0.0 else poder.distancia / poder.ativo
+			v.rapidez = 0.0 if poder.nome == &"gutural" else poder.velocidade_tiro / Movimento.PASSOS_POR_SEGUNDO if poder.velocidade_tiro > 0.0 else poder.distancia / poder.ativo
 		v.agarra = inimigo.golpe_atual.nome in BotPoderes.AGARRA
 		# O dado em si nao fere ninguem.
 		var proprio := poder as DadosAssinatura

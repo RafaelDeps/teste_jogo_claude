@@ -1,0 +1,23 @@
+[gd_resource type="Resource" script_class="DadosPoder" format=3]
+
+[ext_resource type="Script" path="res://jogo/regras/dados/dados_poder.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+nome = &"volta_pedestal"
+titulo = "VOLTA"
+preparo = 8
+ativo = 4
+recuperacao = 10
+dano = 65.0
+atordoamento = 26
+empurrao = 3.2
+pausa_impacto = 5
+altura = 1.1
+raio = 0.7
+alcance = 0.6
+distancia = 12.0
+velocidade_tiro = 24.0
+recarga = 300
+bot_de = 0.0
+bot_ate = 12.0

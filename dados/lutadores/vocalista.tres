@@ -1,0 +1,97 @@
+[gd_resource type="Resource" script_class="DadosLutador" format=3]
+
+[ext_resource type="Script" path="res://jogo/regras/dados/dados_lutador.gd" id="s"]
+[ext_resource type="Script" path="res://jogo/regras/dados/dados_golpe.gd" id="g"]
+[ext_resource type="Script" path="res://jogo/regras/dados/dados_poder.gd" id="p"]
+[ext_resource type="Script" path="res://jogo/regras/dados/dados_combo.gd" id="combo"]
+[ext_resource type="Resource" path="res://dados/golpes/leve_1.tres" id="leve_1"]
+[ext_resource type="Resource" path="res://dados/golpes/leve_2.tres" id="leve_2"]
+[ext_resource type="Resource" path="res://dados/golpes/leve_3.tres" id="leve_3"]
+[ext_resource type="Resource" path="res://dados/golpes/leve_4.tres" id="leve_4"]
+[ext_resource type="Resource" path="res://dados/golpes/pesado.tres" id="pesado"]
+[ext_resource type="Resource" path="res://dados/golpes/aereo.tres" id="aereo"]
+[ext_resource type="Resource" path="res://dados/golpes/pesado_abre.tres" id="pesado_abre"]
+[ext_resource type="Resource" path="res://dados/golpes/pesado_meio.tres" id="pesado_meio"]
+[ext_resource type="Resource" path="res://dados/golpes/leve_ritmo.tres" id="leve_ritmo"]
+[ext_resource type="Resource" path="res://dados/golpes/aereo_2.tres" id="aereo_2"]
+[ext_resource type="Resource" path="res://dados/golpes/aereo_3.tres" id="aereo_3"]
+[ext_resource type="Resource" path="res://dados/golpes/gutural.tres" id="gutural"]
+[ext_resource type="Resource" path="res://dados/golpes/pedestal.tres" id="pedestal"]
+[ext_resource type="Resource" path="res://dados/golpes/sangria.tres" id="sangria"]
+[ext_resource type="Resource" path="res://dados/golpes/muro.tres" id="muro"]
+[ext_resource type="Resource" path="res://dados/golpes/combos/vocalista/bate_cabeca.tres" id="g_bate_cabeca"]
+[ext_resource type="Resource" path="res://dados/golpes/combos/vocalista/refrao.tres" id="g_refrao"]
+[ext_resource type="Resource" path="res://dados/golpes/combos/vocalista/cabo.tres" id="g_cabo"]
+[ext_resource type="Resource" path="res://dados/golpes/combos/vocalista/breakdown.tres" id="g_breakdown"]
+[ext_resource type="Resource" path="res://dados/golpes/combos/vocalista/gancho.tres" id="g_gancho"]
+[ext_resource type="Resource" path="res://dados/golpes/combos/vocalista/cabo_solto.tres" id="g_cabo_solto"]
+[ext_resource type="Resource" path="res://dados/golpes/combos/vocalista/palco.tres" id="g_palco"]
+
+[sub_resource type="Resource" id="c_bate_cabeca"]
+script = ExtResource("combo")
+titulo = "BATE-CABEÇA"
+comando = "L L L L"
+golpe = ExtResource("g_bate_cabeca")
+
+[sub_resource type="Resource" id="c_refrao"]
+script = ExtResource("combo")
+titulo = "REFRÃO"
+comando = "L L ... L L"
+golpe = ExtResource("g_refrao")
+
+[sub_resource type="Resource" id="c_cabo"]
+script = ExtResource("combo")
+titulo = "MICROFONE NO CABO"
+comando = "P L P"
+golpe = ExtResource("g_cabo")
+
+[sub_resource type="Resource" id="c_breakdown"]
+script = ExtResource("combo")
+titulo = "BREAKDOWN"
+comando = "P ... P P"
+golpe = ExtResource("g_breakdown")
+
+[sub_resource type="Resource" id="c_gancho"]
+script = ExtResource("combo")
+titulo = "GANCHO DE FERRO"
+comando = "P P"
+golpe = ExtResource("g_gancho")
+papel = 1
+
+[sub_resource type="Resource" id="c_cabo_solto"]
+script = ExtResource("combo")
+titulo = "CABO SOLTO"
+comando = "ar: P L L"
+golpe = ExtResource("g_cabo_solto")
+
+[sub_resource type="Resource" id="c_palco"]
+script = ExtResource("combo")
+titulo = "PULO DO PALCO"
+comando = "ar: L L ... P"
+golpe = ExtResource("g_palco")
+papel = 2
+
+[resource]
+script = ExtResource("s")
+nome = "Vocalista"
+em_teste = true
+cor = Color(0.74, 0.62, 0.98, 1)
+cor_alternativa = Color(0.98, 0.42, 0.12, 1)
+pulos = 2
+fator_vida = 1.24
+fator_velocidade = 0.99
+fator_dano = 1.1
+fator_dash = 1.08
+leves = Array[ExtResource("g")]([ExtResource("leve_1"), ExtResource("leve_2"), ExtResource("leve_3"), ExtResource("leve_4")])
+pesado = ExtResource("pesado")
+aereo = ExtResource("aereo")
+poderes = Array[ExtResource("p")]([ExtResource("gutural"), ExtResource("pedestal"), ExtResource("sangria")])
+passiva = &"sangue_na_voz"
+especial = ExtResource("muro")
+jeito = "Sangra para gritar, e grita para sarar."
+combos = Array[ExtResource("combo")]([SubResource("c_bate_cabeca"), SubResource("c_refrao"), SubResource("c_cabo"), SubResource("c_breakdown"), SubResource("c_gancho"), SubResource("c_cabo_solto"), SubResource("c_palco")])
+pesado_abre = ExtResource("pesado_abre")
+pesado_meio = ExtResource("pesado_meio")
+leve_ritmo = ExtResource("leve_ritmo")
+aereo_2 = ExtResource("aereo_2")
+aereo_3 = ExtResource("aereo_3")

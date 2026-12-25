@@ -65,3 +65,12 @@
 - Risco de garra visto pela câmera de trás é só um fio: inclinar o arco para ela (`ABRE` em `rasgo_visao.gd`). Largura negativa em rachaduras vira mancha.
 - `Elos` (`efeitos/elos.gd`): corrente que segue uma curva, elo por elo.
 - Fotografar com o inimigo longe **e** perto: garra que voa não aparece na foto de perto.
+
+## Do Vocalista (018)
+
+- Mão direita na frente pede `tronco.y` positivo; mão esquerda, negativo. Trocado, o ombro vai para trás e o golpe fica curto.
+- Muita gente ao mesmo tempo: `MultiMesh` com poucos modelos (4 para 32 pessoas), a altura do pulo no shader e um número da sorte em `INSTANCE_CUSTOM`.
+- Vulto escuro visto de longe vira mancha: a borda acesa precisa pegar metade do corpo.
+- Sumir com pontos (`discard` por sorteio) dispensa transparência e não briga com a ordem de desenho.
+- Arma que troca de lugar (costas, chão, mãos): um lugar pedido por quadro e uma passagem curta entre o antigo e o novo (`VocalistaVisao._segurar`). Fica tudo em uma função.
+- Ícone que se cruza (forma de laço) não desenha e só avisa no registro. Conferir com `Geometry2D.triangulate_polygon`.

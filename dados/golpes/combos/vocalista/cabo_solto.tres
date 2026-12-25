@@ -1,0 +1,22 @@
+[gd_resource type="Resource" script_class="DadosAssinatura" format=3]
+
+[ext_resource type="Script" path="res://jogo/regras/dados/dados_assinatura.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+nome = &"vocalista_cabo_solto"
+cancela_em = 492
+pausa_impacto = 4
+altura = 0.9
+preparo = 9
+ativo = 10
+recuperacao = 16
+dano = 24.0
+dano_final = 42.0
+batidas = 2
+intervalo = 7
+atordoamento = 20
+arremesso = Vector2(10, 5)
+alcance = 1.4
+raio = 1.5
+levanta = 4.0

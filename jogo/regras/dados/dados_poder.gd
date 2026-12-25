@@ -8,6 +8,8 @@ const AVISO_MINIMO := 8
 ## Nome que aparece na tela.
 @export var titulo := ""
 @export var recarga := 0
+## Vida que quem usa gasta quando o poder sai. Ver KitVocalista.
+@export var custo := 0.0
 ## Acima de 1 o poder fica guardado, e a recarga e o tempo de cada um.
 @export var cargas := 1
 @export var efeito: StringName
@@ -84,6 +86,8 @@ func validar() -> PackedStringArray:
 		p.append("varias batidas precisam de intervalo")
 	if meia_largura < 0.0 or limite < 0:
 		p.append("meia_largura ou limite negativo")
+	if custo < 0.0:
+		p.append("custo negativo")
 	if cargas < 1:
 		p.append("cargas deve ser pelo menos 1")
 	if bot_ate <= bot_de:

@@ -15,6 +15,7 @@ static func por_dano(de: Lutador, em: Lutador, dano: float) -> void:
 	if de.estado != Lutador.Estado.EM_ESPECIAL:
 		ganhar(de, dano * POR_DANO_FEITO)
 	ganhar(em, dano * POR_DANO_RECEBIDO)
+	KitVocalista.cobrar(de, dano)
 
 
 ## Derrubar do mapa vale como dano feito. Quem caiu nao ganha nada pela queda.
@@ -86,6 +87,10 @@ static func agir(luta: Luta, l: Lutador) -> void:
 		&"globo":
 			if batida == 0:
 				KitMotoqueira.marcar_globo(luta, l, p)
+			return
+		&"muro":
+			if batida == 0:
+				KitVocalista.riscar_muro(luta, l, p)
 			return
 		&"roda":
 			KitCapoeirista.roda(luta, l, p, batida)

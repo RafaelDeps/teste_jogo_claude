@@ -1138,6 +1138,62 @@ COMBOS.update({
 })
 
 
+def gutural_(dura, notas, pulsos=0.0):
+    """Voz de metal: garganta grave e aberta, com a boca de um homem, o ar rasgado por cima e um ronco uma oitava abaixo."""
+    y = junta(dura, (garganta(dura, notas, ((520, 1.0), (1080, 0.75), (2450, 0.4)), 0.72, 38) * onda(dura, 0.12), 1.0),
+              (garganta(dura, [n * 0.5 for n in notas], ((160, 1.0), (420, 0.8)), 0.75, 27) * onda(dura, 0.15), 0.9), (chiado(dura, 1500, 6500) * onda(dura, 0.12), 0.24))
+    y = np.tanh(2.2 * y)
+    return y * (0.55 + 0.45 * np.abs(np.sin(np.pi * pulsos * tempo(len(y) / TAXA)[:len(y)]))) if pulsos else y
+
+
+def microfonia(dura, de, ate):
+    """Apito de caixa de som: um tom so que cresce ate doer e escorrega um pouco."""
+    t = tempo(dura)
+    f = np.interp(t, (0, dura * 0.6, dura), (de, ate, ate * 0.97)) * (1 + 0.004 * np.sin(TAU * 7 * t))
+    a = TAU * np.cumsum(f) / TAXA
+    return (np.sin(a) + 0.35 * np.sin(2 * a) + 0.12 * np.sin(3 * a)) * np.clip(t / dura / 0.55, 0, 1) ** 2 * onda(dura, 0.75)
+
+
+def gente_correndo(dura):
+    """Muito pe no chao, cada vez mais perto, com o grito da turma."""
+    t = tempo(dura)
+    y = np.zeros(len(t))
+    for i in range(int(dura * 34)):
+        quando = sorte.uniform(0, max(0.01, dura - 0.13))
+        p = baque(sorte.uniform(1.1, 1.8), 0.12)
+        k = int(quando * TAXA)
+        n = min(len(p), len(y) - k)
+        y[k:k + n] += p[:n] * sorte.uniform(0.3, 0.8) * (0.35 + 0.65 * quando / dura)
+    return y
+
+
+def berro_da_turma(dura):
+    """Umas vinte gargantas juntas, todas em notas diferentes."""
+    return junta(dura, *[(garganta(dura, [sorte.uniform(120, 260) * k for k in (0.9, 1.1, 1.0)], ((620, 1.0), (1250, 0.7)), 0.35, sorte.uniform(20, 34)) * onda(dura, sorte.uniform(0.2, 0.6)), 0.24) for _ in range(20)])
+
+
+# Vocalista (018): voz, ferro, microfonia e plateia.
+COMBOS.update({
+    "gutural": (lambda: (1.05, (assopro(0.26, 500, 2600), 0.35), (gutural_(0.62, (92, 78, 84, 70), 5.0), 1.3, 0.26), (baque(0.9, 0.3), 0.7, 0.27)), 0.22, 0.6, -5.5),
+    "pedestal": (lambda: (0.6, (zas(0.7, 0.24), 1.0, 0.12), (metal(0.35, 540, 13, (1, 1.52, 2.7)), 0.4, 0.2), (gutural_(0.2, (110, 80)), 0.5, 0.18)), 0.14, 0.4, -8.0),
+    "pedestal_finca": (lambda: (0.9, (baque(1.0, 0.35), 1.1), (metal(0.75, 330, 6, (1, 1.49, 2.63, 4.2)), 1.0), (pedacos(0.4, 14, 500, 2400, 40), 0.3, 0.02)), 0.2, 0.55, -6.5),
+    "pedestal_volta": (lambda: (0.7, *[(zas(0.8 + 0.07 * i, 0.13), 0.7, 0.09 * i) for i in range(6)], (microfonia(0.6, 700, 1500), 0.16)), 0.14, 0.4, -9.5),
+    "pedestal_mao": (lambda: (0.35, (tapa(1.2), 0.9), (metal(0.28, 700, 17, (1, 1.5, 2.6)), 0.6)), 0.12, 0.35, -9.0),
+    "sangria": (lambda: (1.2, (baque(1.3, 0.2), 0.8), (baque(1.1, 0.25), 0.9, 0.1), (gutural_(0.55, (70, 120, 96)), 1.1, 0.19), (molhado(0.8, 0.45), 0.8, 0.2), (cai_no_chao(0.9, 0.8), 1.0, 0.2)), 0.22, 0.6, -5.0),
+    "muro_abre": (lambda: (1.5, (microfonia(1.1, 420, 1180), 0.5), (gutural_(0.75, (64, 72, 60)), 1.0, 0.33), (metal(0.6, 210, 6, (1, 1.5, 2.4)), 0.5, 0.32)), 0.3, 0.9, -5.5),
+    "muro_corre": (lambda: (0.62, (gente_correndo(0.5), 1.1), (berro_da_turma(0.5), 1.0)), 0.2, 0.5, -5.5),
+    "muro_bate": (lambda: (1.6, (cai_no_chao(0.65, 1.2), 1.6), (tapa(0.7), 0.8), (tapa(0.9), 0.6, 0.03), (berro_da_turma(1.1), 0.7, 0.03), (gente_correndo(0.4), 0.6, 0.05), (metal(0.6, 180, 7, (1, 1.6, 2.7)), 0.4)), 0.3, 0.9, -3.8),
+    "microfonia": (lambda: (1.1, (microfonia(0.35, 900, 2100), 0.22), (gutural_(0.7, (88, 104, 74)), 1.2, 0.3)), 0.28, 0.8, -6.0),
+    "vocalista_bate_cabeca": (lambda: (0.85, *[(junta(0.3, (baque(1.0 + 0.08 * i, 0.26), 1.0), (tapa(0.8 + 0.1 * i), 0.7), (gutural_(0.12, (100 - 8 * i, 74)), 0.4)), 0.8 + 0.2 * i, 0.15 + 0.117 * i) for i in range(3)], (zas(0.7, 0.16), 0.6)), 0.15, 0.4, -7.0),
+    "vocalista_refrao": (lambda: (1.0, (assopro(0.19, 500, 2400), 0.3), (gutural_(0.52, (104, 130, 116, 98), 5.0), 1.2, 0.2), (microfonia(0.4, 800, 1300), 0.1, 0.3)), 0.22, 0.6, -6.5),
+    "vocalista_cabo": (lambda: (0.75, *[(junta(0.26, (zas(0.75 + 0.12 * i, 0.17), 1.0), (tapa(1.15), 0.7, 0.05), (metal(0.12, 820 + 90 * i, 36, (1, 1.5)), 0.4, 0.05)), 1.0, 0.1 + 0.117 * i) for i in range(3)]), 0.15, 0.4, -8.0),
+    "vocalista_breakdown": (lambda: (1.35, (zas(0.55, 0.26), 0.9, 0.06), (cai_no_chao(0.65, 1.1), 1.5, 0.27), (metal(0.9, 165, 5, (1, 1.5, 2.6, 4.1)), 0.9, 0.27), (gutural_(0.4, (62, 50)), 0.7, 0.27)), 0.24, 0.7, -4.5),
+    "vocalista_gancho": (lambda: (0.85, (zas(0.9, 0.2), 1.0, 0.05), (metal(0.6, 480, 9, (1, 1.47, 2.6)), 0.9, 0.185), (baque(1.1, 0.3), 0.9, 0.185), (gutural_(0.2, (84, 128)), 0.5, 0.16)), 0.17, 0.45, -7.0),
+    "vocalista_cabo_solto": (lambda: (0.6, *[(junta(0.24, (zas(1.1 + 0.1 * i, 0.12), 0.9), (tapa(1.1 + 0.15 * i), 0.9, 0.05), (metal(0.1, 950, 40, (1, 1.6)), 0.4, 0.05)), 1.0, 0.1 + 0.117 * i) for i in range(2)]), 0.14, 0.35, -8.5),
+    "vocalista_palco": (lambda: (1.35, (gutural_(0.34, (96, 130)), 0.7), (cai_no_chao(0.72, 1.0), 1.4, 0.33), (tapa(0.75), 0.7, 0.33), (berro_da_turma(0.6), 0.4, 0.36)), 0.22, 0.65, -5.0),
+})
+
+
 def do_combo(partes, quanto, dura):
     return lambda _: sala(junta(*partes()), quanto, dura)
 

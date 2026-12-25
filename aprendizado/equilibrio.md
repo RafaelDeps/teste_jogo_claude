@@ -42,3 +42,5 @@ ferramentas/torneio.sh 100 medio "" saida.txt
 - Bot difícil muito pior que o médio (013: 55% contra 37%): medir por segundo, em cada forma, quanto ela dá, quanto toma e quantas vezes fica aberta. Quem não apara sofre muito mais no difícil, porque lá quase todo golpe é aparado.
 - Poder que demora a cair (a boca) acerta 1 em 4 no susto e 7 em 10 em quem está caindo. Ensinar o bot difícil a emendar valeu 8 pontos; **guardar** só para essa hora piorou, porque o especial quase não saía.
 - Fraqueza de forma se resolve na forma (couro, soltar antes), não nos status gerais, que mexem nos dois níveis juntos.
+
+- Quem paga com vida (018): o que mais mexe no resultado é quanto a vida demora a sumir (`ESCORRE`) e quanto volta por golpe (`VOLTA`), não o dano. Baixar os custos em 10% a 15% levou o pior confronto de 18% para 43%.

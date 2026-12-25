@@ -23,3 +23,6 @@
 
 - Motor de dois cilindros (`motor`): o segundo estouro vem a 0,38 da volta, não no meio. É isso que dá o galope. O giro vai por uma lista de estouros por segundo.
 - Gerar em pasta separada e copiar só os arquivos novos: os antigos saem quase iguais, e copiar tudo suja o commit.
+
+- **Antes de dar nome a um som novo, ver se já existe em `arte/sons`** (018: `muro` já era a pancada na parede, e o novo ia tomar o lugar dele sem aviso).
+- Voz de homem gritando: `gutural_`, com boca mais aberta que a da fera e uma oitava abaixo por baixo. Muita gente: vinte gargantas em notas diferentes, nunca uma só mais alta.
