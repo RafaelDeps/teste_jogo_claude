@@ -1,6 +1,6 @@
 class_name ClimaVisao
 extends Node3D
-## Chuva, petalas ou poeira em volta da camera, onde quer que ela va.
+## Chuva, petalas, poeira ou confete em volta da camera, onde quer que ela va.
 
 const CHUVA := preload("res://jogo/visao/shaders/chuva.gdshader")
 ## Raio de cada tubo de chuva, e quantos riscos ele tem.
@@ -10,6 +10,7 @@ const FOLHAS := {
 	"petalas": { quantas = 420, cor = Color(1.0, 0.62, 0.74), tamanho = 0.13, cai = 0.55, vento = Vector3(1.1, 0, 0.5), dura = 9.0 },
 	"poeira": { quantas = 110, cor = Color(1.0, 0.8, 0.55, 0.55), tamanho = 0.05, cai = 0.05, vento = Vector3(2.4, 0, 0.6), dura = 7.0 },
 	"cinzas": { quantas = 90, cor = Color(0.75, 0.78, 0.7, 0.8), tamanho = 0.07, cai = 0.3, vento = Vector3(0.5, 0, -0.3), dura = 9.0 },
+	"confete": { quantas = 170, cor = Color.WHITE, cores = [Color(1.0, 0.25, 0.55), Color(1.0, 0.78, 0.2), Color(0.2, 0.85, 0.7), Color(1.0, 0.5, 0.15), Color(0.98, 0.95, 0.85)], tamanho = 0.1, cai = 0.45, vento = Vector3(0.5, 0, 0.3), dura = 9.0 },
 }
 
 @export var tipo := "chuva"
@@ -71,6 +72,8 @@ func _soltar(f: Dictionary) -> void:
 	m.turbulence_noise_strength = 0.6
 	m.scale_min = 0.6
 	m.scale_max = 1.2
+	if f.has("cores"):
+		m.color_initial_ramp = _sorteio(f.cores)
 	p.process_material = m
 	var q := QuadMesh.new()
 	q.size = Vector2(f.tamanho, f.tamanho * 0.62)
@@ -79,9 +82,21 @@ func _soltar(f: Dictionary) -> void:
 	tinta.billboard_mode = BaseMaterial3D.BILLBOARD_PARTICLES
 	tinta.cull_mode = BaseMaterial3D.CULL_DISABLED
 	tinta.albedo_color = f.cor
+	tinta.vertex_color_use_as_albedo = f.has("cores")
 	if f.cor.a < 1.0:
 		tinta.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
 	q.material = tinta
 	p.draw_pass_1 = q
 	p.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	add_child(p)
+
+
+## Faixas de cor sem mistura; cada papel sorteia uma.
+func _sorteio(cores: Array) -> GradientTexture1D:
+	var g := Gradient.new()
+	g.interpolation_mode = Gradient.GRADIENT_INTERPOLATE_CONSTANT
+	g.offsets = PackedFloat32Array(range(cores.size()).map(func(i: int) -> float: return float(i) / cores.size()))
+	g.colors = PackedColorArray(cores)
+	var t := GradientTexture1D.new()
+	t.gradient = g
+	return t

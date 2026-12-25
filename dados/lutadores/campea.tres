@@ -71,7 +71,6 @@ papel = 2
 [resource]
 script = ExtResource("s")
 nome = "Campeã"
-em_teste = true
 cor = Color(1, 0.72, 0.16, 1)
 cor_alternativa = Color(0.3, 0.62, 1, 1)
 pulos = 2

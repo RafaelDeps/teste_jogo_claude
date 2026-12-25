@@ -72,7 +72,6 @@ papel = 2
 [resource]
 script = ExtResource("s")
 nome = "DJ"
-em_teste = true
 cor = Color(0.98, 0.2, 0.62, 1)
 cor_alternativa = Color(0.1, 0.85, 0.8, 1)
 pulos = 2

@@ -70,7 +70,6 @@ papel = 2
 [resource]
 script = ExtResource("s")
 nome = "Invocadora"
-em_teste = true
 cor = Color(0.36, 0.72, 1, 1)
 cor_alternativa = Color(0.86, 0.42, 0.2, 1)
 pulos = 2

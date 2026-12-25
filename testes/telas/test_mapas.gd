@@ -49,6 +49,21 @@ func test_depois_dos_lutadores_vem_o_mapa() -> void:
 	assert_str(LutaVisao.mapa).is_equal(Mapas.ORDEM[-1])
 
 
+## Cada mapa novo entra na fileira: nenhum cartao pode sair da tela.
+func test_todos_os_cartoes_de_mapa_cabem_na_tela() -> void:
+	var tela := _tela()
+	tela.confirmar("tinta")
+	tela.confirmar("arsenal")
+	await await_idle_frame()
+	await await_idle_frame()
+	var largo := tela.get_viewport().get_visible_rect().size
+	for nome: String in tela._botoes_de_mapa:
+		var r := (tela._botoes_de_mapa[nome] as Button).get_global_rect()
+		assert_float(r.position.x).override_failure_message(nome).is_greater_equal(0.0)
+		assert_float(r.end.x).override_failure_message(nome).is_less_equal(largo.x)
+		assert_float(r.end.y).override_failure_message(nome).is_less_equal(largo.y)
+
+
 func test_voltar_do_mapa_devolve_o_ultimo_lutador() -> void:
 	var tela := _tela()
 	tela.confirmar("tinta")

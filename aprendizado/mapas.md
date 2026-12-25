@@ -5,7 +5,7 @@ Cada mapa é um script em `arte/modelos/mapas/<nome>.py`, feito com `oficina.py`
 - Gerar, importar e fotografar: `aprendizado/scripts/mapa.sh <nome>`
 - O script escreve o modelo, as tintas, `dados/mapas/<nome>.tres` e `jogo/visao/mapas/<nome>.tscn`. Não editar esses à mão.
 - Medidas do jogo: x para a direita, y para cima, z para trás, em metros.
-- Mapa novo entra em `Mapas.ORDEM` (`jogo/telas/mapas.gd`) e precisa de foto para o cartão (`ver_mapa.gd` com dois pontos no fim).
+- Mapa novo entra em `Mapas.ORDEM` (`jogo/telas/mapas.gd`) e precisa de foto para o cartão (`ver_mapa.gd` com dois pontos no fim). Depois da primeira importação, no `.import` da foto: `compress/mode=2`, `high_quality=true`, `mipmaps/generate=true`.
 
 ## Tamanhos que importam
 
@@ -34,7 +34,14 @@ Cada mapa é um script em `arte/modelos/mapas/<nome>.py`, feito com `oficina.py`
 - Rolo grosso (raio acima de 0,4 m) precisa de todos os lados, senão abre fenda.
 - Comparar de **40 lugares** por mapa (`fotografar.gd` com `volta`). Uma foto só não mostrou o que sumiu. As nuvens andam e mudam a conta: olhar as piores fotos, não só o número.
 
+- **Elevador** é um bloco com `balanca` para cima e a base sempre dentro do piso (6 m de altura): ninguém entra embaixo, sem regra nova.
+- **Corpo curvo** (serpente): caixas de uns 0,9 m seguindo a curva, com 2 m livres embaixo do meio.
+- **Escultura**: `rolo` com raio (de lado, de alto) faz corpo de bicho; pintas e escamas são discos chapados por cima. Máscaras e penas dão cor à parede quase sem peso.
+- Chão, parede e teto de uma cor só cansados, e a cor forte só nas peças: o lugar fica alegre e o lutador continua fácil de ver.
+
 ## O que deu errado
+
+- **Parede alta e larga no meio** (leque de penas): dois bots pararam um de cada lado, sem achar a volta. Encostar na parede do fundo.
 
 - **Frestas:** entre um objeto e a borda, ou entre dois blocos, sobrava espaço menor que o corpo, e alguém ficava preso. Preencher com bloco invisível (`m.bloco`). `test_mapas_da_noite.gd` procura isso.
 - **Vãos:** poder que anda, golpe no ar e bot distraído acabavam caindo. Poder que desloca tem que parar na beirada.

@@ -13,6 +13,8 @@ func _initialize() -> void:
 		(cena as MapaVisao).dados = m
 	root.add_child(cena)
 	if m:
+		# As pecas que se mexem so sao achadas quando a cena fica pronta.
+		await process_frame
 		(cena as MapaVisao).acompanhar(100.0)
 	var camera := Camera3D.new()
 	camera.fov = 60.0

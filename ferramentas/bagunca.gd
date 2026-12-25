@@ -38,6 +38,7 @@ func _jogar(s: int, mapa: String) -> void:
 	var defende: Array = []; defende.resize(n); defende.fill(false)
 	var espera: Array = []; espera.resize(n); espera.fill(0)
 	var solto: Array = []; solto.resize(n); solto.fill(-1)
+	var preso: Array = []; preso.resize(n); preso.fill(0)
 	while l.partida.fase != Partida.Fase.FIM_DE_PARTIDA and l.passo < 16000:
 		if r.randf() < 0.02:
 			for x in l.lutadores:
@@ -80,9 +81,11 @@ func _jogar(s: int, mapa: String) -> void:
 			var m := l.config.mapa
 			if m:
 				if absf(x.posicao.x) > m.limite.x + 0.05 or absf(x.posicao.z) > m.limite.y + 0.05 or x.posicao.y > m.altura_maxima + 0.05 or x.posicao.y < m.queda_altura - 1.5: _erro(s, l, "fora: %s %s %s %s" % [qual, x.dados.nome, E.keys()[x.estado], x.posicao])
-				if x.estado == E.LIVRE and x.passos_no_estado > 5:
+				if x.estado == E.LIVRE and x.passos_no_estado > 5 and l.pausa == 0:
 					var emp: Array = Mapa.empurrar(l, x.posicao, l.gerais.raio_corpo * 0.6, l.gerais.altura_corpo)
-					if emp[1] != Vector3.ZERO: _erro(s, l, "dentro da parede: %s %s %s" % [qual, x.dados.nome, x.posicao])
+					# Quem pousa encostado em algo so e empurrado no passo seguinte: um passo dentro nao se ve.
+					preso[x.indice] = preso[x.indice] + 1 if emp[1] != Vector3.ZERO else 0
+					if preso[x.indice] > 1: _erro(s, l, "dentro da parede: %s %s %s" % [qual, x.dados.nome, x.posicao])
 			elif Vector2(x.posicao.x, x.posicao.z).length() > l.gerais.raio_arena or x.posicao.y < -0.001: _erro(s, l, "fora: coliseu %s %s" % [x.dados.nome, x.posicao])
 		if l.efeitos.size() > 260: _erro(s, l, "muitos efeitos: %d" % l.efeitos.size())
 		for e in l.efeitos:

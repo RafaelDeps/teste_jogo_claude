@@ -76,12 +76,39 @@ def corrente_balanca():
     return metal(0.5, sorte.uniform(500, 900), 9, (1, 1.51, 2.63, 3.9)) * 0.5
 
 
+def batucada():
+    """Ensaio la longe: surdo de duas alturas, caixa e tamborim. Oito compassos cabem certo na volta do som."""
+    y = np.zeros(int(TOTAL * TAXA) + TAXA)
+    passo = DURA / (7 * 16)
+
+    def bate(s, i):
+        k = int(i * passo * TAXA)
+        if k < len(y):
+            s = s[: len(y) - k]
+            y[k:k + len(s)] += s
+
+    t = tempo(0.45)
+    surdo = [np.sin(TAU * np.cumsum(f * (1 + 0.5 * np.exp(-t * 40))) / TAXA) * np.exp(-t * 7) for f in (62, 82)]
+    for c in range(8):
+        for i in range(16):
+            n = c * 16 + i
+            if i % 8 == 0:
+                bate(surdo[(i // 8 + 1) % 2] * 1.0, n)
+            if i in (6, 14):
+                bate(surdo[1] * 0.35, n)
+            bate(faixa(chiado(0.06, 900, 3200) * onda(0.06), 700, 3000) * (0.34 if i % 4 == 3 else 0.14), n)
+            if i in (0, 3, 6, 8, 10, 13, 15):
+                bate(np.sin(TAU * 760 * tempo(0.05)) * np.exp(-tempo(0.05) * 70) * 0.30, n)
+    return faixa(y[:int(TOTAL * TAXA)], 45, 1500)
+
+
 AMBIENTES = {
     "telhados_cidade": lambda: chuva_() + faixa(chiado(TOTAL, 40, 160), 40, 160) * 0.5 + np.sin(TAU * 100 * tempo(TOTAL)) * 0.03 + espalha(sirene, 1, 2) * 0.10,
     "telhados_japao": lambda: chiado(TOTAL, 180, 700) * 0.35 * ondula(0.14, 0.3) + espalha(grilo, 26) * 0.14 + espalha(sino(880), 4) * 0.12,
     "parque": lambda: chiado(TOTAL, 120, 600) * 0.45 * ondula(0.14, 0.3) + espalha(range_, 6) * 0.34 + caixinha() * 0.13,
     "drive_in": lambda: chiado(TOTAL, 150, 900) * 0.4 * ondula(0.21, 0.25) + espalha(grilo, 18) * 0.12 + pedacos(TOTAL, 240, 1500, 5000) * 0.10,
     "porto": lambda: chuva_(1.4) * 0.9 + chiado(TOTAL, 60, 420) * 0.6 * ondula(0.14, 0.15) + espalha(buzina, 1, 3) * 0.16 + espalha(corrente_balanca, 7) * 0.12,
+    "barracao": lambda: chiado(TOTAL, 90, 420) * 0.22 * ondula(0.14, 0.4) + batucada() * 0.6 + espalha(corrente_balanca, 3) * 0.07,
 }
 
 

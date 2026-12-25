@@ -273,13 +273,8 @@ func _montar_tela() -> void:
 	_titulo.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_titulo.size_flags_vertical = Control.SIZE_SHRINK_BEGIN
 	tudo.add_child(_titulo)
-	var fila := GridContainer.new()
 	var quantos := LUTADORES.size() + 1
-	fila.columns = quantos if quantos <= POR_FILEIRA else ceili(quantos / 2.0)
-	fila.add_theme_constant_override("h_separation", 26)
-	fila.add_theme_constant_override("v_separation", 14)
-	fila.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
-	fila.size_flags_vertical = Control.SIZE_SHRINK_END
+	var fila := _grade(quantos)
 	tudo.add_child(fila)
 	_fila = fila
 	_lugares = _montar_lugares()
@@ -287,7 +282,7 @@ func _montar_tela() -> void:
 	for nome: String in LUTADORES + [SURPRESA]:
 		var dados: DadosLutador = null if nome == SURPRESA else load(LutaVisao.LUTADORES % nome)
 		var b := Estilo.botao((dados.nome if dados else nome).to_upper())
-		b.custom_minimum_size = Vector2(336, 86) if quantos <= POR_FILEIRA else Vector2(minf(270.0, (LARGO - 26.0 * (fila.columns - 1)) / fila.columns), 66)
+		b.custom_minimum_size = Vector2(336, 86) if quantos <= POR_FILEIRA else _cartao_baixo(fila)
 		if quantos > POR_FILEIRA:
 			b.add_theme_font_size_override("font_size", 26)
 		b.focus_entered.connect(olhar.bind(nome))
@@ -298,16 +293,27 @@ func _montar_tela() -> void:
 			_etiquetar(b)
 
 
-## Uma fileira de fotos com o nome embaixo.
-func _montar_lugares() -> Control:
-	var fila := HBoxContainer.new()
-	fila.add_theme_constant_override("separation", 18)
+## Uma fileira ate POR_FILEIRA cartoes; mais que isso, duas.
+func _grade(quantos: int) -> GridContainer:
+	var fila := GridContainer.new()
+	fila.columns = quantos if quantos <= POR_FILEIRA else ceili(quantos / 2.0)
+	fila.add_theme_constant_override("h_separation", 26)
+	fila.add_theme_constant_override("v_separation", 14)
 	fila.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 	fila.size_flags_vertical = Control.SIZE_SHRINK_END
+	return fila
+
+
+func _cartao_baixo(fila: GridContainer) -> Vector2:
+	return Vector2(minf(330.0, (LARGO - 26.0 * (fila.columns - 1)) / fila.columns), 66)
+
+
+func _montar_lugares() -> Control:
+	var fila := _grade(Mapas.ORDEM.size() + 1)
 	fila.hide()
 	for nome: String in Mapas.ORDEM + [Mapas.SURPRESA]:
 		var b := Estilo.botao(Mapas.rotulo(nome))
-		b.custom_minimum_size = Vector2(248, 74)
+		b.custom_minimum_size = _cartao_baixo(fila)
 		b.add_theme_font_size_override("font_size", 24)
 		b.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 		b.focus_entered.connect(olhar_mapa.bind(nome))

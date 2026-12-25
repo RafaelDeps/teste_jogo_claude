@@ -53,8 +53,10 @@ Tudo em [desempenho.md](desempenho.md).
 | Fotos de antes e depois diferentes | a câmera da ferramenta ficou ativa | usar a câmera da cena |
 | Resultado estranho em teste longo | arquivos mudaram no meio | rodar numa cópia |
 | Janela da Godot congelada | tela bloqueada com sincronia vertical | `--disable-vsync` |
+| Peças que se mexem apareciam no meio do mapa na foto | `ver_mapa.gd` mexia antes de a cena ficar pronta | esperar um quadro |
 
 ## Conhecidos e aceitos
 
+- "Dentro da parede" na bagunça: quem pousa encostado em algo só é empurrado no passo seguinte. Um passo não se vê; a ferramenta pede dois seguidos.
 - Round que acaba por tempo no meio do golpe final da Campeã: quem ela segura fica preso um quadro a mais. Não aparece no jogo; a bagunça só confere durante a luta.
 - Quatro quadros atrasados em 29 minutos de jogo, por milésimos. Causa não encontrada.

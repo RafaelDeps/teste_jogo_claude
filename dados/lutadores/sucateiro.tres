@@ -71,7 +71,6 @@ papel = 2
 [resource]
 script = ExtResource("s")
 nome = "Sucateiro"
-em_teste = true
 cor = Color(0.95, 0.55, 0.12, 1)
 cor_alternativa = Color(0.3, 0.7, 0.95, 1)
 pulos = 2

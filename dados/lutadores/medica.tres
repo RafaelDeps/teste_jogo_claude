@@ -71,7 +71,6 @@ papel = 2
 [resource]
 script = ExtResource("s")
 nome = "Médica"
-em_teste = true
 cor = Color(0.1, 0.8, 0.55, 1)
 cor_alternativa = Color(0.95, 0.35, 0.6, 1)
 pulos = 2
