@@ -55,3 +55,18 @@ func test_lancado_alto_demais_volta_para_dentro() -> void:
 
 func _raio(l: Lutador) -> float:
 	return Vector2(l.posicao.x, l.posicao.z).length()
+
+
+func test_depois_do_nocaute_o_muro_nao_fere_ninguem(fase: int, tira: bool, test_parameters := [[Partida.Fase.LUTANDO, true], [Partida.Fase.FIM_DE_ROUND, false]]) -> void:
+	var l := AjudaLuta.luta_com("campea", 4.0)
+	l.gerais.passos_fim_round = 100
+	l.partida.passos_na_fase = 0
+	l.partida.fase = fase as Partida.Fase
+	var eu := l.lutadores[0]
+	eu.posicao = Vector3(l.gerais.raio_arena - 1.0, 0.5, 0)
+	eu.mudar(Lutador.Estado.ARREMESSADO)
+	eu.velocidade = Vector3(14, 3, 0)
+	var antes := eu.vida
+	AjudaLuta.passar(l, 12)
+	assert_bool(eu.bateu_no_muro).is_true()
+	assert_bool(eu.vida < antes).is_equal(tira)

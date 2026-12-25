@@ -37,11 +37,12 @@ func test_as_pinturas_ja_vem_prontas_para_a_placa() -> void:
 
 
 ## Limites de specs/009-otimizacao/data-model.md. Quem passar deles pesa em toda sombra e em todo contorno.
-func test_nenhum_lutador_passa_do_limite_de_triangulos(nome: String, test_parameters := [["apostador"], ["tinta"], ["elementos"], ["arsenal"], ["invocadora"], ["dj"], ["ronin"], ["campea"], ["entregadora"], ["medica"], ["sucateiro"], ["capoeirista"], ["maldita"], ["maldita_fera"]]) -> void:
+func test_nenhum_lutador_passa_do_limite_de_triangulos(nome: String, test_parameters := [["apostador"], ["tinta"], ["elementos"], ["arsenal"], ["invocadora"], ["dj"], ["ronin"], ["campea"], ["entregadora"], ["medica"], ["sucateiro"], ["capoeirista"], ["maldita"], ["maldita_fera"], ["motoqueira"]]) -> void:
 	var caminho := "res://arte/modelos/lutadores/%s" % nome
 	var armas := _triangulos(caminho + "_armas.glb") if ResourceLoader.exists(caminho + "_armas.glb") else 0
 	assert_int(_triangulos(caminho + ".glb") + armas).is_between(20000, 32000)
-	assert_int(armas).is_less_equal(4000)
+	# A moto da Motoqueira e um veiculo inteiro; o corpo dela paga a diferenca (016).
+	assert_int(armas).is_less_equal(7000 if nome == "motoqueira" else 4000)
 
 
 func test_feras_efeitos_e_mapas_cabem_no_limite(nome: String, limite: int, test_parameters := [["efeitos/feras", 40000], ["efeitos/efeitos", 14000], ["mapas/parque", 25000], ["mapas/drive_in", 25000], ["mapas/porto", 25000], ["mapas/barracao", 25000], ["mapas/navio", 25000], ["mapas/telhados_japao", 25000], ["mapas/telhados_cidade", 17000]]) -> void:
@@ -50,9 +51,9 @@ func test_feras_efeitos_e_mapas_cabem_no_limite(nome: String, limite: int, test_
 
 ## Ponto perdido fora do modelo estraga a caixa que a camera e a sombra usam, e a origem das armas.
 func test_nenhuma_arma_tem_ponto_perdido() -> void:
-	for nome: String in ["arsenal", "campea", "capoeirista", "dj", "entregadora", "invocadora", "medica", "ronin", "sucateiro"]:
+	for nome: String in ["arsenal", "campea", "capoeirista", "dj", "entregadora", "invocadora", "medica", "motoqueira", "ronin", "sucateiro"]:
 		for malha: MeshInstance3D in _malhas("res://arte/modelos/lutadores/%s_armas.glb" % nome):
-			assert_float(malha.mesh.get_aabb().size.length()).override_failure_message("%s %s" % [nome, malha.name]).is_less(2.5)
+			assert_float(malha.mesh.get_aabb().size.length()).override_failure_message("%s %s" % [nome, malha.name]).is_less(3.2 if nome == "motoqueira" else 2.5)
 
 
 func _malhas(caminho: String) -> Array[Node]:

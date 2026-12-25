@@ -175,6 +175,8 @@ static func avancar(luta: Luta) -> void:
 				continua = KitCapoeirista.chute(luta, e)
 			Efeito.Tipo.BOCA:
 				continua = KitMaldita.boca(luta, e)
+			Efeito.Tipo.GLOBO:
+				continua = KitMotoqueira.globo(luta, e)
 		if not continua or e.passos_restantes <= 0:
 			luta.efeitos.erase(e)
 			luta.avisar(Evento.Tipo.EFEITO_ACABOU, e.dono, e.posicao, e.raio, &"poca" if e.tipo == Efeito.Tipo.POCA else e.golpe.nome)
@@ -229,6 +231,8 @@ static func _chegou(luta: Luta, e: Efeito, dono: Lutador, alvo: Lutador) -> bool
 	var ponto := ponto_do_tiro(e, alvo.posicao)
 	if e.golpe.limite > 0 and e.salva.size() > e.golpe.limite:
 		return true
+	if KitMotoqueira.roda_segura(luta, e, alvo):
+		return false
 	if e.golpe.continuo and alvo.estado != Lutador.Estado.DEFENDENDO and not alvo.aparando():
 		Combate.dano_continuo(luta, dono, alvo, e.golpe.dano, e.golpe.nome)
 		return false

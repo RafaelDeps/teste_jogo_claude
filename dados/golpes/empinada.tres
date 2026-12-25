@@ -1,0 +1,22 @@
+[gd_resource type="Resource" script_class="DadosPoder" format=3]
+
+[ext_resource type="Script" path="res://jogo/regras/dados/dados_poder.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+nome = &"empinada"
+titulo = "EMPINADA"
+preparo = 10
+ativo = 34
+recuperacao = 16
+dano = 125.0
+arremesso = Vector2(8, 8)
+pausa_impacto = 9
+alcance = 1.5
+altura = 0.7
+raio = 1.5
+avanco = 2.4
+recarga = 330
+cancela_em = 264
+bot_de = 1.5
+bot_ate = 4.6

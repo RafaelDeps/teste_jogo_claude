@@ -139,7 +139,13 @@ func _escolher(luta: Luta, eu: Lutador) -> Comando:
 	if eu.segurando >= 0:
 		c.mover = BotPoderes.rumo_do_arremesso(luta, eu)
 		return c
+	if KitMotoqueira.correndo(eu):
+		if not _sorte(dados.erro):
+			BotPoderes.dirigir(luta, eu, c)
+		return c
 	if eu.estado == Lutador.Estado.ATACANDO:
+		if eu.golpe_atual.nome == &"laco":
+			c.mover = BotPoderes.lado_do_laco(luta, eu)
 		_emendar(luta, eu, rumo, c)
 		if c.acao == Comando.Acao.NENHUMA:
 			_jogar_junto(luta, eu, c)
@@ -294,6 +300,12 @@ func _fugir_de_efeito(luta: Luta, eu: Lutador, c: Comando) -> bool:
 		if _sorte(dados.poder) and not _sorte(dados.erro):
 			c.mover = Vector2(eu.direcao.x, eu.direcao.z)
 			_apertar_e_replanejar(c, giro)
+			return true
+	var roda := BotPoderes.roda_pronta(luta, eu, falta)
+	if roda != Comando.Acao.NENHUMA and luta.passo - _perigo_lido >= PASSOS_GUARDA:
+		_perigo_lido = luta.passo
+		if _sorte(dados.poder) and not _sorte(dados.erro):
+			_apertar_e_replanejar(c, roda)
 			return true
 	if falta < 0 or falta > ANTES_DO_GOLPE or _guardando > 0 or eu.no_ar():
 		return false

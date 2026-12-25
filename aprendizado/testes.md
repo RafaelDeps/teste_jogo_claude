@@ -51,3 +51,6 @@ A bagunça já achou lutador dentro da parede e poder que quebrava quando o dono
 Regra mudou de propósito: gravar de novo com `ferramentas/gravar_partidas.gd`.
 
 **Não dá para testar sozinho:** sensação da luta, som ouvido e controle físico. Dizer isso no relato.
+
+- No teste de regra, `passos_fim_round` é curto: para medir algo depois do nocaute, aumentar esse número antes, senão o round recomeça no meio.
+- `print` dentro de teste não aparece no resumo do `testar.sh`; gravar em arquivo dentro de `build/`.

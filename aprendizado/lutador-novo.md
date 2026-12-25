@@ -68,3 +68,12 @@ Todo lutador tem sete, com comandos só dele. Os dados primeiro, o visual depois
 - Ferramenta ou teste que usa a árvore de combos da ficha escolhida se engana quando ela vira: ler `l.dados.arvore()` na hora, ou pular a outra forma.
 - Para fotografar: garantir a forma antes de cada golpe. O poder que vira deixa a próxima foto com o corpo errado.
 - Página COMBOS, ícones e ensaio da cortina precisam das duas formas.
+
+## Lutador que monta em algo (016)
+
+- O veículo fica solto no mundo e segue o boneco; quem deita ou empina é o corpo inteiro, por `LutadorVisao.apoiar(transform)`, chamado pelo kit em `acompanhar`. Ele se desfaz sozinho no quadro seguinte.
+- Empinar é girar em volta do **eixo** da roda de trás. Em volta do ponto do chão, a roda afunda.
+- Caindo com o nariz para baixo, limitar o ângulo pela altura que sobra: `asin(altura / distância entre as rodas)`.
+- Poder que leva alguém por um caminho fixo (volta do globo) ignora parede e borda. Conferir o espaço **ao marcar**, não durante.
+- Se o lutador sobe e desce sem parar, a câmera precisa olhar para outro ponto: `EfeitosPoder.foco`.
+- Uma peça do modelo por nó (guidão, cano, roda) deixa os golpes de combo usarem a peça de verdade na mão.

@@ -386,6 +386,8 @@ func _raio_do_poder(i: int) -> float:
 ## Com o lugar marcado, o botao do atalho e o da volta.
 func _nome_do_poder(i: int) -> StringName:
 	var nome := luta.lutadores[0].dados.poderes[i].nome
+	if i == 0 and KitMotoqueira.correndo(luta.lutadores[0]):
+		return &"cavalo_de_pau"
 	return &"retorno" if nome == &"atalho" and KitEntregadora.marca_de(luta, 0) else nome
 
 

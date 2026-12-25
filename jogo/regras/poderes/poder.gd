@@ -11,6 +11,8 @@ static func pode(luta: Luta, l: Lutador, acao: Comando.Acao) -> bool:
 	var i := espaco(acao)
 	if i >= l.dados.poderes.size():
 		return false
+	if KitMotoqueira.freia(l, acao):
+		return true
 	var p := l.dados.poderes[i]
 	var tem := l.guardados[i] > 0 if p.cargas > 1 else l.recargas[i] == 0
 	return tem and _condicao(luta, l, p)
@@ -18,6 +20,8 @@ static func pode(luta: Luta, l: Lutador, acao: Comando.Acao) -> bool:
 
 ## Poder guardado aceita outro aperto assim que o anterior saiu da mao.
 static func repete(l: Lutador, acao: Comando.Acao) -> bool:
+	if KitMotoqueira.freia(l, acao):
+		return true
 	var p := l.golpe_atual as DadosPoder
 	if p == null or p.cargas <= 1 or acao < Comando.Acao.PODER_1 or acao > Comando.Acao.PODER_3:
 		return false
@@ -60,7 +64,8 @@ static func recarregar(l: Lutador) -> void:
 
 static func usar(luta: Luta, l: Lutador, acao: Comando.Acao) -> void:
 	var i := espaco(acao)
-	var p := KitEntregadora.escolher(luta, l, KitArsenal.escolher(luta, l, l.dados.poderes[i]))
+	var p := KitMotoqueira.escolher(l, KitEntregadora.escolher(luta, l, KitArsenal.escolher(luta, l, l.dados.poderes[i])))
+	var vinha := l.direcao
 	Combate.golpear(luta, l, p)
 	_gastar(l, i, p)
 	luta.avisar(Evento.Tipo.PODER_SAIU, l.indice, l.posicao, p.dano, p.nome)
@@ -69,6 +74,8 @@ static func usar(luta: Luta, l: Lutador, acao: Comando.Acao) -> void:
 			KitElementos.marcar_terra(luta, l, p)
 		&"atalho":
 			l.recargas[i] = KitEntregadora.ENTRE
+		&"cavalo_de_pau":
+			KitMotoqueira.escorregar(luta, l, vinha)
 		&"surto", &"voltar":
 			# Interrompida, nao gasta nada. O descanso comeca quando ela troca.
 			l.recargas[i] = 0
@@ -151,6 +158,14 @@ static func agir(luta: Luta, l: Lutador) -> void:
 			KitSucateiro.blindar(luta, l, p)
 		&"au":
 			KitCapoeirista.au(luta, l, p)
+		&"arrancada":
+			KitMotoqueira.atropelar(luta, l, p)
+		&"cavalo_de_pau":
+			KitMotoqueira.girar(luta, l, p)
+		&"laco":
+			KitMotoqueira.lacar(luta, l, p)
+		&"empinada":
+			KitMotoqueira.empinar(luta, l, p)
 		&"rasgo":
 			if na_hora(l, p):
 				Efeitos.atirar(luta, l, p, Efeito.Tipo.RAJADA)

@@ -1,0 +1,25 @@
+[gd_resource type="Resource" script_class="DadosPoder" format=3]
+
+[ext_resource type="Script" path="res://jogo/regras/dados/dados_poder.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+nome = &"globo"
+titulo = "GLOBO DA MORTE"
+preparo = 20
+ativo = 128
+recuperacao = 18
+dano = 430.0
+atordoamento = 26
+arremesso = Vector2(11, 9)
+pausa_impacto = 4
+aparavel = false
+alcance = 0.5
+altura = 1.0
+raio = 3.3
+distancia = 14.0
+estopim = 41
+batidas = 5
+intervalo = 16
+bot_de = 0.0
+bot_ate = 11.0

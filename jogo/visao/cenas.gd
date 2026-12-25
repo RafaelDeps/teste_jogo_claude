@@ -6,7 +6,7 @@ extends RefCounted
 const ENTRADA := &"entrada"
 const PROVOCACAO := &"provocacao"
 const VITORIA := &"vitoria"
-const FRASES := { "maldita": "Quem me acordou?", "elementos": "Quatro de uma vez", "tinta": "Essa parede é minha", "arsenal": "Trouxe tudo", "apostador": "A casa sempre perde", "invocadora": "Senta. Fica. Morde", "dj": "Aumenta o grave", "ronin": "Meia espada já basta", "campea": "Vem buscar o cinturão", "entregadora": "Chegou antes do prazo", "medica": "Vai arder só um pouquinho", "sucateiro": "Tudo tem conserto. Você, não", "capoeirista": "Entra na roda" }
+const FRASES := { "motoqueira": "Sai da pista", "maldita": "Quem me acordou?", "elementos": "Quatro de uma vez", "tinta": "Essa parede é minha", "arsenal": "Trouxe tudo", "apostador": "A casa sempre perde", "invocadora": "Senta. Fica. Morde", "dj": "Aumenta o grave", "ronin": "Meia espada já basta", "campea": "Vem buscar o cinturão", "entregadora": "Chegou antes do prazo", "medica": "Vai arder só um pouquinho", "sucateiro": "Tudo tem conserto. Você, não", "capoeirista": "Entra na roda" }
 ## De quanto em quanto tempo a vitoria se repete.
 const VOLTA := 1.2
 const QUEDA := 0.36
@@ -14,6 +14,8 @@ const ALTO := 9.0
 ## A tinta borbulha antes de ele pular para fora.
 const EMERGE := 0.45
 const SALTO := 0.6
+## Quando a Motoqueira larga a moto na entrada.
+const DESMONTA := 1.0
 
 const TABELA := {
 	"elementos": {
@@ -284,6 +286,29 @@ const TABELA := {
 			[0, { "quadril": Vector3(0, -0.2, 0.05), "tronco": Vector3(-0.7, 0.05, 0.05), "cabeca": Vector3(-0.1, 0, 0.15), "mao_d": Vector3(0.2, 0.62, -0.25), "mao_e": Vector3(-0.2, 0.62, -0.25), "pe_e": Vector3(-0.24, 0.12, -0.1), "pe_d": Vector3(0.24, 0.12, 0.1), "dedos_d": 0.4, "dedos_e": 0.4 }],
 			[0.3, { "quadril": Vector3(0, -0.23, 0.05), "tronco": Vector3(-0.76, -0.05, -0.05), "cabeca": Vector3(0.05, 0, -0.1), "mao_d": Vector3(0.2, 0.6, -0.25), "mao_e": Vector3(-0.2, 0.6, -0.25), "pe_e": Vector3(-0.24, 0.12, -0.1), "pe_d": Vector3(0.24, 0.12, 0.1), "dedos_d": 0.4, "dedos_e": 0.4 }],
 			[0.6, { "quadril": Vector3(0, -0.02, -0.05), "tronco": Vector3(0.3, 0.1, 0.1), "cabeca": Vector3(0.45, 0, 0.2), "mao_d": Vector3(0.5, 0.95, -0.1), "mao_e": Vector3(-0.4, 0.8, 0.1), "pe_e": Vector3(-0.24, 0.12, -0.1), "pe_d": Vector3(0.24, 0.12, 0.1), "dedos_d": -0.3 }],
+		],
+	},
+	"motoqueira": {
+		# Cai montada, acelera com a frente no alto, larga a moto e estala a corrente no punho.
+		&"entrada": [
+			[0, PosesMotoqueira.EM_PE_NA_MOTO],
+			[0.36, { "quadril": Vector3(0, -0.24, 0.32), "tronco": Vector3(-0.5, 0, 0), "cabeca": Vector3(-0.1, 0, 0), "mao_d": Vector3(0.355, 1.22, -0.34), "mao_e": Vector3(-0.355, 1.22, -0.34), "pe_d": Vector3(0.2, 0.28, -0.24), "pe_e": Vector3(-0.2, 0.28, -0.24), "dedos_d": 1.0, "dedos_e": 1.0 }],
+			[0.52, PosesMotoqueira.EM_PE_NA_MOTO],
+			[1.0, { "quadril": Vector3(0, -0.22, 0), "tronco": Vector3(-0.25, 0.4, 0), "cabeca": Vector3(0.1, -0.3, 0), "mao_d": Vector3(0.45, 0.85, -0.1), "mao_e": Vector3(-0.55, 1.1, -0.1), "pe_e": Vector3(-0.32, 0.12, -0.25), "pe_d": Vector3(0.32, 0.12, 0.25) }],
+			[1.22, { "quadril": Vector3(0.05, -0.05, 0), "tronco": Vector3(0.05, -0.3, 0.05), "cabeca": Vector3(0.12, 0.2, -0.12), "mao_d": Vector3(0.14, 1.32, -0.46), "mao_e": Vector3(-0.1, 1.24, -0.46), "pe_e": Vector3(-0.26, 0.12, -0.14), "pe_d": Vector3(0.28, 0.12, 0.14), "dedos_d": 1.0, "dedos_e": 0.4 }],
+		],
+		# Torce um guidao que nao existe, duas vezes, e aponta o polegar para fora.
+		&"provocacao": [
+			[0, { "quadril": Vector3(0, -0.16, 0.04), "tronco": Vector3(-0.1, 0, 0), "cabeca": Vector3(0.1, 0, 0.1), "mao_d": Vector3(0.36, 1.2, -0.5), "mao_e": Vector3(-0.36, 1.2, -0.5), "pe_e": Vector3(-0.3, 0.12, -0.12), "pe_d": Vector3(0.3, 0.12, 0.12), "dedos_d": 1.0, "dedos_e": 1.0 }],
+			[0.16, { "quadril": Vector3(0, -0.1, 0.08), "tronco": Vector3(0.1, 0, 0), "cabeca": Vector3(0.2, 0, -0.1), "mao_d": Vector3(0.36, 1.32, -0.42), "mao_e": Vector3(-0.36, 1.32, -0.42), "pe_e": Vector3(-0.3, 0.12, -0.12), "pe_d": Vector3(0.3, 0.12, 0.12), "dedos_d": 1.0, "dedos_e": 1.0 }],
+			[0.3, { "quadril": Vector3(0, -0.16, 0.04), "tronco": Vector3(-0.1, 0, 0), "cabeca": Vector3(0.1, 0, 0.1), "mao_d": Vector3(0.36, 1.2, -0.5), "mao_e": Vector3(-0.36, 1.2, -0.5), "pe_e": Vector3(-0.3, 0.12, -0.12), "pe_d": Vector3(0.3, 0.12, 0.12), "dedos_d": 1.0, "dedos_e": 1.0 }],
+			[0.44, { "quadril": Vector3(0, -0.1, 0.08), "tronco": Vector3(0.1, 0, 0), "cabeca": Vector3(0.2, 0, -0.1), "mao_d": Vector3(0.36, 1.32, -0.42), "mao_e": Vector3(-0.36, 1.32, -0.42), "pe_e": Vector3(-0.3, 0.12, -0.12), "pe_d": Vector3(0.3, 0.12, 0.12), "dedos_d": 1.0, "dedos_e": 1.0 }],
+			[0.62, { "quadril": Vector3(0.06, -0.04, 0), "tronco": Vector3(0.1, -0.35, 0.05), "cabeca": Vector3(0.1, 0.35, -0.2), "mao_d": Vector3(0.62, 1.5, 0.1), "mao_e": Vector3(-0.32, 0.85, 0.0), "pe_e": Vector3(-0.26, 0.12, -0.14), "pe_d": Vector3(0.28, 0.12, 0.14), "dedos_d": 1.0 }],
+		],
+		# Sentada na moto, acelera e ergue o punho da corrente.
+		&"vitoria": [
+			[0, { "quadril": Vector3(0, -0.155, 0.3), "tronco": Vector3(0.05, 0.1, 0.05), "cabeca": Vector3(0.15, 0, 0.1), "mao_d": Vector3(0.42, 2.02, 0.15), "mao_e": Vector3(-0.355, 1.22, -0.34), "pe_d": Vector3(0.2, 0.28, -0.24), "pe_e": Vector3(-0.42, 0.13, -0.05), "dedos_d": 1.0, "dedos_e": 1.0 }],
+			[0.6, { "quadril": Vector3(0, -0.155, 0.3), "tronco": Vector3(-0.08, 0.2, -0.03), "cabeca": Vector3(0.05, 0, -0.1), "mao_d": Vector3(0.52, 1.8, 0.1), "mao_e": Vector3(-0.355, 1.22, -0.34), "pe_d": Vector3(0.2, 0.28, -0.24), "pe_e": Vector3(-0.42, 0.13, -0.05), "dedos_d": 1.0, "dedos_e": 1.0 }],
 		],
 	},
 	# A mesma mulher, mas quem esta de pe e a fera.

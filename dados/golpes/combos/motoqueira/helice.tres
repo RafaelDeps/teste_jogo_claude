@@ -1,0 +1,22 @@
+[gd_resource type="Resource" script_class="DadosAssinatura" format=3]
+
+[ext_resource type="Script" path="res://jogo/regras/dados/dados_assinatura.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+nome = &"motoqueira_helice"
+cancela_em = 492
+pausa_impacto = 4
+altura = 1.0
+preparo = 8
+ativo = 10
+recuperacao = 16
+dano = 20.0
+dano_final = 36.0
+batidas = 2
+intervalo = 6
+atordoamento = 20
+arremesso = Vector2(11, 5)
+alcance = 1.1
+raio = 1.5
+levanta = 4.0

@@ -1,0 +1,22 @@
+[gd_resource type="Resource" script_class="DadosAssinatura" format=3]
+
+[ext_resource type="Script" path="res://jogo/regras/dados/dados_assinatura.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+nome = &"motoqueira_roda"
+cancela_em = 492
+pausa_impacto = 3
+altura = 1.1
+preparo = 9
+ativo = 14
+recuperacao = 18
+dano = 32.0
+dano_final = 60.0
+batidas = 3
+intervalo = 6
+atordoamento = 20
+arremesso = Vector2(12, 6)
+lugar = 1
+alcance = 0.0
+raio = 2.1

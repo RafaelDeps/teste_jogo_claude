@@ -54,7 +54,7 @@ const BASE := {
 }
 
 ## Quem tem golpes comuns so seus, pela passiva.
-const DE_QUEM := { &"no_ritmo": PosesDj.COMUNS, &"ar": PosesElementos.COMUNS, &"tinta_fresca": PosesTinta.COMUNS, &"coleira": PosesInvocadora.COMUNS, &"corrente": PosesApostador.COMUNS, &"troca_quente": PosesArsenal.COMUNS, &"fio": PosesRonin.COMUNS, &"plateia": PosesCampea.COMUNS, &"embalo": PosesEntregadora.COMUNS, &"diagnostico": PosesMedica.COMUNS, &"ferro_velho": PosesSucateiro.COMUNS, &"ginga": PosesCapoeirista.COMUNS, &"maldicao": PosesMaldita.COMUNS }
+const DE_QUEM := { &"no_ritmo": PosesDj.COMUNS, &"ar": PosesElementos.COMUNS, &"tinta_fresca": PosesTinta.COMUNS, &"coleira": PosesInvocadora.COMUNS, &"corrente": PosesApostador.COMUNS, &"troca_quente": PosesArsenal.COMUNS, &"fio": PosesRonin.COMUNS, &"plateia": PosesCampea.COMUNS, &"embalo": PosesEntregadora.COMUNS, &"diagnostico": PosesMedica.COMUNS, &"ferro_velho": PosesSucateiro.COMUNS, &"ginga": PosesCapoeirista.COMUNS, &"maldicao": PosesMaldita.COMUNS, &"gasolina": PosesMotoqueira.COMUNS }
 ## Todos os golpes com nome, de todos: o roubo do Sombra faz o especial de qualquer um.
 static var GOLPES := _juntar()
 
@@ -103,7 +103,7 @@ const VITORIA := { "tronco": Vector3(0.15, 0, 0), "cabeca": Vector3(0.2, 0, 0), 
 
 static func _juntar() -> Dictionary:
 	var tudo := BASE.duplicate()
-	for dele: Dictionary in [PosesElementos.GOLPES, PosesTinta.GOLPES, PosesInvocadora.GOLPES, PosesDj.GOLPES, PosesRonin.GOLPES, PosesCampea.GOLPES, PosesMedica.GOLPES, PosesCapoeirista.GOLPES, PosesSucateiro.GOLPES, PosesEntregadora.GOLPES, PosesApostador.GOLPES, PosesArsenal.GOLPES, PosesMaldita.GOLPES, PosesFera.GOLPES]:
+	for dele: Dictionary in [PosesElementos.GOLPES, PosesTinta.GOLPES, PosesInvocadora.GOLPES, PosesDj.GOLPES, PosesRonin.GOLPES, PosesCampea.GOLPES, PosesMedica.GOLPES, PosesCapoeirista.GOLPES, PosesSucateiro.GOLPES, PosesEntregadora.GOLPES, PosesApostador.GOLPES, PosesArsenal.GOLPES, PosesMaldita.GOLPES, PosesFera.GOLPES, PosesMotoqueira.GOLPES]:
 		tudo.merge(dele)
 	return tudo
 

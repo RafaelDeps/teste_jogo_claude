@@ -144,3 +144,10 @@ O pescoço foi o que deu mais trabalho. Costurar os dois contornos, esticar tubo
 - `pescoco=` alto demais traz o ombro da cabeça nova junto; baixo demais corta o trapézio de quem é forte.
 
 Conferir sem cabelo, de costas, de lado, a 30 graus e de cima.
+
+## Coisas da Motoqueira (016)
+
+- `torno` tampa as duas pontas: roda, aro e pneu precisam de um anel sem tampa (`anelado`, em `motoqueira/moto.py`).
+- `placa` com chanfro 0 dá erro de modificador; usar `loft`.
+- Fila de ossos com elos de menos de 2 cm entre si se amontoa quando balança. Três pontos bastam para uma ponta de corrente.
+- Cada fila que balança tem um começo de nome só dela em `PANOS`: `corrente_` já prende no peito, a do braço virou `elo_`.

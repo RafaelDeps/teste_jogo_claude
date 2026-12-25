@@ -27,8 +27,8 @@ static func novo_material(desenho := "lutador") -> ShaderMaterial:
 	return m
 
 
-## Peca solta de um lutador, com a textura dele. Vazio pega a primeira do arquivo.
-static func peca(kit: String, nome := "") -> MeshInstance3D:
+## Peca solta de um lutador, com a textura dele ou com uma so sua. Nome vazio pega a primeira do arquivo.
+static func peca(kit: String, nome := "", pintura := kit) -> MeshInstance3D:
 	var chave := kit + "/" + nome
 	if not _pecas.has(chave):
 		var cena: Node = (load("res://arte/modelos/lutadores/%s_armas.glb" % kit) as PackedScene).instantiate()
@@ -39,8 +39,9 @@ static func peca(kit: String, nome := "") -> MeshInstance3D:
 	var m := MeshInstance3D.new()
 	m.mesh = _pecas[chave]
 	var tinta := novo_material("pintado")
-	tinta.set_shader_parameter("cor", load(CorpoOssos.COR % kit))
-	tinta.set_shader_parameter("relevo", load(CorpoOssos.RELEVO % kit))
+	tinta.set_shader_parameter("cor", load(CorpoOssos.COR % pintura))
+	if pintura == kit:
+		tinta.set_shader_parameter("relevo", load(CorpoOssos.RELEVO % kit))
 	tinta.set_shader_parameter("ganho", CorpoOssos.GANHO.get(kit, 1.0))
 	(tinta.next_pass as ShaderMaterial).set_shader_parameter("espessura", CorpoOssos.CONTORNO)
 	m.material_override = tinta

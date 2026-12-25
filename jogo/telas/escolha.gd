@@ -3,7 +3,7 @@ extends Control
 ## Tela de escolha: primeiro o lutador do jogador, depois um por vaga do formato. Passar por um cartao ja
 ## mostra o lutador se mexendo; confirmar escolhe.
 
-const LUTADORES: Array[String] = ["elementos", "tinta", "arsenal", "apostador", "invocadora", "dj", "ronin", "campea", "entregadora", "medica", "sucateiro", "capoeirista", "maldita"]
+const LUTADORES: Array[String] = ["elementos", "tinta", "arsenal", "apostador", "invocadora", "dj", "ronin", "campea", "entregadora", "medica", "sucateiro", "capoeirista", "maldita", "motoqueira"]
 const SURPRESA := "surpresa"
 const PASSIVAS := {
 	&"ar": ["PÉ DE VENTO", "Tem um terceiro pulo."],
@@ -18,6 +18,7 @@ const PASSIVAS := {
 	&"ginga": ["GINGA", "Cada golpe diferente que acerta\ndeixa o próximo mais forte."],
 	&"embalo": ["EMBALO", "Correr sem parar enche o embalo:\no próximo golpe sai mais rápido e mais forte."],
 	&"maldicao": ["MALDIÇÃO", "Bater e apanhar enche a raiva.\nCom raiva, ela vira a fera."],
+	&"gasolina": ["GASOLINA", "Bate mais em quem pega fogo,\ne o fogo não apaga."],
 	&"coleira": ["COLEIRA", "Com uma fera solta,\ntudo recarrega mais rápido."],
 }
 const LUGARES := {
@@ -285,7 +286,7 @@ func _montar_tela() -> void:
 		var b := Estilo.botao((dados.nome if dados else nome).to_upper())
 		b.custom_minimum_size = Vector2(336, 86) if quantos <= POR_FILEIRA else _cartao_baixo(fila)
 		if quantos > POR_FILEIRA:
-			b.add_theme_font_size_override("font_size", 26)
+			b.add_theme_font_size_override("font_size", 26 if fila.columns <= 7 else 23)
 		b.focus_entered.connect(olhar.bind(nome))
 		b.pressed.connect(confirmar.bind(nome))
 		fila.add_child(b)
@@ -298,15 +299,20 @@ func _montar_tela() -> void:
 func _grade(quantos: int) -> GridContainer:
 	var fila := GridContainer.new()
 	fila.columns = quantos if quantos <= POR_FILEIRA else ceili(quantos / 2.0)
-	fila.add_theme_constant_override("h_separation", 26)
+	fila.add_theme_constant_override("h_separation", _vao(fila.columns))
 	fila.add_theme_constant_override("v_separation", 14)
 	fila.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 	fila.size_flags_vertical = Control.SIZE_SHRINK_END
 	return fila
 
 
+## Muitos cartoes por fileira pedem vao menor e letra menor.
+static func _vao(colunas: int) -> int:
+	return 26 if colunas <= 7 else 14
+
+
 func _cartao_baixo(fila: GridContainer) -> Vector2:
-	return Vector2(minf(330.0, (LARGO - 26.0 * (fila.columns - 1)) / fila.columns), 66)
+	return Vector2(minf(330.0, (LARGO - _vao(fila.columns) * (fila.columns - 1.0)) / fila.columns), 66)
 
 
 func _montar_lugares() -> Control:

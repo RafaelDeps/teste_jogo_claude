@@ -83,6 +83,10 @@ static func agir(luta: Luta, l: Lutador) -> void:
 		&"fome":
 			KitMaldita.abrir_boca(luta, l, p)
 			return
+		&"globo":
+			if batida == 0:
+				KitMotoqueira.marcar_globo(luta, l, p)
+			return
 		&"roda":
 			KitCapoeirista.roda(luta, l, p, batida)
 			return

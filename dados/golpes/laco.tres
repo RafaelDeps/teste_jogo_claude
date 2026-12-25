@@ -1,0 +1,25 @@
+[gd_resource type="Resource" script_class="DadosPoder" format=3]
+
+[ext_resource type="Script" path="res://jogo/regras/dados/dados_poder.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+nome = &"laco"
+titulo = "LAÇO"
+preparo = 15
+ativo = 4
+recuperacao = 18
+dano = 95.0
+arremesso = Vector2(15, 7)
+pausa_impacto = 6
+alcance = 0.6
+altura = 1.1
+raio = 0.4
+distancia = 7.0
+recarga = 300
+cancela_em = 264
+bot_de = 2.0
+bot_ate = 6.6
+queima_dano = 9.0
+queima_vezes = 3
+queima_intervalo = 20

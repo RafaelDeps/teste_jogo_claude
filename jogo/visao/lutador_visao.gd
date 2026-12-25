@@ -71,6 +71,9 @@ var _aparando := 0.0
 var _jogando := 0.0
 ## Como o corpo fica na mao de quem o segura.
 var _preso := {}
+## Lugar dele antes de a moto deitar ou empinar os dois.
+var _em_pe := Transform3D()
+var _apoiado := false
 
 
 ## `cor` marca o jogador no chao. `giro_cor` diferencia dois lutadores iguais.
@@ -188,7 +191,17 @@ func _onde(parte: String) -> Transform3D:
 	return corpo.junta_no_mundo(parte) if corpo else (_partes[parte] as Node3D).global_transform
 
 
+## Deita ou vira o corpo inteiro junto com o que ele monta. Vale ate o quadro seguinte.
+func apoiar(em: Transform3D) -> void:
+	_em_pe = transform
+	_apoiado = true
+	transform = transform * em
+
+
 func mostrar(l: Lutador, posicao: Vector3, vencendo: bool, delta: float) -> void:
+	if _apoiado:
+		transform = _em_pe
+		_apoiado = false
 	_tempo += delta
 	if _corpos.size() > 1 and corpo != _corpos[int(l.fera())]:
 		_trocar_corpo(int(l.fera()))

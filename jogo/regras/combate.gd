@@ -142,7 +142,7 @@ static func atingir(luta: Luta, de: Lutador, em: Lutador, golpe: DadosGolpe, pon
 		return Resultado.DEFENDIDO
 	if KitSucateiro.segurou(luta, de, em, golpe, ponto):
 		return Resultado.DEFENDIDO
-	dano *= KitRonin.gastar_fio(de, golpe) * KitEntregadora.gastar(de, golpe) * KitMedica.diagnostico(de, em, golpe) * KitCapoeirista.gingar(luta, de, golpe)
+	dano *= KitRonin.gastar_fio(de, golpe) * KitEntregadora.gastar(de, golpe) * KitMedica.diagnostico(de, em, golpe) * KitCapoeirista.gingar(luta, de, golpe) * KitMotoqueira.gasolina(de, em, golpe)
 	if em.fera():
 		dano *= KitMaldita.COURO
 	em.janela_parry = 0

@@ -37,6 +37,7 @@ const DESENHOS := {
 	&"rasgo": preload("res://jogo/visao/efeitos/maldita/rasgo_visao.gd"),
 	&"uivo": preload("res://jogo/visao/efeitos/maldita/uivo_visao.gd"),
 	&"fome": preload("res://jogo/visao/efeitos/maldita/boca_visao.gd"),
+	&"globo": preload("res://jogo/visao/efeitos/motoqueira/globo_visao.gd"),
 }
 ## Quem desenha os golpes de combo de cada lutador. Sombra e Arsenal tem os seus dentro do proprio kit.
 const COMBOS := {
@@ -51,6 +52,7 @@ const COMBOS := {
 	&"medica": preload("res://jogo/visao/efeitos/medica/medica_combo.gd"),
 	&"capoeirista": preload("res://jogo/visao/efeitos/capoeirista/capoeirista_combo.gd"),
 	&"maldita": preload("res://jogo/visao/efeitos/maldita/maldita_combo.gd"),
+	&"motoqueira": preload("res://jogo/visao/efeitos/motoqueira/motoqueira_combo.gd"),
 }
 ## Quantos de cada ja nascem prontos, para nada travar no meio da luta.
 const PRONTOS := 2
@@ -76,7 +78,7 @@ var _saindo: Array[EfeitoVisao] = []
 var _kits := { &"elementos": ElementosVisao.new(), &"tinta": TintaVisao.new(), &"arsenal": ArsenalVisao.new(), &"apostador": ApostadorVisao.new(),
 		&"invocadora": InvocadoraVisao.new(), &"dj": DjVisao.new(), &"ronin": RoninVisao.new(), &"campea": CampeaVisao.new(),
 		&"entregadora": EntregadoraVisao.new(), &"medica": MedicaVisao.new(), &"sucateiro": SucateiroVisao.new(), &"capoeirista": CapoeiristaVisao.new(),
-		&"maldita": MalditaVisao.new(), &"condicoes": condicoes }
+		&"maldita": MalditaVisao.new(), &"motoqueira": MotoqueiraVisao.new(), &"condicoes": condicoes }
 ## So os de quem esta na luta: o poder roubado tambem vem de alguem dela.
 var _acordados: Array[KitVisao] = []
 ## Um por lutador da luta que tenha desenho de combo.
@@ -173,6 +175,14 @@ func acompanhar(luta: Luta, parte: float, delta: float) -> void:
 	# Depois dos kits: a espada e o resto que a mao segura ja estao no lugar.
 	for d in _desenhos:
 		d.seguir(luta.lutadores[d.quem], delta)
+
+
+## Para onde a camera olha quando quer ver este lutador: no globo e o meio dele, senao ela subiria e desceria a cada volta.
+func foco(quem: int, onde: Vector3) -> Vector3:
+	for e in _luta.efeitos:
+		if e.tipo == Efeito.Tipo.GLOBO and e.fase == KitMotoqueira.Globo.FECHADO and (e.dono == quem or quem in e.feridos):
+			return e.posicao + Vector3.UP * KitMotoqueira.VOLTA * 0.5
+	return onde
 
 
 func passo() -> int:

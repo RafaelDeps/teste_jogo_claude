@@ -23,7 +23,9 @@ static func mover(luta: Luta, l: Lutador, c: Comando) -> void:
 				var andando := l.passos_no_estado <= passos
 				plano = l.direcao * (l.golpe_atual.avanco * PASSOS_POR_SEGUNDO / passos if andando else 0.0)
 			plano = _impulso(l, plano)
-			if l.golpe_atual is DadosAssinatura and luta.config.mapa and not l.no_ar() and plano != Vector3.ZERO:
+			if KitMotoqueira.correndo(l):
+				plano = KitMotoqueira.rodar(luta, l)
+			if (l.golpe_atual is DadosAssinatura or KitMotoqueira.empinando(l)) and luta.config.mapa and not l.no_ar() and plano != Vector3.ZERO:
 				var ali := l.posicao + plano / PASSOS_POR_SEGUNDO
 				if Mapa.chao(luta, ali, ali.y + Mapa.DEGRAU, 0.0) == Mapa.VAZIO:
 					plano = Vector3.ZERO

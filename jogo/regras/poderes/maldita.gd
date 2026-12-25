@@ -84,7 +84,7 @@ static func _trocar(luta: Luta, l: Lutador) -> void:
 ## O chute sai e o recuo leva ela para tras, sem passar da beirada.
 static func coice(luta: Luta, l: Lutador, p: DadosPoder) -> void:
 	if Poder.na_hora(l, p):
-		l.recuo = -l.direcao * _com_chao(luta, l, -l.direcao, absf(p.impulso))
+		l.recuo = -l.direcao * Mapa.ate_a_beira(luta, l, -l.direcao, absf(p.impulso))
 		l.passos_recuo = Movimento.PASSOS_RECUO
 
 
@@ -94,7 +94,7 @@ static func bote(luta: Luta, l: Lutador, p: DadosPoder) -> void:
 		var alvo := Alvo.lugar(luta, l, p.distancia)
 		var ate := Alvo.plano(alvo - l.posicao)
 		var rumo := ate.normalized() if ate.length() > 0.05 else l.direcao
-		var metros := _com_chao(luta, l, rumo, clampf(ate.length() - ANTES_DO_ALVO, 0.0, p.distancia))
+		var metros := Mapa.ate_a_beira(luta, l, rumo, clampf(ate.length() - ANTES_DO_ALVO, 0.0, p.distancia))
 		var tempo := p.ativo / Movimento.PASSOS_POR_SEGUNDO
 		var sobe := maxf(0.0, alvo.y - l.posicao.y) / tempo + luta.gerais.gravidade * luta.gerais.gravidade_golpeando * tempo / 2.0
 		l.direcao = rumo
@@ -109,19 +109,12 @@ static func saltando(l: Lutador) -> bool:
 	return l.estado == Lutador.Estado.ATACANDO and l.golpe_atual.nome == &"bote" and l.passos_no_estado > l.golpe_atual.preparo
 
 
-## Ate onde da para ir naquele rumo sem ficar sobre um vao.
-static func _com_chao(luta: Luta, l: Lutador, rumo: Vector3, metros: float) -> float:
-	while metros > 0.0 and Mapa.chao(luta, l.posicao + rumo * metros, l.posicao.y, 0.0) == Mapa.VAZIO:
-		metros -= 0.25
-	return maxf(0.0, metros)
-
-
 ## A boca nasce embaixo do alvo e fica ali: quem anda, sai.
 static func abrir_boca(luta: Luta, l: Lutador, p: DadosPoder) -> void:
 	var onde := KitSucateiro.debaixo(luta, luta.inimigo_de(l))
 	var ate := Alvo.plano(onde - l.posicao)
 	if ate.length() > p.distancia:
-		onde = Mapa.apoio(luta, l, l.posicao + ate.normalized() * _com_chao(luta, l, ate.normalized(), p.distancia), l.posicao.y)
+		onde = Mapa.apoio(luta, l, l.posicao + ate.normalized() * Mapa.ate_a_beira(luta, l, ate.normalized(), p.distancia), l.posicao.y)
 	Efeitos.criar(luta, Efeito.new(Efeito.Tipo.BOCA, l.indice, p, onde, p.raio, p.estopim))
 
 

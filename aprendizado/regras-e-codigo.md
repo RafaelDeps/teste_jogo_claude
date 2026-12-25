@@ -67,3 +67,5 @@
 | "resources still in use at exit" em ferramenta | inofensivo |
 
 GDScript com tipos e tabs. Comentário no código sem acento e só quando explica o porquê.
+
+- Dano que não vem de golpe (parede, caixa que atropela, fogo, veneno) precisa conferir `Partida.Fase.LUTANDO`: depois do nocaute ele zerava quem tinha vencido, e a pessoa ficava em pé com vida zero. `Arena._ferir` faz isso.

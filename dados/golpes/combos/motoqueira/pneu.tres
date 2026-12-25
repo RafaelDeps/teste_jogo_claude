@@ -1,0 +1,25 @@
+[gd_resource type="Resource" script_class="DadosAssinatura" format=3]
+
+[ext_resource type="Script" path="res://jogo/regras/dados/dados_assinatura.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+nome = &"motoqueira_pneu"
+cancela_em = 492
+pausa_impacto = 3
+altura = 1.1
+preparo = 11
+ativo = 16
+recuperacao = 20
+dano = 22.0
+dano_final = 56.0
+batidas = 4
+intervalo = 5
+atordoamento = 20
+arremesso = Vector2(14, 6)
+alcance = 1.3
+raio = 1.2
+avanco = 1.4
+queima_dano = 9.0
+queima_vezes = 3
+queima_intervalo = 20

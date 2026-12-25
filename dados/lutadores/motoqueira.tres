@@ -1,0 +1,97 @@
+[gd_resource type="Resource" script_class="DadosLutador" format=3]
+
+[ext_resource type="Script" path="res://jogo/regras/dados/dados_lutador.gd" id="s"]
+[ext_resource type="Script" path="res://jogo/regras/dados/dados_golpe.gd" id="g"]
+[ext_resource type="Script" path="res://jogo/regras/dados/dados_poder.gd" id="p"]
+[ext_resource type="Script" path="res://jogo/regras/dados/dados_combo.gd" id="combo"]
+[ext_resource type="Resource" path="res://dados/golpes/leve_1.tres" id="leve_1"]
+[ext_resource type="Resource" path="res://dados/golpes/leve_2.tres" id="leve_2"]
+[ext_resource type="Resource" path="res://dados/golpes/leve_3.tres" id="leve_3"]
+[ext_resource type="Resource" path="res://dados/golpes/leve_4.tres" id="leve_4"]
+[ext_resource type="Resource" path="res://dados/golpes/pesado.tres" id="pesado"]
+[ext_resource type="Resource" path="res://dados/golpes/aereo.tres" id="aereo"]
+[ext_resource type="Resource" path="res://dados/golpes/pesado_abre.tres" id="pesado_abre"]
+[ext_resource type="Resource" path="res://dados/golpes/pesado_meio.tres" id="pesado_meio"]
+[ext_resource type="Resource" path="res://dados/golpes/leve_ritmo.tres" id="leve_ritmo"]
+[ext_resource type="Resource" path="res://dados/golpes/aereo_2.tres" id="aereo_2"]
+[ext_resource type="Resource" path="res://dados/golpes/aereo_3.tres" id="aereo_3"]
+[ext_resource type="Resource" path="res://dados/golpes/arrancada.tres" id="arrancada"]
+[ext_resource type="Resource" path="res://dados/golpes/laco.tres" id="laco"]
+[ext_resource type="Resource" path="res://dados/golpes/empinada.tres" id="empinada"]
+[ext_resource type="Resource" path="res://dados/golpes/globo.tres" id="globo"]
+[ext_resource type="Resource" path="res://dados/golpes/combos/motoqueira/roda.tres" id="g_roda"]
+[ext_resource type="Resource" path="res://dados/golpes/combos/motoqueira/pneu.tres" id="g_pneu"]
+[ext_resource type="Resource" path="res://dados/golpes/combos/motoqueira/guidao.tres" id="g_guidao"]
+[ext_resource type="Resource" path="res://dados/golpes/combos/motoqueira/correntada.tres" id="g_correntada"]
+[ext_resource type="Resource" path="res://dados/golpes/combos/motoqueira/escapamento.tres" id="g_escapamento"]
+[ext_resource type="Resource" path="res://dados/golpes/combos/motoqueira/helice.tres" id="g_helice"]
+[ext_resource type="Resource" path="res://dados/golpes/combos/motoqueira/do_ceu.tres" id="g_do_ceu"]
+
+[sub_resource type="Resource" id="c_roda"]
+script = ExtResource("combo")
+titulo = "CORRENTE EM RODA"
+comando = "L L L"
+golpe = ExtResource("g_roda")
+
+[sub_resource type="Resource" id="c_pneu"]
+script = ExtResource("combo")
+titulo = "PNEU NA CARA"
+comando = "L ... L L"
+golpe = ExtResource("g_pneu")
+
+[sub_resource type="Resource" id="c_guidao"]
+script = ExtResource("combo")
+titulo = "GUIDÃO"
+comando = "P P L"
+golpe = ExtResource("g_guidao")
+
+[sub_resource type="Resource" id="c_correntada"]
+script = ExtResource("combo")
+titulo = "CORRENTADA DE FOGO"
+comando = "P L ... P"
+golpe = ExtResource("g_correntada")
+
+[sub_resource type="Resource" id="c_escapamento"]
+script = ExtResource("combo")
+titulo = "ESCAPAMENTO"
+comando = "L P"
+golpe = ExtResource("g_escapamento")
+papel = 1
+
+[sub_resource type="Resource" id="c_helice"]
+script = ExtResource("combo")
+titulo = "HÉLICE"
+comando = "ar: L L L"
+golpe = ExtResource("g_helice")
+
+[sub_resource type="Resource" id="c_do_ceu"]
+script = ExtResource("combo")
+titulo = "MOTO DO CÉU"
+comando = "ar: P P"
+golpe = ExtResource("g_do_ceu")
+papel = 2
+
+[resource]
+script = ExtResource("s")
+nome = "Motoqueira"
+em_teste = true
+cor = Color(1, 0.86, 0.6, 1)
+cor_alternativa = Color(0.55, 0.95, 0.4, 1)
+pulos = 2
+fator_vida = 1.09
+fator_velocidade = 0.98
+fator_dano = 0.99
+fator_dash = 1.12
+leves = Array[ExtResource("g")]([ExtResource("leve_1"), ExtResource("leve_2"), ExtResource("leve_3"), ExtResource("leve_4")])
+pesado = ExtResource("pesado")
+aereo = ExtResource("aereo")
+poderes = Array[ExtResource("p")]([ExtResource("arrancada"), ExtResource("laco"), ExtResource("empinada")])
+passiva = &"gasolina"
+especial = ExtResource("globo")
+jeito = "Fogo primeiro, atropelo depois."
+combos = Array[ExtResource("combo")]([SubResource("c_roda"), SubResource("c_pneu"), SubResource("c_guidao"), SubResource("c_correntada"), SubResource("c_escapamento"), SubResource("c_helice"), SubResource("c_do_ceu")])
+pesado_abre = ExtResource("pesado_abre")
+pesado_meio = ExtResource("pesado_meio")
+leve_ritmo = ExtResource("leve_ritmo")
+aereo_2 = ExtResource("aereo_2")
+aereo_3 = ExtResource("aereo_3")

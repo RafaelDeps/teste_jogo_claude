@@ -6,7 +6,7 @@ extends RefCounted
 const COR := "res://arte/texturas/lutadores/%s_cor.png"
 const RELEVO := "res://arte/texturas/lutadores/%s_relevo.png"
 ## Quanto a arena clareia a textura de quem veste claro; os outros usam o valor do desenho.
-const GANHO := { "tinta": 1.1, "elementos": 1.1, "arsenal": 1.1, "invocadora": 1.1, "dj": 1.1, "ronin": 1.1, "campea": 1.1, "entregadora": 1.1, "medica": 1.1, "sucateiro": 1.1, "capoeirista": 1.1, "maldita": 1.1, "maldita_fera": 1.1, "apostador": 1.1 }
+const GANHO := { "tinta": 1.1, "elementos": 1.1, "arsenal": 1.1, "invocadora": 1.1, "dj": 1.1, "ronin": 1.1, "campea": 1.1, "entregadora": 1.1, "medica": 1.1, "sucateiro": 1.1, "capoeirista": 1.1, "maldita": 1.1, "maldita_fera": 1.1, "motoqueira": 1.1, "apostador": 1.1 }
 ## Perna mais grossa que a comum empurra o pano para mais longe.
 const GROSSO := { "elementos": 1.35 }
 ## As poses foram feitas para um corpo destas medidas.
@@ -33,7 +33,7 @@ const LADOS: Array[String] = ["e", "d"]
 const PANOS := [["saia_", "quadril", 0.35, INF], ["cauda_", "quadril", 0.3, INF], ["capa_", "peito", 0.6, INF],
 	["mecha_", "cabeca", 0.7, 0.07], ["dread_", "cabeca", 0.7, 0.045], ["barba_", "cabeca", 0.6, 0.06], ["tranca_", "cabeca", 0.35, 0.09], ["trancao_", "peito", 0.3, 0.13],
 	["cabaca_", "quadril", 0.35, 0.06], ["dados_", "quadril", 0.04, INF], ["ponta_", "quadril", 0.35, 0.16], ["vareta_", "peito", 0.55, 0.16],
-	["corrente_", "peito", 0.12, 0.2], ["soroe_", "peito", 0.22, 0.13], ["sorod_", "peito", 0.26, 0.11]]
+	["corrente_", "peito", 0.12, 0.2], ["elo_", "ante_d", 0.2, 0.12], ["soroe_", "peito", 0.22, 0.13], ["sorod_", "peito", 0.26, 0.11]]
 
 ## Arma presa nas costas: some dali quando vai para a mao.
 const ARMA := "arma_%s"

@@ -189,6 +189,13 @@ static func firme(luta: Luta, onde: Vector3) -> bool:
 	return b == null or not b.mexe()
 
 
+## Ate onde da para ir naquele rumo sem ficar sobre um vao.
+static func ate_a_beira(luta: Luta, l: Lutador, rumo: Vector3, metros: float) -> float:
+	while metros > 0.0 and chao(luta, l.posicao + rumo * metros, l.posicao.y, 0.0) == VAZIO:
+		metros -= 0.25
+	return maxf(0.0, metros)
+
+
 ## Um tiro acaba aqui?
 static func para_o_tiro(luta: Luta, onde: Vector3) -> bool:
 	var m := luta.config.mapa

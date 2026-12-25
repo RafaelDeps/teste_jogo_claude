@@ -1,0 +1,24 @@
+[gd_resource type="Resource" script_class="DadosPoder" format=3]
+
+[ext_resource type="Script" path="res://jogo/regras/dados/dados_poder.gd" id="1"]
+[ext_resource type="Resource" path="res://dados/golpes/cavalo_de_pau.tres" id="2"]
+
+[resource]
+script = ExtResource("1")
+nome = &"arrancada"
+titulo = "ARRANCADA"
+preparo = 14
+ativo = 84
+recuperacao = 14
+dano = 115.0
+arremesso = Vector2(10, 7)
+pausa_impacto = 7
+atravessa = true
+alcance = 0.6
+altura = 0.9
+raio = 0.9
+distancia = 20.0
+recarga = 420
+bot_de = 3.5
+bot_ate = 16.0
+filho = ExtResource("2")

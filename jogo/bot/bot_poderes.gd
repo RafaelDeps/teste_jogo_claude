@@ -11,6 +11,8 @@ const BEIRA_DO_BURACO := 0.8
 const RAIVA_BOA := 55.0
 const RAIVA_NO_FIM := 7.0
 const PERTO_DO_BURACO := 2.8
+## Folga alem do raio do cavalo de pau em que ainda vale frear.
+const ESCAPOU := 0.2
 const PERTO_DO_RASTRO := 1.1
 const MARCA_SUMINDO := 50
 ## Abaixo desta parte da vida um aliado merece remedio.
@@ -86,6 +88,39 @@ static func giro_pronto(luta: Luta, eu: Lutador, falta: int) -> Comando.Acao:
 		if p.nome == &"au" and falta >= 2 and falta < p.preparo + p.ativo / 2.0 and Poder.pode(luta, eu, acao):
 			return acao
 	return Comando.Acao.NENHUMA
+
+
+## Roda levantada a tempo de um tiro que chega em `falta` passos, ou NENHUMA.
+static func roda_pronta(luta: Luta, eu: Lutador, falta: int) -> Comando.Acao:
+	for i in eu.dados.poderes.size():
+		var p := eu.dados.poderes[i]
+		var acao := (Comando.Acao.PODER_1 + i) as Comando.Acao
+		if p.nome == &"empinada" and falta >= 3 and falta < p.preparo + p.ativo / 2.0 and not eu.no_ar() and Poder.pode(luta, eu, acao):
+			return acao
+	return Comando.Acao.NENHUMA
+
+
+## Na moto: vai atras dele, e freia se ele ficou do lado ou para tras.
+static func dirigir(luta: Luta, eu: Lutador, c: Comando) -> void:
+	var ate := _plano(luta.inimigo_de(eu).posicao - eu.posicao)
+	c.mover = Vector2(ate.x, ate.z).normalized()
+	var freio := (eu.golpe_atual as DadosPoder).filho
+	if ate.length() < freio.raio + ESCAPOU and ate.normalized().dot(eu.direcao) < 0.5:
+		c.apertar(Comando.Acao.PODER_1)
+
+
+## Para onde o laco joga: em cima de outro inimigo ou numa parede perto; senao, para os pes dela.
+static func lado_do_laco(luta: Luta, eu: Lutador) -> Vector2:
+	var ele := luta.inimigo_de(eu)
+	for x in luta.inimigos_de(eu):
+		if x != ele and _plano(x.posicao - ele.posicao).length() < LONGE_PARA_JOGAR:
+			return _direcao(ele.posicao, x.posicao)
+	for i in 8:
+		var rumo := Vector3.FORWARD.rotated(Vector3.UP, TAU * i / 8.0)
+		var onde := ele.posicao + rumo * 3.0
+		if Mapa.bate(luta, onde + Vector3.UP, 0.1) if luta.config.mapa else onde.length() > luta.gerais.raio_arena:
+			return Vector2(rumo.x, rumo.z)
+	return Vector2.ZERO
 
 
 ## Para onde sair de uma area. Do chute da roda, de lado, para onde sobra roda; do resto, para longe do meio.
@@ -177,7 +212,7 @@ static func area_perigosa(luta: Luta, eu: Lutador, atraso: int) -> Efeito:
 			return e
 		if e.tipo == Efeito.Tipo.PRENSA and e.idade > KitSucateiro.SEGUE and longe < e.raio + luta.gerais.raio_corpo + FOLGA:
 			return e
-		if e.tipo in [Efeito.Tipo.CHUTE, Efeito.Tipo.BOCA] and longe < e.raio + luta.gerais.raio_corpo + FOLGA:
+		if (e.tipo in [Efeito.Tipo.CHUTE, Efeito.Tipo.BOCA] or e.tipo == Efeito.Tipo.GLOBO and e.fase == KitMotoqueira.Globo.MARCA) and longe < e.raio + luta.gerais.raio_corpo + FOLGA:
 			return e
 		if e.tipo == Efeito.Tipo.EXPLOSAO and longe < e.raio + luta.gerais.raio_corpo + FOLGA:
 			return e
@@ -195,7 +230,7 @@ static func pede_dash(luta: Luta, eu: Lutador, area: Efeito) -> bool:
 		return false
 	if area.tipo == Efeito.Tipo.BURACO:
 		return longe < PERTO_DO_BURACO
-	if area.tipo in [Efeito.Tipo.PRENSA, Efeito.Tipo.CHUTE, Efeito.Tipo.BOCA]:
+	if area.tipo in [Efeito.Tipo.PRENSA, Efeito.Tipo.CHUTE, Efeito.Tipo.BOCA, Efeito.Tipo.GLOBO]:
 		return area.raio + luta.gerais.raio_corpo + FOLGA - longe > area.passos_restantes * eu.corrida(luta.gerais) / Movimento.PASSOS_POR_SEGUNDO
 	if area.tipo == Efeito.Tipo.PACOTE:
 		return area.golpe.filho.raio + luta.gerais.raio_corpo + FOLGA - longe > area.passos_restantes * eu.corrida(luta.gerais) / Movimento.PASSOS_POR_SEGUNDO

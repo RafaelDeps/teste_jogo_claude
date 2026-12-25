@@ -20,3 +20,6 @@
 - Nome de função repetido em `gerar_sons.py` troca o som antigo sem avisar. Procurar repetidos antes de gerar.
 - A música tem duas camadas do mesmo tamanho, calma e aperto.
 - **Ninguém confirmou os sons de ouvido ainda.** O teste automático não diz se é bom: quem julga é o usuário, de fone.
+
+- Motor de dois cilindros (`motor`): o segundo estouro vem a 0,38 da volta, não no meio. É isso que dá o galope. O giro vai por uma lista de estouros por segundo.
+- Gerar em pasta separada e copiar só os arquivos novos: os antigos saem quase iguais, e copiar tudo suja o commit.

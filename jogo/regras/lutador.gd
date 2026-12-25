@@ -221,7 +221,7 @@ func vulneravel(g: DadosGerais) -> bool:
 ## Correndo por dentro dos outros no meio de um golpe?
 func atravessando() -> bool:
 	var p := golpe_atual as DadosPoder
-	return p != null and p.atravessa and passos_recuo > 0
+	return p != null and p.atravessa and (passos_recuo > 0 or KitMotoqueira.correndo(self))
 
 
 ## Um golpe que chegar agora e aparado?

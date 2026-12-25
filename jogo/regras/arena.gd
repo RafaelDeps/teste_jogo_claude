@@ -125,7 +125,7 @@ static func _bater(luta: Luta, l: Lutador, normal: Vector3, em: BlocoMapa) -> vo
 	var vem := Mapa.velocidade_de(em, luta.passo).dot(normal) if em and em.periodo > 0 else 0.0
 	if vem > ATROPELA and l.vulneravel(g) and l.estado != Lutador.Estado.ARREMESSADO:
 		Provocacao.interromper(luta, l)
-		l.vida = maxf(0.0, l.vida - g.muro_dano)
+		_ferir(luta, l, g.muro_dano)
 		l.mudar(Lutador.Estado.ARREMESSADO)
 		l.bateu_no_muro = true
 		l.velocidade = normal * ATROPELO.x + Vector3.UP * ATROPELO.y
@@ -152,12 +152,18 @@ static func _quicar(luta: Luta, l: Lutador, normal: Vector3) -> void:
 		return
 	if l.estado == Lutador.Estado.ARREMESSADO and not l.bateu_no_muro:
 		l.bateu_no_muro = true
-		l.vida = maxf(0.0, l.vida - g.muro_dano * KitCampea.muro(l))
+		_ferir(luta, l, g.muro_dano * KitCampea.muro(l))
 		var volta := Vector3(l.velocidade.x, 0, l.velocidade.z) - 2.0 * contra * normal
 		l.velocidade = volta * g.muro_volta + Vector3.UP * g.muro_subida
 		luta.avisar(Evento.Tipo.BATEU_NO_MURO, l.indice, l.posicao, contra)
 	else:
 		l.velocidade -= contra * normal
+
+
+## Depois do nocaute a parede nao mata mais ninguem: quem venceu cairia zerado e de pe.
+static func _ferir(luta: Luta, l: Lutador, quanto: float) -> void:
+	if luta.partida.fase == Partida.Fase.LUTANDO:
+		l.vida = maxf(0.0, l.vida - quanto)
 
 
 static func _prender(g: DadosGerais, l: Lutador) -> void:

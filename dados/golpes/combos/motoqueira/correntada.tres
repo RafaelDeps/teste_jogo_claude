@@ -1,0 +1,20 @@
+[gd_resource type="Resource" script_class="DadosAssinatura" format=3]
+
+[ext_resource type="Script" path="res://jogo/regras/dados/dados_assinatura.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+nome = &"motoqueira_correntada"
+cancela_em = 492
+pausa_impacto = 11
+altura = 1.1
+preparo = 15
+ativo = 5
+recuperacao = 26
+dano = 84.0
+arremesso = Vector2(9, 10)
+alcance = 1.9
+raio = 1.8
+queima_dano = 9.0
+queima_vezes = 3
+queima_intervalo = 20

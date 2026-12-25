@@ -1,0 +1,24 @@
+[gd_resource type="Resource" script_class="DadosPoder" format=3]
+
+[ext_resource type="Script" path="res://jogo/regras/dados/dados_poder.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+nome = &"cavalo_de_pau"
+titulo = "CAVALO DE PAU"
+preparo = 8
+ativo = 5
+recuperacao = 16
+dano = 85.0
+arremesso = Vector2(9, 7)
+pausa_impacto = 7
+alcance = 0.0
+altura = 0.8
+raio = 2.6
+recarga = 420
+cancela_em = 264
+bot_de = 0.0
+bot_ate = 3.0
+queima_dano = 9.0
+queima_vezes = 3
+queima_intervalo = 20

@@ -1094,6 +1094,50 @@ COMBOS.update({
 })
 
 
+def motor(dura, giros, aspero=0.55):
+    """Dois cilindros grandes: estouros graves e desiguais, no ritmo pedido em `giros` por segundo."""
+    t = tempo(dura)
+    ritmo = np.interp(t, np.linspace(0, dura, len(giros)), giros)
+    fase = np.cumsum(ritmo) / TAXA
+    y = np.zeros(len(t))
+    # O segundo cilindro estoura logo depois do primeiro, e nao no meio: e isso que da o galope.
+    for atraso, forca in ((0.0, 1.0), (0.38, 0.8)):
+        p = (fase + atraso) % 1.0
+        y += forca * np.exp(-p * 5.5) * np.sin(TAU * p * 2.2)
+    sopro = chiado(dura, 90, 1500) * (np.exp(-(fase % 1.0) * 7) + 0.7 * np.exp(-((fase + 0.38) % 1.0) * 7))
+    return faixa(np.tanh(3.0 * y) + aspero * sopro, 45, 3200)
+
+
+def pneu(dura, k=1.0):
+    """Borracha gritando no chao."""
+    t = tempo(dura)
+    f = 980 * k * (1 + 0.05 * np.sin(TAU * 6 * t)) * np.interp(t, (0, dura), (1.08, 0.86))
+    a = 2 * ((np.cumsum(f) / TAXA) % 1) - 1
+    b = 2 * ((np.cumsum(f * 1.34) / TAXA) % 1) - 1
+    return faixa(0.6 * a + 0.4 * b + 0.8 * chiado(dura, 900, 4200), 700, 4800) * onda(dura, 0.25)
+
+
+# Motoqueira (016): motor, pneu e corrente.
+COMBOS.update({
+    "arrancada": (lambda: (1.35, (motor(1.25, (9, 13, 26, 36, 42, 46)) * onda(1.25, 0.3), 1.2), (pneu(0.35, 0.9), 0.35, 0.06), (fogareu(0.7), 0.5, 0.2)), 0.18, 0.5, -7.0),
+    "cavalo_de_pau": (lambda: (0.95, (pneu(0.6), 0.9), (motor(0.7, (38, 30, 20)) * onda(0.7, 0.2), 0.8), (fogareu(0.6), 0.8, 0.12), (baque(0.9, 0.35), 0.8, 0.13)), 0.18, 0.45, -7.0),
+    "laco_gira": (lambda: (0.5, (zas(0.8, 0.2), 0.8), (zas(1.0, 0.18), 0.9, 0.12), (elos(0.4, 9), 0.5)), 0.14, 0.4, -11.0),
+    "laco": (lambda: (0.8, (elos(0.45, 12), 0.9), (zas(1.2, 0.16), 0.9), (metal(0.35, 760, 14, (1, 1.5, 2.6)), 0.7, 0.05), (fogareu(0.4), 0.5, 0.04)), 0.18, 0.5, -8.0),
+    "empinada": (lambda: (0.95, (motor(0.9, (14, 30, 42, 46)) * onda(0.9, 0.4), 1.2), (pneu(0.25, 1.1), 0.3, 0.03)), 0.16, 0.45, -8.0),
+    "roda_cai": (lambda: (1.0, (cai_no_chao(0.85, 0.9), 1.3), (metal(0.4, 210, 12, (1, 1.7, 2.9)), 0.6), (pneu(0.2, 0.8), 0.3, 0.02), (fogareu(0.5), 0.5, 0.03)), 0.2, 0.6, -5.0),
+    "roda_segura": (lambda: (0.35, (metal(0.25, 1150, 22, (1, 1.45, 2.4)), 0.8), (tapa(1.4), 0.8)), 0.12, 0.35, -9.0),
+    "globo_cai": (lambda: (1.5, (cai_no_chao(0.7, 1.1), 1.2), (metal(1.2, 146, 3.2, (1, 1.52, 2.31, 3.4, 4.9)), 1.2), (metal(0.6, 620, 9, (1, 1.7, 2.6)), 0.5, 0.03), (elos(0.5, 10), 0.4, 0.08)), 0.3, 0.9, -4.2),
+    "globo_roda": (lambda: (1.5, (motor(1.45, (30, 46, 40, 52, 44, 56, 48, 60)) * onda(1.45, 0.3), 1.2), *[(metal(0.12, 380 + 40 * i, 30, (1, 1.6)), 0.4, 0.08 + 0.266 * i) for i in range(5)], (fogareu(1.2), 0.4)), 0.3, 0.9, -7.0),
+    "motoqueira_roda": (lambda: (0.7, (elos(0.5, 12), 0.5), *[(junta(0.25, (zas(0.8 + 0.12 * i, 0.16), 0.9), (metal(0.12, 900 + 120 * i, 40, (1, 1.5)), 0.5, 0.05), (tapa(0.95), 0.7, 0.05)), 1.0, 0.1 + 0.1 * i) for i in range(3)]), 0.15, 0.4, -8.5),
+    "motoqueira_pneu": (lambda: (0.8, (motor(0.65, (20, 40, 48, 44)) * onda(0.65, 0.5), 0.9), (pneu(0.4, 1.15), 0.5, 0.18), *[(tapa(1.0 + 0.1 * i), 0.7, 0.18 + 0.083 * i) for i in range(4)]), 0.14, 0.4, -8.0),
+    "motoqueira_guidao": (lambda: (0.85, (zas(0.65, 0.24), 0.9), (metal(0.6, 430, 9, (1, 1.48, 2.6, 4.1)), 0.9, 0.18), (baque(1.05, 0.35), 1.1, 0.18)), 0.17, 0.45, -7.0),
+    "motoqueira_correntada": (lambda: (1.2, (elos(0.3, 9), 0.6), (zas(0.7, 0.22), 0.8, 0.08), (cai_no_chao(0.85, 0.9), 1.3, 0.25), (metal(0.4, 560, 13, (1, 1.6, 2.7)), 0.7, 0.25), (fogareu(0.8), 1.0, 0.26)), 0.2, 0.6, -5.2),
+    "motoqueira_escapamento": (lambda: (0.9, (motor(0.18, (18, 40)), 0.6), (tiro_seco(0.35, 52), 1.3, 0.17), (fogareu(0.6), 0.9, 0.17), (metal(0.25, 340, 18, (1, 1.9)), 0.4, 0.17)), 0.2, 0.5, -5.5),
+    "motoqueira_helice": (lambda: (0.6, *[(zas(0.9 + 0.1 * i, 0.12), 0.8, 0.05 + 0.08 * i) for i in range(4)], (elos(0.4, 10), 0.6), (tapa(1.1), 0.8, 0.14), (tapa(1.25), 0.9, 0.24)), 0.14, 0.35, -9.0),
+    "motoqueira_do_ceu": (lambda: (1.3, (motor(0.35, (44, 36, 26)) * onda(0.35, 0.4), 0.8), (cai_no_chao(0.75, 1.0), 1.4, 0.32), (metal(0.5, 190, 10, (1, 1.7, 2.9)), 0.7, 0.32), (fogareu(0.6), 0.7, 0.33)), 0.2, 0.6, -4.8),
+})
+
+
 def do_combo(partes, quanto, dura):
     return lambda _: sala(junta(*partes()), quanto, dura)
 

@@ -349,10 +349,10 @@ func _process(delta: float) -> void:
 	if not pausada:
 		if solta:
 			camera.contas.girar(leitor.olhada(delta))
-			camera.seguir_solta(onde[_seguido], delta)
+			camera.seguir_solta(poderes.foco(_seguido, onde[_seguido]), delta)
 		else:
 			leitor.olhada(delta)
-			camera.seguir(onde[_seguido], onde[visto], delta)
+			camera.seguir(poderes.foco(_seguido, onde[_seguido]), poderes.foco(visto, onde[visto]), delta)
 	painel.calado = menu.visible
 	painel.mostra_ponto = solta and _seguido == 0 and not abertura.ativa
 	painel.marcar_inimigos(camera, onde, -1 if solta or not mira_do_jogador() else visto, _seguido)

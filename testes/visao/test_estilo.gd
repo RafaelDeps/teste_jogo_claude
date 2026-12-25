@@ -1,7 +1,7 @@
 extends GdUnitTestSuite
 ## O jeito novo dos lutadores (014): luz propria, contorno so por fora e cabeca maior que a de gente de verdade.
 
-const TODOS := ["apostador", "tinta", "elementos", "arsenal", "invocadora", "dj", "ronin", "campea", "entregadora", "medica", "sucateiro", "capoeirista", "maldita", "maldita_fera"]
+const TODOS := ["apostador", "tinta", "elementos", "arsenal", "invocadora", "dj", "ronin", "campea", "entregadora", "medica", "sucateiro", "capoeirista", "maldita", "maldita_fera", "motoqueira"]
 const CENARIOS := ["res://jogo/visao/arena.tscn", "res://jogo/visao/mapas/telhados_cidade.tscn", "res://jogo/visao/mapas/telhados_japao.tscn",
 	"res://jogo/visao/mapas/parque.tscn", "res://jogo/visao/mapas/drive_in.tscn", "res://jogo/visao/mapas/porto.tscn", "res://jogo/visao/mapas/barracao.tscn", "res://jogo/visao/mapas/navio.tscn"]
 
@@ -27,7 +27,7 @@ func test_o_contorno_e_fino_e_fica_por_fora() -> void:
 
 
 ## Heroi de desenho tem entre cinco e sete cabecas de altura; gente de verdade tem sete e meia ou mais.
-func test_a_cabeca_e_de_heroi_de_desenho(id: String, test_parameters := [["tinta"], ["elementos"], ["arsenal"], ["dj"], ["campea"], ["medica"], ["sucateiro"], ["maldita"]]) -> void:
+func test_a_cabeca_e_de_heroi_de_desenho(id: String, test_parameters := [["tinta"], ["elementos"], ["arsenal"], ["dj"], ["campea"], ["medica"], ["sucateiro"], ["maldita"], ["motoqueira"]]) -> void:
 	var cena: Node3D = auto_free((load("res://arte/modelos/lutadores/%s.glb" % id) as PackedScene).instantiate())
 	var malha: MeshInstance3D = cena.find_children("*", "MeshInstance3D", true, false)[0]
 	var esqueleto: Skeleton3D = cena.find_children("*", "Skeleton3D", true, false)[0]
