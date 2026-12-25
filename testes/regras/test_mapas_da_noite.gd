@@ -11,7 +11,7 @@ func test_os_seis_lugares_estao_na_tela() -> void:
 
 ## Fresta mais estreita que um corpo, entre duas coisas ou entre uma coisa e a borda, enfia quem entra na parede.
 @warning_ignore("unused_parameter")
-func test_nenhuma_fresta_prende_alguem_dentro_da_parede(nome: String, test_parameters := [["telhados_cidade"], ["telhados_japao"], ["parque"], ["drive_in"], ["porto"], ["barracao"], ["navio"]]) -> void:
+func test_nenhuma_fresta_prende_alguem_dentro_da_parede(nome: String, test_parameters := [["telhados_cidade"], ["telhados_japao"], ["parque"], ["drive_in"], ["porto"], ["barracao"], ["navio"], ["laje"]]) -> void:
 	var l := _luta(nome)
 	var g := l.gerais
 	var ate := l.config.mapa.limite
@@ -82,7 +82,7 @@ func test_o_drive_in_nao_tem_onde_cair() -> void:
 
 
 ## Bots de verdade: ninguem fica preso nem sai do lugar.
-func test_dois_bots_acabam_a_luta_em_cada_um(nome: String, test_parameters := [["parque"], ["drive_in"], ["porto"], ["barracao"], ["navio"]]) -> void:
+func test_dois_bots_acabam_a_luta_em_cada_um(nome: String, test_parameters := [["parque"], ["drive_in"], ["porto"], ["barracao"], ["navio"], ["laje"]]) -> void:
 	var l := _luta(nome, load("res://dados/geral.tres"))
 	var a := Bot.new(load("res://dados/bot/medio.tres"), 3)
 	var b := Bot.new(load("res://dados/bot/medio.tres"), 4)

@@ -2,7 +2,7 @@ extends GdUnitTestSuite
 ## O que deixa o jogo leve e nao pode voltar atras sem ninguem ver (009).
 
 const CENARIOS := ["res://jogo/visao/arena.tscn", "res://jogo/visao/mapas/telhados_cidade.tscn", "res://jogo/visao/mapas/telhados_japao.tscn",
-	"res://jogo/visao/mapas/parque.tscn", "res://jogo/visao/mapas/drive_in.tscn", "res://jogo/visao/mapas/porto.tscn", "res://jogo/visao/mapas/barracao.tscn", "res://jogo/visao/mapas/navio.tscn"]
+	"res://jogo/visao/mapas/parque.tscn", "res://jogo/visao/mapas/drive_in.tscn", "res://jogo/visao/mapas/porto.tscn", "res://jogo/visao/mapas/barracao.tscn", "res://jogo/visao/mapas/navio.tscn", "res://jogo/visao/mapas/laje.tscn"]
 
 
 func test_o_jogo_desenha_no_maximo_60_quadros_por_segundo() -> void:
@@ -45,7 +45,7 @@ func test_nenhum_lutador_passa_do_limite_de_triangulos(nome: String, test_parame
 	assert_int(armas).is_less_equal(7000 if nome == "motoqueira" else 4000)
 
 
-func test_feras_efeitos_e_mapas_cabem_no_limite(nome: String, limite: int, test_parameters := [["efeitos/feras", 40000], ["efeitos/efeitos", 14000], ["mapas/parque", 25000], ["mapas/drive_in", 25000], ["mapas/porto", 25000], ["mapas/barracao", 25000], ["mapas/navio", 25000], ["mapas/telhados_japao", 25000], ["mapas/telhados_cidade", 17000]]) -> void:
+func test_feras_efeitos_e_mapas_cabem_no_limite(nome: String, limite: int, test_parameters := [["efeitos/feras", 40000], ["efeitos/efeitos", 14000], ["mapas/parque", 25000], ["mapas/drive_in", 25000], ["mapas/porto", 25000], ["mapas/barracao", 25000], ["mapas/navio", 25000], ["mapas/laje", 25000], ["mapas/telhados_japao", 25000], ["mapas/telhados_cidade", 17000]]) -> void:
 	assert_int(_triangulos("res://arte/modelos/%s.glb" % nome)).is_between(5000, limite)
 
 

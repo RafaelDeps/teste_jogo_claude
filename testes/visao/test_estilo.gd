@@ -3,7 +3,7 @@ extends GdUnitTestSuite
 
 const TODOS := ["apostador", "tinta", "elementos", "arsenal", "invocadora", "dj", "ronin", "campea", "entregadora", "medica", "sucateiro", "capoeirista", "maldita", "maldita_fera", "motoqueira"]
 const CENARIOS := ["res://jogo/visao/arena.tscn", "res://jogo/visao/mapas/telhados_cidade.tscn", "res://jogo/visao/mapas/telhados_japao.tscn",
-	"res://jogo/visao/mapas/parque.tscn", "res://jogo/visao/mapas/drive_in.tscn", "res://jogo/visao/mapas/porto.tscn", "res://jogo/visao/mapas/barracao.tscn", "res://jogo/visao/mapas/navio.tscn"]
+	"res://jogo/visao/mapas/parque.tscn", "res://jogo/visao/mapas/drive_in.tscn", "res://jogo/visao/mapas/porto.tscn", "res://jogo/visao/mapas/barracao.tscn", "res://jogo/visao/mapas/navio.tscn", "res://jogo/visao/mapas/laje.tscn"]
 
 
 ## Pintura limpa ja vem clara: clarear de novo na arena estoura pele e pano branco.

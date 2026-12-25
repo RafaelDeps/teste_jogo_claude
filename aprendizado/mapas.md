@@ -42,6 +42,10 @@ Cada mapa é um script em `arte/modelos/mapas/<nome>.py`, feito com `oficina.py`
 - **Vão sem medo** (lago do navio): placa que gira e bicho que sobe e desce servem de ponte; deu 0,5 queda por minuto, sem afastar os bots.
 - **Bicho grande que carrega gente** (baleia): bloco com `balanca`, e o desenho dele no `movel` de mesmo número. O jato em bolas ficou melhor do que em cone.
 - Rastro de esteira, pegadas e montinhos quebram o vazio de um chão liso e custam quase nada.
+- **Beco corredor** (laje): até 4 m de largura, com beirada pintada de claro para ver de longe onde o chão acaba. Onde dois becos se juntam fica largo demais para um pulo: pôr uma laje fina na boca de um deles.
+- **Pipa gigante**: bloco de 50 cm com o topo 30 cm acima do piso. Sobe-se nela andando, e ela leva 16 m sem derrubar ninguém.
+- **Elevador de obra**: base a 2,1 m passa por cima de quem está no piso; topo na altura dos dois telhados vira ponte.
+- **Morro de casas** em volta: caixas de cor chapada, janelas só nas paredes que olham para a luta, e altura que cresce para um lado e desce para o outro. 170 casas custam uns 9 mil triângulos.
 
 ## O que deu errado
 
@@ -51,6 +55,8 @@ Cada mapa é um script em `arte/modelos/mapas/<nome>.py`, feito com `oficina.py`
 
 - **Parede alta e larga no meio** (leque de penas): dois bots pararam um de cada lado, sem achar a volta. Encostar na parede do fundo.
 
+- **Bloco escondido embaixo do vão** (usado só para mexer um desenho): o golpe da Tinta que gruda no chão desceu 14 m até ele. Esconder sempre embaixo de piso, nunca do vão. O jogo de teclas ao acaso achou.
+- Coisa redonda no telhado perto da borda também faz fresta, e o teste só olha o piso de baixo: deixar 1 m ou encostar.
 - **Frestas:** entre um objeto e a borda, ou entre dois blocos, sobrava espaço menor que o corpo, e alguém ficava preso. Preencher com bloco invisível (`m.bloco`). `test_mapas_da_noite.gd` procura isso.
 - **Vãos:** poder que anda, golpe no ar e bot distraído acabavam caindo. Poder que desloca tem que parar na beirada.
 - **Rampa:** o corpo parecia no ar por arredondamento, porque `Vector3` guarda 32 bits e `float` guarda 64. Depois de pousar, usar `l.chao = l.posicao.y`.

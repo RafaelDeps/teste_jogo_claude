@@ -119,6 +119,42 @@ def baleia():
     return faixa(y, 80, 700) * onda(d, 0.4) * 0.5
 
 
+def caixa_de_som():
+    """Festa em outra laje: so o grave atravessa o morro, com um batuque de madeira por cima. Oito compassos na volta."""
+    y = np.zeros(int(TOTAL * TAXA) + TAXA)
+    passo = DURA / (8 * 16)
+    t = tempo(0.30)
+    grave = np.sin(TAU * np.cumsum(54 * (1 + 1.1 * np.exp(-t * 34))) / TAXA) * np.exp(-t * 9)
+    for c in range(9):
+        for i in range(16):
+            som = None
+            if i in (0, 6, 11):
+                som = grave * (1.0 if i == 0 else 0.7)
+            elif i in (3, 8, 14):
+                som = np.sin(TAU * (230 if c % 4 == 3 else 196) * tempo(0.09)) * np.exp(-tempo(0.09) * 38) * 0.42
+            k = int((c * 16 + i) * passo * TAXA)
+            if som is not None and k + len(som) < len(y):
+                y[k:k + len(som)] += som
+    return faixa(y[:int(TOTAL * TAXA)], 42, 620)
+
+
+def passarinho():
+    """Tres assobios que descem, com o do meio mais alto."""
+    y = np.zeros(int(0.95 * TAXA))
+    for de, dura, f0, f1 in ((0.0, 0.16, 2500, 2900), (0.24, 0.30, 3300, 2500), (0.62, 0.22, 2700, 2150)):
+        s = np.sin(TAU * np.cumsum(np.linspace(f0, f1, int(dura * TAXA))) / TAXA) * onda(dura, 0.3)
+        i = int(de * TAXA)
+        y[i:i + len(s)] += s[: len(y) - i]
+    return y * 0.5
+
+
+def papel():
+    """A rabiola batendo no vento."""
+    d = sorte.uniform(0.7, 1.3)
+    t = tempo(d)
+    return faixa(chiado(d, 900, 3600), 900, 3600) * (0.5 + 0.5 * np.sin(TAU * (17 + 6 * np.sin(TAU * 1.3 * t)) * t)) ** 3 * onda(d, 0.4)
+
+
 AMBIENTES = {
     "telhados_cidade": lambda: chuva_() + faixa(chiado(TOTAL, 40, 160), 40, 160) * 0.5 + np.sin(TAU * 100 * tempo(TOTAL)) * 0.03 + espalha(sirene, 1, 2) * 0.10,
     "telhados_japao": lambda: chiado(TOTAL, 180, 700) * 0.35 * ondula(0.14, 0.3) + espalha(grilo, 26) * 0.14 + espalha(sino(880), 4) * 0.12,
@@ -127,6 +163,7 @@ AMBIENTES = {
     "porto": lambda: chuva_(1.4) * 0.9 + chiado(TOTAL, 60, 420) * 0.6 * ondula(0.14, 0.15) + espalha(buzina, 1, 3) * 0.16 + espalha(corrente_balanca, 7) * 0.12,
     "barracao": lambda: chiado(TOTAL, 90, 420) * 0.22 * ondula(0.14, 0.4) + batucada() * 0.6 + espalha(corrente_balanca, 3) * 0.07,
     "navio": lambda: chiado(TOTAL, 140, 620) * 0.5 * ondula(0.14, 0.25) + chiado(TOTAL, 700, 1500) * 0.12 * ondula(0.21, 0.1, 1.0) + espalha(estalo_de_gelo, 5) * 0.30 + espalha(baleia, 1, 4) * 0.22,
+    "laje": lambda: chiado(TOTAL, 160, 760) * 0.42 * ondula(0.14, 0.4) + caixa_de_som() * 0.55 + espalha(passarinho, 5) * 0.12 + espalha(papel, 6) * 0.14,
 }
 
 
