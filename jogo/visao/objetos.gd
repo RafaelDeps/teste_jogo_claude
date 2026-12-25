@@ -38,12 +38,12 @@ static func peca(kit: String, nome := "", pintura := kit) -> MeshInstance3D:
 		cena.free()
 	var m := MeshInstance3D.new()
 	m.mesh = _pecas[chave]
-	var tinta := novo_material("pintado")
+	var tinta := novo_material(CorpoOssos.desenho(kit))
 	tinta.set_shader_parameter("cor", load(CorpoOssos.COR % pintura))
 	if pintura == kit:
 		tinta.set_shader_parameter("relevo", load(CorpoOssos.RELEVO % kit))
 	tinta.set_shader_parameter("ganho", CorpoOssos.GANHO.get(kit, 1.0))
-	(tinta.next_pass as ShaderMaterial).set_shader_parameter("espessura", CorpoOssos.CONTORNO)
+	(tinta.next_pass as ShaderMaterial).set_shader_parameter("espessura", CorpoOssos.contorno(kit))
 	m.material_override = tinta
 	return m
 

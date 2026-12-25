@@ -7,8 +7,10 @@ const COR := "res://arte/texturas/lutadores/%s_cor.png"
 const RELEVO := "res://arte/texturas/lutadores/%s_relevo.png"
 ## Quem ja tem a pintura feita a mao por cima do modelo (021): a luz dela vem na textura.
 const PINTADOS_A_MAO := ["tinta", "arsenal", "maldita", "invocadora", "dj", "ronin"]
+## Voltaram ao modelo de antes da 014, que foi pintado para outra luz e outro contorno.
+const DE_ANTES := ["apostador", "elementos", "campea", "entregadora", "medica", "sucateiro", "capoeirista", "maldita_fera"]
 ## Quanto a arena clareia a textura de quem veste claro; os outros usam o valor do desenho.
-const GANHO := { "tinta": 1.1, "elementos": 1.1, "arsenal": 1.1, "invocadora": 1.1, "dj": 1.1, "ronin": 1.1, "campea": 1.1, "entregadora": 1.1, "medica": 1.1, "sucateiro": 1.1, "capoeirista": 1.1, "maldita": 1.1, "maldita_fera": 1.1, "motoqueira": 1.1, "vocalista": 1.1, "apostador": 1.1 }
+const GANHO := { "tinta": 1.1, "elementos": 1.5, "arsenal": 1.1, "invocadora": 1.1, "dj": 1.1, "ronin": 1.1, "campea": 1.5, "entregadora": 1.5, "medica": 1.5, "sucateiro": 1.5, "capoeirista": 1.5, "maldita": 1.1, "maldita_fera": 1.5, "motoqueira": 1.1, "vocalista": 1.1, "apostador": 2.1 }
 ## Perna mais grossa que a comum empurra o pano para mais longe.
 const GROSSO := { "elementos": 1.35 }
 ## As poses foram feitas para um corpo destas medidas.
@@ -29,6 +31,8 @@ const ABRE_BOCA := 0.62
 const CONTORNO := 0.0045
 ## A casca fica atras do corpo: o contorno so aparece em volta dele, nunca riscando por dentro.
 const RECUO_DO_CONTORNO := 0.16
+const CONTORNO_DE_ANTES := 0.009
+const RECUO_DE_ANTES := 0.03
 const LADOS: Array[String] = ["e", "d"]
 ## Tudo que balanca: comeco do nome dos ossos, onde prende, quanto volta sozinho e, se nao puder ir longe, ate
 ## onde a ponta sai do lugar. Cada lutador traz so os seus.
@@ -117,7 +121,13 @@ class Lado:
 
 
 static func desenho(nome: String) -> String:
+	if nome in DE_ANTES:
+		return "heroi"
 	return "pintura" if nome in PINTADOS_A_MAO else "pintado"
+
+
+static func contorno(nome: String) -> float:
+	return CONTORNO_DE_ANTES if nome in DE_ANTES else CONTORNO
 
 
 static func tem_esqueleto(cena: Node) -> bool:
@@ -138,8 +148,8 @@ func _init(dono: Node3D, cena: Node, nome: String, material: ShaderMaterial) -> 
 	if GANHO.has(nome):
 		material.set_shader_parameter("ganho", GANHO[nome])
 	# Malha detalhada pede contorno mais fino: nas pecas pequenas ele viraria mancha.
-	(material.next_pass as ShaderMaterial).set_shader_parameter("espessura", CONTORNO)
-	(material.next_pass as ShaderMaterial).set_shader_parameter("recuo", RECUO_DO_CONTORNO)
+	(material.next_pass as ShaderMaterial).set_shader_parameter("espessura", contorno(nome))
+	(material.next_pass as ShaderMaterial).set_shader_parameter("recuo", RECUO_DE_ANTES if nome in DE_ANTES else RECUO_DO_CONTORNO)
 	malha.material_override = material
 	# O pano balanca para fora da caixa do modelo parado.
 	malha.custom_aabb = AABB(Vector3(-1.6, -1.2, -1.6), Vector3(3.2, 4.0, 3.2))

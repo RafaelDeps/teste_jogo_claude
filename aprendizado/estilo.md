@@ -41,3 +41,11 @@
 - Efeito nunca tapa os lutadores: clarão, fumaça, anel e letreiro grandes demais já tiveram que diminuir várias vezes.
 - Líquido e luz muito claros estouram para branco no jogo. Usar cor mais escura e saturada do que parece certo no Blender.
 - Todo texto do jogo em português do Brasil. Já escapou português de Portugal ("Escolhe o teu lutador").
+
+## Voltar um lutador ao modelo antigo (25/12/2026)
+
+- O usuário preferiu os modelos de antes da 014 para quem ainda não foi refeito na 021. Eles estão no git em `6591764^`: `.glb`, `_armas.glb`, `_cor.png` e `_relevo.png`.
+- Modelo antigo precisa da luz antiga. A lista `DE_ANTES` (`jogo/visao/corpo_ossos.gd`) liga o shader `heroi`, o ganho de 1,5 (Sombra 2,1) e o contorno grosso. Com a luz nova ele fica escuro e lavado.
+- Ao refazer um deles: gravar pelo caminho da 021, tirar de `DE_ANTES`, pôr em `PINTADOS_A_MAO` e voltar o ganho para 1,1.
+- A Maldita ficou com a versão da 021 (o usuário confirmou); a fera dela, que só tinha a da 014, voltou à de antes. As versões da 014 estão no commit `b969edb`.
+- Motoqueira e Vocalista nasceram depois da 014: não existe versão antiga.

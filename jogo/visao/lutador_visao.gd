@@ -478,7 +478,7 @@ func _energizar(ligada: bool) -> void:
 	if ligada:
 		_contorno = [casca.get_shader_parameter("cor"), casca.get_shader_parameter("espessura")]
 	casca.set_shader_parameter("cor", ENERGIA_CONTORNO if ligada else _contorno[0])
-	casca.set_shader_parameter("espessura", CorpoOssos.CONTORNO * ENERGIA_GROSSA if ligada else _contorno[1])
+	casca.set_shader_parameter("espessura", float(_contorno[1]) * ENERGIA_GROSSA if ligada else _contorno[1])
 
 
 func aro() -> MeshInstance3D:

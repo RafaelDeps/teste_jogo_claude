@@ -21,6 +21,7 @@
 - [X] T023 [US2] First faces refused: new front drawings with the art's anger for Ronin and Invocadora, flat skin with ink lines (plana, forca, lado_liso), thick beard and brows, temple hairline, rolled collar, real cap instead of the horn on the DJ's back
 - [X] T022 [US2] The user approves the three faces before they go into the game (25/12)
 - [X] T024 [US2] Invocadora, DJ and Ronin in the game: clothes, light hair, earrings, whole suite, four fighters at 60 fps
+- [X] T025 [US2] The user asks (25/12): every fighter except Tinta, Arsenal, Invocadora, DJ, Ronin and (asked right after) Maldita goes back, the beast included, to the model from before 014 (commit 6591764^), with its own light, brightness and outline: DE_ANTES in jogo/visao/corpo_ossos.gd. Motoqueira and Vocalista were born after 014 and have no earlier model
 - [ ] T013 [US2] Shape and paint for each fighter, one at a time, whole suite after each
 - [ ] T014 [US2] All faces side by side without hair in docs/capturas/021/, the user looks
 - [X] T010 aprendizado/, docs/CREDITOS.md
