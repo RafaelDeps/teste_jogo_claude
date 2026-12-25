@@ -11,7 +11,7 @@ func test_os_seis_lugares_estao_na_tela() -> void:
 
 ## Fresta mais estreita que um corpo, entre duas coisas ou entre uma coisa e a borda, enfia quem entra na parede.
 @warning_ignore("unused_parameter")
-func test_nenhuma_fresta_prende_alguem_dentro_da_parede(nome: String, test_parameters := [["telhados_cidade"], ["telhados_japao"], ["parque"], ["drive_in"], ["porto"], ["barracao"], ["navio"], ["laje"]]) -> void:
+func test_nenhuma_fresta_prende_alguem_dentro_da_parede(nome: String, test_parameters := [["telhados_cidade"], ["telhados_japao"], ["parque"], ["drive_in"], ["porto"], ["barracao"], ["navio"], ["laje"], ["estufa"]]) -> void:
 	var l := _luta(nome)
 	var g := l.gerais
 	var ate := l.config.mapa.limite
@@ -34,6 +34,30 @@ func test_nenhuma_fresta_prende_alguem_dentro_da_parede(nome: String, test_param
 					if Mapa.empurrar(l, onde, g.raio_corpo * 0.7, g.altura_corpo)[1] != Vector3.ZERO:
 						ruins[onde.snappedf(0.5)] = true
 	assert_array(ruins.keys()).is_empty()
+
+
+## Fundo acima do peito conta como teto. Mais baixo que a cabeca, ele empurrava quem passa para dentro do chao.
+@warning_ignore("unused_parameter")
+func test_teto_baixo_nao_enfia_ninguem_no_chao(nome: String, test_parameters := [["parque"], ["barracao"], ["estufa"]]) -> void:
+	var l := _luta(nome)
+	var eu := l.lutadores[0]
+	var vistos := 0
+	for b in l.config.mapa.blocos:
+		if b.mexe():
+			continue
+		for q in 9:
+			var onde := b.centro + Vector3(b.tamanho.x * (q % 3 - 1), 0, b.tamanho.z * (floori(q / 3.0) - 1)).rotated(Vector3.UP, b.giro) * 0.45
+			onde.y = Mapa.chao(l, onde, onde.y - 0.5)
+			if onde.y == Mapa.VAZIO or Mapa.empurrar(l, onde, l.gerais.raio_corpo, l.gerais.altura_corpo)[1] != Vector3.ZERO:
+				continue
+			if Mapa.teto(l, onde, l.gerais.altura_corpo) - onde.y >= l.gerais.altura_corpo:
+				continue
+			vistos += 1
+			eu.posicao = onde
+			eu.chao = onde.y
+			AjudaLuta.passar(l, 1)
+			assert_float(eu.posicao.y).override_failure_message("afundou em %s" % onde).is_greater_equal(onde.y - 0.05)
+	assert_int(vistos).is_greater(0 if nome != "estufa" else -1)
 
 
 func test_o_carrossel_leva_quem_esta_nele() -> void:
@@ -82,7 +106,7 @@ func test_o_drive_in_nao_tem_onde_cair() -> void:
 
 
 ## Bots de verdade: ninguem fica preso nem sai do lugar.
-func test_dois_bots_acabam_a_luta_em_cada_um(nome: String, test_parameters := [["parque"], ["drive_in"], ["porto"], ["barracao"], ["navio"], ["laje"]]) -> void:
+func test_dois_bots_acabam_a_luta_em_cada_um(nome: String, test_parameters := [["parque"], ["drive_in"], ["porto"], ["barracao"], ["navio"], ["laje"], ["estufa"]]) -> void:
 	var l := _luta(nome, load("res://dados/geral.tres"))
 	var a := Bot.new(load("res://dados/bot/medio.tres"), 3)
 	var b := Bot.new(load("res://dados/bot/medio.tres"), 4)

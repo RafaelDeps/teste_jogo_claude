@@ -47,6 +47,14 @@ Cada mapa é um script em `arte/modelos/mapas/<nome>.py`, feito com `oficina.py`
 - **Elevador de obra**: base a 2,1 m passa por cima de quem está no piso; topo na altura dos dois telhados vira ponte.
 - **Morro de casas** em volta: caixas de cor chapada, janelas só nas paredes que olham para a luta, e altura que cresce para um lado e desce para o outro. 170 casas custam uns 9 mil triângulos.
 
+- **Buraco redondo** (lago da estufa): quatro lajes em volta de um quadrado e 16 blocos virados que fecham os cantos. O desenho do piso é uma folha só, senão pisca.
+- **Carrossel de folhas** (vitórias-régias): bloco com `orbita` e `pivo`, topo 12 cm abaixo do piso. Sobe e desce andando, 24 s a volta, e deu 0,3 queda por minuto no duelo.
+- **Flor que fecha a passarela**: bloco alto com `balanca` para cima. Embaixo é degrau, em cima é ponte.
+- **Folha bonita e barata**: vinco no meio, um lado claro e outro escuro, 2 ou 3 partes. Dos dois lados, com os pontos repetidos (`dupla`).
+- **Planta com dentes**: a boca de baixo e a de cima em dois blocos escondidos com o mesmo ritmo; só a de cima tem balanço para o alto.
+- Letra de placa: guardar só a frente (`letras`). Uma placa custava 800 triângulos.
+- Sombra das vigas no piso dá vida ao chão de graça.
+
 ## O que deu errado
 
 - **Fotografar antes de importar**: a foto saiu com o modelo velho e as tintas novas, tudo trocado. Depois de rodar o Blender, sempre importar (`mapa.sh` já faz).
@@ -65,3 +73,7 @@ Cada mapa é um script em `arte/modelos/mapas/<nome>.py`, feito com `oficina.py`
 - Céu nunca no modo "quality": sozinho era o maior gasto da placa ([desempenho.md](desempenho.md)).
 - Ruído, água e outros sons de fundo são gerados em `ferramentas/gerar_ambiente.py`.
 - Vão estreito entre uma coisa alta e a parede: quem corre não entra, mas quem **cai de cima** pousa nele e fica com meio corpo na parede (sai pulando). Encostar caixa e contêiner na parede, ou deixar mais de 1 m. No Barracão foi corrigido e tem teste; no Porto (contêineres do fundo) e no Drive-in ainda há alguns.
+- **Barriga de coisa redonda ou telhadinho entre 1,08 m e 1,8 m do piso**: conta como teto mais baixo que a cabeça, e empurrava a pessoa para dentro do chão. A regra foi consertada (019), mas o corpo ainda atravessa o desenho: deixar abaixo de 1,08 m ou acima de 1,8 m.
+- **Rampa mais íngreme que 1 por 3 encostada numa parede** prende quem corre contra ela. Fazer mais comprida.
+- `m.onde` também desloca o `m.bloco`: voltar a zero antes de criar outro bloco escondido. As bocas das plantas foram parar no céu.
+- Vaso grande perto da mureta: preencher atrás (`grande_vaso` já faz).

@@ -64,7 +64,8 @@ static func _no_mapa(luta: Luta, l: Lutador) -> void:
 		_bater(luta, l, toque[1], toque[2])
 	var teto := minf(m.altura_maxima, Mapa.teto(luta, l.posicao, g.altura_corpo) - g.altura_corpo)
 	if l.posicao.y > teto:
-		l.posicao.y = teto
+		# Teto mais baixo que a cabeca nao enfia ninguem no chao.
+		l.posicao.y = maxf(teto, minf(l.chao, l.posicao.y))
 		l.velocidade.y = minf(l.velocidade.y, 0.0)
 	# Quem desce depressa nao pode atravessar um chao fino entre um passo e outro.
 	var veio_de := l.posicao.y + maxf(0.0, -l.velocidade.y) / Movimento.PASSOS_POR_SEGUNDO

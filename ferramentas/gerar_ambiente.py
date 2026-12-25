@@ -155,6 +155,38 @@ def papel():
     return faixa(chiado(d, 900, 3600), 900, 3600) * (0.5 + 0.5 * np.sin(TAU * (17 + 6 * np.sin(TAU * 1.3 * t)) * t)) ** 3 * onda(d, 0.4)
 
 
+def goteira():
+    """Pingo que cai no lago: um estalo curto que sobe de tom, e a volta dele no vidro."""
+    d = 0.5
+    t = tempo(d)
+    f = sorte.uniform(620, 980)
+    y = np.sin(TAU * np.cumsum(f * (1 + 0.9 * np.minimum(t / 0.05, 1))) / TAXA) * np.exp(-t * 34)
+    k = int(0.13 * TAXA)
+    y[k:] += y[:-k] * 0.35
+    return y * 0.7
+
+
+def sapo():
+    """Tres coaxadas, a boca abrindo em cada uma."""
+    y = np.zeros(int(1.15 * TAXA))
+    base = sorte.uniform(96, 128)
+    for i in range(3):
+        d = 0.24
+        t = tempo(d)
+        s = np.tanh(5 * np.sin(TAU * base * (1 + 0.12 * t / d) * t)) * (0.55 + 0.45 * np.sin(TAU * 41 * t))
+        s = (faixa(s, 260, 520) + faixa(s, 900, 1500) * 0.5) * onda(d, 0.5)
+        k = int(i * 0.33 * TAXA)
+        y[k:k + len(s)] += s
+    return y * 0.8
+
+
+def cigarra():
+    """Zumbido que cresce e some, com o tremor das asas."""
+    d = sorte.uniform(3.0, 4.2)
+    t = tempo(d)
+    return faixa(chiado(d, 3600, 6200), 3800, 6000) * (0.5 + 0.5 * np.sin(TAU * 58 * t)) * onda(d, 0.6) ** 1.5
+
+
 AMBIENTES = {
     "telhados_cidade": lambda: chuva_() + faixa(chiado(TOTAL, 40, 160), 40, 160) * 0.5 + np.sin(TAU * 100 * tempo(TOTAL)) * 0.03 + espalha(sirene, 1, 2) * 0.10,
     "telhados_japao": lambda: chiado(TOTAL, 180, 700) * 0.35 * ondula(0.14, 0.3) + espalha(grilo, 26) * 0.14 + espalha(sino(880), 4) * 0.12,
@@ -164,6 +196,7 @@ AMBIENTES = {
     "barracao": lambda: chiado(TOTAL, 90, 420) * 0.22 * ondula(0.14, 0.4) + batucada() * 0.6 + espalha(corrente_balanca, 3) * 0.07,
     "navio": lambda: chiado(TOTAL, 140, 620) * 0.5 * ondula(0.14, 0.25) + chiado(TOTAL, 700, 1500) * 0.12 * ondula(0.21, 0.1, 1.0) + espalha(estalo_de_gelo, 5) * 0.30 + espalha(baleia, 1, 4) * 0.22,
     "laje": lambda: chiado(TOTAL, 160, 760) * 0.42 * ondula(0.14, 0.4) + caixa_de_som() * 0.55 + espalha(passarinho, 5) * 0.12 + espalha(papel, 6) * 0.14,
+    "estufa": lambda: chiado(TOTAL, 110, 480) * 0.26 * ondula(0.14, 0.4) + espalha(goteira, 22) * 0.24 + espalha(sapo, 5) * 0.20 + espalha(cigarra, 3) * 0.10 + espalha(passarinho, 6) * 0.11,
 }
 
 
