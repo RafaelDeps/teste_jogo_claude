@@ -13,6 +13,62 @@
 [ext_resource type="Resource" path="res://dados/golpes/lata.tres" id="lata"]
 [ext_resource type="Resource" path="res://dados/golpes/mergulho.tres" id="mergulho"]
 [ext_resource type="Resource" path="res://dados/golpes/explosao_tinta.tres" id="explosao_tinta"]
+[ext_resource type="Script" path="res://jogo/regras/dados/dados_combo.gd" id="combo"]
+[ext_resource type="Resource" path="res://dados/golpes/combos/tinta/tapas.tres" id="g_tapas"]
+[ext_resource type="Resource" path="res://dados/golpes/combos/tinta/mao.tres" id="g_mao"]
+[ext_resource type="Resource" path="res://dados/golpes/combos/tinta/pincel.tres" id="g_pincel"]
+[ext_resource type="Resource" path="res://dados/golpes/combos/tinta/carimbo.tres" id="g_carimbo"]
+[ext_resource type="Resource" path="res://dados/golpes/combos/tinta/jato.tres" id="g_jato"]
+[ext_resource type="Resource" path="res://dados/golpes/combos/tinta/cores.tres" id="g_cores"]
+[ext_resource type="Resource" path="res://dados/golpes/combos/tinta/gota.tres" id="g_gota"]
+[ext_resource type="Resource" path="res://dados/golpes/pesado_abre.tres" id="pesado_abre"]
+[ext_resource type="Resource" path="res://dados/golpes/pesado_meio.tres" id="pesado_meio"]
+[ext_resource type="Resource" path="res://dados/golpes/aereo_2.tres" id="aereo_2"]
+[ext_resource type="Resource" path="res://dados/golpes/leve_5.tres" id="leve_5"]
+
+[sub_resource type="Resource" id="c_tapas"]
+script = ExtResource("combo")
+titulo = "TAPAS DE TINTA"
+comando = "L L L L L"
+golpe = ExtResource("g_tapas")
+
+[sub_resource type="Resource" id="c_mao"]
+script = ExtResource("combo")
+titulo = "MÃO QUE FECHA"
+comando = "L P L"
+golpe = ExtResource("g_mao")
+
+[sub_resource type="Resource" id="c_pincel"]
+script = ExtResource("combo")
+titulo = "PINCELADA"
+comando = "L P L P"
+golpe = ExtResource("g_pincel")
+
+[sub_resource type="Resource" id="c_carimbo"]
+script = ExtResource("combo")
+titulo = "CARIMBO"
+comando = "L L ... P"
+golpe = ExtResource("g_carimbo")
+
+[sub_resource type="Resource" id="c_jato"]
+script = ExtResource("combo")
+titulo = "JATO DO CHÃO"
+comando = "P L"
+golpe = ExtResource("g_jato")
+papel = 1
+
+[sub_resource type="Resource" id="c_cores"]
+script = ExtResource("combo")
+titulo = "TRÊS CORES"
+comando = "ar: L P L"
+golpe = ExtResource("g_cores")
+
+[sub_resource type="Resource" id="c_gota"]
+script = ExtResource("combo")
+titulo = "GOTA"
+comando = "ar: L L P"
+golpe = ExtResource("g_gota")
+papel = 2
 
 [resource]
 script = ExtResource("s")
@@ -20,13 +76,18 @@ nome = "Tinta"
 cor = Color(0.95, 0.16, 0.55, 1)
 cor_alternativa = Color(0.62, 0.9, 0.12, 1)
 pulos = 2
-fator_vida = 1.0
+fator_vida = 0.98
 fator_velocidade = 1.05
-fator_dano = 0.98
+fator_dano = 0.96
 fator_dash = 0.9
-leves = Array[ExtResource("g")]([ExtResource("leve_1"), ExtResource("leve_2"), ExtResource("leve_3"), ExtResource("leve_4")])
+leves = Array[ExtResource("g")]([ExtResource("leve_1"), ExtResource("leve_2"), ExtResource("leve_3"), ExtResource("leve_5")])
 pesado = ExtResource("pesado")
 aereo = ExtResource("aereo")
 poderes = Array[ExtResource("p")]([ExtResource("rajada"), ExtResource("lata"), ExtResource("mergulho")])
 passiva = &"tinta_fresca"
 especial = ExtResource("explosao_tinta")
+jeito = "Mistura tudo, sem ordem nenhuma."
+combos = Array[ExtResource("combo")]([SubResource("c_tapas"), SubResource("c_mao"), SubResource("c_pincel"), SubResource("c_carimbo"), SubResource("c_jato"), SubResource("c_cores"), SubResource("c_gota")])
+pesado_abre = ExtResource("pesado_abre")
+pesado_meio = ExtResource("pesado_meio")
+aereo_2 = ExtResource("aereo_2")

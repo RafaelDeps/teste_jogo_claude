@@ -211,6 +211,8 @@ func _escolher(acao: StringName) -> void:
 	match acao:
 		&"continuar":
 			pausar(false)
+		&"combos":
+			menu.abrir_lista(luta.lutadores[0].dados, leitor)
 		&"revanche":
 			comecar(luta.passo + 1)
 		&"dificuldade":
@@ -237,6 +239,13 @@ func _input(e: InputEvent) -> void:
 	if abertura.ativa and not pausada:
 		if e.is_pressed() and not e.is_echo() and (e is InputEventKey or e is InputEventMouseButton or e is InputEventJoypadButton):
 			abertura.pular()
+			get_viewport().set_input_as_handled()
+		return
+	if menu.visible and menu.lista.visible:
+		leitor.notar_aparelho(e)
+		menu.lista.queue_redraw()
+		if e.is_action_pressed(&"pausar") or e.is_action_pressed(&"ui_cancel"):
+			menu.fechar_lista()
 			get_viewport().set_input_as_handled()
 		return
 	if e.is_action_pressed(&"pausar"):
@@ -407,6 +416,8 @@ func _reagir(e: Evento) -> void:
 			if e.em >= 0:
 				_ultimo_a_cair = e.em
 				bonecos[e.em].brilhar(1.0)
+		Evento.Tipo.RITMO_ABRIU when e.quem == 0 and not demonstracao:
+			bonecos[0].brilhar(0.85, LutadorVisao.RITMO)
 		Evento.Tipo.BATEU_NO_MURO, Evento.Tipo.DEFESA_PERFEITA:
 			bonecos[e.quem].brilhar(1.0)
 		Evento.Tipo.DEFENDIDO when e.forca > 0.0:

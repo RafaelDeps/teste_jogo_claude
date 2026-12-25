@@ -13,6 +13,60 @@
 [ext_resource type="Resource" path="res://dados/golpes/ima.tres" id="ima"]
 [ext_resource type="Resource" path="res://dados/golpes/blindagem.tres" id="blindagem"]
 [ext_resource type="Resource" path="res://dados/golpes/prensa.tres" id="prensa"]
+[ext_resource type="Script" path="res://jogo/regras/dados/dados_combo.gd" id="combo"]
+[ext_resource type="Resource" path="res://dados/golpes/combos/sucateiro/fechado.tres" id="g_fechado"]
+[ext_resource type="Resource" path="res://dados/golpes/combos/sucateiro/cabecada.tres" id="g_cabecada"]
+[ext_resource type="Resource" path="res://dados/golpes/combos/sucateiro/sucata.tres" id="g_sucata"]
+[ext_resource type="Resource" path="res://dados/golpes/combos/sucateiro/motor.tres" id="g_motor"]
+[ext_resource type="Resource" path="res://dados/golpes/combos/sucateiro/guindaste.tres" id="g_guindaste"]
+[ext_resource type="Resource" path="res://dados/golpes/combos/sucateiro/calota.tres" id="g_calota"]
+[ext_resource type="Resource" path="res://dados/golpes/combos/sucateiro/queda.tres" id="g_queda"]
+[ext_resource type="Resource" path="res://dados/golpes/pesado_abre.tres" id="pesado_abre"]
+[ext_resource type="Resource" path="res://dados/golpes/pesado_meio.tres" id="pesado_meio"]
+
+[sub_resource type="Resource" id="c_fechado"]
+script = ExtResource("combo")
+titulo = "ÍMÃ FECHADO"
+comando = "L L"
+golpe = ExtResource("g_fechado")
+
+[sub_resource type="Resource" id="c_cabecada"]
+script = ExtResource("combo")
+titulo = "CABEÇADA DE FERRO"
+comando = "L ... P"
+golpe = ExtResource("g_cabecada")
+
+[sub_resource type="Resource" id="c_sucata"]
+script = ExtResource("combo")
+titulo = "SUCATA NA CARA"
+comando = "P P"
+golpe = ExtResource("g_sucata")
+
+[sub_resource type="Resource" id="c_motor"]
+script = ExtResource("combo")
+titulo = "MOTOR DE CARRO"
+comando = "P P ... P"
+golpe = ExtResource("g_motor")
+
+[sub_resource type="Resource" id="c_guindaste"]
+script = ExtResource("combo")
+titulo = "GUINDASTE"
+comando = "L P"
+golpe = ExtResource("g_guindaste")
+papel = 1
+
+[sub_resource type="Resource" id="c_calota"]
+script = ExtResource("combo")
+titulo = "CALOTA"
+comando = "ar: L L"
+golpe = ExtResource("g_calota")
+
+[sub_resource type="Resource" id="c_queda"]
+script = ExtResource("combo")
+titulo = "ÍMÃ NO CHÃO"
+comando = "ar: P ... P"
+golpe = ExtResource("g_queda")
+papel = 2
 
 [resource]
 script = ExtResource("s")
@@ -31,3 +85,7 @@ aereo = ExtResource("aereo")
 poderes = Array[ExtResource("p")]([ExtResource("porta"), ExtResource("ima"), ExtResource("blindagem")])
 passiva = &"ferro_velho"
 especial = ExtResource("prensa")
+jeito = "Quase só pesado: puxa e esmaga."
+combos = Array[ExtResource("combo")]([SubResource("c_fechado"), SubResource("c_cabecada"), SubResource("c_sucata"), SubResource("c_motor"), SubResource("c_guindaste"), SubResource("c_calota"), SubResource("c_queda")])
+pesado_abre = ExtResource("pesado_abre")
+pesado_meio = ExtResource("pesado_meio")

@@ -28,10 +28,13 @@ var passos_no_estado := 0
 var duracao := 0
 
 var golpe_atual: DadosGolpe
-var indice_leve := 0
-## Continuacao da sequencia de leves quando o golpe anterior terminou no vazio.
-var proximo_leve := 0
+## Combo: no da arvore em que ele esta (0 e nenhum), passos desde o fim do golpe e o inimigo que o golpe pegou. Ver combos.gd.
+var combo_no := 0
+var combo_espera := 0
+var combo_em := -1
 var ja_acertou := false
+## Ultima batida que pegou alguem, em golpe proprio de varias. Ver assinatura.gd.
+var batida := -1
 ## Acertou sem ser defendido: libera os cancelamentos.
 var conectou := false
 
@@ -184,6 +187,8 @@ func mudar(novo: Estado, passos := 0) -> void:
 	preso_a = -1
 	jogado_por = -1
 	couro = false
+	if not novo in [Estado.LIVRE, Estado.ATACANDO]:
+		Combos.largar(self)
 	if not novo in [Estado.ATACANDO, Estado.EM_ESPECIAL, Estado.MERGULHADO]:
 		golpe_atual = null
 		conectou = false
@@ -223,7 +228,7 @@ func golpe_ativo() -> bool:
 
 func resumo() -> int:
 	return hash([posicao, velocidade, direcao, vida, especial, estado, passos_no_estado, duracao,
-			indice_leve, proximo_leve, ja_acertou, conectou, prendeu, pulos_restantes, cargas_dash, recarga_dash, recargas,
+			combo_no, combo_espera, combo_em, batida, ja_acertou, conectou, prendeu, pulos_restantes, cargas_dash, recarga_dash, recargas,
 			comando_guardado, passos_guardado, dado_guardado, passos_dado, mira, janela_parry, preso_na_defesa,
 			recuo, passos_recuo, destino, emergiu, ultima_arma, passos_arma, queima_vezes, queima_falta, acertos_recebidos, passos_preso, bateu_no_muro, imune,
 			corrente_usada, rumo_corrente, janela_corrente, guardados, pressa, pressa_fator, vida_maxima, alvo, solto, olhar, queima_de, preso_por, derrubado_por, chao, seguro,

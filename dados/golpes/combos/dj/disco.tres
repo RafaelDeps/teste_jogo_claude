@@ -1,0 +1,20 @@
+[gd_resource type="Resource" script_class="DadosAssinatura" format=3]
+
+[ext_resource type="Script" path="res://jogo/regras/dados/dados_assinatura.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+nome = &"dj_disco"
+preparo = 10
+ativo = 13
+recuperacao = 18
+dano = 56.0
+arremesso = Vector2(12, 6)
+pausa_impacto = 6
+altura = 1.1
+cancela_em = 492
+batidas = 2
+intervalo = 10
+atordoamento = 18
+alcance = 1.9
+raio = 1.3

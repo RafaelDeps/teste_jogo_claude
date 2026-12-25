@@ -13,6 +13,59 @@
 [ext_resource type="Resource" path="res://dados/golpes/postura.tres" id="postura"]
 [ext_resource type="Resource" path="res://dados/golpes/crescente.tres" id="crescente"]
 [ext_resource type="Resource" path="res://dados/golpes/mil_cortes.tres" id="mil_cortes"]
+[ext_resource type="Script" path="res://jogo/regras/dados/dados_combo.gd" id="combo"]
+[ext_resource type="Resource" path="res://dados/golpes/combos/ronin/luz.tres" id="g_luz"]
+[ext_resource type="Resource" path="res://dados/golpes/combos/ronin/relampago.tres" id="g_relampago"]
+[ext_resource type="Resource" path="res://dados/golpes/combos/ronin/estocada.tres" id="g_estocada"]
+[ext_resource type="Resource" path="res://dados/golpes/combos/ronin/silencio.tres" id="g_silencio"]
+[ext_resource type="Resource" path="res://dados/golpes/combos/ronin/lua.tres" id="g_lua"]
+[ext_resource type="Resource" path="res://dados/golpes/combos/ronin/cruz.tres" id="g_cruz"]
+[ext_resource type="Resource" path="res://dados/golpes/combos/ronin/ponta.tres" id="g_ponta"]
+[ext_resource type="Resource" path="res://dados/golpes/pesado_abre.tres" id="pesado_abre"]
+
+[sub_resource type="Resource" id="c_luz"]
+script = ExtResource("combo")
+titulo = "LÂMINA DE LUZ"
+comando = "L L L"
+golpe = ExtResource("g_luz")
+
+[sub_resource type="Resource" id="c_relampago"]
+script = ExtResource("combo")
+titulo = "SAQUE RELÂMPAGO"
+comando = "L ... P"
+golpe = ExtResource("g_relampago")
+
+[sub_resource type="Resource" id="c_estocada"]
+script = ExtResource("combo")
+titulo = "ESTOCADA"
+comando = "L P"
+golpe = ExtResource("g_estocada")
+
+[sub_resource type="Resource" id="c_silencio"]
+script = ExtResource("combo")
+titulo = "CORTE DO SILÊNCIO"
+comando = "P ... P"
+golpe = ExtResource("g_silencio")
+
+[sub_resource type="Resource" id="c_lua"]
+script = ExtResource("combo")
+titulo = "LUA SUBINDO"
+comando = "L L ... P"
+golpe = ExtResource("g_lua")
+papel = 1
+
+[sub_resource type="Resource" id="c_cruz"]
+script = ExtResource("combo")
+titulo = "CRUZ"
+comando = "ar: L P"
+golpe = ExtResource("g_cruz")
+
+[sub_resource type="Resource" id="c_ponta"]
+script = ExtResource("combo")
+titulo = "PONTA PARA BAIXO"
+comando = "ar: L ... P"
+golpe = ExtResource("g_ponta")
+papel = 2
 
 [resource]
 script = ExtResource("s")
@@ -21,7 +74,7 @@ em_teste = true
 cor = Color(0.55, 0.95, 1, 1)
 cor_alternativa = Color(1, 0.45, 0.2, 1)
 pulos = 2
-fator_vida = 1.03
+fator_vida = 1.15
 fator_velocidade = 1.0
 fator_dano = 1.17
 fator_dash = 1.15
@@ -31,3 +84,6 @@ aereo = ExtResource("aereo")
 poderes = Array[ExtResource("p")]([ExtResource("saque"), ExtResource("postura"), ExtResource("crescente")])
 passiva = &"fio"
 especial = ExtResource("mil_cortes")
+jeito = "Poucos toques, e cada corte pesa."
+combos = Array[ExtResource("combo")]([SubResource("c_luz"), SubResource("c_relampago"), SubResource("c_estocada"), SubResource("c_silencio"), SubResource("c_lua"), SubResource("c_cruz"), SubResource("c_ponta")])
+pesado_abre = ExtResource("pesado_abre")

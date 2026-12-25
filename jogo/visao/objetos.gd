@@ -9,11 +9,12 @@ static var _pecas := {}
 
 static func malha(nome: String) -> Mesh:
 	if _malhas.is_empty():
-		var cena: Node = (load("res://arte/modelos/efeitos/efeitos.glb") as PackedScene).instantiate()
-		for no in cena.get_children():
-			if no is MeshInstance3D:
-				_malhas[String(no.name)] = (no as MeshInstance3D).mesh
-		cena.free()
+		for arquivo: String in ["efeitos", "combos"]:
+			var cena: Node = (load("res://arte/modelos/efeitos/%s.glb" % arquivo) as PackedScene).instantiate()
+			for no in cena.get_children():
+				if no is MeshInstance3D:
+					_malhas[String(no.name)] = (no as MeshInstance3D).mesh
+			cena.free()
 	return _malhas[nome]
 
 

@@ -27,6 +27,9 @@
 - Conferir a frente da peça: a ponta da lança é +Z e a frente do lutador é −Z.
 - Cor em `MultiMesh` precisa de `srgb_to_linear()`, senão sai lavada.
 - Face virada some ou fica preta: conferir o lado, ou usar `cull_disabled` quando for um plano.
+- Copiar o corpo de um lutador (eco da sombra): `pele.skeleton = NodePath("..")` precisa ser posto à mão, senão a cópia fica parada em pé.
+- `MeshInstance3D` criado fora da árvore vira nó órfão no teste. Criar em `vestir()`.
+- Clarão grande tapa o golpe. Olhar a foto e conferir se os dois corpos aparecem.
 - Nome de variável igual a uma função no shader dá "Redefinition": trocar o nome.
 
 ## Câmera
@@ -34,6 +37,16 @@
 - Lutador saindo pelo topo ou encoberto: a câmera abre mais rápido, segue a altura e desvia para o lado de perto.
 - Projetar na tela algo que está atrás da câmera dá "Invalid polygon data". Conferir antes de desenhar.
 - Câmera lenta muda **duas coisas juntas**: `Engine.time_scale` e `Engine.physics_ticks_per_second`. As duas sempre voltam.
+
+## Golpes de combo (011)
+
+- Peça que aparece no golpe herda de `DesenhoCombo`: quem não é pedida no quadro encolhe e some sozinha, então golpe cortado não deixa nada na tela.
+- Malha pelo avesso fica escura e só com as faixas de sombra. O jorro d'água estava assim desde o começo e ninguém viu; apareceu comparando com a foto do lado certo.
+- Malha com `Objetos.material()` só tem cor se a cor estiver nos vértices. Sem isso sai branca.
+- `Objetos.peca()` cria um nó: usar com `guardar()`. Pegar só a malha dela deixa um nó solto a cada luta (GdUnit sai com código 101, "orphan", sem apontar falha).
+- `const` com `class_name` de quem também usa a classe dá erro de dependência em círculo. `preload("res://...")` resolve.
+- Aro e nuvem grandes tapam a luta. Aro: 3 a 5% do raio. Nuvem: até 0,42 de tamanho por baforada.
+- Chave repetida num arquivo de poses derruba as poses **de todos**, e os corpos ficam parados. Conferir com `--check-only`.
 
 ## Telas
 
@@ -43,3 +56,5 @@
 - Conferir em 1080p sempre que entrar lutador, mapa ou botão novo.
 - Linha de texto embaixo passa por cima dos botões dos poderes. Não basta caber na tela: o teste compara com o lugar do último botão.
 - Tecla apertada numa tela não pode valer na próxima.
+- Página por cima da pausa (COMBOS): Esc, B e Start voltam para a pausa, com o foco no botão de onde ela saiu.
+- O ensaio da cortina (`Preparo.ensaiar`) precisa mostrar todo golpe novo uma vez. Golpe curto: os dois lutadores juntos, longe um do outro, senão um corta o golpe do outro.

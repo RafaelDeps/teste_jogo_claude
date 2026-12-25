@@ -1,0 +1,19 @@
+[gd_resource type="Resource" script_class="DadosAssinatura" format=3]
+
+[ext_resource type="Script" path="res://jogo/regras/dados/dados_assinatura.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+nome = &"sucateiro_cabecada"
+preparo = 16
+ativo = 5
+recuperacao = 26
+dano = 190.0
+arremesso = Vector2(16, 8)
+pausa_impacto = 10
+altura = 1.1
+cancela_em = 492
+chama = 5.0
+alcance = 1.2
+raio = 1.2
+avanco = 0.8

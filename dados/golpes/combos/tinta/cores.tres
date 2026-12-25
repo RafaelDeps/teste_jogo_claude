@@ -1,0 +1,21 @@
+[gd_resource type="Resource" script_class="DadosAssinatura" format=3]
+
+[ext_resource type="Script" path="res://jogo/regras/dados/dados_assinatura.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+nome = &"tinta_cores"
+preparo = 8
+ativo = 13
+recuperacao = 16
+dano = 25.0
+arremesso = Vector2(10, 5)
+pausa_impacto = 3
+altura = 1.0
+cancela_em = 492
+batidas = 3
+intervalo = 5
+atordoamento = 20
+levanta = 4.0
+alcance = 1.3
+raio = 1.2

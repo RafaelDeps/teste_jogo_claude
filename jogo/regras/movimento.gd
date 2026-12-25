@@ -23,6 +23,10 @@ static func mover(luta: Luta, l: Lutador, c: Comando) -> void:
 				var andando := l.passos_no_estado <= passos
 				plano = l.direcao * (l.golpe_atual.avanco * PASSOS_POR_SEGUNDO / passos if andando else 0.0)
 			plano = _impulso(l, plano)
+			if l.golpe_atual is DadosAssinatura and luta.config.mapa and not l.no_ar() and plano != Vector3.ZERO:
+				var ali := l.posicao + plano / PASSOS_POR_SEGUNDO
+				if Mapa.chao(luta, ali, ali.y + Mapa.DEGRAU, 0.0) == Mapa.VAZIO:
+					plano = Vector3.ZERO
 		Lutador.Estado.DASH:
 			l.velocidade.y = 0.0
 		Lutador.Estado.APARANDO when l.no_ar():
@@ -55,7 +59,7 @@ static func _impulso(l: Lutador, plano: Vector3) -> Vector3:
 		l.passos_recuo -= 1
 		return l.recuo * PASSOS_POR_SEGUNDO / PASSOS_RECUO
 	var p := l.golpe_atual as DadosPoder
-	if p == null or p.impulso <= 0.0:
+	if p == null or p.impulso <= 0.0 or (p is DadosAssinatura and p.atravessa):
 		return plano
 	if l.golpe_ativo() and not l.ja_acertou:
 		return l.direcao * p.impulso * PASSOS_POR_SEGUNDO / p.ativo
@@ -64,6 +68,7 @@ static func _impulso(l: Lutador, plano: Vector3) -> Vector3:
 
 static func pular(luta: Luta, l: Lutador) -> void:
 	l.pulos_restantes -= 1
+	Combos.largar(l)
 	l.mudar(Lutador.Estado.LIVRE)
 	l.velocidade.y = luta.gerais.forca_pulo
 	luta.avisar(Evento.Tipo.PULO, l.indice, l.posicao)
@@ -106,5 +111,5 @@ static func _cair(g: DadosGerais, l: Lutador) -> void:
 	if KitCampea.pisando(l):
 		l.velocidade.y -= g.gravidade * KitCampea.peso(l) / PASSOS_POR_SEGUNDO
 		return
-	var flutua := l.no_ar() and l.estado in [Lutador.Estado.ATACANDO, Lutador.Estado.ATORDOADO]
+	var flutua := l.no_ar() and (l.estado in [Lutador.Estado.ATACANDO, Lutador.Estado.ATORDOADO] or Combos.no_alto(l))
 	l.velocidade.y -= g.gravidade * (g.gravidade_golpeando if flutua else 1.0) / PASSOS_POR_SEGUNDO

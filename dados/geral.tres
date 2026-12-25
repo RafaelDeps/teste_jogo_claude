@@ -4,7 +4,7 @@
 
 [resource]
 script = ExtResource("1")
-vida = 1800.0
+vida = 2000.0
 velocidade = 8.0
 passos_aceleracao = 6
 passos_aceleracao_ar = 12
@@ -19,6 +19,9 @@ dash_cargas = 2
 dash_recarga = 45
 dash_cancela = 8
 guarda_comando = 8
+ritmo_folga = 4
+ritmo_pausa = 18
+ar_sustenta = 4.0
 defesa_passa_poder = 0.3
 defesa_passa_comum = 0.0
 parry_janela = 15

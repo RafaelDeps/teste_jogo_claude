@@ -13,6 +13,60 @@
 [ext_resource type="Resource" path="res://dados/golpes/frasco.tres" id="frasco"]
 [ext_resource type="Resource" path="res://dados/golpes/adrenalina.tres" id="adrenalina"]
 [ext_resource type="Resource" path="res://dados/golpes/overdose.tres" id="overdose"]
+[ext_resource type="Script" path="res://jogo/regras/dados/dados_combo.gd" id="combo"]
+[ext_resource type="Resource" path="res://dados/golpes/combos/medica/bisturi.tres" id="g_bisturi"]
+[ext_resource type="Resource" path="res://dados/golpes/combos/medica/injecao.tres" id="g_injecao"]
+[ext_resource type="Resource" path="res://dados/golpes/combos/medica/gas.tres" id="g_gas"]
+[ext_resource type="Resource" path="res://dados/golpes/combos/medica/choque.tres" id="g_choque"]
+[ext_resource type="Resource" path="res://dados/golpes/combos/medica/seringa.tres" id="g_seringa"]
+[ext_resource type="Resource" path="res://dados/golpes/combos/medica/tres.tres" id="g_tres"]
+[ext_resource type="Resource" path="res://dados/golpes/combos/medica/agulha.tres" id="g_agulha"]
+[ext_resource type="Resource" path="res://dados/golpes/leve_ritmo.tres" id="leve_ritmo"]
+[ext_resource type="Resource" path="res://dados/golpes/aereo_2.tres" id="aereo_2"]
+
+[sub_resource type="Resource" id="c_bisturi"]
+script = ExtResource("combo")
+titulo = "BISTURI"
+comando = "L L L"
+golpe = ExtResource("g_bisturi")
+
+[sub_resource type="Resource" id="c_injecao"]
+script = ExtResource("combo")
+titulo = "INJEÇÃO"
+comando = "L L ... L"
+golpe = ExtResource("g_injecao")
+
+[sub_resource type="Resource" id="c_gas"]
+script = ExtResource("combo")
+titulo = "CHUTE DE GÁS"
+comando = "L L P"
+golpe = ExtResource("g_gas")
+
+[sub_resource type="Resource" id="c_choque"]
+script = ExtResource("combo")
+titulo = "CHOQUE"
+comando = "L ... L P"
+golpe = ExtResource("g_choque")
+
+[sub_resource type="Resource" id="c_seringa"]
+script = ExtResource("combo")
+titulo = "SERINGA GIGANTE"
+comando = "L P"
+golpe = ExtResource("g_seringa")
+papel = 1
+
+[sub_resource type="Resource" id="c_tres"]
+script = ExtResource("combo")
+titulo = "TRÊS BISTURIS"
+comando = "ar: L L L"
+golpe = ExtResource("g_tres")
+
+[sub_resource type="Resource" id="c_agulha"]
+script = ExtResource("combo")
+titulo = "AGULHA"
+comando = "ar: L ... L"
+golpe = ExtResource("g_agulha")
+papel = 2
 
 [resource]
 script = ExtResource("s")
@@ -23,7 +77,7 @@ cor_alternativa = Color(0.95, 0.35, 0.6, 1)
 pulos = 2
 fator_vida = 0.98
 fator_velocidade = 1.03
-fator_dano = 0.87
+fator_dano = 0.86
 fator_dash = 1.05
 leves = Array[ExtResource("g")]([ExtResource("leve_1"), ExtResource("leve_2"), ExtResource("leve_3"), ExtResource("leve_4")])
 pesado = ExtResource("pesado")
@@ -31,3 +85,7 @@ aereo = ExtResource("aereo")
 poderes = Array[ExtResource("p")]([ExtResource("seringa"), ExtResource("frasco"), ExtResource("adrenalina")])
 passiva = &"diagnostico"
 especial = ExtResource("overdose")
+jeito = "Curta e exata, sem gastar golpe."
+combos = Array[ExtResource("combo")]([SubResource("c_bisturi"), SubResource("c_injecao"), SubResource("c_gas"), SubResource("c_choque"), SubResource("c_seringa"), SubResource("c_tres"), SubResource("c_agulha")])
+leve_ritmo = ExtResource("leve_ritmo")
+aereo_2 = ExtResource("aereo_2")

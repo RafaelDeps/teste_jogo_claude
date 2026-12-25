@@ -13,6 +13,59 @@
 [ext_resource type="Resource" path="res://dados/golpes/lobo.tres" id="lobo"]
 [ext_resource type="Resource" path="res://dados/golpes/urso.tres" id="urso"]
 [ext_resource type="Resource" path="res://dados/golpes/fera_unica.tres" id="fera_unica"]
+[ext_resource type="Script" path="res://jogo/regras/dados/dados_combo.gd" id="combo"]
+[ext_resource type="Resource" path="res://dados/golpes/combos/invocadora/lanca.tres" id="g_lanca"]
+[ext_resource type="Resource" path="res://dados/golpes/combos/invocadora/mordida.tres" id="g_mordida"]
+[ext_resource type="Resource" path="res://dados/golpes/combos/invocadora/patada.tres" id="g_patada"]
+[ext_resource type="Resource" path="res://dados/golpes/combos/invocadora/patas.tres" id="g_patas"]
+[ext_resource type="Resource" path="res://dados/golpes/combos/invocadora/chifres.tres" id="g_chifres"]
+[ext_resource type="Resource" path="res://dados/golpes/combos/invocadora/garras.tres" id="g_garras"]
+[ext_resource type="Resource" path="res://dados/golpes/combos/invocadora/perna.tres" id="g_perna"]
+[ext_resource type="Resource" path="res://dados/golpes/aereo_2.tres" id="aereo_2"]
+
+[sub_resource type="Resource" id="c_lanca"]
+script = ExtResource("combo")
+titulo = "CORTE DE LANÇA"
+comando = "L L L"
+golpe = ExtResource("g_lanca")
+
+[sub_resource type="Resource" id="c_mordida"]
+script = ExtResource("combo")
+titulo = "MORDIDA DO LOBO"
+comando = "L ... L"
+golpe = ExtResource("g_mordida")
+
+[sub_resource type="Resource" id="c_patada"]
+script = ExtResource("combo")
+titulo = "PATADA DO URSO"
+comando = "L L ... L"
+golpe = ExtResource("g_patada")
+
+[sub_resource type="Resource" id="c_patas"]
+script = ExtResource("combo")
+titulo = "DUAS PATAS"
+comando = "L ... P"
+golpe = ExtResource("g_patas")
+
+[sub_resource type="Resource" id="c_chifres"]
+script = ExtResource("combo")
+titulo = "CHIFRADA"
+comando = "L P"
+golpe = ExtResource("g_chifres")
+papel = 1
+
+[sub_resource type="Resource" id="c_garras"]
+script = ExtResource("combo")
+titulo = "GARRAS DO LOBO"
+comando = "ar: L L ... L"
+golpe = ExtResource("g_garras")
+
+[sub_resource type="Resource" id="c_perna"]
+script = ExtResource("combo")
+titulo = "PELA PERNA"
+comando = "ar: L L P"
+golpe = ExtResource("g_perna")
+papel = 2
 
 [resource]
 script = ExtResource("s")
@@ -31,3 +84,6 @@ aereo = ExtResource("aereo")
 poderes = Array[ExtResource("p")]([ExtResource("lanca_osso"), ExtResource("lobo"), ExtResource("urso")])
 passiva = &"coleira"
 especial = ExtResource("fera_unica")
+jeito = "Espera, e a fera vem na pausa."
+combos = Array[ExtResource("combo")]([SubResource("c_lanca"), SubResource("c_mordida"), SubResource("c_patada"), SubResource("c_patas"), SubResource("c_chifres"), SubResource("c_garras"), SubResource("c_perna")])
+aereo_2 = ExtResource("aereo_2")

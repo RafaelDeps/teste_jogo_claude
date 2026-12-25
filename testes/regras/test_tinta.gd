@@ -186,3 +186,30 @@ func _poca(l: Luta, onde: Vector3, raio: float) -> void:
 
 func _pocas(l: Luta) -> int:
 	return l.efeitos.filter(func(e: Efeito) -> bool: return e.tipo == Efeito.Tipo.POCA).size()
+
+
+func test_golpes_de_combo_pintam_o_chao_e_nunca_passam_do_limite() -> void:
+	var l := AjudaLuta.luta_com("tinta", 1.5)
+	var pintam := 0
+	for c in l.lutadores[0].dados.combos:
+		if (c.golpe as DadosAssinatura).efeito_passos == 0:
+			continue
+		pintam += 1
+		var antes := _pocas(l)
+		Combate.golpear(l, l.lutadores[0], c.golpe)
+		AjudaLuta.passar(l, c.golpe.duracao())
+		assert_int(_pocas(l)).override_failure_message(c.golpe.nome).is_equal(antes + 1)
+	assert_int(pintam).is_greater_equal(4)
+	for i in Efeitos.POCAS_MAXIMO + 5:
+		_poca(l, Vector3(i % 7, 0, 0), 1.0)
+	Combate.golpear(l, l.lutadores[0], l.lutadores[0].dados.combos[0].golpe)
+	AjudaLuta.passar(l, 14)
+	assert_int(_pocas(l)).is_equal(Efeitos.POCAS_MAXIMO)
+
+
+func test_mao_que_fecha_segura_para_a_pincelada() -> void:
+	var l := AjudaLuta.luta_com("tinta", 1.5)
+	AjudaLuta.fazer(l, "L P L")
+	assert_str(l.lutadores[0].golpe_atual.nome).is_equal("tinta_mao")
+	assert_int(AjudaLuta.ate(l, 30, func() -> bool: return l.lutadores[0].conectou)).is_greater_equal(0)
+	assert_int(l.lutadores[1].estado).is_equal(E.ATORDOADO)

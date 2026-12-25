@@ -12,9 +12,9 @@ func _init() -> void:
 	tubo.height = 1.0
 	tubo.rings = 40
 	tubo.radial_segments = 10
-	# O cilindro nasce em Y; o shader quer Z de 0 a 1.
+	# O cilindro nasce em Y; o shader quer Z de 0 a 1, e espelha o X: sem espelhar aqui, o jato sai pelo avesso, todo escuro.
 	var st := SurfaceTool.new()
-	st.append_from(tubo, 0, Transform3D(Basis(Vector3.RIGHT, PI / 2), Vector3(0, 0, 0.5)))
+	st.append_from(tubo, 0, Transform3D(Basis.from_scale(Vector3(-1, 1, 1)) * Basis(Vector3.RIGHT, PI / 2), Vector3(0, 0, 0.5)))
 	mesh = st.commit()
 	_mat.shader = load("res://jogo/visao/shaders/jorro.gdshader")
 	material_override = _mat

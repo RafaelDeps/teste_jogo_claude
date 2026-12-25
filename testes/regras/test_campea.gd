@@ -229,3 +229,16 @@ func _ate(l: Luta, passos: int, foi: Callable) -> int:
 		if foi.call():
 			return i + 1
 	return -1
+
+
+func test_tapao_duplo_segura_e_por_cima_do_ombro_joga_para_tras_dela() -> void:
+	var l := AjudaLuta.luta_com("campea", 1.5)
+	AjudaLuta.fazer(l, "P P")
+	assert_int(AjudaLuta.ate(l, 30, func() -> bool: return l.lutadores[0].conectou)).is_greater_equal(0)
+	assert_int(l.lutadores[1].estado).is_equal(E.ATORDOADO)
+	l = AjudaLuta.luta_com("campea", 1.5)
+	AjudaLuta.fazer(l, "P P ... P")
+	assert_int(AjudaLuta.ate(l, 40, func() -> bool: return l.lutadores[1].estado == E.ARREMESSADO)).is_greater_equal(0)
+	assert_int(l.lutadores[1].jogado_por).override_failure_message("jogar por cima do ombro conta para a plateia").is_equal(0)
+	AjudaLuta.passar(l, 20)
+	assert_float((l.lutadores[1].posicao - l.lutadores[0].posicao).dot(l.lutadores[0].direcao)).is_less(-1.5)

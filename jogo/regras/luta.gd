@@ -50,6 +50,8 @@ func avancar_todos(comandos: Array[Comando]) -> void:
 	if pausa > 0:
 		pausa -= 1
 		return
+	for l in lutadores:
+		Combos.segurar(self, l)
 	for i in lutadores.size():
 		Combate.contar(self, lutadores[i])
 	var ordem := _ordem()

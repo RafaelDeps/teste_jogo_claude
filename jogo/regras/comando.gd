@@ -30,5 +30,9 @@ static func e_poder(a: Acao) -> bool:
 	return a >= Acao.PODER_1 and a <= Acao.PODER_3
 
 
+static func e_golpe(a: Acao) -> bool:
+	return a == Acao.LEVE or a == Acao.PESADO
+
+
 static func bit(a: Acao) -> int:
 	return 1 << (a - 1) if a > 0 else 0

@@ -89,6 +89,15 @@ func test_troca_quente_deixa_a_segunda_arma_mais_rapida_e_forte() -> void:
 	assert_float(l.lutadores[0].golpe_atual.dano).is_equal_approx(marreta.dano * 1.2, 0.01)
 
 
+func test_arma_do_combo_conta_para_a_troca_quente() -> void:
+	for caso: Array in [["L L P", "marreta", true], ["L L P", "escopeta", false], ["P ... P", "escopeta", true], ["L L L", "marreta", true], ["L L", "marreta", false]]:
+		var l := AjudaLuta.luta_com("arsenal", 1.6)
+		AjudaLuta.fazer(l, caso[0])
+		AjudaLuta.ate(l, 40, func() -> bool: return l.lutadores[0].conectou)
+		var poder: DadosPoder = l.lutadores[0].dados.poderes[0 if caso[1] == "escopeta" else 1]
+		assert_bool(KitArsenal.escolher(l, l.lutadores[0], poder) != poder).override_failure_message(str(caso)).is_equal(caso[2])
+
+
 func test_troca_quente_nunca_avisa_menos_de_8_passos() -> void:
 	for p in (load("res://dados/lutadores/arsenal.tres") as DadosLutador).poderes:
 		assert_int(p.quente().preparo).is_greater_equal(DadosPoder.AVISO_MINIMO)

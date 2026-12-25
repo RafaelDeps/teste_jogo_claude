@@ -1,7 +1,9 @@
 extends SceneTree
 ## Fotos sempre iguais dos lutadores (rosto, corpo e distancia de luta) e dos mapas, para comparar antes e depois.
-## Uso: godot --path . -s ferramentas/fotografar.gd -- PASTA [lutadores] [poses] [feras] [mapas] [volta] [parry] [so=NOME]
+## Uso: godot --path . -s ferramentas/fotografar.gd -- PASTA [lutadores] [poses] [feras] [mapas] [volta] [parry] [combos] [so=NOME]
 ##   parry: cada um na defesa, no parry e no parry errado, para ver se da para diferenciar
+##   combos: cada golpe proprio em tres momentos, e os poderes do mesmo lutador, contra outro lutador
+##   jogo: com combos, pela camera do jogo, travada no inimigo, como o jogador ve
 ##   volta: cada mapa parado, sem chuva nem lutadores, visto de 40 lugares da arena
 ##   poses: tambem as costas e o corpo em golpes, no pulo e com os bracos no alto, onde a malha mais dobra
 
@@ -29,6 +31,8 @@ func _initialize() -> void:
 		await _lutadores(so)
 	if "parry" in args:
 		await _parry(so)
+	if "combos" in args:
+		await _combos(so)
 	if "feras" in args:
 		await _feras()
 	if "mapas" in args:
@@ -111,6 +115,75 @@ func _parry(so: String) -> void:
 		b.free()
 	arena.free()
 	root.remove_child(_camera)
+
+
+func _combos(so: String) -> void:
+	for nome in Escolha.LUTADORES:
+		var dados: DadosLutador = load(LutaVisao.LUTADORES % nome)
+		if (so and nome != so) or dados.combos.is_empty():
+			continue
+		LutaVisao.escolhidos.assign([nome, "elementos" if nome != "elementos" else "ronin"])
+		var cena: LutaVisao = load("res://jogo/telas/luta.tscn").instantiate()
+		cena.manual = true
+		root.add_child(cena)
+		cena.abertura.pular()
+		for no in cena.find_children("*", "CanvasLayer", true, false):
+			(no as CanvasLayer).hide()
+		root.add_child(_camera)
+		_camera.fov = 42.0
+		var todos: Array[DadosGolpe] = []
+		for c in dados.combos:
+			todos.append(c.golpe)
+		for p in dados.poderes:
+			todos.append(p)
+		for g in todos:
+			await _golpe_em_luta(cena, nome, g)
+		root.remove_child(_camera)
+		cena.free()
+
+
+func _golpe_em_luta(cena: LutaVisao, nome: String, g: DadosGolpe) -> void:
+	var luta := cena.luta
+	var l := luta.lutadores[0]
+	var ele := luta.lutadores[1]
+	cena.poderes.limpar()
+	var cai: bool = g is DadosAssinatura and g.puxa
+	var no_ar: bool = cai or (l.dados.combos.any(func(c: DadosCombo) -> bool: return c.golpe == g and DadosCombo.no_ar(c.comando)))
+	for quem in luta.lutadores:
+		quem.mudar(Lutador.Estado.LIVRE)
+		quem.vida = quem.vida_cheia(luta.gerais)
+		quem.velocidade = Vector3.ZERO
+		quem.recuo = Vector3.ZERO
+	var alto := 2.2 if no_ar else 0.0
+	l.posicao = Vector3(-0.9, alto, 0)
+	ele.posicao = Vector3(0.9, alto, 0)
+	l.direcao = Vector3.RIGHT
+	ele.direcao = Vector3.LEFT
+	var do_jogo := "jogo" in OS.get_cmdline_user_args()
+	if do_jogo:
+		cena.trava.alvo = 1
+		cena.camera.make_current()
+		cena.camera.encaixar(l.posicao, ele.posicao)
+	for i in 10:
+		cena._process(1.0 / 60.0)
+	Combate.golpear(luta, l, g)
+	var p := g as DadosPoder
+	var ultima := (p.batidas - 1) * p.intervalo if p and p.corpo_a_corpo else 0
+	var momentos := [g.preparo - 1, g.preparo + 2, g.preparo + ultima + 6, g.preparo + maxi(g.ativo, ultima + 6) + 6]
+	for passo in range(1, momentos[-1] + 1):
+		luta.partida.fase = Partida.Fase.LUTANDO
+		luta.pausa = 0
+		cena.passo_todos([Comando.new(), Comando.new()] as Array[Comando])
+		cena._process(1.0 / 60.0)
+		if passo in momentos:
+			if not do_jogo:
+				# Quem cai leva a camera junto.
+				var olha := minf(alto, l.posicao.y) if cai else alto
+				_camera.look_at_from_position(Vector3(0.1, 1.3 + olha * 0.7, 5.4), Vector3(0.1, 1.0 + olha * 0.8, 0))
+				_camera.make_current()
+			cena.set_process(false)
+			await _foto("%s_%s_%d" % [nome, g.nome, momentos.find(passo)])
+			cena.set_process(true)
 
 
 func _feras() -> void:

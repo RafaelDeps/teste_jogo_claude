@@ -36,7 +36,19 @@ Um lutador inteiro antes de começar o próximo. Só criar com spec, e spec quem
 - [ ] nas listas de `test_corpo_ossos.gd`: quem é, golpes e pano
 - [ ] `Escolha.LUTADORES`; conferir se todos os cartões cabem na tela em 1080p
 
-## 5. Conferir
+## 5. Combos (011)
+
+Todo lutador tem sete, com comandos só dele. Os dados primeiro, o visual depois.
+
+- [ ] `dados/golpes/combos/<id>/<curto>.tres` (`DadosAssinatura`) e a lista em `dados/lutadores/<id>.tres`; `test_combos_dados.gd` cobra as regras da spec
+- [ ] dano: o combo do chão mais forte tem pausa e tira 15% a 40% mais que o só de leve. Medir com `muro_dano = 0`
+- [ ] comando que é começo de outro prende o inimigo e não arremessa
+- [ ] gesto de cada golpe em `Poses.GOLPES` e golpes comuns próprios em `DE_QUEM`
+- [ ] `<id>_combo.gd`, filho de `DesenhoCombo`, ligado em `EfeitosPoder.COMBOS` com `preload`
+- [ ] um som por golpe, com o nome do golpe, em `COMBOS` de `gerar_sons.py` e em `SomLuta.NOMES`
+- [ ] `test_assinaturas_visao.gd` e fotos de cada golpe em quatro momentos: fim do preparo, batida, depois e volta
+
+## 6. Conferir
 
 - [ ] fotos: `capturar.gd ... lutador <id>`, `visual <id>` e `silhuetas`
 - [ ] suíte inteira, bagunça (regras e tela) e quadros com 4 lutadores

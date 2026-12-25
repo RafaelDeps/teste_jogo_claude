@@ -1,0 +1,21 @@
+[gd_resource type="Resource" script_class="DadosAssinatura" format=3]
+
+[ext_resource type="Script" path="res://jogo/regras/dados/dados_assinatura.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+nome = &"capoeirista_giros"
+preparo = 9
+ativo = 10
+recuperacao = 20
+dano = 40.0
+arremesso = Vector2(14, 7)
+pausa_impacto = 4
+altura = 1.1
+cancela_em = 492
+batidas = 2
+intervalo = 7
+atordoamento = 22
+alcance = 1.4
+raio = 1.2
+avanco = 1.4

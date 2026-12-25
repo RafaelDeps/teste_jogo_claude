@@ -1,0 +1,20 @@
+[gd_resource type="Resource" script_class="DadosGolpe" format=3]
+
+[ext_resource type="Script" path="res://jogo/regras/dados/dados_golpe.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+nome = &"pesado_abre"
+preparo = 14
+ativo = 4
+recuperacao = 22
+dano = 110.0
+atordoamento = 30
+empurrao = 0.5
+levanta = 2.0
+pausa_impacto = 8
+alcance = 1.5
+altura = 1.1
+raio = 1.2
+avanco = 1.5
+cancela_em = 495

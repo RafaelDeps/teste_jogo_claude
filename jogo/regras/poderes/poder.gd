@@ -79,6 +79,9 @@ static func agir(luta: Luta, l: Lutador) -> void:
 	var p := l.golpe_atual as DadosPoder
 	if p == null or not l.estado in [Lutador.Estado.ATACANDO, Lutador.Estado.MERGULHADO]:
 		return
+	if p is DadosAssinatura:
+		Assinatura.agir(luta, l, p)
+		return
 	match p.nome:
 		&"fogo":
 			KitElementos.fogo(luta, l, p)

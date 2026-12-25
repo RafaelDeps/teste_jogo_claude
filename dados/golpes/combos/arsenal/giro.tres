@@ -1,0 +1,20 @@
+[gd_resource type="Resource" script_class="DadosAssinatura" format=3]
+
+[ext_resource type="Script" path="res://jogo/regras/dados/dados_assinatura.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+nome = &"arsenal_giro"
+preparo = 12
+ativo = 10
+recuperacao = 22
+dano = 115.0
+arremesso = Vector2(15, 7)
+pausa_impacto = 8
+altura = 1.1
+cancela_em = 492
+arma = &"marreta"
+lugar = 1
+alcance = 0.0
+raio = 2.2
+avanco = 0.6

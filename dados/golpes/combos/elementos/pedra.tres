@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="DadosAssinatura" format=3]
+
+[ext_resource type="Script" path="res://jogo/regras/dados/dados_assinatura.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+nome = &"elementos_pedra"
+preparo = 13
+ativo = 5
+recuperacao = 22
+dano = 86.0
+arremesso = Vector2(9, 10)
+pausa_impacto = 6
+altura = 0.8
+cancela_em = 492
+alcance = 1.7
+raio = 1.2

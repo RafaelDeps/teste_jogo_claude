@@ -1,0 +1,18 @@
+[gd_resource type="Resource" script_class="DadosAssinatura" format=3]
+
+[ext_resource type="Script" path="res://jogo/regras/dados/dados_assinatura.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+nome = &"dj_voador"
+preparo = 10
+ativo = 8
+recuperacao = 18
+dano = 80.0
+arremesso = Vector2(2, -18)
+pausa_impacto = 8
+altura = 0.8
+cancela_em = 492
+puxa = true
+alcance = 0.9
+raio = 1.4

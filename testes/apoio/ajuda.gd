@@ -19,6 +19,9 @@ static func gerais() -> DadosGerais:
 	g.dash_recarga = 45
 	g.dash_cancela = 8
 	g.guarda_comando = 8
+	g.ritmo_folga = 4
+	g.ritmo_pausa = 18
+	g.ar_sustenta = 4.0
 	g.defesa_passa_poder = 0.3
 	g.defesa_passa_comum = 0.0
 	g.parry_janela = 15
@@ -87,6 +90,82 @@ static func lutador() -> DadosLutador:
 	l.aereo.levanta = 4.0
 	l.aereo.cancela_em = saida
 	return l
+
+
+## Lutador de teste com uma lista de comandos. O golpe proprio do comando i se chama teste_i.
+static func com_combos(comandos: Array) -> DadosLutador:
+	var l := lutador()
+	for i in 3:
+		l.leves[i].cancela_em = _flags([Comando.Acao.LEVE, Comando.Acao.PESADO, Comando.Acao.DASH, Comando.Acao.PULO, Comando.Acao.PODER_1])
+	l.leves.insert(3, golpe("leve_5", 5, 3, 12, 35.0, 22))
+	l.leve_ritmo = golpe("leve_ritmo", 8, 3, 12, 40.0, 24)
+	l.pesado_abre = golpe("pesado_abre", 14, 4, 22, 110.0, 30)
+	l.pesado_meio = golpe("pesado_meio", 9, 4, 16, 60.0, 28)
+	l.aereo_2 = golpe("aereo_2", 6, 4, 12, 45.0, 26)
+	l.aereo_3 = golpe("aereo_3", 6, 4, 12, 50.0, 26)
+	for g: DadosGolpe in [l.aereo_2, l.aereo_3]:
+		g.levanta = 4.0
+	for i in comandos.size():
+		var c := DadosCombo.new()
+		c.titulo = "COMBO %d" % i
+		c.comando = comandos[i]
+		c.golpe = assinatura("teste_%d" % i)
+		l.combos.append(c)
+	return l
+
+
+static func assinatura(nome: StringName, dano := 100.0) -> DadosAssinatura:
+	var g := DadosAssinatura.new()
+	g.nome = nome
+	g.preparo = 9
+	g.ativo = 4
+	g.recuperacao = 18
+	g.dano = dano
+	g.arremesso = Vector2(12, 6)
+	g.alcance = 1.3
+	g.altura = 1.1
+	g.raio = 1.1
+	g.cancela_em = _flags([Comando.Acao.DASH, Comando.Acao.PULO])
+	return g
+
+
+## O primeiro com a lista, o segundo sem.
+static func luta_combos(comandos: Array, distancia := 1.6, semente := 1) -> Luta:
+	var c := ConfigLuta.new()
+	c.gerais = gerais()
+	c.gerais.distancia_inicial = distancia
+	c.lutadores = [com_combos(comandos), lutador()]
+	return Luta.new(c, semente)
+
+
+## Aperta um comando inteiro, cada toque assim que da: seguido, ou no comeco da pausa. Para no passo do ultimo golpe.
+static func fazer(l: Luta, comando: String, quem := 0) -> void:
+	var ele := l.lutadores[quem]
+	var texto := comando if comando.trim_prefix(DadosCombo.NO_AR).contains(" ") else ""
+	var toques := DadosCombo.ler(texto) if texto else [[DadosCombo.TOQUES[comando.trim_prefix(DadosCombo.NO_AR)], false]]
+	for t: Array in toques:
+		if t[1]:
+			for i in 90:
+				if ele.combo_espera >= l.gerais.ritmo_folga:
+					break
+				passar(l, 1)
+		var antes := ele.acao
+		_apertar(l, quem, t[0])
+		for i in 60:
+			if ele.acao != antes and ele.estado == Lutador.Estado.ATACANDO and ele.comando_guardado == Comando.Acao.NENHUMA:
+				break
+			passar(l, 1)
+
+
+static func _apertar(l: Luta, quem: int, acao: Comando.Acao) -> void:
+	l.avancar(pedir(acao if quem == 0 else Comando.Acao.NENHUMA), pedir(acao if quem == 1 else Comando.Acao.NENHUMA))
+
+
+## Os dois parados no ar, a mesma altura.
+static func erguer(l: Luta, altura := 2.5) -> void:
+	for x in l.lutadores:
+		x.posicao.y = altura
+		x.velocidade = Vector3.ZERO
 
 
 static func luta(distancia := 6.0, semente := 1) -> Luta:

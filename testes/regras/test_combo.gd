@@ -60,9 +60,9 @@ func test_no_vazio_a_sequencia_continua_so_no_fim_do_golpe() -> void:
 	l.avancar(AjudaLuta.pedir(A.LEVE), AjudaLuta.pedir())
 	AjudaLuta.passar(l, 14)
 	l.avancar(AjudaLuta.pedir(A.LEVE), AjudaLuta.pedir())
-	assert_int(l.lutadores[0].indice_leve).is_equal(0)
+	assert_str(l.lutadores[0].golpe_atual.nome).is_equal("leve_1")
 	AjudaLuta.passar(l, 3)
-	assert_int(l.lutadores[0].indice_leve).is_equal(1)
+	assert_str(l.lutadores[0].golpe_atual.nome).is_equal("leve_2")
 
 
 func test_dash_aceita_golpe_a_partir_do_passo_8() -> void:

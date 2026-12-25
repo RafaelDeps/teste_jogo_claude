@@ -3,7 +3,7 @@ extends GdUnitTestSuite
 
 const A := Comando.Acao
 const E := Lutador.Estado
-const COMUNS := ["leve_1", "leve_2", "leve_3", "leve_4", "pesado", "aereo"]
+const COMUNS := ["leve_1", "leve_2", "leve_3", "leve_4", "leve_5", "leve_ritmo", "pesado", "pesado_abre", "pesado_meio", "aereo", "aereo_2", "aereo_3"]
 
 
 func test_golpe_comum_defendido_nao_tira_vida_e_nao_atordoa() -> void:

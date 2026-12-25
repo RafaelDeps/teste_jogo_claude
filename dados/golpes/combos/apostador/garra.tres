@@ -1,0 +1,23 @@
+[gd_resource type="Resource" script_class="DadosAssinatura" format=3]
+
+[ext_resource type="Script" path="res://jogo/regras/dados/dados_assinatura.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+nome = &"apostador_garra"
+preparo = 12
+ativo = 5
+recuperacao = 22
+dano = 100.0
+arremesso = Vector2(0, 0)
+pausa_impacto = 6
+altura = 0.4
+cancela_em = 492
+lugar = 2
+distancia = 4.0
+atordoamento = 28
+alcance = 0.0
+raio = 0.9
+aparavel = false
+lento_passos = 60
+lento_fator = 0.6

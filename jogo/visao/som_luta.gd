@@ -15,7 +15,19 @@ const NOMES := ["impacto_leve", "impacto_pesado", "defesa", "defesa_perfeita", "
 		"seringa", "vidro", "gas", "batimento", "ferveu", "valvula", "peteleco",
 		"porta", "lataria", "ima", "chapas", "chapa", "prensa", "guincho",
 		"berimbau", "palmas", "atabaque", "varre", "perna", "quebrou",
-		"parry_abre", "parry_erra"]
+		"parry_abre", "parry_erra", "ritmo",
+		"apostador_eco", "apostador_punho", "apostador_garra", "apostador_braco", "apostador_gancho", "apostador_baralho", "apostador_mergulho",
+		"arsenal_coronha", "arsenal_giro", "arsenal_queima_roupa", "arsenal_racha", "arsenal_chave", "arsenal_pistolas", "arsenal_coice",
+		"ronin_luz", "ronin_relampago", "ronin_estocada", "ronin_silencio", "ronin_lua", "ronin_cruz", "ronin_ponta",
+		"campea_cotovelo", "campea_tapao", "campea_cabeca", "campea_ombro", "campea_alto", "campea_tapas", "campea_voador",
+		"sucateiro_fechado", "sucateiro_cabecada", "sucateiro_sucata", "sucateiro_motor", "sucateiro_guindaste", "sucateiro_calota", "sucateiro_queda",
+		"elementos_fogo", "elementos_agua", "elementos_pedra", "elementos_punho", "elementos_coluna", "elementos_vento", "elementos_cometa",
+		"tinta_tapas", "tinta_mao", "tinta_pincel", "tinta_carimbo", "tinta_jato", "tinta_cores", "tinta_gota",
+		"invocadora_lanca", "invocadora_mordida", "invocadora_patada", "invocadora_patas", "invocadora_chifres", "invocadora_garras", "invocadora_perna",
+		"dj_tapas", "dj_disco", "dj_grave", "dj_caixa", "dj_volume", "dj_notas", "dj_voador",
+		"entregadora_rodas", "entregadora_piao", "entregadora_mochila", "entregadora_atropelo", "entregadora_rampa", "entregadora_pedalada", "entregadora_patins",
+		"medica_bisturi", "medica_injecao", "medica_gas", "medica_choque", "medica_seringa", "medica_tres", "medica_agulha",
+		"capoeirista_giros", "capoeirista_volta", "capoeirista_pes", "capoeirista_mortal", "capoeirista_bananeira", "capoeirista_parafuso", "capoeirista_calcanhar"]
 ## Quantas gravacoes cada som repetido tem; o resto tem uma.
 const VERSOES := { "impacto_leve": 4, "impacto_pesado": 3, "vento": 3, "defesa": 3, "spray": 3, "tirinho": 3, "dash": 2, "pulo": 2, "carta": 3 }
 ## Som de cada poder ao sair, ou ao nascer na arena.
@@ -88,7 +100,14 @@ func reagir(e: Evento, camera: CameraLuta) -> void:
 		Evento.Tipo.PULO:
 			_tocar("pulo", -10.0)
 		Evento.Tipo.GOLPE_INICIOU:
-			_tocar("vento", -9.0)
+			# Golpe de combo tem som proprio, que ja traz o aviso e a pancada.
+			if _sons.has(String(e.nome)):
+				_tocar(String(e.nome), -2.0)
+			else:
+				_tocar("vento", -9.0)
+		Evento.Tipo.RITMO_ABRIU:
+			if e.quem == 0:
+				_tocar("ritmo", -8.0)
 		Evento.Tipo.PODER_SAIU:
 			if DO_PODER.has(e.nome):
 				_tocar(DO_PODER[e.nome], -3.0)

@@ -25,6 +25,14 @@ func test_o_cartao_mostra_o_nome_do_lutador() -> void:
 		assert_str((_tela._cartoes[nome] as Button).text).is_equal(d.nome.to_upper())
 
 
+func test_o_jeito_de_lutar_cabe_numa_linha_da_ficha() -> void:
+	for nome in Escolha.LUTADORES:
+		var d: DadosLutador = load(LutaVisao.LUTADORES % nome)
+		assert_bool(d.jeito.is_empty()).override_failure_message(nome).is_equal(d.combos.is_empty())
+		var largo := Estilo.fonte().get_string_size(d.jeito, HORIZONTAL_ALIGNMENT_LEFT, -1, FichaLutador.LETRA_DO_JEITO).x
+		assert_float(largo).override_failure_message(d.jeito).is_less_equal(FichaLutador.LARGURA + 10)
+
+
 func test_escolhe_o_seu_e_depois_o_do_bot() -> void:
 	assert_int(_tela.vez).is_equal(0)
 	_tela.confirmar("arsenal")

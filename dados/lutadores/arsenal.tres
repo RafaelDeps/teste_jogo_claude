@@ -13,6 +13,61 @@
 [ext_resource type="Resource" path="res://dados/golpes/marreta.tres" id="marreta"]
 [ext_resource type="Resource" path="res://dados/golpes/torreta.tres" id="torreta"]
 [ext_resource type="Resource" path="res://dados/golpes/todas_as_armas.tres" id="todas_as_armas"]
+[ext_resource type="Script" path="res://jogo/regras/dados/dados_combo.gd" id="combo"]
+[ext_resource type="Resource" path="res://dados/golpes/combos/arsenal/coronha.tres" id="g_coronha"]
+[ext_resource type="Resource" path="res://dados/golpes/combos/arsenal/giro.tres" id="g_giro"]
+[ext_resource type="Resource" path="res://dados/golpes/combos/arsenal/queima_roupa.tres" id="g_queima_roupa"]
+[ext_resource type="Resource" path="res://dados/golpes/combos/arsenal/racha.tres" id="g_racha"]
+[ext_resource type="Resource" path="res://dados/golpes/combos/arsenal/chave.tres" id="g_chave"]
+[ext_resource type="Resource" path="res://dados/golpes/combos/arsenal/pistolas.tres" id="g_pistolas"]
+[ext_resource type="Resource" path="res://dados/golpes/combos/arsenal/coice.tres" id="g_coice"]
+[ext_resource type="Resource" path="res://dados/golpes/pesado_abre.tres" id="pesado_abre"]
+[ext_resource type="Resource" path="res://dados/golpes/pesado_meio.tres" id="pesado_meio"]
+[ext_resource type="Resource" path="res://dados/golpes/aereo_2.tres" id="aereo_2"]
+
+[sub_resource type="Resource" id="c_coronha"]
+script = ExtResource("combo")
+titulo = "CORONHADA"
+comando = "L L L"
+golpe = ExtResource("g_coronha")
+
+[sub_resource type="Resource" id="c_giro"]
+script = ExtResource("combo")
+titulo = "MARRETA GIRANDO"
+comando = "L P P"
+golpe = ExtResource("g_giro")
+
+[sub_resource type="Resource" id="c_queima_roupa"]
+script = ExtResource("combo")
+titulo = "À QUEIMA-ROUPA"
+comando = "L L P"
+golpe = ExtResource("g_queima_roupa")
+
+[sub_resource type="Resource" id="c_racha"]
+script = ExtResource("combo")
+titulo = "RACHA-CHÃO"
+comando = "P ... P"
+golpe = ExtResource("g_racha")
+
+[sub_resource type="Resource" id="c_chave"]
+script = ExtResource("combo")
+titulo = "CHAVE INGLESA"
+comando = "P L"
+golpe = ExtResource("g_chave")
+papel = 1
+
+[sub_resource type="Resource" id="c_pistolas"]
+script = ExtResource("combo")
+titulo = "DUAS PISTOLAS"
+comando = "ar: L L L"
+golpe = ExtResource("g_pistolas")
+
+[sub_resource type="Resource" id="c_coice"]
+script = ExtResource("combo")
+titulo = "COICE"
+comando = "ar: L P"
+golpe = ExtResource("g_coice")
+papel = 2
 
 [resource]
 script = ExtResource("s")
@@ -20,7 +75,7 @@ nome = "Arsenal"
 cor = Color(0.98, 0.78, 0.1, 1)
 cor_alternativa = Color(0.1, 0.62, 0.6, 1)
 pulos = 2
-fator_vida = 1.1
+fator_vida = 1.08
 fator_velocidade = 0.92
 fator_dano = 0.95
 fator_dash = 1.2
@@ -30,3 +85,8 @@ aereo = ExtResource("aereo")
 poderes = Array[ExtResource("p")]([ExtResource("escopeta"), ExtResource("marreta"), ExtResource("torreta")])
 passiva = &"troca_quente"
 especial = ExtResource("todas_as_armas")
+jeito = "Cada golpe pesado puxa outra arma."
+combos = Array[ExtResource("combo")]([SubResource("c_coronha"), SubResource("c_giro"), SubResource("c_queima_roupa"), SubResource("c_racha"), SubResource("c_chave"), SubResource("c_pistolas"), SubResource("c_coice")])
+pesado_abre = ExtResource("pesado_abre")
+pesado_meio = ExtResource("pesado_meio")
+aereo_2 = ExtResource("aereo_2")

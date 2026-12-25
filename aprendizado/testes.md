@@ -41,6 +41,12 @@
 
 `percorrer.gd` ficou quebrado desde a tela de carregamento, porque esperava um tempo fixo e ninguém rodou depois. Esperar por acontecimento (`_ate`), nunca por segundos, e rodar no fim de cada spec.
 
+"HOUVE FALHA" sem nenhum teste vermelho é nó solto na memória: rodar o arquivo direto e procurar "orphan".
+
+Teste que solta muito golpe que avança precisa pôr os lutadores de volta no lugar a cada um, senão eles se encontram no meio e se acertam.
+
+O `percorrer.gd` joga contra um bot de verdade: ele pode acertar o jogador bem na hora da tecla. Passo que aperta tecla espera o lutador ficar livre e tenta de novo.
+
 A bagunça já achou lutador dentro da parede e poder que quebrava quando o dono morria. Vale rodar depois de todo lutador ou mapa novo.
 Regra mudou de propósito: gravar de novo com `ferramentas/gravar_partidas.gd`.
 

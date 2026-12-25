@@ -36,6 +36,7 @@ func _jogar(s: int, mapa: String) -> void:
 		bots.append(Bot.new(load("res://dados/bot/dificil.tres"), s + i * 100) if r.randf() < 0.4 else null)
 	var rumo: Array = []; rumo.resize(n); rumo.fill(Vector2.ZERO)
 	var defende: Array = []; defende.resize(n); defende.fill(false)
+	var espera: Array = []; espera.resize(n); espera.fill(0)
 	var solto: Array = []; solto.resize(n); solto.fill(-1)
 	while l.partida.fase != Partida.Fase.FIM_DE_PARTIDA and l.passo < 16000:
 		if r.randf() < 0.02:
@@ -54,6 +55,11 @@ func _jogar(s: int, mapa: String) -> void:
 			k.alvo = solto[i]
 			k.olhar = Vector3(r.randfn(), r.randfn() * 0.4, r.randfn())
 			if r.randf() < 0.18: k.acao = (1 + r.randi() % (Comando.Acao.size() - 1)) as Comando.Acao
+			# Rajadas de leve e pesado, seguidas ou com pausa, para os combos sairem de verdade.
+			espera[i] -= 1
+			if s % 2 and espera[i] <= 0:
+				k.acao = Comando.Acao.LEVE if r.randf() < 0.65 else Comando.Acao.PESADO
+				espera[i] = [10, 10, 16, 26, 60][r.randi() % 5]
 			cs.append(k)
 		var vidas := l.lutadores.map(func(x: Lutador) -> float: return x.vida)
 		var fase := l.partida.fase

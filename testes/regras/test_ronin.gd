@@ -219,3 +219,22 @@ func _onda(l: Luta) -> Efeito:
 		if e.tipo == Efeito.Tipo.ONDA:
 			return e
 	return null
+
+
+func test_o_fio_vai_para_o_proximo_acerto_seja_comum_ou_de_combo() -> void:
+	var proprio := _de_combo("L P")
+	for golpe: DadosGolpe in [proprio, AjudaLuta.luta_com("ronin").lutadores[0].dados.leves[0]]:
+		var l := AjudaLuta.luta_com("ronin", 1.5)
+		l.gerais.muro_dano = 0.0
+		KitRonin.acender(l.lutadores[0])
+		Combate.golpear(l, l.lutadores[0], golpe)
+		AjudaLuta.passar(l, golpe.preparo + 1)
+		assert_float(1000.0 - l.lutadores[1].vida).is_equal_approx(golpe.dano * KitRonin.FIO, 0.01)
+		assert_int(l.lutadores[0].fio).is_equal(0)
+
+
+func _de_combo(comando: String) -> DadosAssinatura:
+	for c in AjudaLuta.de_verdade("ronin").combos:
+		if c.comando == comando:
+			return c.golpe
+	return null

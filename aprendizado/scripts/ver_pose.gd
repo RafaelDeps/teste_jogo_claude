@@ -26,7 +26,8 @@ func _initialize() -> void:
 		var n: PackedStringArray = a[i].split(":")
 		var p: Dictionary
 		if n.size() == 2:
-			var t: Dictionary = Poses.GOLPES[StringName(n[0])]
+			var dele: Dictionary = Poses.DE_QUEM.get((load(LutaVisao.LUTADORES % LutaVisao.escolhidos[0]) as DadosLutador).passiva, {})
+			var t: Dictionary = dele.get(StringName(n[0]), Poses.GOLPES.get(StringName(n[0])))
 			p = Poses.completa(t.preparo if n[1] == "p" else t.acerto[int(n[1])])
 		elif n.size() == 3:
 			p = Cenas.pose(LutaVisao.escolhidos[0], StringName(n[0]), float(n[2]))

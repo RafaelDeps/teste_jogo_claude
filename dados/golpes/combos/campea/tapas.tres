@@ -1,0 +1,21 @@
+[gd_resource type="Resource" script_class="DadosAssinatura" format=3]
+
+[ext_resource type="Script" path="res://jogo/regras/dados/dados_assinatura.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+nome = &"campea_tapas"
+preparo = 8
+ativo = 10
+recuperacao = 16
+dano = 40.0
+arremesso = Vector2(10, 5)
+pausa_impacto = 4
+altura = 1.0
+cancela_em = 492
+batidas = 2
+intervalo = 6
+atordoamento = 20
+levanta = 4.0
+alcance = 1.1
+raio = 1.2

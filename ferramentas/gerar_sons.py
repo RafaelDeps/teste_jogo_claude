@@ -712,6 +712,89 @@ def parry_erra(_):
     return sala(junta(d, (faixa(desce(d, 520, 130, 9), 60, 900) * cai(d, 9, 0.01), 0.9), (varre_chiado(d, 1500, 350, 0.5) * onda(d, 0.25), 0.55)), 0.1, 0.2)
 
 
+def ritmo(_):
+    return junta(0.07, (metal(0.07, 1900, 70), 0.5), (chiado(0.02, 3000, 9000) * cai(0.02, 200), 0.8))
+
+
+# Golpes de combo (011). O som comeca com o golpe: o peso cai na hora da batida, depois do aviso.
+def assopro(dura, de, ate):
+    return varre_chiado(dura, de, ate) * onda(dura, 0.8)
+
+
+def torto(dura, de, ate, pressa):
+    """Grave torto das sombras: duas vozes quase iguais."""
+    return np.tanh(2.2 * (desce(dura, de, ate, 14) + 0.7 * desce(dura, de * 1.06, ate * 1.09, 14))) * cai(dura, pressa, 0.004)
+
+
+def tiro_seco(dura, fundo=60):
+    return np.tanh(3 * chiado(dura, 120, 6000) * cai(dura, 26)) + 0.8 * desce(dura, 260, fundo, 30) * cai(dura, 14)
+
+
+def ap_eco(_):
+    soco = junta(0.3, (torto(0.3, 170, 60, 14), 1.0), (chiado(0.05, 900, 5000) * cai(0.05, 60), 0.7))
+    return sala(junta(0.85, (assopro(0.15, 500, 1600), 0.5), (soco, 0.8, 0.15), (assopro(0.13, 900, 260), 0.6, 0.18), (soco, 1.0, 0.29)), 0.3, 0.6)
+
+
+def ap_punho(_):
+    return sala(junta(0.95, (sobe(0.17, 60, 260) * onda(0.17, 0.95), 0.7), (varre_chiado(0.17, 200, 3000) * onda(0.17, 0.95), 0.5), (torto(0.6, 210, 34, 6), 1.2, 0.17),
+                      (varre_chiado(0.4, 3400, 300) * cai(0.4, 9), 0.8, 0.18)), 0.22, 0.6)
+
+
+def ap_garra(_):
+    return sala(junta(0.95, (gotas(0.22, 10, 120, 320), 0.6), (torto(0.25, 50, 90, 3), 0.6), (pedacos(0.35, 26, 300, 1900), 0.8, 0.2), (torto(0.4, 130, 45, 9), 1.0, 0.2),
+                      (chiado(0.04, 1400, 7000) * cai(0.04, 80), 1.1, 0.29)), 0.2, 0.5)
+
+
+def ap_braco(_):
+    return sala(junta(1.35, (varre_chiado(0.27, 180, 900, 0.8) * onda(0.27, 0.9), 0.9), (sobe(0.27, 38, 110) * onda(0.27, 0.9), 0.9), (torto(0.95, 150, 26, 4), 1.4, 0.27),
+                      (np.tanh(3 * chiado(0.45, 90, 900) * cai(0.45, 9)), 0.8, 0.27)), 0.25, 0.8)
+
+
+def ap_gancho(_):
+    t = tempo(0.42)
+    return sala(junta(0.8, (torto(0.17, 70, 60, 4), 0.5), (sobe(0.42, 90, 720) * onda(0.42, 0.3) * (1 + 0.4 * np.sin(TAU * 31 * t)), 0.8, 0.14), (varre_chiado(0.38, 500, 4200) * onda(0.38, 0.3), 0.8, 0.15)), 0.25, 0.5)
+
+
+def ap_baralho(_):
+    folha = lambda k: junta(0.13, (varre_chiado(0.12, 2600 * k, 7000 * k, 0.4) * onda(0.12, 0.25), 1.0), (metal(0.12, 1300 * k, 45), 0.35))
+    return sala(junta(0.65, (pedacos(0.12, 9, 2200, 5200, 160), 0.6), (folha(0.9), 0.8, 0.12), (folha(1.05), 0.9, 0.205), (folha(1.25), 1.1, 0.29)), 0.15, 0.35)
+
+
+def ap_mergulho(_):
+    return sala(junta(1.1, (desce(0.3, 900, 90, 9) * onda(0.3, 0.7), 0.6), (varre_chiado(0.3, 3000, 400) * onda(0.3, 0.7), 0.7), (torto(0.6, 120, 30, 6), 1.2, 0.3), (gotas(0.5, 16, 90, 300), 0.7, 0.34)), 0.25, 0.7)
+
+
+def ar_coronha(_):
+    return sala(junta(0.5, (assopro(0.15, 600, 1500), 0.5), (metal(0.12, 700, 40), 0.3), (desce(0.25, 260, 95) * cai(0.25, 20), 1.0, 0.15), (metal(0.3, 240, 20, (1, 1.9, 3.3)), 0.7, 0.15), (chiado(0.05, 900, 5000) * cai(0.05, 70), 1.0, 0.15)), 0.1, 0.25)
+
+
+def ar_giro(_):
+    t = tempo(0.5)
+    volta = varre_chiado(0.5, 350, 1500, 0.7) * onda(0.5, 0.5) * (0.55 + 0.45 * np.sin(TAU * 7 * t))
+    return sala(junta(0.95, (metal(0.2, 180, 16), 0.5), (volta, 1.1, 0.1), (np.tanh(2 * chiado(0.4, 200, 1800) * onda(0.4, 0.3)), 0.5, 0.12), (metal(0.5, 140, 9, (1, 1.6, 2.7)), 0.5, 0.24)), 0.15, 0.4)
+
+
+def ar_queima_roupa(_):
+    return sala(junta(1.2, (metal(0.06, 1500, 70), 0.6), (metal(0.06, 1100, 70), 0.7, 0.09), (tiro_seco(0.7, 40), 1.4, 0.2), (pedacos(0.35, 14, 1800, 5000, 90), 0.4, 0.45)), 0.2, 0.7)
+
+
+def ar_racha(_):
+    return sala(junta(1.3, (assopro(0.27, 250, 900), 0.8), (metal(0.8, 92, 6, (1, 1.51, 2.4, 3.9)), 0.8, 0.27), (desce(0.8, 140, 28, 16) * cai(0.8, 5), 1.4, 0.27), (pedacos(0.8, 60, 250, 2100), 0.9, 0.3)), 0.2, 0.7)
+
+
+def ar_chave(_):
+    return sala(junta(0.8, (pedacos(0.14, 12, 2400, 5200, 120), 0.5), (sobe(0.14, 260, 700) * onda(0.14, 0.8), 0.4, 0.05), (metal(0.55, 640, 8, (1, 2.3, 3.9, 6.1)), 1.0, 0.17), (chiado(0.04, 1500, 8000) * cai(0.04, 80), 1.0, 0.17)), 0.15, 0.4)
+
+
+def ar_pistolas(_):
+    pa = lambda k: junta(0.2, (np.tanh(3 * chiado(0.13, 500 * k, 8000) * cai(0.13, 42)), 1.0), (desce(0.12, 420 * k, 110) * cai(0.12, 30), 0.8))
+    return sala(junta(0.75, (metal(0.05, 1700, 80), 0.5, 0.03), (pa(1.0), 1.0, 0.13), (pa(1.16), 1.0, 0.23), (assopro(0.1, 500, 1500), 0.6, 0.28), (desce(0.2, 220, 80) * cai(0.2, 22), 1.0, 0.33)), 0.18, 0.4)
+
+
+def ar_coice(_):
+    return sala(junta(1.1, (metal(0.06, 1300, 70), 0.6, 0.04), (tiro_seco(0.6, 48), 1.3, 0.17), (varre_chiado(0.3, 2400, 300) * onda(0.3, 0.4), 0.6, 0.2), (desce(0.35, 110, 40) * cai(0.35, 12), 0.9, 0.42)), 0.2, 0.6)
+
+
 SONS = {
     "impacto_leve": (leve, 4, -9.0),
     "impacto_pesado": (pesado, 3, -5.5),
@@ -802,7 +885,177 @@ SONS = {
     "quebrou": (quebrou, 1, -6.0),
     "parry_abre": (parry_abre, 1, -13.0),
     "parry_erra": (parry_erra, 1, -14.0),
+    "ritmo": (ritmo, 1, -17.0),
+    "apostador_eco": (ap_eco, 1, -9.0),
+    "apostador_punho": (ap_punho, 1, -7.0),
+    "apostador_garra": (ap_garra, 1, -9.0),
+    "apostador_braco": (ap_braco, 1, -5.0),
+    "apostador_gancho": (ap_gancho, 1, -9.5),
+    "apostador_baralho": (ap_baralho, 1, -11.0),
+    "apostador_mergulho": (ap_mergulho, 1, -7.0),
+    "arsenal_coronha": (ar_coronha, 1, -9.0),
+    "arsenal_giro": (ar_giro, 1, -9.0),
+    "arsenal_queima_roupa": (ar_queima_roupa, 1, -5.5),
+    "arsenal_racha": (ar_racha, 1, -5.0),
+    "arsenal_chave": (ar_chave, 1, -9.5),
+    "arsenal_pistolas": (ar_pistolas, 1, -8.0),
+    "arsenal_coice": (ar_coice, 1, -6.0),
 }
+
+
+## Pedacos comuns dos golpes de combo.
+def baque(k=1.0, dura=0.4):
+    """Pancada pesada: grave que cai, couro e um estalo."""
+    return junta(dura, (desce(dura, 175 * k, 44 * k, 22) * cai(dura, 9), 1.0), (np.tanh(3 * chiado(dura * 0.7, 120, 900 * k) * cai(dura * 0.7, 16)), 0.5), (chiado(0.05, 1300, 8000) * cai(0.05, 60), 1.0))
+
+
+def tapa(k=1.0):
+    """Mao aberta: quase so estalo."""
+    return junta(0.16, (chiado(0.09, 900 * k, 7000) * cai(0.09, 55), 1.2), (desce(0.14, 260 * k, 120 * k) * cai(0.14, 30), 0.7))
+
+
+def fio(k=1.0, dura=0.3):
+    """Lamina passando: assobio e um fio de metal."""
+    return junta(dura, (varre_chiado(dura, 5200 * k, 900 * k, 0.5) * onda(dura, 0.18), 1.0), (metal(dura, 1500 * k, 14), 0.25, 0.01))
+
+
+def zas(k=1.0, dura=0.2):
+    """Perna ou braco cortando o vento."""
+    return varre_chiado(dura, 600 * k, 2400 * k, 0.6) * onda(dura, 0.6)
+
+
+def cai_no_chao(k=1.0, dura=0.8):
+    return junta(dura, (desce(dura, 120 * k, 30, 16) * cai(dura, 6), 1.2), (np.tanh(3 * chiado(dura * 0.5, 90, 700) * cai(dura * 0.5, 10)), 0.6), (pedacos(dura, 34, 300, 2400), 0.6, 0.03))
+
+
+def molhado(k=1.0, dura=0.35):
+    """Tinta batendo: estalo mole e respingos."""
+    return junta(dura, (chiado(0.12, 260 * k, 2200 * k) * cai(0.12, 26), 1.0), (desce(0.2, 240 * k, 80 * k) * cai(0.2, 18), 0.8), (gotas(dura, 14, 320 * k, 900 * k), 0.5, 0.03))
+
+
+def rosna(dura, de=85, ate=60):
+    """Garganta de bicho."""
+    t = tempo(dura)
+    voz = 2 * ((np.cumsum(np.geomspace(de, ate, len(t))) / TAXA) % 1) - 1
+    return faixa(np.tanh(2.5 * voz * (1 + 0.8 * np.sin(TAU * 27 * t))) + 0.4 * chiado(dura, 300, 1800), 90, 1500) * onda(dura, 0.6)
+
+
+def grave_da_caixa(k=1.0, dura=0.5):
+    """O grave da caixa de som."""
+    return np.tanh(1.8 * desce(dura, 150 * k, 46 * k, 20) * cai(dura, 7))
+
+
+def nota(freq, dura=0.2, pressa=14):
+    """Teclado aceso, de duas vozes."""
+    t = tempo(dura)
+    return (np.sign(np.sin(TAU * freq * t)) * 0.4 + np.sin(TAU * freq * 2.005 * t) * 0.6) * cai(dura, pressa, 0.004)
+
+
+def rodinhas(dura, k=1.0):
+    t = tempo(dura)
+    return chiado(dura, 900 * k, 4200 * k) * onda(dura, 0.6) * (0.5 + 0.5 * np.abs(np.sin(TAU * 26 * k * t)))
+
+
+def zumbido(dura, freq=100):
+    """Eletricidade."""
+    t = tempo(dura)
+    return np.tanh(4 * np.sin(TAU * freq * t)) * (0.4 + 0.6 * np.abs(chiado(dura, 8, 60))) + 0.5 * chiado(dura, 2500, 9000) * (np.abs(chiado(dura, 20, 90)) > 0.35)
+
+
+def fogareu(dura):
+    return varre_chiado(dura, 300, 1500, 0.8) * onda(dura, 0.4) + 0.5 * pedacos(dura, 20, 900, 4000)
+
+
+# Golpes de combo dos outros dez. O segundo numero de cada parte e o passo em que a batida vale, em segundos.
+COMBOS = {
+    # Ronin: quase so lamina e silencio.
+    "ronin_luz": (lambda: (0.8, (sobe(0.15, 700, 2100) * onda(0.15, 0.95), 0.2), (fio(0.9, 0.45), 1.2, 0.15), (metal(0.5, 1960, 7, (1, 1.5, 2.01)), 0.3, 0.17)), 0.25, 0.6, -9.0),
+    "ronin_relampago": (lambda: (1.0, (metal(0.08, 2100, 60), 0.4, 0.14), (fio(1.35, 0.2), 1.3, 0.25), (chiado(0.05, 2500, 12000) * cai(0.05, 70), 1.2, 0.25), (desce(0.4, 150, 45) * cai(0.4, 10), 0.8, 0.26), (metal(0.12, 900, 40), 0.7, 0.62), (baque(1.6, 0.1), 0.3, 0.66)), 0.25, 0.6, -7.0),
+    "ronin_estocada": (lambda: (0.7, (assopro(0.2, 500, 2600), 0.5), (fio(1.6, 0.16), 1.2, 0.2), (tapa(0.8), 0.8, 0.22), (metal(0.35, 2400, 12), 0.3, 0.22)), 0.16, 0.4, -9.0),
+    "ronin_silencio": (lambda: (1.6, (metal(0.33, 3100, 5, (1, 1.01)), 0.12), (fio(0.6, 0.5), 1.3, 0.33), (cai_no_chao(0.9, 1.0), 1.0, 0.36), (metal(1.0, 1175, 4, (1, 1.5, 2.02)), 0.25, 0.36)), 0.3, 0.9, -5.5),
+    "ronin_lua": (lambda: (0.8, (fio(0.75, 0.4)[::-1] * 0.4, 0.5), (sobe(0.4, 420, 1900) * onda(0.4, 0.3), 0.3, 0.16), (fio(1.1, 0.4), 1.1, 0.16)), 0.25, 0.55, -9.5),
+    "ronin_cruz": (lambda: (0.6, (fio(1.0, 0.2), 1.0, 0.13), (fio(1.25, 0.24), 1.1, 0.23), (metal(0.3, 1760, 13), 0.3, 0.24)), 0.16, 0.4, -9.5),
+    "ronin_ponta": (lambda: (1.0, (assopro(0.3, 2600, 700), 0.6), (metal(0.6, 880, 8, (1, 2.4, 4.1)), 0.6, 0.32), (cai_no_chao(1.1, 0.6), 1.0, 0.32)), 0.22, 0.6, -7.0),
+    # Campea: carne, lona e gente.
+    "campea_cotovelo": (lambda: (0.55, (zas(0.8, 0.16), 0.5), (baque(1.1), 1.2, 0.15), (tapa(0.7), 0.6, 0.15)), 0.18, 0.5, -7.5),
+    "campea_tapao": (lambda: (0.9, (zas(0.7, 0.2), 0.5), (tapa(1.2), 1.2, 0.2), (tapa(1.05), 1.1, 0.207), (metal(0.5, 620, 9, (1, 1.7)), 0.12, 0.2), (chiado(0.6, 500, 2600) * onda(0.6, 0.3), 0.25, 0.28)), 0.35, 0.8, -7.0),
+    "campea_cabeca": (lambda: (0.6, (zas(0.6, 0.2), 0.5), (baque(1.5, 0.3), 1.2, 0.2), (metal(0.25, 330, 22, (1, 1.4, 2.3)), 0.6, 0.2)), 0.2, 0.5, -7.0),
+    "campea_ombro": (lambda: (1.2, (faixa(chiado(0.25, 200, 1200), 200, 900) * onda(0.25, 0.8), 0.4), (zas(0.45, 0.4), 1.0, 0.24), (chiado(0.8, 500, 2600) * onda(0.8, 0.35), 0.35, 0.35), (baque(0.7, 0.4), 0.5, 0.27)), 0.3, 0.8, -7.0),
+    "campea_alto": (lambda: (0.9, (zas(0.5, 0.42), 0.9, 0.12), (sobe(0.45, 180, 760) * onda(0.45, 0.4), 0.35, 0.16), (baque(1.0, 0.3), 0.8, 0.16), (chiado(0.5, 600, 2800) * onda(0.5, 0.4), 0.25, 0.3)), 0.28, 0.6, -8.0),
+    "campea_tapas": (lambda: (0.45, (tapa(1.1), 1.0, 0.14), (tapa(0.9), 1.2, 0.24)), 0.2, 0.4, -9.0),
+    "campea_voador": (lambda: (1.1, (zas(0.5, 0.3), 0.7), (baque(0.8, 0.6), 1.3, 0.32), (chiado(0.05, 300, 1600) * cai(0.05, 40), 1.0, 0.32), (metal(0.6, 118, 8, (1, 1.8, 2.9)), 0.5, 0.33)), 0.25, 0.7, -5.5),
+    # Sucateiro: ferro velho.
+    "sucateiro_fechado": (lambda: (0.8, (pedacos(0.14, 10, 1500, 4500, 90), 0.7), (metal(0.6, 210, 11, (1, 1.62, 2.7, 4.3)), 1.0, 0.15), (baque(1.0), 1.0, 0.15)), 0.2, 0.5, -7.0),
+    "sucateiro_cabecada": (lambda: (0.9, (np.sin(TAU * 58 * tempo(0.27)) * onda(0.27, 0.9) + 0.4 * sobe(0.27, 90, 380) * onda(0.27, 0.9), 0.7), (metal(0.4, 390, 14, (1, 1.5, 2.6)), 0.8, 0.27), (baque(1.5, 0.3), 1.1, 0.27)), 0.2, 0.5, -7.0),
+    "sucateiro_sucata": (lambda: (1.0, (metal(0.15, 170, 14), 0.3), (metal(0.7, 300, 7, (1, 1.37, 2.2, 3.4, 5.2)), 1.0, 0.2), (chiado(0.06, 1500, 9000) * cai(0.06, 55), 1.1, 0.2), (pedacos(0.6, 22, 1200, 5000, 70), 0.8, 0.26)), 0.22, 0.6, -6.5),
+    "sucateiro_motor": (lambda: (1.6, (faixa(np.sign(np.sin(TAU * np.cumsum(np.geomspace(22, 46, int(0.3 * TAXA))) / TAXA)), 40, 700) * onda(0.3, 0.85), 0.6), (cai_no_chao(0.8, 1.2), 1.4, 0.3), (metal(0.9, 98, 6, (1, 1.7, 2.6, 4.4)), 0.9, 0.3), (pedacos(0.7, 26, 900, 4200), 0.6, 0.38)), 0.25, 0.8, -4.5),
+    "sucateiro_guindaste": (lambda: (1.0, *[(metal(0.09, 900 + 60 * i, 55), 0.5, 0.05 + 0.055 * i) for i in range(9)], (cai_no_chao(1.2, 0.5), 0.7, 0.16), (metal(0.5, 260, 9, (1, 1.9, 3.1)), 0.8, 0.18)), 0.2, 0.5, -7.5),
+    "sucateiro_calota": (lambda: (0.75, (metal(0.45, 520, 9, (1, 2.1, 3.3, 5.1)), 0.9, 0.14), (tapa(0.9), 0.7, 0.14), (metal(0.5, 610, 8, (1, 2.1, 3.3, 5.1)), 1.0, 0.24), (tapa(1.0), 0.8, 0.24)), 0.18, 0.4, -9.5),
+    "sucateiro_queda": (lambda: (1.2, (np.sin(TAU * 62 * tempo(0.3)) * onda(0.3, 0.9), 0.7), (cai_no_chao(0.9, 0.8), 1.2, 0.32), (metal(0.7, 150, 7, (1, 1.6, 2.7)), 0.7, 0.32), (pedacos(0.6, 18, 1300, 5000, 70), 0.7, 0.5)), 0.22, 0.7, -5.5),
+    # Elementalista: um elemento por golpe.
+    "elementos_fogo": (lambda: (0.8, (fogareu(0.2), 0.5), (fogareu(0.55), 1.2, 0.15), (baque(0.9, 0.3), 0.8, 0.15)), 0.16, 0.5, -7.5),
+    "elementos_agua": (lambda: (0.95, (varre_chiado(0.7, 350, 2200, 0.7) * onda(0.7, 0.35), 1.1, 0.05), (gotas(0.6, 26, 360, 900), 0.6, 0.22), (desce(0.3, 220, 70) * cai(0.3, 11), 0.6, 0.2)), 0.18, 0.5, -8.5),
+    "elementos_pedra": (lambda: (1.2, (baque(0.9, 0.25), 0.7, 0.05), (np.tanh(3 * chiado(0.7, 45, 320) * onda(0.7, 0.2)), 0.9, 0.2), (cai_no_chao(1.0, 0.9), 1.0, 0.22), (pedacos(0.8, 60, 300, 2200), 0.7, 0.24)), 0.2, 0.6, -6.0),
+    "elementos_punho": (lambda: (1.2, (pedacos(0.26, 34, 300, 1800), 0.9), (baque(0.65, 0.6), 1.4, 0.27), (pedacos(0.7, 46, 260, 2400), 1.0, 0.28)), 0.2, 0.7, -5.0),
+    "elementos_coluna": (lambda: (1.0, (varre_chiado(0.85, 260, 2100, 0.5) * onda(0.85, 0.45) * (0.6 + 0.4 * np.sin(TAU * 9 * tempo(0.85))[:len(tempo(0.85))]), 1.2, 0.05), (sobe(0.6, 150, 620) * onda(0.6, 0.4), 0.3, 0.14)), 0.2, 0.6, -8.5),
+    "elementos_vento": (lambda: (0.65, (zas(1.1, 0.16), 0.8, 0.09), (zas(1.35, 0.16), 0.9, 0.17), (zas(0.8, 0.3), 1.2, 0.25)), 0.16, 0.4, -10.0),
+    "elementos_cometa": (lambda: (1.3, (desce(0.35, 1100, 180, 6) * onda(0.35, 0.7), 0.3), (fogareu(0.4), 0.9), (cai_no_chao(0.8, 0.9), 1.3, 0.32), (fogareu(0.7), 0.9, 0.32)), 0.22, 0.7, -5.5),
+    # Tinta: tudo molhado.
+    "tinta_tapas": (lambda: (0.55, (zas(0.9, 0.14), 0.4), (tapa(1.0), 0.8, 0.15), (molhado(1.1), 1.0, 0.15)), 0.12, 0.35, -8.5),
+    "tinta_mao": (lambda: (0.7, (varre_chiado(0.18, 300, 1300, 0.8) * onda(0.18, 0.8), 0.6), (molhado(0.8), 1.1, 0.17), (gotas(0.4, 12, 200, 500), 0.6, 0.22), (desce(0.3, 130, 60) * cai(0.3, 9, 0.02), 0.7, 0.18)), 0.14, 0.4, -8.0),
+    "tinta_pincel": (lambda: (0.85, (varre_chiado(0.55, 1800, 500, 0.7) * onda(0.55, 0.4), 1.0, 0.12), (molhado(0.9, 0.5), 0.9, 0.24), (gotas(0.5, 24, 400, 1000), 0.6, 0.28)), 0.14, 0.4, -8.0),
+    "tinta_carimbo": (lambda: (1.1, (zas(0.5, 0.25), 0.5), (cai_no_chao(1.0, 0.6), 0.9, 0.27), (tapa(0.6), 1.1, 0.27), (molhado(0.55, 0.7), 1.3, 0.27)), 0.2, 0.6, -5.5),
+    "tinta_jato": (lambda: (0.95, (gotas(0.18, 10, 150, 400), 0.35), (molhado(0.8, 0.3), 0.9, 0.17), (varre_chiado(0.6, 400, 2600, 0.8) * cai(0.6, 5, 0.02), 1.4, 0.17), (sobe(0.3, 120, 480) * onda(0.3, 0.3), 0.5, 0.17), (gotas(0.6, 22, 380, 1000), 0.5, 0.3)), 0.15, 0.45, -8.0),
+    "tinta_cores": (lambda: (0.7, (molhado(0.9, 0.2), 0.9, 0.14), (molhado(1.15, 0.2), 0.9, 0.23), (molhado(1.45, 0.4), 1.1, 0.31)), 0.14, 0.35, -9.0),
+    "tinta_gota": (lambda: (1.1, (desce(0.3, 700, 200, 6) * onda(0.3, 0.7), 0.4), (molhado(0.5, 0.75), 1.4, 0.32), (desce(0.5, 110, 38) * cai(0.5, 7), 1.0, 0.32), (gotas(0.6, 30, 300, 900), 0.6, 0.38)), 0.18, 0.5, -6.0),
+    # Invocadora: bicho.
+    "invocadora_lanca": (lambda: (0.6, (metal(0.12, 420, 30, (1, 1.9)), 0.3), (assopro(0.15, 500, 2400), 0.5), (tapa(0.7), 1.0, 0.15), (metal(0.3, 540, 16, (1, 2.3, 3.8)), 0.4, 0.15), (zas(1.4, 0.14), 0.7, 0.13)), 0.15, 0.4, -9.0),
+    "invocadora_mordida": (lambda: (0.7, (rosna(0.17, 110, 140), 0.45), (chiado(0.05, 1200, 7000) * cai(0.05, 55), 1.7, 0.17), (metal(0.12, 700, 50, (1, 1.6)), 0.8, 0.17), (baque(1.4, 0.15), 0.6, 0.17), (rosna(0.35, 120, 70), 0.7, 0.19)), 0.18, 0.45, -8.0),
+    "invocadora_patada": (lambda: (0.9, (rosna(0.22, 60, 75), 0.9), (zas(0.6, 0.25), 0.8, 0.14), (baque(0.75, 0.5), 1.2, 0.2), (pedacos(0.2, 14, 900, 3500, 90), 0.6, 0.2)), 0.2, 0.55, -6.5),
+    "invocadora_patas": (lambda: (1.4, (rosna(0.3, 48, 70), 1.0), (cai_no_chao(0.75, 1.0), 1.4, 0.27), (baque(0.65, 0.6), 1.0, 0.285), (rosna(0.6, 70, 42), 0.5, 0.4)), 0.24, 0.8, -4.8),
+    "invocadora_chifres": (lambda: (0.9, (rosna(0.2, 70, 110), 0.8), (metal(0.5, 480, 11, (1, 1.5, 2.7)), 0.6, 0.17), (baque(1.1, 0.3), 0.9, 0.17), (sobe(0.4, 160, 520) * onda(0.4, 0.3), 0.4, 0.17)), 0.2, 0.5, -7.5),
+    "invocadora_garras": (lambda: (0.6, *[(fio(k, 0.13), v, q) for k, v, q in ((0.8, 0.8, 0.14), (0.95, 0.9, 0.23), (0.7, 1.1, 0.31))], (pedacos(0.35, 22, 1200, 4500, 90), 0.5, 0.14)), 0.15, 0.4, -9.5),
+    "invocadora_perna": (lambda: (1.1, (rosna(0.3, 130, 80), 0.9), (chiado(0.04, 1200, 7000) * cai(0.04, 80), 0.9, 0.17), (cai_no_chao(0.9, 0.7), 1.2, 0.32), (rosna(0.4, 90, 55), 0.6, 0.4)), 0.2, 0.6, -6.5),
+    # DJ: cada golpe e um pedaco de musica.
+    "dj_tapas": (lambda: (0.8, (sobe(0.15, 200, 900) * onda(0.15, 0.95), 0.3), (grave_da_caixa(1.1), 1.2, 0.15), (tapa(1.1), 0.7, 0.15), (nota(330, 0.5, 6), 0.3, 0.15), (nota(494, 0.5, 6), 0.25, 0.15)), 0.2, 0.5, -7.5),
+    "dj_disco": (lambda: (0.8, (faixa(2 * ((np.cumsum(np.interp(tempo(0.17), (0, 0.08, 0.17), (300, 1100, 200))) / TAXA) % 1) - 1, 350, 3800), 0.5), (zas(1.6, 0.2), 0.7, 0.16), (tapa(1.3), 0.9, 0.18), (metal(0.25, 990, 20), 0.4, 0.18), (tapa(1.0), 1.0, 0.35), (metal(0.25, 740, 20), 0.4, 0.35)), 0.16, 0.4, -8.5),
+    "dj_grave": (lambda: (1.2, (grave_da_caixa(0.7, 1.0), 1.5, 0.2), (np.sin(TAU * 41 * tempo(0.8)) * cai(0.8, 4, 0.02), 0.8, 0.22), (cai_no_chao(0.8, 0.5), 0.5, 0.2)), 0.18, 0.6, -5.0),
+    "dj_caixa": (lambda: (1.2, (sobe(0.26, 110, 440) * onda(0.26, 0.95), 0.4), (baque(0.8, 0.5), 1.2, 0.27), (grave_da_caixa(0.9, 0.7), 1.0, 0.27), (np.tanh(4 * nota(1480, 0.35, 6)), 0.18, 0.3), (pedacos(0.4, 14, 1300, 4200), 0.5, 0.3)), 0.2, 0.6, -5.5),
+    "dj_volume": (lambda: (0.85, *[(nota(f, 0.22, 12), 0.45, 0.12 + 0.045 * i) for i, f in enumerate((262, 330, 392, 523, 659, 784))], (grave_da_caixa(1.2, 0.35), 1.0, 0.17)), 0.22, 0.5, -8.0),
+    "dj_notas": (lambda: (0.75, *[(junta(0.3, (nota(f, 0.3, 9), 0.5), (tapa(k), 0.6)), 1.0, q) for f, k, q in ((523, 1.0, 0.14), (659, 1.15, 0.23), (988, 1.3, 0.31))]), 0.2, 0.45, -9.5),
+    "dj_voador": (lambda: (1.2, (faixa(2 * ((np.cumsum(np.geomspace(1400, 160, int(0.32 * TAXA))) / TAXA) % 1) - 1, 300, 3500) * onda(0.32, 0.6), 0.4), (grave_da_caixa(0.8, 0.8), 1.3, 0.32), (tapa(0.8), 0.7, 0.32), (nota(196, 0.6, 5), 0.3, 0.32)), 0.2, 0.6, -5.8),
+    # Entregadora: rodinha, neon e mochila.
+    "entregadora_rodas": (lambda: (0.6, (rodinhas(0.4, 1.2), 0.6), (tapa(1.2), 0.9, 0.15), (tapa(1.0), 1.1, 0.25), (metal(0.15, 1250, 30), 0.3, 0.25)), 0.13, 0.35, -9.0),
+    "entregadora_piao": (lambda: (0.85, (rodinhas(0.6, 1.5) , 1.0, 0.08), (zas(1.0, 0.18), 0.7, 0.19), (zas(1.2, 0.18), 0.7, 0.28), (baque(1.2, 0.3), 0.9, 0.2)), 0.15, 0.4, -8.0),
+    "entregadora_mochila": (lambda: (0.65, (zas(0.7, 0.22), 0.8), (baque(1.0, 0.35), 1.1, 0.17), (pedacos(0.3, 16, 400, 2200), 0.7, 0.18), (metal(0.1, 1600, 50), 0.3, 0.17)), 0.14, 0.4, -7.5),
+    "entregadora_atropelo": (lambda: (1.0, (rodinhas(0.27, 1.8), 0.8), (sobe(0.27, 160, 800) * onda(0.27, 0.95), 0.3), (varre_chiado(0.4, 3600, 500) * onda(0.4, 0.2), 1.0, 0.26), (baque(1.0, 0.4), 1.2, 0.28)), 0.18, 0.5, -6.0),
+    "entregadora_rampa": (lambda: (0.8, (rodinhas(0.2, 1.0), 0.8), (metal(0.35, 230, 14, (1, 1.8, 3.1)), 0.7, 0.15), (sobe(0.4, 300, 1300) * onda(0.4, 0.3), 0.3, 0.17), (tapa(0.9), 0.9, 0.17)), 0.17, 0.45, -8.0),
+    "entregadora_pedalada": (lambda: (0.65, (rodinhas(0.5, 1.6), 0.5, 0.08), *[(tapa(1.0 + 0.1 * i), 0.8 + 0.1 * i, 0.14 + 0.083 * i) for i in range(4)]), 0.13, 0.35, -9.5),
+    "entregadora_patins": (lambda: (1.0, (zas(1.0, 0.3), 0.6), (baque(1.1, 0.35), 1.1, 0.32), (rodinhas(0.45, 2.0), 0.9, 0.33), (metal(0.3, 1050, 16), 0.3, 0.32)), 0.16, 0.45, -7.0),
+    # Medica: vidro, agulha e choque.
+    "medica_bisturi": (lambda: (0.5, (fio(1.7, 0.22), 1.1, 0.14), (metal(0.35, 3300, 12, (1, 1.5)), 0.25, 0.15)), 0.12, 0.35, -10.5),
+    "medica_injecao": (lambda: (0.75, (metal(0.06, 2400, 70), 0.4, 0.05), (tapa(1.4), 0.7, 0.17), (varre_chiado(0.4, 2600, 900, 0.5) * onda(0.4, 0.3), 0.7, 0.2), (gotas(0.35, 9, 700, 1500), 0.5, 0.26)), 0.12, 0.35, -10.0),
+    "medica_gas": (lambda: (1.2, (metal(0.3, 2300, 18, (1, 1.42, 2.3, 3.1)), 0.6, 0.22), (pedacos(0.3, 24, 2600, 9000, 90), 0.9, 0.22), (chiado(0.9, 500, 5200) * onda(0.9, 0.2), 0.8, 0.24)), 0.17, 0.5, -8.0),
+    "medica_choque": (lambda: (0.9, (sobe(0.21, 900, 4200) * onda(0.21, 0.95), 0.2), (zumbido(0.45), 0.7, 0.22), (baque(1.1, 0.35), 1.1, 0.22), (chiado(0.06, 2000, 12000) * cai(0.06, 50), 1.2, 0.22)), 0.16, 0.45, -7.0),
+    "medica_seringa": (lambda: (0.85, (gotas(0.16, 8, 300, 700), 0.6), (cai_no_chao(1.3, 0.4), 0.7, 0.17), (varre_chiado(0.4, 700, 3400, 0.6) * onda(0.4, 0.3), 0.9, 0.17), (metal(0.4, 1320, 12), 0.4, 0.17)), 0.17, 0.45, -8.0),
+    "medica_tres": (lambda: (0.6, (metal(0.08, 2900, 60), 0.4), (fio(1.5, 0.12), 0.8, 0.14), (fio(1.7, 0.12), 0.8, 0.23), *[(fio(1.9 + 0.2 * i, 0.12), 0.7, 0.31 + 0.02 * i) for i in range(3)]), 0.13, 0.35, -10.5),
+    "medica_agulha": (lambda: (1.1, (desce(0.3, 1500, 500, 6) * onda(0.3, 0.7), 0.3), (metal(0.4, 980, 12), 0.5, 0.32), (cai_no_chao(1.1, 0.6), 1.0, 0.32), (varre_chiado(0.5, 2400, 700, 0.6) * onda(0.5, 0.2), 0.7, 0.36)), 0.17, 0.5, -7.0),
+    # Capoeirista: atabaque, berimbau e pe na terra.
+    "capoeirista_giros": (lambda: (0.65, (zas(0.8, 0.18), 0.8, 0.06), (tapa(0.8), 0.9, 0.15), (zas(1.0, 0.18), 0.8, 0.18), (tapa(0.95), 1.0, 0.27), (caxixi(), 0.4, 0.15), (caxixi(), 0.4, 0.27)), 0.14, 0.35, -9.0),
+    "capoeirista_volta": (lambda: (0.85, (varre_chiado(0.5, 500, 2200, 0.6) * onda(0.5, 0.45), 1.1), (baque(1.0, 0.35), 1.1, 0.2), (arame(147, 0.5), 0.35, 0.2)), 0.16, 0.4, -7.5),
+    "capoeirista_pes": (lambda: (0.7, (zas(0.7, 0.18), 0.6), (baque(1.2, 0.3), 1.0, 0.18), (baque(1.0, 0.3), 0.9, 0.2), (desce(0.4, 165, 82, 26) * cai(0.4, 9), 0.7, 0.18)), 0.15, 0.4, -7.5),
+    "capoeirista_mortal": (lambda: (1.0, (zas(0.6, 0.35), 0.8, 0.12), (arame(196, 0.4), 0.4, 0.05), (baque(0.9, 0.4), 1.2, 0.27), (pedacos(0.4, 24, 900, 4000), 0.5, 0.3)), 0.17, 0.5, -6.8),
+    "capoeirista_bananeira": (lambda: (0.8, (caxixi(), 0.5), (zas(0.9, 0.3), 0.9, 0.12), (tapa(0.8), 1.0, 0.17), (arame(165, 0.5), 0.5, 0.17), (arame(220, 0.45), 0.4, 0.26)), 0.17, 0.45, -8.5),
+    "capoeirista_parafuso": (lambda: (0.65, *[(junta(0.2, (zas(0.9 + 0.15 * i, 0.14), 0.7), (tapa(0.9 + 0.1 * i), 0.8, 0.05)), 1.0, 0.09 + 0.083 * i) for i in range(3)], (caxixi(), 0.4, 0.31)), 0.14, 0.35, -9.5),
+    "capoeirista_calcanhar": (lambda: (1.0, (zas(0.6, 0.3), 0.8), (baque(0.8, 0.45), 1.2, 0.32), (desce(0.5, 150, 74, 26) * cai(0.5, 8), 0.8, 0.32), (pedacos(0.5, 34, 700, 3800), 0.6, 0.33)), 0.18, 0.5, -6.0),
+}
+
+
+def do_combo(partes, quanto, dura):
+    return lambda _: sala(junta(*partes()), quanto, dura)
+
+
+SONS.update({nome: (do_combo(*receita[:3]), 1, receita[3]) for nome, receita in COMBOS.items()})
 
 
 def alto(y):

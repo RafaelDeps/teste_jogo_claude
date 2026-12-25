@@ -13,6 +13,61 @@
 [ext_resource type="Resource" path="res://dados/golpes/agua.tres" id="agua"]
 [ext_resource type="Resource" path="res://dados/golpes/terra.tres" id="terra"]
 [ext_resource type="Resource" path="res://dados/golpes/quatro_elementos.tres" id="quatro_elementos"]
+[ext_resource type="Script" path="res://jogo/regras/dados/dados_combo.gd" id="combo"]
+[ext_resource type="Resource" path="res://dados/golpes/combos/elementos/fogo.tres" id="g_fogo"]
+[ext_resource type="Resource" path="res://dados/golpes/combos/elementos/agua.tres" id="g_agua"]
+[ext_resource type="Resource" path="res://dados/golpes/combos/elementos/pedra.tres" id="g_pedra"]
+[ext_resource type="Resource" path="res://dados/golpes/combos/elementos/punho.tres" id="g_punho"]
+[ext_resource type="Resource" path="res://dados/golpes/combos/elementos/coluna.tres" id="g_coluna"]
+[ext_resource type="Resource" path="res://dados/golpes/combos/elementos/vento.tres" id="g_vento"]
+[ext_resource type="Resource" path="res://dados/golpes/combos/elementos/cometa.tres" id="g_cometa"]
+[ext_resource type="Resource" path="res://dados/golpes/pesado_meio.tres" id="pesado_meio"]
+[ext_resource type="Resource" path="res://dados/golpes/aereo_2.tres" id="aereo_2"]
+[ext_resource type="Resource" path="res://dados/golpes/aereo_3.tres" id="aereo_3"]
+
+[sub_resource type="Resource" id="c_fogo"]
+script = ExtResource("combo")
+titulo = "PUNHOS DE FOGO"
+comando = "L L L L"
+golpe = ExtResource("g_fogo")
+
+[sub_resource type="Resource" id="c_agua"]
+script = ExtResource("combo")
+titulo = "CHICOTE DE ÁGUA"
+comando = "L L ... L"
+golpe = ExtResource("g_agua")
+
+[sub_resource type="Resource" id="c_pedra"]
+script = ExtResource("combo")
+titulo = "PEDRA QUE SOBE"
+comando = "L P P"
+golpe = ExtResource("g_pedra")
+
+[sub_resource type="Resource" id="c_punho"]
+script = ExtResource("combo")
+titulo = "PUNHO DE PEDRA"
+comando = "L P ... P"
+golpe = ExtResource("g_punho")
+
+[sub_resource type="Resource" id="c_coluna"]
+script = ExtResource("combo")
+titulo = "COLUNA DE AR"
+comando = "L L P"
+golpe = ExtResource("g_coluna")
+papel = 1
+
+[sub_resource type="Resource" id="c_vento"]
+script = ExtResource("combo")
+titulo = "RAJADAS DE VENTO"
+comando = "ar: L L L L"
+golpe = ExtResource("g_vento")
+
+[sub_resource type="Resource" id="c_cometa"]
+script = ExtResource("combo")
+titulo = "COMETA"
+comando = "ar: L ... P"
+golpe = ExtResource("g_cometa")
+papel = 2
 
 [resource]
 script = ExtResource("s")
@@ -20,7 +75,7 @@ nome = "Elementalista"
 cor = Color(0.93, 0.33, 0.16, 1)
 cor_alternativa = Color(0.16, 0.5, 0.86, 1)
 pulos = 3
-fator_vida = 1.05
+fator_vida = 1.03
 fator_velocidade = 0.95
 fator_dano = 1.0
 fator_dash = 1.1
@@ -30,3 +85,8 @@ aereo = ExtResource("aereo")
 poderes = Array[ExtResource("p")]([ExtResource("fogo"), ExtResource("agua"), ExtResource("terra")])
 passiva = &"ar"
 especial = ExtResource("quatro_elementos")
+jeito = "Flui de um elemento para o outro."
+combos = Array[ExtResource("combo")]([SubResource("c_fogo"), SubResource("c_agua"), SubResource("c_pedra"), SubResource("c_punho"), SubResource("c_coluna"), SubResource("c_vento"), SubResource("c_cometa")])
+pesado_meio = ExtResource("pesado_meio")
+aereo_2 = ExtResource("aereo_2")
+aereo_3 = ExtResource("aereo_3")

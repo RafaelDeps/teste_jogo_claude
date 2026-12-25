@@ -1,0 +1,18 @@
+[gd_resource type="Resource" script_class="DadosAssinatura" format=3]
+
+[ext_resource type="Script" path="res://jogo/regras/dados/dados_assinatura.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+nome = &"ronin_relampago"
+preparo = 15
+ativo = 4
+recuperacao = 26
+dano = 188.0
+arremesso = Vector2(18, 7)
+pausa_impacto = 10
+altura = 1.1
+cancela_em = 492
+alcance = 2.0
+raio = 1.3
+avanco = 0.8

@@ -488,8 +488,8 @@ func _nome_do_round(p: Partida) -> String:
 ## Duas linhas: cabem entre os botoes dos poderes e a outra ponta da tela.
 func _dicas() -> PackedStringArray:
 	if leitor and leitor.usando_controle:
-		return ["A pula   B dash   X leve   Y pesado   LT defende   Baixo parry", "L3 especial   Cima provoca   R3 trava a mira   Start pausa"]
-	return ["WASD anda   Espaço pula   Shift dash   Mouse bate   Ctrl defende   G parry", "F especial   T provoca   Tab trava a mira   C troca   Esc pausa"]
+		return ["A pula   B dash   X leve   Y pesado   LT defende   Baixo parry", "L3 especial   Cima provoca   R3 trava a mira   Start pausa e combos"]
+	return ["WASD anda   Espaço pula   Shift dash   Mouse bate   Ctrl defende   G parry", "F especial   T provoca   Tab trava a mira   C troca   Esc pausa e combos"]
 
 
 func _fim_do_round() -> String:

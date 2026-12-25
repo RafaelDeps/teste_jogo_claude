@@ -13,6 +13,60 @@
 [ext_resource type="Resource" path="res://dados/golpes/investida.tres" id="investida"]
 [ext_resource type="Resource" path="res://dados/golpes/pisao.tres" id="pisao"]
 [ext_resource type="Resource" path="res://dados/golpes/cravada.tres" id="cravada"]
+[ext_resource type="Script" path="res://jogo/regras/dados/dados_combo.gd" id="combo"]
+[ext_resource type="Resource" path="res://dados/golpes/combos/campea/cotovelo.tres" id="g_cotovelo"]
+[ext_resource type="Resource" path="res://dados/golpes/combos/campea/tapao.tres" id="g_tapao"]
+[ext_resource type="Resource" path="res://dados/golpes/combos/campea/cabeca.tres" id="g_cabeca"]
+[ext_resource type="Resource" path="res://dados/golpes/combos/campea/ombro.tres" id="g_ombro"]
+[ext_resource type="Resource" path="res://dados/golpes/combos/campea/alto.tres" id="g_alto"]
+[ext_resource type="Resource" path="res://dados/golpes/combos/campea/tapas.tres" id="g_tapas"]
+[ext_resource type="Resource" path="res://dados/golpes/combos/campea/voador.tres" id="g_voador"]
+[ext_resource type="Resource" path="res://dados/golpes/pesado_abre.tres" id="pesado_abre"]
+[ext_resource type="Resource" path="res://dados/golpes/pesado_meio.tres" id="pesado_meio"]
+
+[sub_resource type="Resource" id="c_cotovelo"]
+script = ExtResource("combo")
+titulo = "COTOVELADA"
+comando = "L L L"
+golpe = ExtResource("g_cotovelo")
+
+[sub_resource type="Resource" id="c_tapao"]
+script = ExtResource("combo")
+titulo = "TAPÃO DUPLO"
+comando = "P P"
+golpe = ExtResource("g_tapao")
+
+[sub_resource type="Resource" id="c_cabeca"]
+script = ExtResource("combo")
+titulo = "CABEÇADA"
+comando = "L P P"
+golpe = ExtResource("g_cabeca")
+
+[sub_resource type="Resource" id="c_ombro"]
+script = ExtResource("combo")
+titulo = "POR CIMA DO OMBRO"
+comando = "P P ... P"
+golpe = ExtResource("g_ombro")
+
+[sub_resource type="Resource" id="c_alto"]
+script = ExtResource("combo")
+titulo = "PARA O ALTO"
+comando = "P L"
+golpe = ExtResource("g_alto")
+papel = 1
+
+[sub_resource type="Resource" id="c_tapas"]
+script = ExtResource("combo")
+titulo = "TAPAS NO AR"
+comando = "ar: L L"
+golpe = ExtResource("g_tapas")
+
+[sub_resource type="Resource" id="c_voador"]
+script = ExtResource("combo")
+titulo = "COTOVELO VOADOR"
+comando = "ar: P P"
+golpe = ExtResource("g_voador")
+papel = 2
 
 [resource]
 script = ExtResource("s")
@@ -21,9 +75,9 @@ em_teste = true
 cor = Color(1, 0.72, 0.16, 1)
 cor_alternativa = Color(0.3, 0.62, 1, 1)
 pulos = 2
-fator_vida = 1.26
+fator_vida = 1.34
 fator_velocidade = 0.9
-fator_dano = 1.05
+fator_dano = 1.09
 fator_dash = 1.3
 leves = Array[ExtResource("g")]([ExtResource("leve_1"), ExtResource("leve_2"), ExtResource("leve_3"), ExtResource("leve_4")])
 pesado = ExtResource("pesado")
@@ -31,3 +85,7 @@ aereo = ExtResource("aereo")
 poderes = Array[ExtResource("p")]([ExtResource("agarrao"), ExtResource("investida"), ExtResource("pisao")])
 passiva = &"plateia"
 especial = ExtResource("cravada")
+jeito = "Pesado primeiro, e a plateia grita."
+combos = Array[ExtResource("combo")]([SubResource("c_cotovelo"), SubResource("c_tapao"), SubResource("c_cabeca"), SubResource("c_ombro"), SubResource("c_alto"), SubResource("c_tapas"), SubResource("c_voador")])
+pesado_abre = ExtResource("pesado_abre")
+pesado_meio = ExtResource("pesado_meio")

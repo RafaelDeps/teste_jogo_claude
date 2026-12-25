@@ -223,3 +223,13 @@ func _nuvem(l: Luta) -> Efeito:
 
 func _poder(l: Luta, i: int) -> DadosPoder:
 	return l.lutadores[0].dados.poderes[i]
+
+
+func test_injecao_do_combo_envenena_dentro_do_limite_da_seringa() -> void:
+	var l := AjudaLuta.luta_com("medica", 1.5)
+	var seringa := _poder(l, 0)
+	var injecao: DadosAssinatura = l.lutadores[0].dados.combos[1].golpe
+	assert_float(injecao.veneno_dano * injecao.veneno_vezes).is_between(1.0, seringa.veneno_dano * seringa.veneno_vezes)
+	AjudaLuta.fazer(l, "L L ... L")
+	assert_int(AjudaLuta.ate(l, 30, func() -> bool: return l.lutadores[0].conectou)).is_greater_equal(0)
+	assert_int(l.lutadores[1].veneno_vezes).is_equal(injecao.veneno_vezes)

@@ -1,7 +1,7 @@
 extends GdUnitTestSuite
 ## O que o jogador le fica em portugues do Brasil: nada de "tu", "teu" ou "ganhaste".
 
-const FORA := "(?i)\\b(tu|teu|teus|tua|tuas|contigo|[a-z]+aste|[a-z]+este[!?]|ecrã|equipa|utilizador|escolhe o)\\b"
+const FORA := "(?i)\\b(tu|teu|teus|tua|tuas|contigo|(?!guindaste\\b)[a-z]+aste|[a-z]+este[!?]|ecrã|equipa|utilizador|escolhe o)\\b"
 
 
 func test_nenhum_texto_de_portugal() -> void:

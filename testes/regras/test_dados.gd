@@ -5,7 +5,10 @@ extends GdUnitTestSuite
 func test_todos_os_arquivos_sao_validos() -> void:
 	var problemas: Array[String] = []
 	var total := 0
-	for pasta: String in ["res://dados", "res://dados/golpes", "res://dados/lutadores"]:
+	var pastas: Array[String] = ["res://dados", "res://dados/golpes", "res://dados/lutadores"]
+	for sub in DirAccess.get_directories_at("res://dados/golpes/combos"):
+		pastas.append("res://dados/golpes/combos/" + sub)
+	for pasta in pastas:
 		for arquivo in DirAccess.get_files_at(pasta):
 			if not arquivo.ends_with(".tres"):
 				continue
@@ -29,6 +32,67 @@ func test_so_lutador_de_treino_pode_nao_ter_poderes() -> void:
 	assert_array(Array(l.validar())).is_empty()
 	l.treino = false
 	assert_array(Array(l.validar())).is_not_empty()
+
+
+func test_validacao_da_lista_de_combos() -> void:
+	var certa := ["L L L L", "L ... L L", "L L P", "L L ... P", "L P", "ar: L L L", "ar: L ... P"]
+	assert_array(Array(_lista(certa).validar())).is_empty()
+	var sete := _lista(certa)
+	sete.combos.pop_back()
+	assert_array(Array(sete.validar())).is_not_empty()
+	assert_array(Array(_lista(["L L L L", "L L L L", "L L P", "L L ... P", "L P", "ar: L L L", "ar: L ... P"]).validar())).is_not_empty()
+	assert_array(Array(_lista(["L L L L", "L P P", "L L P", "P P", "L P", "ar: L L L", "ar: L P"]).validar())).is_not_empty()
+	assert_array(Array(_lista(["L ... L L", "L P P", "L L P", "P P", "L P", "ar: L P L", "ar: L P"]).validar())).is_not_empty()
+
+
+func test_validacao_acusa_o_que_falta_em_cada_lista() -> void:
+	var certa := ["L L L L", "L ... L L", "L L P", "L L ... P", "L P", "ar: L L L", "ar: L ... P"]
+	for campo: StringName in [&"leve_ritmo", &"aereo_2"]:
+		var l := _lista(certa)
+		l.set(campo, null)
+		assert_array(Array(l.validar())).override_failure_message(campo).is_not_empty()
+	var sem_subida := _lista(certa)
+	sem_subida.combos[4].papel = DadosCombo.Papel.NENHUM
+	assert_array(Array(sem_subida.validar())).is_not_empty()
+	var sem_jeito := _lista(certa)
+	sem_jeito.jeito = ""
+	assert_array(Array(sem_jeito.validar())).is_not_empty()
+	var comprido := _lista(certa)
+	comprido.combos[0].titulo = "UM NOME COMPRIDO DEMAIS"
+	assert_array(Array(comprido.validar())).is_not_empty()
+
+
+func test_golpe_no_meio_de_outro_comando_nao_pode_arremessar() -> void:
+	var l := _lista(["P P", "P P ... P", "L L L", "L P P", "L P", "ar: L L", "ar: P P"])
+	assert_array(Array(l.validar())).is_not_empty()
+	l.combos[0].golpe.arremesso = Vector2.ZERO
+	l.combos[0].golpe.atordoamento = 26
+	l.combos[4].golpe.arremesso = Vector2.ZERO
+	l.combos[4].golpe.atordoamento = 26
+	assert_array(Array(l.validar())).is_empty()
+
+
+func test_validacao_da_assinatura() -> void:
+	assert_array(Array(AjudaLuta.assinatura("x").validar())).is_empty()
+	for caso: Array in [[&"preparo", 7], [&"recarga", 60], [&"corpo_a_corpo", false], [&"nome", &""]]:
+		var g := AjudaLuta.assinatura("x")
+		g.set(caso[0], caso[1])
+		assert_array(Array(g.validar())).override_failure_message(str(caso)).is_not_empty()
+	var mao := AjudaLuta.assinatura("x")
+	mao.lugar = DadosAssinatura.Lugar.NO_CHAO
+	mao.distancia = 4.0
+	assert_array(Array(mao.validar())).is_not_empty()
+	mao.aparavel = false
+	assert_array(Array(mao.validar())).is_empty()
+
+
+## O quinto comando joga para cima e o ultimo derruba, como nas listas de verdade.
+func _lista(comandos: Array) -> DadosLutador:
+	var l := AjudaLuta.com_combos(comandos)
+	l.jeito = "Luta de teste."
+	l.combos[4].papel = DadosCombo.Papel.SOBE
+	l.combos[-1].papel = DadosCombo.Papel.DESCE
+	return l
 
 
 func test_combo_de_4_leves_encaixa_com_os_tempos_reais() -> void:

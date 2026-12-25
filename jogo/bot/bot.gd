@@ -19,12 +19,12 @@ const CHANCE_DE_FUGIR_DO_PIOR := 0.6
 const CHANCE_DERRUBAR := 0.55
 const CHANCE_PROVOCAR := 0.12
 ## De longe, ou com o inimigo caido um pouco mais perto, da tempo de provocar.
-const LONGE_PARA_PROVOCAR := 8.0
-const CAIDO_PARA_PROVOCAR := 5.5
+const LONGE_PARA_PROVOCAR := 9.5
+const CAIDO_PARA_PROVOCAR := 8.0
 ## Quanto a mais ele aposta em emendar outra arma quando a troca esta quente.
 const OUSADIA_QUENTE := 0.3
 ## Vontade de chegar pela corrente, so de longe (de perto ela o deixa aberto), e quando pular de novo.
-const PESO_CORRENTE := 16
+const PESO_CORRENTE := 26
 const SUBIDA_ACABANDO := 4.0
 ## Parte da vontade de usar poder que vai para um dado no meio do golpe.
 const CHANCE_DO_DADO := 0.3
@@ -52,6 +52,8 @@ class Vista:
 	## Metros por passo do tiro ou da investida, ou 0 se bate parado.
 	var rapidez := 0.0
 	var agarra := false
+	## Parado no meio de um combo, com um golpe ainda por vir.
+	var pausando := false
 	## Passo da luta em que o estado comecou: diferencia um golpe do outro.
 	var inicio := -1
 
@@ -84,6 +86,8 @@ var _estouro_lido := -1
 var _estouro_ignorado := false
 var _guarda_lida := -1
 var _guarda_ignorada := false
+var _pausa_lida := -1
+var _combos := BotCombos.new()
 
 
 func _init(d: DadosBot, semente: int) -> void:
@@ -122,6 +126,10 @@ func _escolher(luta: Luta, eu: Lutador) -> Comando:
 		if c.acao == Comando.Acao.NENHUMA:
 			_jogar_junto(luta, eu, c)
 		return c
+	if _combos.pausando(eu):
+		c.mover = rumo.normalized() * 0.4
+		c.apertar(_combos.esperar(eu))
+		return c
 	if _fugir_de_efeito(luta, eu, c):
 		return c
 	if _parry_em >= 0:
@@ -133,6 +141,8 @@ func _escolher(luta: Luta, eu: Lutador) -> Comando:
 	if _respeitar_guarda(luta, eu, rumo, c):
 		return c
 	if _responder_ataque(luta, eu, alvo, rumo, c):
+		return c
+	if _no_meio_do_combo(luta, eu, alvo) or _ler_pausa(eu, alvo, rumo, c):
 		return c
 	if _punir_erro(luta, eu, alvo, rumo, c):
 		return c
@@ -187,6 +197,8 @@ func _esperar_o_parry(eu: Lutador, c: Comando) -> Comando:
 
 ## Parry errado deixa aberto: bate se o golpe chegar depois da janela e antes de ele se fechar. Uma leitura por parry.
 func _punir_erro(luta: Luta, eu: Lutador, alvo: Vista, rumo: Vector2, c: Comando) -> bool:
+	if _combos.fora_do_ritmo(luta, eu):
+		return false
 	if alvo.estado != Lutador.Estado.APARANDO or alvo.inicio == _parry_visto or eu.estado != Lutador.Estado.LIVRE or eu.no_ar():
 		return false
 	var g := luta.gerais
@@ -208,6 +220,7 @@ func _fotografar(inimigo: Lutador, passo: int) -> void:
 	v.posicao = inimigo.posicao
 	v.estado = inimigo.estado
 	v.passos = inimigo.passos_no_estado
+	v.pausando = Combos.esperando(inimigo)
 	if inimigo.golpe_atual:
 		var poder := inimigo.golpe_atual as DadosPoder
 		v.preparo = inimigo.golpe_atual.preparo
@@ -217,7 +230,18 @@ func _fotografar(inimigo: Lutador, passo: int) -> void:
 			v.rapidez = poder.velocidade_tiro / Movimento.PASSOS_POR_SEGUNDO if poder.velocidade_tiro > 0.0 else poder.distancia / poder.ativo
 		v.agarra = inimigo.golpe_atual.nome in BotPoderes.AGARRA
 		# O dado em si nao fere ninguem.
+		var proprio := poder as DadosAssinatura
+		if proprio:
+			v.fere = true
+			v.rapidez = 0.0
+			v.alcance = maxf(ALCANCE_COMUM, proprio.distancia + proprio.alcance + proprio.avanco + proprio.raio)
+			_guardar_foto(v, inimigo, passo)
+			return
 		v.alcance = 0.0 if poder is DadosDado else maxf(ALCANCE_COMUM, poder.distancia if poder else 0.0)
+	_guardar_foto(v, inimigo, passo)
+
+
+func _guardar_foto(v: Vista, inimigo: Lutador, passo: int) -> void:
 	v.inicio = passo - inimigo.passos_no_estado
 	_fotos.append(v)
 	while _fotos.size() > dados.atraso + 1:
@@ -404,10 +428,17 @@ func _emendar(luta: Luta, eu: Lutador, rumo: Vector2, c: Comando) -> void:
 	var golpe := luta.passo - eu.passos_no_estado
 	if not eu.conectou or golpe == _golpe_emendado:
 		return
+	var proprio := eu.golpe_atual as DadosAssinatura
+	if proprio and eu.batida < proprio.batidas - 1:
+		return
 	_golpe_emendado = golpe
 	if _sorte(dados.erro):
 		return
-	var fim := eu.golpe_atual.arremessa() or eu.indice_leve + 1 >= dados.combo
+	var tem_lista := not eu.dados.combos.is_empty()
+	if tem_lista and BotCombos.sobe(eu, eu.combo_no):
+		_pular_atras(eu, rumo, c)
+		return
+	var fim := eu.golpe_atual.arremessa() or eu.dados.arvore().nos[eu.combo_no].toques >= dados.combo
 	var quente := OUSADIA_QUENTE if eu.passos_arma > 0 else 0.0
 	if fim and _sorte(dados.poder + quente):
 		var acao := BotPoderes.servir(luta, eu, rumo.length(), true, _rng)
@@ -420,12 +451,48 @@ func _emendar(luta: Luta, eu: Lutador, rumo: Vector2, c: Comando) -> void:
 			c.apertar(Comando.Acao.DASH)
 			_mudar_plano(Plano.ATACAR, 30)
 		return
+	if tem_lista and eu.combo_no > 0:
+		c.apertar(_combos.seguir(luta, eu, dados, _rng))
+		return
 	if eu.no_ar():
 		return
-	if eu.indice_leve + 1 < dados.combo:
+	if eu.dados.arvore().nos[eu.combo_no].toques < dados.combo:
 		c.apertar(Comando.Acao.PESADO if _sorte(0.15) else Comando.Acao.LEVE)
 	elif _sorte(0.3):
 		c.apertar(Comando.Acao.PESADO)
+
+
+## Ergueu: sobe junto e bate no alto.
+func _pular_atras(eu: Lutador, rumo: Vector2, c: Comando) -> void:
+	if eu.pulos_restantes <= 0:
+		return
+	c.mover = rumo.normalized()
+	c.apertar(Comando.Acao.PULO)
+	_mudar_plano(Plano.SALTAR, 45)
+
+
+## Preso no combo de quem tem lista, nao aperta golpe no escuro: espera se soltar para ler a pausa.
+func _no_meio_do_combo(luta: Luta, eu: Lutador, alvo: Vista) -> bool:
+	return dados.le_pausa and eu.estado == Lutador.Estado.ATORDOADO and not luta.inimigo_de(eu).dados.combos.is_empty() \
+			and (alvo.pausando or alvo.estado == Lutador.Estado.ATACANDO)
+
+
+## Parado depois de bater, ele ainda tem um golpe guardado. Uma leitura por pausa.
+func _ler_pausa(eu: Lutador, alvo: Vista, rumo: Vector2, c: Comando) -> bool:
+	if not dados.le_pausa or not alvo.pausando or alvo.inicio == _pausa_lida or eu.estado != Lutador.Estado.LIVRE or eu.no_ar():
+		return false
+	if rumo.length() > ALCANCE_COMUM:
+		return false
+	_pausa_lida = alvo.inicio
+	if not _sorte(dados.parry):
+		return false
+	if _sorte(dados.parry * 0.5):
+		_parry_em = ANTES_DO_GOLPE
+		_esperar_o_parry(eu, c)
+		return true
+	_guardando = PASSOS_GUARDA + ANTES_DO_GOLPE
+	c.defender = true
+	return true
 
 
 ## Inimigo esperando o golpe para devolver: anda em volta ate a postura acabar. Uma chance de cair nela por postura.
@@ -538,6 +605,9 @@ func _seguir_plano(luta: Luta, eu: Lutador, rumo: Vector2, c: Comando) -> void:
 		if pela_tinta != Vector2.ZERO:
 			c.mover = pela_tinta
 			return
+	if _plano in [Plano.ATACAR, Plano.PESADO, Plano.SALTAR] and _combos.fora_do_ritmo(luta, eu):
+		c.mover = frente
+		return
 	match _plano:
 		Plano.APROXIMAR:
 			c.mover = frente
@@ -550,7 +620,7 @@ func _seguir_plano(luta: Luta, eu: Lutador, rumo: Vector2, c: Comando) -> void:
 		Plano.ATACAR:
 			c.mover = frente
 			if distancia < PERTO:
-				_apertar_e_replanejar(c, Comando.Acao.LEVE)
+				_apertar_e_replanejar(c, _combos.abrir(eu, dados, _rng))
 		Plano.PESADO:
 			c.mover = frente
 			if distancia < PERTO + 0.3:
@@ -560,7 +630,7 @@ func _seguir_plano(luta: Luta, eu: Lutador, rumo: Vector2, c: Comando) -> void:
 			if not eu.no_ar():
 				c.apertar(Comando.Acao.PULO)
 			elif distancia < PERTO:
-				_apertar_e_replanejar(c, Comando.Acao.LEVE)
+				_apertar_e_replanejar(c, _combos.abrir(eu, dados, _rng))
 		Plano.INVESTIR:
 			c.mover = frente
 			if eu.cargas_dash > 0 and distancia > PERTO:

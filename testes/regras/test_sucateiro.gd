@@ -246,3 +246,17 @@ func _poder(l: Luta, i: int) -> DadosPoder:
 
 func _no_chao(l: Luta) -> Array:
 	return l.efeitos.filter(func(e: Efeito) -> bool: return e.tipo == Efeito.Tipo.SUCATA and e.fase == KitSucateiro.Sucata.NO_CHAO)
+
+
+func test_no_combo_o_ima_traz_quem_ficou_longe() -> void:
+	var l := AjudaLuta.luta_com("sucateiro", 3.8)
+	AjudaLuta.fazer(l, "L ... P")
+	assert_str(l.lutadores[0].golpe_atual.nome).is_equal("sucateiro_cabecada")
+	assert_int(AjudaLuta.ate(l, 30, func() -> bool: return l.lutadores[0].conectou)).is_greater_equal(0)
+
+
+func test_sucata_na_cara_segura_para_o_motor() -> void:
+	var l := AjudaLuta.luta_com("sucateiro", 1.5)
+	AjudaLuta.fazer(l, "P P")
+	assert_int(AjudaLuta.ate(l, 30, func() -> bool: return l.lutadores[0].conectou)).is_greater_equal(0)
+	assert_int(l.lutadores[1].estado).is_equal(Lutador.Estado.ATORDOADO)

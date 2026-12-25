@@ -7,12 +7,16 @@ const FUMACA := Color(0.33, 0.12, 0.6)
 const BORDA := Color(0.62, 0.3, 1.0)
 const NUMERO := Color(1.0, 1.0, 1.0)
 
+## Tamanho do estouro de cada golpe de combo em quem ele pega.
+const FORCA_DO_COMBO := { &"apostador_eco": 0.6, &"apostador_punho": 0.8, &"apostador_garra": 0.35, &"apostador_braco": 0.95, &"apostador_gancho": 0.6, &"apostador_baralho": 0.45, &"apostador_mergulho": 0.75 }
+
 var _correntes: Array[CorrenteVisao] = []
 ## O que aparece na mao durante o aviso de cada poder.
 var _leques: Array[Node3D] = []
 var _laminas: Array[MeshInstance3D] = []
 ## O dado com que ele brinca nas cenas.
 var _dados: Array[MeshInstance3D] = []
+var _combos: Array[SombrasCombo] = []
 
 ## Quando o dado sai da mao e quando volta, em cada cena.
 const BRINCA := { &"entrada": Vector2(0.85, 1.35), &"provocacao": Vector2(0.16, 0.62) }
@@ -60,6 +64,10 @@ func montar(em: EfeitosPoder) -> void:
 		_leques.append(leque)
 		_laminas.append(CorteVisao.nova())
 		_dados.append(DadoVisao.novo())
+		var sombras := SombrasCombo.new()
+		em.add_child(sombras)
+		sombras.montar(em)
+		_combos.append(sombras)
 		for no: Node3D in [leque, _laminas[i], _dados[i]]:
 			no.top_level = true
 			no.hide()
@@ -69,6 +77,16 @@ func montar(em: EfeitosPoder) -> void:
 func limpar() -> void:
 	for no: Node3D in _correntes + _leques + _laminas + _dados:
 		no.hide()
+	for sombras in _combos:
+		sombras.limpar()
+
+
+func punho_do_braco(quem: int) -> Vector3:
+	return _combos[quem].punho()
+
+
+func mao_do_chao(quem: int) -> Vector3:
+	return _combos[quem].garra()
 
 
 func reagir(e: Evento, luta: Luta) -> void:
@@ -80,6 +98,8 @@ func reagir(e: Evento, luta: Luta) -> void:
 				_estourar(e.posicao, 0.7)
 			elif e.nome == &"corte":
 				_estourar(e.posicao, 1.2)
+			elif FORCA_DO_COMBO.has(e.nome):
+				_estourar(e.posicao, FORCA_DO_COMBO[e.nome])
 		Evento.Tipo.ESPECIAL_SAIU:
 			var l := luta.lutadores[e.quem]
 			if l.dados.corrente and e.nome != &"roubo":
@@ -94,6 +114,8 @@ func acompanhar(l: Lutador, luta: Luta, _tempo: float, delta: float) -> void:
 		return
 	var boneco := casa.bonecos[l.indice]
 	_na_mao(l)
+	_combos[l.indice].vestir(boneco.corpo)
+	_combos[l.indice].seguir(l, boneco, delta)
 	_encenar(l, boneco, delta)
 	_puxar_sombra(l, luta, delta)
 	if l.pressa > 0 and _plano(l.velocidade) > 1.0 and EfeitosPoder.as_vezes(75.0, delta):
@@ -139,11 +161,12 @@ func _na_mao(l: Lutador) -> void:
 	var avisando := p != null and l.estado == Lutador.Estado.ATACANDO and l.passos_no_estado <= p.preparo
 	var leque := _leques[l.indice]
 	var lamina := _laminas[l.indice]
-	leque.visible = avisando and p.nome == &"cartas"
+	var cortando := p != null and l.estado == Lutador.Estado.ATACANDO and p.nome == &"apostador_baralho" and l.passos_no_estado <= p.preparo + p.ativo
+	leque.visible = cortando or (avisando and p.nome == &"cartas")
 	lamina.visible = avisando and p.nome == &"corte"
-	if not avisando:
+	if not avisando and not cortando:
 		return
-	var quanto := float(l.passos_no_estado) / p.preparo
+	var quanto := minf(1.0, float(l.passos_no_estado) / p.preparo) * (0.7 if cortando else 1.0)
 	var mao := casa.bonecos[l.indice].mao(true)
 	var frente := Basis.looking_at(l.direcao)
 	if leque.visible:

@@ -60,7 +60,7 @@ func preparar_round(luta: Luta) -> void:
 		KitCapoeirista.parar(l)
 		l.preso_na_defesa = 0
 		l.passos_recuo = 0
-		l.proximo_leve = 0
+		Combos.largar(l)
 		l.mudar(Lutador.Estado.LIVRE)
 	for l in luta.lutadores:
 		l.alvo = Alvo.mais_perto(luta, l)

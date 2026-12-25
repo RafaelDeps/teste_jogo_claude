@@ -1,0 +1,18 @@
+[gd_resource type="Resource" script_class="DadosAssinatura" format=3]
+
+[ext_resource type="Script" path="res://jogo/regras/dados/dados_assinatura.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+nome = &"capoeirista_mortal"
+preparo = 14
+ativo = 6
+recuperacao = 22
+dano = 45.0
+arremesso = Vector2(12, 9)
+pausa_impacto = 8
+altura = 0.9
+cancela_em = 492
+alcance = 1.4
+raio = 1.4
+avanco = 1.6

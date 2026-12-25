@@ -1,0 +1,19 @@
+[gd_resource type="Resource" script_class="DadosAssinatura" format=3]
+
+[ext_resource type="Script" path="res://jogo/regras/dados/dados_assinatura.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+nome = &"dj_tapas"
+preparo = 9
+ativo = 6
+recuperacao = 20
+dano = 96.0
+arremesso = Vector2(13, 7)
+pausa_impacto = 6
+altura = 1.1
+cancela_em = 492
+lugar = 1
+alcance = 0.0
+raio = 2.0
+avanco = 1.0

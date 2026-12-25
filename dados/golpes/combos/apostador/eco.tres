@@ -1,0 +1,22 @@
+[gd_resource type="Resource" script_class="DadosAssinatura" format=3]
+
+[ext_resource type="Script" path="res://jogo/regras/dados/dados_assinatura.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+nome = &"apostador_eco"
+preparo = 9
+ativo = 11
+recuperacao = 18
+dano = 45.0
+arremesso = Vector2(14, 7)
+pausa_impacto = 6
+altura = 1.1
+cancela_em = 492
+dano_final = 40.0
+batidas = 2
+intervalo = 8
+atordoamento = 20
+alcance = 1.4
+raio = 1.1
+avanco = 1.2

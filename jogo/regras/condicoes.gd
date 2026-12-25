@@ -54,6 +54,12 @@ static func do_golpe(p: DadosPoder, de: Lutador, em: Lutador) -> void:
 		envenenar(em, de, p.veneno_dano, p.veneno_vezes, p.veneno_intervalo)
 	if p.marca_passos > 0:
 		marcar(em, de, p.marca_passos)
+	if p.queima_vezes > 0:
+		em.queima_vezes = maxi(em.queima_vezes, p.queima_vezes)
+		em.queima_dano = p.queima_dano
+		em.queima_de = de.indice
+		em.queima_intervalo = p.queima_intervalo
+		em.queima_falta = p.queima_intervalo
 
 
 static func avancar(luta: Luta, l: Lutador) -> void:

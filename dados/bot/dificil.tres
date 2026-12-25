@@ -10,3 +10,5 @@ parry = 0.9
 poder = 0.7
 combo = 4
 ritmo = 9
+repertorio = 2
+le_pausa = true

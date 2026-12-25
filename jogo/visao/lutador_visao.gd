@@ -33,6 +33,8 @@ const ENERGIA := Color(0.1, 0.45, 1.0)
 const ENERGIA_CONTORNO := Color(0.35, 0.85, 1.0)
 const ENERGIA_GROSSA := 2.6
 ## Clarao de quem perdeu vida atras da defesa.
+## A pausa valeu: quente, para nunca parecer parry.
+const RITMO := Color(1.0, 0.9, 0.7)
 const DOEU := Color(1.0, 0.45, 0.05)
 
 var kit := ""
@@ -149,8 +151,8 @@ func mao(direita: bool) -> Vector3:
 
 
 ## Onde a arma encaixa. A marreta gira com o golpe; as outras apontam para a frente.
-func arma_na_mao(gira: bool) -> Transform3D:
-	var m := _onde("mao_d").orthonormalized()
+func arma_na_mao(gira: bool, direita := true) -> Transform3D:
+	var m := _onde("mao_d" if direita else "mao_e").orthonormalized()
 	m.origin += m.basis * Vector3(0, -0.12, 0)
 	if gira:
 		return m
@@ -413,6 +415,8 @@ func _pintar(l: Lutador, delta: float) -> void:
 	if corpo:
 		_material.set_shader_parameter("acende", _acende)
 	_energizar(l.aparando())
+	if _energia and _cor_brilho == RITMO:
+		_brilho = 0.0
 	var energia := 0.27 + 0.06 * sin(_tempo * 40.0) if _energia else 0.0
 	_material.set_shader_parameter("cor_clarao", ENERGIA if energia > maxf(_brilho, pisca) else _cor_brilho if _brilho > pisca else Color.WHITE)
 	_material.set_shader_parameter("clarao", clampf(maxf(maxf(_brilho, pisca), energia), 0.0, 1.0))

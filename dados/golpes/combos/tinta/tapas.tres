@@ -1,0 +1,20 @@
+[gd_resource type="Resource" script_class="DadosAssinatura" format=3]
+
+[ext_resource type="Script" path="res://jogo/regras/dados/dados_assinatura.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+nome = &"tinta_tapas"
+preparo = 9
+ativo = 4
+recuperacao = 20
+dano = 70.0
+arremesso = Vector2(13, 7)
+pausa_impacto = 6
+altura = 1.1
+cancela_em = 492
+alcance = 1.4
+raio = 1.1
+avanco = 1.2
+efeito_passos = 480
+efeito_raio = 0.8

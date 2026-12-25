@@ -33,3 +33,9 @@ ferramentas/torneio.sh 100 medio "" saida.txt
 - `torneio.sh` sai com erro quando algo está fora da régua antiga: não usar `&&` depois dele.
 - "FORA DA META" escrito pelo `torneio.sh` usa a régua antiga, mais apertada.
 - Não dizer que está equilibrado antes de ler o resultado final. Já fiz isso com o arquivo ainda vazio.
+- Os combos (011) encurtaram os rounds: golpe próprio tira mais e enche mais o especial, e o especial vira a maior fonte de dano. Olhar a duração junto com a vitória.
+- Mexer nos status do Sombra tem limite: ele tem que ser o de maior dano e menor vida de todos (`test_status.gd`, pedido do usuário). Ajustar vida e dano juntos.
+- Contagem pequena num teste (11 provocações contra 11) passa ou falha por sorte. Aumentar a amostra em partes ao mesmo tempo, nunca afrouxar o limite.
+- Combos dos doze (011): a primeira rodada, com 20 lutas por par nos dois níveis, já mostrou quem estava longe (Capoeirista 78%, DJ 23%). Rodada curta para achar, 100 para conferir, 300 só nos pares duvidosos.
+- Quem só tem um comando sem pausa (DJ) fica fraco no bot médio, que não usa a pausa, e normal no difícil. Mexer no golpe que o nível fraco usa, não no lutador inteiro.
+- Round curto para todos: subir a `vida` de `geral.tres` (1800 para 2000 na 011), não descer o dano de um por um.

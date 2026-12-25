@@ -21,6 +21,19 @@ func test_pausar_mostra_o_menu_e_continuar_esconde() -> void:
 	assert_bool(_cena.pausada).is_false()
 
 
+func test_menus_aceitam_o_a_e_o_b_do_controle() -> void:
+	for par: Array in [[&"ui_accept", JOY_BUTTON_A], [&"ui_cancel", JOY_BUTTON_B]]:
+		var b := InputEventJoypadButton.new()
+		b.button_index = par[1]
+		b.pressed = true
+		assert_bool(b.is_action_pressed(par[0])).override_failure_message(par[0]).is_true()
+	for tecla: Key in [KEY_ENTER, KEY_SPACE]:
+		var t := InputEventKey.new()
+		t.keycode = tecla
+		t.pressed = true
+		assert_bool(t.is_action_pressed(&"ui_accept")).is_true()
+
+
 func test_controle_desconectado_pausa_e_diz_o_motivo() -> void:
 	_cena.leitor.controle_perdido.emit()
 	assert_bool(_cena.pausada).is_true()

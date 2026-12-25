@@ -1,0 +1,21 @@
+[gd_resource type="Resource" script_class="DadosGolpe" format=3]
+
+[ext_resource type="Script" path="res://jogo/regras/dados/dados_golpe.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+nome = &"aereo_2"
+preparo = 6
+ativo = 4
+recuperacao = 12
+dano = 45.0
+atordoamento = 26
+arremesso = Vector2(0, 0)
+empurrao = 0.3
+levanta = 4.0
+pausa_impacto = 4
+alcance = 1.0
+altura = 0.6
+raio = 1.0
+avanco = 0.0
+cancela_em = 495

@@ -16,5 +16,7 @@
 - O começo do som é o que dá o impacto. Saturar várias vezes comeu o ataque: ajustar o volume e saturar uma vez só.
 - `test_sons.gd` cobra volume dentro do limite e pontas sem estalo.
 - Em teste, a Godot entrega o som já comprimido. Para ler os valores: `AudioStreamWAV.load_from_file`.
+- Som de golpe começa no início do preparo, então a pancada fica atrasada `preparo / 60` segundos. Um script que acha os 20 ms mais fortes mostra os que batem fora da hora.
+- Nome de função repetido em `gerar_sons.py` troca o som antigo sem avisar. Procurar repetidos antes de gerar.
 - A música tem duas camadas do mesmo tamanho, calma e aperto.
 - **Ninguém confirmou os sons de ouvido ainda.** O teste automático não diz se é bom: quem julga é o usuário, de fone.

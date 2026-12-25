@@ -178,7 +178,7 @@ static func _separar(luta: Luta) -> void:
 
 static func _separar_par(luta: Luta, a: Lutador, b: Lutador) -> void:
 	var g := luta.gerais
-	if a.estado in ATRAVESSA or b.estado in ATRAVESSA or a.atravessando() or b.atravessando():
+	if a.estado in ATRAVESSA or b.estado in ATRAVESSA or a.atravessando() or b.atravessando() or Assinatura.por_cima(a, b) or Assinatura.por_cima(b, a):
 		return
 	if absf(a.posicao.y - b.posicao.y) >= g.altura_corpo:
 		return

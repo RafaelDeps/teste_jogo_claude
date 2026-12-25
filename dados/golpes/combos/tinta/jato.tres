@@ -1,0 +1,22 @@
+[gd_resource type="Resource" script_class="DadosAssinatura" format=3]
+
+[ext_resource type="Script" path="res://jogo/regras/dados/dados_assinatura.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+nome = &"tinta_jato"
+preparo = 10
+ativo = 4
+recuperacao = 18
+dano = 60.0
+arremesso = Vector2(0.5, 11)
+pausa_impacto = 6
+altura = 0.6
+cancela_em = 492
+lugar = 2
+distancia = 3.0
+alcance = 0.0
+raio = 0.9
+aparavel = false
+efeito_passos = 480
+efeito_raio = 0.9

@@ -1,0 +1,19 @@
+[gd_resource type="Resource" script_class="DadosAssinatura" format=3]
+
+[ext_resource type="Script" path="res://jogo/regras/dados/dados_assinatura.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+nome = &"tinta_carimbo"
+preparo = 16
+ativo = 5
+recuperacao = 26
+dano = 162.0
+arremesso = Vector2(17, 8)
+pausa_impacto = 10
+altura = 1.0
+cancela_em = 492
+alcance = 1.7
+raio = 1.4
+efeito_passos = 600
+efeito_raio = 1.3

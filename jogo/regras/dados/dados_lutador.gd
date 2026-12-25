@@ -19,6 +19,17 @@ extends Resource
 @export var leves: Array[DadosGolpe] = []
 @export var pesado: DadosGolpe
 @export var aereo: DadosGolpe
+@export_group("Combos")
+## Sete comandos proprios. Vazio, luta com a sequencia comum de quatro leves.
+@export var combos: Array[DadosCombo] = []
+## Como ele luta, em uma linha.
+@export var jeito := ""
+## Golpes comuns no meio dos comandos: leve depois de uma pausa, pesado que abre, pesado no meio, segundo e terceiro no ar.
+@export var leve_ritmo: DadosGolpe
+@export var pesado_abre: DadosGolpe
+@export var pesado_meio: DadosGolpe
+@export var aereo_2: DadosGolpe
+@export var aereo_3: DadosGolpe
 @export_group("Kit")
 @export var poderes: Array[DadosPoder] = []
 @export var passiva: StringName
@@ -33,6 +44,18 @@ const FAIXAS := { &"fator_vida": Vector2(0.7, 1.4), &"fator_velocidade": Vector2
 const POR_MARCA := { &"fator_vida": 0.15, &"fator_velocidade": 0.1, &"fator_dano": 0.15, &"fator_dash": -0.2 }
 
 
+const COMBOS := 7
+const LETRAS_DO_JEITO := 48
+
+var _arvore: ArvoreCombos
+
+
+func arvore() -> ArvoreCombos:
+	if _arvore == null:
+		_arvore = ArvoreCombos.new(self)
+	return _arvore
+
+
 ## Vida, velocidade, dano e dash, de 1 a 5, para a ficha. O comum e 3.
 func marcas() -> Array[int]:
 	var saida: Array[int] = []
@@ -45,7 +68,7 @@ func validar() -> PackedStringArray:
 	var p := PackedStringArray()
 	if cor == cor_alternativa:
 		p.append("as duas cores sao iguais")
-	if leves.size() != 4 or pesado == null or aereo == null:
+	if leves.size() < 4 or leves.size() > 5 or pesado == null or aereo == null:
 		p.append("faltam golpes comuns")
 	if pulos < 1:
 		p.append("precisa de pelo menos 1 pulo")
@@ -55,6 +78,46 @@ func validar() -> PackedStringArray:
 		var faixa: Vector2 = FAIXAS[campo]
 		if get(campo) < faixa.x - 0.001 or get(campo) > faixa.y + 0.001:
 			p.append("%s fora da faixa" % campo)
+	if not combos.is_empty():
+		p.append_array(_validar_combos())
 	if corrente:
 		p.append_array(corrente.validar())
+	return p
+
+
+func _validar_combos() -> PackedStringArray:
+	var p := PackedStringArray()
+	for c in combos:
+		if c == null:
+			return ["combo vazio"]
+		p.append_array(c.validar())
+	if not p.is_empty():
+		return p
+	if combos.size() != COMBOS:
+		p.append("a lista precisa de %d combos" % COMBOS)
+	if jeito.is_empty() or jeito.length() > LETRAS_DO_JEITO:
+		p.append("jeito vazio ou comprido")
+	var comandos := {}
+	var titulos := {}
+	var papeis := [0, 0, 0]
+	var facil := false
+	var com_pausa := false
+	for c in combos:
+		comandos[c.comando] = true
+		titulos[c.titulo] = true
+		papeis[c.papel] += 1
+		var pausa := DadosCombo.PAUSA in c.comando
+		com_pausa = com_pausa or pausa
+		facil = facil or not (pausa or "P" in c.comando or DadosCombo.no_ar(c.comando))
+	if comandos.size() != combos.size() or titulos.size() != combos.size():
+		p.append("combo repetido")
+	if not facil or not com_pausa:
+		p.append("falta um combo so de leves ou um com pausa")
+	if papeis[DadosCombo.Papel.SOBE] != 1 or papeis[DadosCombo.Papel.DESCE] != 1:
+		p.append("precisa de um que joga para cima e um que derruba")
+	for no in ArvoreCombos.new(self).nos.slice(2):
+		if no.golpe == null:
+			p.append("falta o golpe comum de um lugar da lista")
+		elif not no.filhos.is_empty() and (no.golpe.arremessa() or no.golpe.atordoamento <= 0):
+			p.append("%s esta no meio de um comando e nao segura o inimigo" % no.golpe.nome)
 	return p

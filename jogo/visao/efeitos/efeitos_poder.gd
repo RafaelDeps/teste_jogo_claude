@@ -35,6 +35,19 @@ const DESENHOS := {
 	&"prensa": preload("res://jogo/visao/efeitos/sucateiro/prensa_visao.gd"),
 	&"roda": preload("res://jogo/visao/efeitos/capoeirista/roda_visao.gd"),
 }
+## Quem desenha os golpes de combo de cada lutador. Sombra e Arsenal tem os seus dentro do proprio kit.
+const COMBOS := {
+	&"ronin": preload("res://jogo/visao/efeitos/ronin/ronin_combo.gd"),
+	&"campea": preload("res://jogo/visao/efeitos/campea/campea_combo.gd"),
+	&"sucateiro": preload("res://jogo/visao/efeitos/sucateiro/sucateiro_combo.gd"),
+	&"elementos": preload("res://jogo/visao/efeitos/elementos/elementos_combo.gd"),
+	&"tinta": preload("res://jogo/visao/efeitos/tinta/tinta_combo.gd"),
+	&"invocadora": preload("res://jogo/visao/efeitos/invocadora/invocadora_combo.gd"),
+	&"dj": preload("res://jogo/visao/efeitos/dj/dj_combo.gd"),
+	&"entregadora": preload("res://jogo/visao/efeitos/entregadora/entregadora_combo.gd"),
+	&"medica": preload("res://jogo/visao/efeitos/medica/medica_combo.gd"),
+	&"capoeirista": preload("res://jogo/visao/efeitos/capoeirista/capoeirista_combo.gd"),
+}
 ## Quantos de cada ja nascem prontos, para nada travar no meio da luta.
 const PRONTOS := 2
 ## Dos dados, o bastante para seis deles darem o mesmo resultado.
@@ -61,6 +74,8 @@ var _kits := { &"elementos": ElementosVisao.new(), &"tinta": TintaVisao.new(), &
 		&"entregadora": EntregadoraVisao.new(), &"medica": MedicaVisao.new(), &"sucateiro": SucateiroVisao.new(), &"capoeirista": CapoeiristaVisao.new(), &"condicoes": condicoes }
 ## So os de quem esta na luta: o poder roubado tambem vem de alguem dela.
 var _acordados: Array[KitVisao] = []
+## Um por lutador da luta que tenha desenho de combo.
+var _desenhos: Array[DesenhoCombo] = []
 var _tempo := 0.0
 var _luta: Luta
 
@@ -90,6 +105,15 @@ func _acordar() -> void:
 		var kit: KitVisao = _kits.get(StringName(b.kit))
 		if kit and not kit in _acordados:
 			_acordados.append(kit)
+	for d in _desenhos:
+		d.queue_free()
+	_desenhos.clear()
+	for i in bonecos.size():
+		if COMBOS.has(StringName(bonecos[i].kit)):
+			var d: DesenhoCombo = COMBOS[StringName(bonecos[i].kit)].new()
+			add_child(d)
+			d.preparar(self, i)
+			_desenhos.append(d)
 
 
 func acordados() -> Array:
@@ -107,6 +131,8 @@ func limpar() -> void:
 	baforadas.limpar()
 	for kit: KitVisao in _kits.values():
 		kit.limpar()
+	for d in _desenhos:
+		d.limpar()
 
 
 func reagir(e: Evento, luta: Luta) -> void:
@@ -139,6 +165,9 @@ func acompanhar(luta: Luta, parte: float, delta: float) -> void:
 	for l in luta.lutadores:
 		for kit in _acordados:
 			kit.acompanhar(l, luta, _tempo, delta)
+	# Depois dos kits: a espada e o resto que a mao segura ja estao no lugar.
+	for d in _desenhos:
+		d.seguir(luta.lutadores[d.quem], delta)
 
 
 func passo() -> int:

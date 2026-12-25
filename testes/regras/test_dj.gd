@@ -179,3 +179,15 @@ func _eco(l: Luta) -> Efeito:
 
 func _caixa(l: Luta) -> Efeito:
 	return _achar(l, Efeito.Tipo.CAIXA)
+
+
+func test_golpe_de_combo_no_tempo_tambem_machuca_mais() -> void:
+	var tirou: Array[float] = []
+	for passo: int in [KitDj.BATIDA * 2, KitDj.BATIDA * 2 + KitDj.BATIDA / 2]:
+		var l := AjudaLuta.luta_com("dj", 1.5)
+		var golpe := l.lutadores[0].dados.combos[0].golpe
+		l.passo = passo - golpe.preparo - 1
+		Combate.golpear(l, l.lutadores[0], golpe)
+		AjudaLuta.passar(l, golpe.preparo + 1)
+		tirou.append(1000.0 - l.lutadores[1].vida)
+	assert_float(tirou[0]).is_equal_approx(tirou[1] * KitDj.NO_RITMO, 0.01)

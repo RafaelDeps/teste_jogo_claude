@@ -96,9 +96,9 @@ static func alvo_mais_perto(luta: Luta, l: Lutador) -> Vector3:
 
 
 ## Fere as torretas e feras do inimigo que a area toca, uma vez por acao, ou uma vez por `com`, se o golpe vem de um efeito.
-static func ferir_quebraveis(luta: Luta, de: Lutador, onde: Vector3, raio: float, dano: float, com: Efeito = null) -> void:
+static func ferir_quebraveis(luta: Luta, de: Lutador, onde: Vector3, raio: float, dano: float, com: Efeito = null, batida := 0) -> void:
 	dano *= de.dados.fator_dano
-	var vez := de.acao if com == null else hash([com.get_instance_id(), com.fase, com.idade - com.na_fase])
+	var vez := (de.acao if batida == 0 else hash([de.acao, batida])) if com == null else hash([com.get_instance_id(), com.fase, com.idade - com.na_fase])
 	for e: Efeito in luta.efeitos:
 		if not e.quebravel() or not luta.ameaca(e, de) or e.golpeada_na == vez:
 			continue
@@ -232,12 +232,6 @@ static func _chegou(luta: Luta, e: Efeito, dono: Lutador, alvo: Lutador) -> bool
 				e.salva.append(true)
 			if dono.golpe_atual == e.golpe:
 				dono.conectou = true
-			alvo.queima_vezes = maxi(alvo.queima_vezes, e.golpe.queima_vezes)
-			if e.golpe.queima_vezes > 0:
-				alvo.queima_dano = e.golpe.queima_dano
-				alvo.queima_de = dono.indice
-				alvo.queima_intervalo = e.golpe.queima_intervalo
-				alvo.queima_falta = e.golpe.queima_intervalo
 	return false
 
 

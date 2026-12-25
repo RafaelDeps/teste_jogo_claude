@@ -5,6 +5,7 @@ extends Control
 const LARGURA := 470.0
 const TOPO := 235.0
 const LINHA := 92.0
+const LETRA_DO_JEITO := 24
 const STATUS := ["VIDA", "PRESSA", "DANO", "DASH"]
 
 var lado := 0
@@ -33,12 +34,15 @@ func _draw() -> void:
 		_texto("TESTE", Vector2(x + LARGURA - 104, TOPO - 84), 32, Estilo.AMARELO)
 	var passiva: Array = Escolha.PASSIVAS.get(dados.passiva, ["", ""])
 	var y := TOPO + 84.0
-	_faixa(Rect2(x - 20, y - 36, LARGURA + 40, 560), Color(Estilo.TINTA, 0.82))
+	var desce := 0.0 if dados.jeito.is_empty() else 38.0
+	_faixa(Rect2(x - 20, y - 36, LARGURA + 40, 560 + desce), Color(Estilo.TINTA, 0.82))
+	_texto(dados.jeito, Vector2(x + 6, y), LETRA_DO_JEITO, Estilo.CLARO, 5)
+	y += desce
 	_texto(passiva[0], Vector2(x + 6, y + 6), 34, Estilo.AMARELO)
 	for frase: String in (passiva[1] as String).split("\n"):
 		y += 34.0
 		_texto(frase, Vector2(x + 6, y + 6), 25, Estilo.CLARO, 5)
-	y = TOPO + 214.0
+	y = TOPO + 214.0 + desce
 	for p in dados.poderes:
 		var c := Vector2(x + 40, y)
 		draw_circle(c, 37, Estilo.CLARO)

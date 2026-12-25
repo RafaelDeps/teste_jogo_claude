@@ -108,16 +108,24 @@ static func puxar(luta: Luta, l: Lutador, p: DadosPoder) -> void:
 		e.posicao.y += ALTO
 		e.feridos.clear()
 		luta.avisar(Evento.Tipo.EFEITO_NASCEU, l.indice, e.posicao, e.raio, p.filho.nome)
+	for alvo in chamar(luta, l, p.distancia, p.efeito_raio):
+		Combate.dano_continuo(luta, l, alvo, p.dano, p.nome)
+
+
+## Puxa quem esta na frente dele, ate `alcance`, por no maximo `metros`. Diz quem veio.
+static func chamar(luta: Luta, l: Lutador, alcance: float, metros: float) -> Array[Lutador]:
+	var vieram: Array[Lutador] = []
 	for alvo in luta.inimigos_de(l):
 		var ate := Alvo.plano(l.posicao - alvo.posicao)
-		if ate.length() > p.distancia or ate.length() <= ENCOSTA or not alvo.vulneravel(luta.gerais) or -ate.normalized().dot(l.direcao) < CONE:
+		if ate.length() > alcance or ate.length() <= ENCOSTA or not alvo.vulneravel(luta.gerais) or -ate.normalized().dot(l.direcao) < CONE:
 			continue
 		if alvo.estado == Lutador.Estado.DEFENDENDO or alvo.aparando():
 			continue
 		alvo.arrasto = PASSOS_ARRASTO
 		alvo.derrubado_por = l.indice
-		alvo.arrasto_por_passo = ate.normalized() * minf(p.efeito_raio, ate.length() - ENCOSTA) / PASSOS_ARRASTO
-		Combate.dano_continuo(luta, l, alvo, p.dano, p.nome)
+		alvo.arrasto_por_passo = ate.normalized() * minf(metros, ate.length() - ENCOSTA) / PASSOS_ARRASTO
+		vieram.append(alvo)
+	return vieram
 
 
 ## Metros que o ima leva alguem neste passo. Dash e defesa soltam.

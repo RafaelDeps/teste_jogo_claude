@@ -1,6 +1,6 @@
 extends SceneTree
 ## Anda pelo jogo como um jogador, da abertura a luta, e mede cada quadro.
-## Uso: godot --path . -s ferramentas/passeio.gd -- [todos] [partida=N] [frio] [quatro] [mapa=NOME]
+## Uso: godot --path . -s ferramentas/passeio.gd -- [todos] [partida=N] [frio] [quatro] [mapa=NOME] [com=A,B,C,D]
 ##   todos: dez partidas inteiras, com os doze lutadores e todos os mapas (quase meia hora)
 ##   partida=N: so uma dessas dez, de 1 a 10
 ##   frio: como num computador novo, com os guardados da placa numa pasta provisoria. Nao toca nos de verdade
@@ -29,6 +29,7 @@ var _momento := "carregar_abrir"
 var _quadros: Array = []
 var _antes := Time.get_ticks_usec()
 var _comeco := _antes
+var _com: Array[String] = ["capoeirista", "sucateiro", "campea", "dj"]
 
 
 func _initialize() -> void:
@@ -44,6 +45,8 @@ func _initialize() -> void:
 			quais = [a.trim_prefix("partida=").to_int() - 1]
 		if a.begins_with("mapa="):
 			mapa = a.trim_prefix("mapa=")
+		if a.begins_with("com="):
+			_com.assign(a.trim_prefix("com=").split(","))
 	process_frame.connect(_quadro)
 	change_scene_to_file(ProjectSettings.get_setting("application/run/main_scene"))
 	await _chegar("inicio.tscn")
@@ -59,7 +62,7 @@ func _initialize() -> void:
 			LutaVisao.formato = "todos" if i == 9 else Formatos.DUELO
 			await _partida(nomes, Mapas.ORDEM[i % Mapas.ORDEM.size()], true)
 	else:
-		await _partida(["capoeirista", "sucateiro", "campea", "dj"], mapa, false)
+		await _partida(_com, mapa, false)
 	process_frame.disconnect(_quadro)
 	_contar()
 	quit()

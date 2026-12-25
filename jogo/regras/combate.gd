@@ -19,7 +19,6 @@ static func guardar(luta: Luta, l: Lutador, c: Comando) -> void:
 static func contar(luta: Luta, l: Lutador) -> void:
 	var g := luta.gerais
 	l.passos_no_estado += 1
-	l.proximo_leve = 0
 	if l.cargas_dash < g.dash_cargas:
 		l.recarga_dash -= 1
 		if l.recarga_dash <= 0:
@@ -44,14 +43,17 @@ static func contar(luta: Luta, l: Lutador) -> void:
 	_escapar_no_limite(luta, l)
 	Corrente.contar(luta, l)
 	KitCampea.conferir(luta, l)
+	Combos.contar(luta, l)
 	if l.duracao > 0 and l.passos_no_estado > l.duracao:
-		if l.estado == Lutador.Estado.ATACANDO and _e_leve(l) and l.indice_leve < l.dados.leves.size() - 1:
-			l.proximo_leve = l.indice_leve + 1
+		var atacava := l.estado == Lutador.Estado.ATACANDO
+		var pegou := l.conectou
 		if l.estado == Lutador.Estado.DASH:
 			l.velocidade = l.velocidade.limit_length(l.corrida(g))
 		if l.estado == Lutador.Estado.PROVOCANDO:
 			Provocacao.completar(luta, l)
 		l.mudar(Lutador.Estado.LIVRE)
+		if atacava:
+			Combos.acabou(l, pegou)
 
 
 static func decidir(luta: Luta, l: Lutador, c: Comando) -> void:
@@ -69,7 +71,9 @@ static func decidir(luta: Luta, l: Lutador, c: Comando) -> void:
 			l.comando_guardado = Comando.Acao.NENHUMA
 			_executar(luta, l, acao, c)
 			return
-		l.passos_guardado -= 1
+		# Golpe apertado no meio de um combo espera a vez dele: quem aperta depressa nunca perde o toque.
+		if not (l.combo_no > 0 and l.estado == Lutador.Estado.ATACANDO and Comando.e_golpe(l.comando_guardado)):
+			l.passos_guardado -= 1
 		if l.passos_guardado <= 0:
 			if (Comando.e_poder(l.comando_guardado) or l.comando_guardado == Comando.Acao.ESPECIAL) and not l.dados.poderes.is_empty():
 				luta.avisar(Evento.Tipo.PODER_NEGADO, l.indice, l.posicao)
@@ -101,9 +105,12 @@ static func _soltar_dado(luta: Luta, l: Lutador) -> void:
 static func acertar(luta: Luta) -> void:
 	var acertos: Array = []
 	for l in luta.lutadores:
-		if l.golpe_ativo() and _pela_area(l.golpe_atual):
-			Efeitos.ferir_quebraveis(luta, l, _centro(l), l.golpe_atual.raio, l.golpe_atual.dano)
-		if l.golpe_ativo() and not l.ja_acertou and _pela_area(l.golpe_atual):
+		if not l.golpe_ativo() or not _pela_area(l.golpe_atual):
+			continue
+		var p := l.golpe_atual as DadosAssinatura
+		var batida := Assinatura.batida(l, p) if p else 0
+		Efeitos.ferir_quebraveis(luta, l, _centro(l), l.golpe_atual.raio, p.da_batida(batida) if p else l.golpe_atual.dano, null, batida)
+		if l.batida < batida if p else not l.ja_acertou:
 			for alvo in luta.inimigos_de(l):
 				if alvo.vulneravel(luta.gerais) and _alcanca(luta.gerais, l, alvo):
 					acertos.append([l, alvo, l.golpe_atual])
@@ -205,9 +212,9 @@ static func _pode(luta: Luta, l: Lutador, acao: Comando.Acao) -> bool:
 		Lutador.Estado.ATACANDO:
 			if Poder.repete(l, acao):
 				return true
-			if not l.conectou or not (l.golpe_atual.cancela_em & Comando.bit(acao)):
-				return false
-			return acao != Comando.Acao.LEVE or (_e_leve(l) and l.indice_leve < l.dados.leves.size() - 1)
+			if Comando.e_golpe(acao):
+				return Combos.pedir(luta, l, acao) >= 0
+			return l.conectou and l.golpe_atual.cancela_em & Comando.bit(acao) != 0
 		Lutador.Estado.DASH:
 			if acao == Comando.Acao.PULO:
 				return Corrente.pode(l)
@@ -240,15 +247,8 @@ static func _executar(luta: Luta, l: Lutador, acao: Comando.Acao, c: Comando) ->
 				Corrente.virar(luta, l, c)
 			else:
 				Movimento.dash(luta, l, c)
-		Comando.Acao.PESADO:
-			golpear(luta, l, l.dados.pesado)
-		Comando.Acao.LEVE:
-			if l.no_ar():
-				golpear(luta, l, l.dados.aereo)
-				return
-			var continua := l.estado == Lutador.Estado.ATACANDO
-			l.indice_leve = l.indice_leve + 1 if continua else l.proximo_leve
-			golpear(luta, l, l.dados.leves[l.indice_leve])
+		Comando.Acao.LEVE, Comando.Acao.PESADO:
+			Combos.comecar(luta, l, Combos.pedir(luta, l, acao))
 
 
 ## Primeiro o tempo em que o parry vale, depois o tempo aberto de quem errou.
@@ -268,25 +268,28 @@ static func golpear(luta: Luta, l: Lutador, golpe: DadosGolpe) -> void:
 	l.emergiu = false
 	l.mira = l.direcao
 	l.golpe_atual = golpe
+	Combos.largar(l)
 	l.ja_acertou = false
+	l.batida = -1
 	l.conectou = false
 	l.feridos.clear()
 	l.corte_em = -1
-	luta.avisar(Evento.Tipo.GOLPE_INICIOU, l.indice, l.posicao, golpe.dano)
-
-
-static func _e_leve(l: Lutador) -> bool:
-	return l.golpe_atual != null and l.golpe_atual in l.dados.leves
+	if golpe is DadosAssinatura:
+		Assinatura.comecar(luta, l, golpe)
+	luta.avisar(Evento.Tipo.GOLPE_INICIOU, l.indice, l.posicao, golpe.dano, golpe.nome)
 
 
 static func _centro(l: Lutador) -> Vector3:
+	if l.golpe_atual is DadosAssinatura:
+		return Assinatura.centro(l, l.golpe_atual)
 	return l.posicao + l.direcao * l.golpe_atual.alcance + Vector3.UP * l.golpe_atual.altura
 
 
 ## A proxima arma, se for outra, sai quente.
 static func marcar_arma(l: Lutador, golpe: DadosGolpe) -> void:
-	if golpe is DadosPoder and l.dados.passiva == &"troca_quente":
-		l.ultima_arma = golpe.nome
+	var arma: StringName = golpe.arma if golpe is DadosAssinatura else golpe.nome if golpe is DadosPoder else &""
+	if arma != &"" and l.dados.passiva == &"troca_quente":
+		l.ultima_arma = arma
 		l.passos_arma = KitArsenal.QUENTE
 
 
@@ -301,10 +304,21 @@ static func _alcanca(g: DadosGerais, l: Lutador, alvo: Lutador) -> bool:
 
 
 static func _aplicar(luta: Luta, de: Lutador, em: Lutador, golpe: DadosGolpe) -> void:
+	var p := golpe as DadosAssinatura
+	var primeira := true
+	var ultima := true
+	if p:
+		de.batida = Assinatura.batida(de, p)
+		primeira = not em.indice in de.feridos
+		ultima = de.batida == p.batidas - 1
 	de.ja_acertou = true
-	match atingir(luta, de, em, golpe, _ponto_de_impacto(de, em, golpe), de.direcao, golpe.dano):
+	match atingir(luta, de, em, golpe, _ponto_de_impacto(de, em, golpe), Assinatura.rumo(de, em, p) if p else de.direcao,
+			p.da_batida(de.batida) if p else golpe.dano, primeira, ultima):
 		Resultado.ACERTOU:
 			de.conectou = de.golpe_atual == golpe
+			if p and primeira:
+				de.feridos.append(em.indice)
+			Combos.acertou(luta, de, em, golpe)
 			marcar_arma(de, golpe)
 		Resultado.APARADO:
 			expor(luta, de)
@@ -343,7 +357,8 @@ static func _escapar_no_limite(luta: Luta, l: Lutador) -> void:
 	var g := luta.gerais
 	if l.imune or not (l.estado in [Lutador.Estado.ATORDOADO, Lutador.Estado.ARREMESSADO]):
 		return
-	if luta.lutadores[l.preso_por].golpe_atual is DadosPoder:
+	var golpe := luta.lutadores[l.preso_por].golpe_atual
+	if golpe is DadosPoder and not golpe is DadosAssinatura:
 		# Nunca corta um poder ou especial no meio.
 		return
 	if l.acertos_recebidos < g.combo_max_acertos and l.passos_preso < g.combo_max_passos:
@@ -356,5 +371,7 @@ static func _escapar_no_limite(luta: Luta, l: Lutador) -> void:
 
 
 static func _ponto_de_impacto(de: Lutador, em: Lutador, golpe: DadosGolpe) -> Vector3:
+	if golpe is DadosAssinatura and golpe.lugar != DadosAssinatura.Lugar.FRENTE:
+		return em.posicao + Vector3.UP * maxf(golpe.altura, 0.5)
 	var mao := de.posicao + de.direcao * golpe.alcance + Vector3.UP * golpe.altura
 	return mao.lerp(em.posicao + Vector3.UP * golpe.altura, 0.5)

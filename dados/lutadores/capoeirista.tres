@@ -13,6 +13,61 @@
 [ext_resource type="Resource" path="res://dados/golpes/au.tres" id="au"]
 [ext_resource type="Resource" path="res://dados/golpes/meia_lua.tres" id="meia_lua"]
 [ext_resource type="Resource" path="res://dados/golpes/roda.tres" id="roda"]
+[ext_resource type="Script" path="res://jogo/regras/dados/dados_combo.gd" id="combo"]
+[ext_resource type="Resource" path="res://dados/golpes/combos/capoeirista/giros.tres" id="g_giros"]
+[ext_resource type="Resource" path="res://dados/golpes/combos/capoeirista/volta.tres" id="g_volta"]
+[ext_resource type="Resource" path="res://dados/golpes/combos/capoeirista/pes.tres" id="g_pes"]
+[ext_resource type="Resource" path="res://dados/golpes/combos/capoeirista/mortal.tres" id="g_mortal"]
+[ext_resource type="Resource" path="res://dados/golpes/combos/capoeirista/bananeira.tres" id="g_bananeira"]
+[ext_resource type="Resource" path="res://dados/golpes/combos/capoeirista/parafuso.tres" id="g_parafuso"]
+[ext_resource type="Resource" path="res://dados/golpes/combos/capoeirista/calcanhar.tres" id="g_calcanhar"]
+[ext_resource type="Resource" path="res://dados/golpes/leve_ritmo.tres" id="leve_ritmo"]
+[ext_resource type="Resource" path="res://dados/golpes/pesado_abre.tres" id="pesado_abre"]
+[ext_resource type="Resource" path="res://dados/golpes/pesado_meio.tres" id="pesado_meio"]
+
+[sub_resource type="Resource" id="c_giros"]
+script = ExtResource("combo")
+titulo = "GIROS SEGUIDOS"
+comando = "L L L L"
+golpe = ExtResource("g_giros")
+
+[sub_resource type="Resource" id="c_volta"]
+script = ExtResource("combo")
+titulo = "VOLTA DA GINGA"
+comando = "L ... L P"
+golpe = ExtResource("g_volta")
+
+[sub_resource type="Resource" id="c_pes"]
+script = ExtResource("combo")
+titulo = "DOIS PÉS NO PEITO"
+comando = "L P ... L"
+golpe = ExtResource("g_pes")
+
+[sub_resource type="Resource" id="c_mortal"]
+script = ExtResource("combo")
+titulo = "SALTO MORTAL"
+comando = "L P L P"
+golpe = ExtResource("g_mortal")
+
+[sub_resource type="Resource" id="c_bananeira"]
+script = ExtResource("combo")
+titulo = "BANANEIRA"
+comando = "P L"
+golpe = ExtResource("g_bananeira")
+papel = 1
+
+[sub_resource type="Resource" id="c_parafuso"]
+script = ExtResource("combo")
+titulo = "PARAFUSO"
+comando = "ar: L P L"
+golpe = ExtResource("g_parafuso")
+
+[sub_resource type="Resource" id="c_calcanhar"]
+script = ExtResource("combo")
+titulo = "CALCANHAR DUPLO"
+comando = "ar: L ... P"
+golpe = ExtResource("g_calcanhar")
+papel = 2
 
 [resource]
 script = ExtResource("s")
@@ -21,9 +76,9 @@ em_teste = true
 cor = Color(0.2, 0.75, 0.4, 1)
 cor_alternativa = Color(1, 0.8, 0.25, 1)
 pulos = 2
-fator_vida = 1.08
+fator_vida = 1.02
 fator_velocidade = 1.12
-fator_dano = 1.1
+fator_dano = 1.04
 fator_dash = 0.85
 leves = Array[ExtResource("g")]([ExtResource("leve_1"), ExtResource("leve_2"), ExtResource("leve_3"), ExtResource("leve_4")])
 pesado = ExtResource("pesado")
@@ -31,3 +86,8 @@ aereo = ExtResource("aereo")
 poderes = Array[ExtResource("p")]([ExtResource("rasteira"), ExtResource("au"), ExtResource("meia_lua")])
 passiva = &"ginga"
 especial = ExtResource("roda")
+jeito = "Nunca o mesmo botão duas vezes."
+combos = Array[ExtResource("combo")]([SubResource("c_giros"), SubResource("c_volta"), SubResource("c_pes"), SubResource("c_mortal"), SubResource("c_bananeira"), SubResource("c_parafuso"), SubResource("c_calcanhar")])
+leve_ritmo = ExtResource("leve_ritmo")
+pesado_abre = ExtResource("pesado_abre")
+pesado_meio = ExtResource("pesado_meio")

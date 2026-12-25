@@ -319,3 +319,8 @@ func _grudar(l: Luta, em: int) -> Efeito:
 	l.efeitos.append(e)
 	KitEntregadora.grudar(l, e, em)
 	return e
+
+
+func test_embalo_nunca_deixa_golpe_de_combo_sem_aviso() -> void:
+	for c in AjudaLuta.de_verdade("entregadora").combos:
+		assert_int(c.golpe.preparo - KitEntregadora.adianta(c.golpe, KitEntregadora.EMBALO)).override_failure_message(c.golpe.nome).is_greater_equal(8)

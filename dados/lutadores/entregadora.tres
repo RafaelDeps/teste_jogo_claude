@@ -13,6 +13,62 @@
 [ext_resource type="Resource" path="res://dados/golpes/encomenda.tres" id="encomenda"]
 [ext_resource type="Resource" path="res://dados/golpes/atalho.tres" id="atalho"]
 [ext_resource type="Resource" path="res://dados/golpes/expressa.tres" id="expressa"]
+[ext_resource type="Script" path="res://jogo/regras/dados/dados_combo.gd" id="combo"]
+[ext_resource type="Resource" path="res://dados/golpes/combos/entregadora/rodas.tres" id="g_rodas"]
+[ext_resource type="Resource" path="res://dados/golpes/combos/entregadora/piao.tres" id="g_piao"]
+[ext_resource type="Resource" path="res://dados/golpes/combos/entregadora/mochila.tres" id="g_mochila"]
+[ext_resource type="Resource" path="res://dados/golpes/combos/entregadora/atropelo.tres" id="g_atropelo"]
+[ext_resource type="Resource" path="res://dados/golpes/combos/entregadora/rampa.tres" id="g_rampa"]
+[ext_resource type="Resource" path="res://dados/golpes/combos/entregadora/pedalada.tres" id="g_pedalada"]
+[ext_resource type="Resource" path="res://dados/golpes/combos/entregadora/patins.tres" id="g_patins"]
+[ext_resource type="Resource" path="res://dados/golpes/pesado_meio.tres" id="pesado_meio"]
+[ext_resource type="Resource" path="res://dados/golpes/aereo_2.tres" id="aereo_2"]
+[ext_resource type="Resource" path="res://dados/golpes/aereo_3.tres" id="aereo_3"]
+[ext_resource type="Resource" path="res://dados/golpes/leve_5.tres" id="leve_5"]
+
+[sub_resource type="Resource" id="c_rodas"]
+script = ExtResource("combo")
+titulo = "RODAS EM FAÍSCA"
+comando = "L L L L L L"
+golpe = ExtResource("g_rodas")
+
+[sub_resource type="Resource" id="c_piao"]
+script = ExtResource("combo")
+titulo = "PIÃO DE LUZ"
+comando = "L L L P"
+golpe = ExtResource("g_piao")
+
+[sub_resource type="Resource" id="c_mochila"]
+script = ExtResource("combo")
+titulo = "MOCHILADA"
+comando = "L P L"
+golpe = ExtResource("g_mochila")
+
+[sub_resource type="Resource" id="c_atropelo"]
+script = ExtResource("combo")
+titulo = "ATROPELO"
+comando = "L L L ... P"
+golpe = ExtResource("g_atropelo")
+
+[sub_resource type="Resource" id="c_rampa"]
+script = ExtResource("combo")
+titulo = "RAMPA DE LUZ"
+comando = "L L P"
+golpe = ExtResource("g_rampa")
+papel = 1
+
+[sub_resource type="Resource" id="c_pedalada"]
+script = ExtResource("combo")
+titulo = "PEDALADA"
+comando = "ar: L L L L"
+golpe = ExtResource("g_pedalada")
+
+[sub_resource type="Resource" id="c_patins"]
+script = ExtResource("combo")
+titulo = "DOIS PATINS"
+comando = "ar: L L P"
+golpe = ExtResource("g_patins")
+papel = 2
 
 [resource]
 script = ExtResource("s")
@@ -21,13 +77,18 @@ em_teste = true
 cor = Color(0.7, 1, 0.14, 1)
 cor_alternativa = Color(1, 0.4, 0.12, 1)
 pulos = 2
-fator_vida = 0.92
+fator_vida = 0.91
 fator_velocidade = 1.24
-fator_dano = 0.95
+fator_dano = 0.92
 fator_dash = 0.8
-leves = Array[ExtResource("g")]([ExtResource("leve_1"), ExtResource("leve_2"), ExtResource("leve_3"), ExtResource("leve_4")])
+leves = Array[ExtResource("g")]([ExtResource("leve_1"), ExtResource("leve_2"), ExtResource("leve_3"), ExtResource("leve_5"), ExtResource("leve_2")])
 pesado = ExtResource("pesado")
 aereo = ExtResource("aereo")
 poderes = Array[ExtResource("p")]([ExtResource("rastro"), ExtResource("encomenda"), ExtResource("atalho")])
 passiva = &"embalo"
 especial = ExtResource("expressa")
+jeito = "Sequência longa, e quase sem pausa."
+combos = Array[ExtResource("combo")]([SubResource("c_rodas"), SubResource("c_piao"), SubResource("c_mochila"), SubResource("c_atropelo"), SubResource("c_rampa"), SubResource("c_pedalada"), SubResource("c_patins")])
+pesado_meio = ExtResource("pesado_meio")
+aereo_2 = ExtResource("aereo_2")
+aereo_3 = ExtResource("aereo_3")

@@ -7,10 +7,10 @@ const LADOS: Array[String] = ["e", "d"]
 
 ## Golpes de corpo de cada um, e a mao que bate. A rajada fica fora: quem vai longe e a tinta, nao a mao.
 const ALCANCE := {
-	"apostador": [[&"leve_1", "mao_d"], [&"leve_2", "mao_e"], [&"corte", "mao_d"], [&"cartas", "mao_d"], [&"dado", "mao_d"]],
+	"apostador": [[&"leve_1", "mao_d"], [&"leve_2", "mao_e"], [&"corte", "mao_d"], [&"cartas", "mao_d"], [&"dado", "mao_d"], [&"leve_ritmo", "mao_d"], [&"apostador_eco", "mao_d"], [&"apostador_punho", "mao_d"], [&"apostador_braco", "mao_d"]],
 	"tinta": [[&"leve_1", "mao_d"], [&"leve_2", "mao_e"], [&"lata", "mao_d"], [&"pesado", "mao_d"]],
 	"elementos": [[&"leve_1", "mao_d"], [&"leve_2", "mao_e"], [&"fogo", "mao_d"], [&"agua", "mao_e"], [&"pesado", "mao_d"]],
-	"arsenal": [[&"leve_1", "mao_d"], [&"leve_2", "mao_e"], [&"marreta", "mao_d"], [&"pesado", "mao_d"]],
+	"arsenal": [[&"leve_1", "mao_d"], [&"leve_2", "mao_e"], [&"marreta", "mao_d"], [&"pesado", "mao_d"], [&"pesado_abre", "mao_d"], [&"arsenal_coronha", "mao_d"], [&"arsenal_queima_roupa", "mao_e"]],
 	"dj": [[&"leve_1", "mao_d"], [&"leve_2", "mao_e"], [&"pesado", "mao_d"]],
 	"ronin": [[&"leve_1", "mao_d"], [&"leve_2", "mao_d"], [&"saque", "mao_d"], [&"crescente", "mao_d"], [&"pesado", "mao_d"]],
 	"campea": [[&"leve_1", "mao_d"], [&"leve_2", "mao_e"], [&"agarrao", "mao_d"], [&"pesado", "mao_d"]],

@@ -18,6 +18,7 @@ const DE_PE := Basis(Vector3(0, 0, -1), Vector3(-1, 0, 0), Vector3(0, 1, 0))
 ## Por golpe: giro do arco em volta da frente, se vem ao contrario, altura e raio.
 const ARCOS := {
 	&"leve_2": [0.35, true, 1.05, 1.35], &"leve_3": [-0.5, false, 1.15, 1.35], &"leve_4": [0.15, true, 1.1, 1.6],
+	&"leve_ritmo": [PI / 2, true, 1.2, 1.4], &"pesado_abre": [-0.1, false, 1.4, 1.7], &"pesado_meio": [1.0, true, 1.35, 1.7],
 	&"pesado": [-0.15, false, 1.4, 1.75], &"aereo": [0.8, true, 0.9, 1.5], &"rasteira": [0.0, false, 0.16, 1.9], &"meia_lua": [1.35, false, 1.05, 1.9],
 }
 

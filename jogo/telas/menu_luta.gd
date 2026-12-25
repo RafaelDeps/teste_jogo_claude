@@ -10,6 +10,8 @@ const NOMES_DA_RAPIDEZ := ["LENTA", "NORMAL", "RÁPIDA", "MUITO RÁPIDA"]
 
 var titulo: Label
 var fundo := ColorRect.new()
+var lista := ListaCombos.new()
+var _centro := CenterContainer.new()
 var _aviso: Label
 var _botoes: VBoxContainer
 
@@ -19,12 +21,13 @@ func _ready() -> void:
 	fundo.color = Color(Estilo.TINTA, 0.55)
 	fundo.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	add_child(fundo)
-	var centro := CenterContainer.new()
-	centro.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	add_child(centro)
+	_centro.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	add_child(_centro)
+	add_child(lista)
+	lista.sair.pressed.connect(fechar_lista)
 	var coluna := VBoxContainer.new()
 	coluna.add_theme_constant_override("separation", 14)
-	centro.add_child(coluna)
+	_centro.add_child(coluna)
 	titulo = Estilo.letreiro("", 130, Estilo.AMARELO)
 	_aviso = Estilo.letreiro("", 30, Estilo.CLARO)
 	for l: Label in [titulo, _aviso]:
@@ -39,7 +42,7 @@ func _ready() -> void:
 
 func mostrar_pausa(motivo := "") -> void:
 	_montar("CONTROLE CAIU" if motivo == "controle" else "PAUSA", Estilo.AMARELO, [
-		[&"continuar", "CONTINUAR"], [&"revanche", "RECOMEÇAR"], [&"camera", ""], [&"trocar", "TROCAR LUTADOR"], [&"inicio", "TELA INICIAL"]])
+		[&"continuar", "CONTINUAR"], [&"combos", "COMBOS"], [&"revanche", "RECOMEÇAR"], [&"camera", ""], [&"trocar", "TROCAR LUTADOR"], [&"inicio", "TELA INICIAL"]])
 	_escrever_camera()
 	_aviso.text = "Ligue o controle de novo ou continue no teclado." if motivo == "controle" else ""
 	_aviso.visible = _aviso.text != ""
@@ -53,6 +56,19 @@ func mostrar_fim(ganhou: bool) -> void:
 	mudar_dificuldade()
 	# Mais claro, para a pose de quem ganhou aparecer.
 	fundo.color.a = 0.2
+
+
+func abrir_lista(dados: DadosLutador, leitor: Leitor) -> void:
+	_centro.hide()
+	lista.abrir(dados, leitor)
+
+
+func fechar_lista() -> void:
+	lista.hide()
+	_centro.show()
+	for b: Button in _botoes.get_children():
+		if b.name == &"combos":
+			b.grab_focus()
 
 
 func mudar_camera() -> void:
@@ -74,6 +90,8 @@ func mudar_dificuldade() -> void:
 
 
 func _montar(texto: String, cor: Color, opcoes: Array) -> void:
+	lista.hide()
+	_centro.show()
 	titulo.text = texto
 	titulo.add_theme_color_override("font_color", cor)
 	for b in _botoes.get_children():

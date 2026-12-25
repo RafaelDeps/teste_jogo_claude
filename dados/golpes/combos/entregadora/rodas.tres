@@ -1,0 +1,21 @@
+[gd_resource type="Resource" script_class="DadosAssinatura" format=3]
+
+[ext_resource type="Script" path="res://jogo/regras/dados/dados_assinatura.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+nome = &"entregadora_rodas"
+preparo = 9
+ativo = 9
+recuperacao = 16
+dano = 34.0
+arremesso = Vector2(13, 7)
+pausa_impacto = 4
+altura = 1.1
+cancela_em = 492
+batidas = 2
+intervalo = 6
+atordoamento = 20
+alcance = 1.4
+raio = 1.1
+avanco = 1.4

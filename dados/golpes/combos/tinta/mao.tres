@@ -1,0 +1,19 @@
+[gd_resource type="Resource" script_class="DadosAssinatura" format=3]
+
+[ext_resource type="Script" path="res://jogo/regras/dados/dados_assinatura.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+nome = &"tinta_mao"
+preparo = 10
+ativo = 4
+recuperacao = 16
+dano = 40.0
+arremesso = Vector2(0, 0)
+pausa_impacto = 6
+altura = 1.1
+cancela_em = 492
+atordoamento = 24
+alcance = 1.6
+raio = 1.1
+avanco = 0.6

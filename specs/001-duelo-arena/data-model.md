@@ -9,7 +9,7 @@ em `dados/` e serão ajustados jogando.
 |---|---|---|
 | `posicao`, `velocidade` | onde está e para onde vai | sempre a até 11,5 m do centro; altura ≥ 0 |
 | `direcao` | para onde olha | vira para o inimigo quando livre |
-| `vida` | 0 a 1800 | nunca passa dos limites |
+| `vida` | 0 a 2000 (era 1800; subiu na 011, com os combos) | nunca passa dos limites |
 | `especial` | 0 a 100 | só é gasto quando o especial sai |
 | `estado`, `passos_no_estado` | ver transições | um estado por vez |
 | `golpe_atual`, `ja_acertou` | golpe em andamento | um golpe acerta o mesmo alvo uma vez por batida |
@@ -73,7 +73,7 @@ EM_ESPECIAL, o especial do outro é negado e não é gasto.
 
 | Valor | Início |
 |---|---|
-| Vida | 1800. Com 1000 o round entre bots médios durava 21 s; o SC-005 pede de 30 a 75. Rever quando os poderes entrarem |
+| Vida | 2000 desde a 011 (os combos encurtaram os rounds); antes 1800. Com 1000 o round entre bots médios durava 21 s; o SC-005 pede de 30 a 75. Rever quando os poderes entrarem |
 | Corrida | 8 m/s, chega ao máximo em 6 passos (12 no ar) |
 | Gravidade / força do pulo | 32 m/s² / 11,5 m/s (cerca de 2 m de altura). Golpeando ou atordoado no ar, a gravidade cai a 40% |
 | Parry | ver [002-parry](../002-parry/spec.md): janela de 8 passos contada do aperto |

@@ -37,6 +37,17 @@
 - Para aparar tiro, somar o tempo de voo. Pela hora do lançamento, o bot aperta cedo e erra.
 - Só vale aparar o que fere na chegada. O disco do DJ estoura depois, e o bot aparava à toa (`Vista.fere`).
 - Em mapa com vão, dash, golpe no ar e especial precisam olhar onde vão cair.
+- Escolha que vale para um combo inteiro tem que ser esquecida no golpe que abre o próximo. O bot guardava a meta e repetia o mesmo combo a luta toda; só contando os usos apareceu.
+- Plano que aperta golpe com a pausa do combo aberta solta o golpe da pausa sem querer. Quem não sabe usar a pausa espera ela fechar (`BotCombos.fora_do_ritmo`).
+- Preso num combo, o bot apertava golpe no escuro e o aperto guardado saía assim que ele se soltava, antes de ler a pausa.
+- O bot só abria com o leve no ar: comando aéreo que começa no pesado nunca saía. Contar os sete comandos de cada lutador, não a média.
+- Mudar o jeito de bater muda a distância da luta: com os combos o Sombra passou a usar menos a corrente, e o peso dela subiu.
+
+## Combos (011)
+
+- A lista de cada lutador (`DadosCombo`) vira uma árvore (`ArvoreCombos`). Regras, bot e a página COMBOS leem a mesma lista.
+- Golpe próprio é `DadosAssinatura`, que também é `DadosPoder`. Lugar novo que pergunte "é um poder?" precisa decidir o que fazer com ele; as decisões estão em `specs/011-rhythm-combos/medidas.md`.
+- Medir dano de combo com `muro_dano = 0`: a batida no muro conta como dano e engana a conta.
 
 ## GDScript e Godot
 
@@ -51,6 +62,8 @@
 | Câmera de uma ferramenta fica no lugar da do jogo | apagar a dela e chamar `make_current()` |
 | Tamanho da janela errado em foto | usar o tamanho da imagem, não `root.size` |
 | Campo repetido em classe filha de recurso | declarar só na mãe |
+| `StringName` não ordena em ordem alfabética | ordenar como texto (`String(nome)`) |
+| O padrão da engine não aceita A nem B do controle nos menus | `ui_accept` e `ui_cancel` estão escritos no `project.godot`; não tirar |
 | "resources still in use at exit" em ferramenta | inofensivo |
 
 GDScript com tipos e tabs. Comentário no código sem acento e só quando explica o porquê.

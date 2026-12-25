@@ -36,6 +36,7 @@ func _initialize() -> void:
 				k.mover = rumo[i]
 				k.defender = r.randf() < 0.1
 				if r.randf() < 0.2: k.acao = (1 + r.randi() % (Comando.Acao.size() - 1)) as Comando.Acao
+				if r.randf() < 0.08: k.acao = Comando.Acao.LEVE if r.randf() < 0.65 else Comando.Acao.PESADO
 				cs.append(k)
 			cena.passo_todos(cs)
 			cena.avancar_tela()

@@ -13,6 +13,61 @@
 [ext_resource type="Resource" path="res://dados/golpes/scratch.tres" id="scratch"]
 [ext_resource type="Resource" path="res://dados/golpes/caixa_som.tres" id="caixa_som"]
 [ext_resource type="Resource" path="res://dados/golpes/drop.tres" id="drop"]
+[ext_resource type="Script" path="res://jogo/regras/dados/dados_combo.gd" id="combo"]
+[ext_resource type="Resource" path="res://dados/golpes/combos/dj/tapas.tres" id="g_tapas"]
+[ext_resource type="Resource" path="res://dados/golpes/combos/dj/disco.tres" id="g_disco"]
+[ext_resource type="Resource" path="res://dados/golpes/combos/dj/grave.tres" id="g_grave"]
+[ext_resource type="Resource" path="res://dados/golpes/combos/dj/caixa.tres" id="g_caixa"]
+[ext_resource type="Resource" path="res://dados/golpes/combos/dj/volume.tres" id="g_volume"]
+[ext_resource type="Resource" path="res://dados/golpes/combos/dj/notas.tres" id="g_notas"]
+[ext_resource type="Resource" path="res://dados/golpes/combos/dj/voador.tres" id="g_voador"]
+[ext_resource type="Resource" path="res://dados/golpes/leve_ritmo.tres" id="leve_ritmo"]
+[ext_resource type="Resource" path="res://dados/golpes/pesado_abre.tres" id="pesado_abre"]
+[ext_resource type="Resource" path="res://dados/golpes/aereo_2.tres" id="aereo_2"]
+
+[sub_resource type="Resource" id="c_tapas"]
+script = ExtResource("combo")
+titulo = "TAPAS NO TEMPO"
+comando = "L L L L"
+golpe = ExtResource("g_tapas")
+
+[sub_resource type="Resource" id="c_disco"]
+script = ExtResource("combo")
+titulo = "DISCO NAVALHA"
+comando = "L ... L ... L"
+golpe = ExtResource("g_disco")
+
+[sub_resource type="Resource" id="c_grave"]
+script = ExtResource("combo")
+titulo = "GRAVE NO PÉ"
+comando = "L ... L P"
+golpe = ExtResource("g_grave")
+
+[sub_resource type="Resource" id="c_caixa"]
+script = ExtResource("combo")
+titulo = "CAIXA NA CABEÇA"
+comando = "L ... L ... P"
+golpe = ExtResource("g_caixa")
+
+[sub_resource type="Resource" id="c_volume"]
+script = ExtResource("combo")
+titulo = "VOLUME MÁXIMO"
+comando = "P ... L"
+golpe = ExtResource("g_volume")
+papel = 1
+
+[sub_resource type="Resource" id="c_notas"]
+script = ExtResource("combo")
+titulo = "TRÊS NOTAS"
+comando = "ar: L ... L L"
+golpe = ExtResource("g_notas")
+
+[sub_resource type="Resource" id="c_voador"]
+script = ExtResource("combo")
+titulo = "DISCO VOADOR"
+comando = "ar: L ... P"
+golpe = ExtResource("g_voador")
+papel = 2
 
 [resource]
 script = ExtResource("s")
@@ -21,9 +76,9 @@ em_teste = true
 cor = Color(0.98, 0.2, 0.62, 1)
 cor_alternativa = Color(0.1, 0.85, 0.8, 1)
 pulos = 2
-fator_vida = 1.0
+fator_vida = 1.1
 fator_velocidade = 1.02
-fator_dano = 1.02
+fator_dano = 1.06
 fator_dash = 0.95
 leves = Array[ExtResource("g")]([ExtResource("leve_1"), ExtResource("leve_2"), ExtResource("leve_3"), ExtResource("leve_4")])
 pesado = ExtResource("pesado")
@@ -31,3 +86,8 @@ aereo = ExtResource("aereo")
 poderes = Array[ExtResource("p")]([ExtResource("grave"), ExtResource("scratch"), ExtResource("caixa_som")])
 passiva = &"no_ritmo"
 especial = ExtResource("drop")
+jeito = "Tudo na batida, com pausas iguais."
+combos = Array[ExtResource("combo")]([SubResource("c_tapas"), SubResource("c_disco"), SubResource("c_grave"), SubResource("c_caixa"), SubResource("c_volume"), SubResource("c_notas"), SubResource("c_voador")])
+leve_ritmo = ExtResource("leve_ritmo")
+pesado_abre = ExtResource("pesado_abre")
+aereo_2 = ExtResource("aereo_2")

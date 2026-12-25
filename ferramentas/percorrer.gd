@@ -25,7 +25,8 @@ func _initialize() -> void:
 	await _tecla(KEY_ENTER)
 	await _espere(0.6)
 	_diz("JOGAR leva a escolha", current_scene is Escolha)
-	await _tecla(KEY_RIGHT)
+	for i in 3:
+		await _tecla(KEY_RIGHT)
 	await _tecla(KEY_ENTER)
 	await _espere(0.3)
 	await _tecla(KEY_ENTER)
@@ -56,7 +57,12 @@ func _initialize() -> void:
 	await _tecla(KEY_TAB)
 	_diz("Tab de novo solta", cena.trava.alvo == Comando.SOLTO)
 	await _tecla(KEY_TAB)
-	await _tecla(KEY_SPACE)
+	# O bot bate de verdade: tenta de novo se ele pegar o jogador bem na hora.
+	for i in 5:
+		await _ate(func() -> bool: return eu.estado == Lutador.Estado.LIVRE, 3.0)
+		await _tecla(KEY_SPACE)
+		if eu.posicao.y > 0.05:
+			break
 	_diz("Espaco pula", eu.posicao.y > 0.05)
 	await _espere(1.0)
 	# O bot pode acertar bem nessa hora, e preso ninguem da dash: so conta apertar livre.
@@ -86,9 +92,15 @@ func _initialize() -> void:
 	var passo := cena.luta.passo
 	await _espere(0.3)
 	_diz("pausado, a luta nao anda", cena.luta.passo == passo)
+	await _tecla(KEY_DOWN)
+	await _tecla(KEY_ENTER)
+	_diz("COMBOS abre a lista do lutador", cena.menu.lista.visible and cena.menu.lista.linhas().size() == maxi(3, eu.dados.combos.size()))
+	await _tecla(KEY_ESCAPE)
+	_diz("Esc fecha a lista e continua na pausa", cena.pausada and cena.menu.visible and not cena.menu.lista.visible)
 	await _tecla(KEY_ESCAPE)
 	await _espere(0.2)
 	_diz("Esc de novo volta", not cena.pausada and cena.luta.passo > passo)
+	await _combo_com_pausa(cena)
 	for round_atual in 2:
 		await _vencer_round(cena)
 	_diz("dois rounds fecham a partida", cena.luta.partida.fase == Partida.Fase.FIM_DE_PARTIDA and cena.luta.partida.vencedor == 0)
@@ -103,6 +115,32 @@ func _initialize() -> void:
 	_fim()
 
 
+## Leve, espera o brilho, e o golpe que vier tem que ser o da pausa. So vale para quem tem lista.
+func _combo_com_pausa(cena: LutaVisao) -> void:
+	var eu := cena.luta.lutadores[0]
+	var arvore := eu.dados.arvore()
+	var primeiro := arvore.depois(ArvoreCombos.CHAO, Comando.Acao.LEVE, false)
+	var certo := arvore.depois(primeiro, Comando.Acao.LEVE, true)
+	if certo < 0:
+		print("  sem combo de pausa no leve: %s" % eu.dados.nome)
+		return
+	var saiu := [false]
+	for i in 12:
+		await _ate(func() -> bool: return eu.estado == Lutador.Estado.LIVRE and eu.combo_no == 0, 4.0)
+		eu.vida = eu.vida_maxima
+		cena.luta.lutadores[1].vida = cena.luta.lutadores[1].vida_maxima
+		cena.luta.lutadores[1].posicao = eu.posicao + eu.direcao * 1.6
+		_clique()
+		await _ate(func() -> bool: return eu.combo_no == primeiro and eu.combo_espera > cena.luta.gerais.ritmo_folga, 1.0)
+		_clique()
+		await _ate(func() -> bool:
+			saiu[0] = saiu[0] or eu.combo_no == certo
+			return saiu[0], 0.4)
+		if saiu[0]:
+			break
+	_diz("leve, brilho, leve solta o golpe da pausa", saiu[0])
+
+
 func _vencer_round(cena: LutaVisao) -> void:
 	await _ate(func() -> bool: return cena.luta.partida.fase == Partida.Fase.LUTANDO, 8.0)
 	var venci := func() -> bool: return cena.luta.partida.fase != Partida.Fase.LUTANDO
@@ -110,7 +148,8 @@ func _vencer_round(cena: LutaVisao) -> void:
 	for i in 60:
 		if venci.call():
 			break
-		cena.luta.lutadores[0].vida = cena.luta.gerais.vida
+		await _ate(func() -> bool: return cena.luta.lutadores[0].estado == Lutador.Estado.LIVRE or venci.call(), 2.0)
+		cena.luta.lutadores[0].vida = cena.luta.lutadores[0].vida_maxima
 		cena.luta.lutadores[1].vida = minf(cena.luta.lutadores[1].vida, 1.0)
 		await _clique()
 	_segura(KEY_W, false)

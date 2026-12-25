@@ -273,3 +273,14 @@ func _roda(l: Luta) -> Efeito:
 
 func _poder(l: Luta, i: int) -> DadosPoder:
 	return l.lutadores[0].dados.poderes[i]
+
+
+func test_golpe_de_combo_conta_como_diferente_e_leve_depois_da_pausa_nao() -> void:
+	var l := AjudaLuta.luta_com("capoeirista", 1.8)
+	var d := l.lutadores[0].dados
+	_bater(l, d.leves[0])
+	_bater(l, d.leve_ritmo)
+	assert_int(l.lutadores[0].ginga).override_failure_message("leve com pausa ainda e leve").is_equal(1)
+	_bater(l, d.combos[0].golpe)
+	_bater(l, d.combos[1].golpe)
+	assert_int(l.lutadores[0].ginga).is_equal(3)

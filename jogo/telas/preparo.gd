@@ -12,6 +12,11 @@ const PASSOS_DO_ESPECIAL := 160
 ## Passos da luta de mentira em cada quadro desenhado.
 const POR_QUADRO := 8
 const PASSOS_ENTRE_LEVES := 14
+## Golpes proprios dos combos: curtos, entao poucos quadros bastam para mostrar o preparo, o golpe e a volta.
+const PASSOS_DO_COMBO := 36
+const POR_QUADRO_DO_COMBO := 12
+const LONGE := 8.0
+const NO_ALTO := 2.0
 const DISTANCIA := 2.2
 const MOMENTOS := [0.05, 0.4, 0.9, 1.4]
 const GRITOS := { 110: ["PARRY!", "TROCA!"], 60: ["+ESPECIAL"], 70: ["CAIU!"] }
@@ -98,11 +103,29 @@ static func ensaiar(cena: LutaVisao) -> void:
 			if not is_instance_valid(cena):
 				AudioServer.set_bus_mute(0, false)
 				return
+	await ensaiar_combos(cena)
 	AudioServer.set_bus_mute(0, false)
 
 
 static func _ensaiar_acao(cena: LutaVisao, quem: Lutador, acao: Comando.Acao) -> void:
-	var luta := cena.luta
+	_prontos(cena.luta, quem, DISTANCIA)
+	var passos := PASSOS_DO_ESPECIAL if acao == Comando.Acao.ESPECIAL else PASSOS_DA_ACAO
+	for passo in passos:
+		var comandos: Array[Comando] = []
+		for l in cena.luta.lutadores:
+			var c := Comando.new()
+			if l == quem and (passo == 0 or (acao == Comando.Acao.LEVE and passo % PASSOS_ENTRE_LEVES == 0)):
+				c.acao = acao
+			comandos.append(c)
+		cena.passo_todos(comandos)
+		if passo % POR_QUADRO == POR_QUADRO - 1:
+			await cena.get_tree().process_frame
+			if not is_instance_valid(cena):
+				return
+
+
+## Todos de pe, inteiros e com tudo pronto, em volta de `quem`.
+static func _prontos(luta: Luta, quem: Lutador, distancia: float) -> void:
 	luta.partida.fase = Partida.Fase.LUTANDO
 	luta.pausa = 0
 	for l in luta.lutadores:
@@ -114,20 +137,31 @@ static func _ensaiar_acao(cena: LutaVisao, quem: Lutador, acao: Comando.Acao) ->
 		for i in l.dados.poderes.size():
 			l.guardados[i] = l.dados.poderes[i].cargas
 		if l != quem:
-			l.posicao = quem.posicao + quem.direcao.rotated(Vector3.UP, 0.5 * l.indice) * DISTANCIA
-	var passos := PASSOS_DO_ESPECIAL if acao == Comando.Acao.ESPECIAL else PASSOS_DA_ACAO
-	for passo in passos:
-		var comandos: Array[Comando] = []
+			l.posicao = quem.posicao + quem.direcao.rotated(Vector3.UP, 0.5 * l.indice) * distancia
+
+
+## Cada golpe proprio uma vez, todos os lutadores juntos e longe um do outro, para ninguem cortar o golpe de ninguem.
+static func ensaiar_combos(cena: LutaVisao) -> void:
+	var luta := cena.luta
+	var mais := 0
+	for l in luta.lutadores:
+		mais = maxi(mais, l.dados.combos.size())
+	for i in mais:
+		_prontos(luta, luta.lutadores[0], LONGE)
 		for l in luta.lutadores:
-			var c := Comando.new()
-			if l == quem and (passo == 0 or (acao == Comando.Acao.LEVE and passo % PASSOS_ENTRE_LEVES == 0)):
-				c.acao = acao
-			comandos.append(c)
-		cena.passo_todos(comandos)
-		if passo % POR_QUADRO == POR_QUADRO - 1:
-			await cena.get_tree().process_frame
-			if not is_instance_valid(cena):
-				return
+			if i < l.dados.combos.size():
+				if DadosCombo.no_ar(l.dados.combos[i].comando):
+					l.posicao.y += NO_ALTO
+				Combate.golpear(luta, l, l.dados.combos[i].golpe)
+		for passo in PASSOS_DO_COMBO:
+			var comandos: Array[Comando] = []
+			for l in luta.lutadores:
+				comandos.append(Comando.new())
+			cena.passo_todos(comandos)
+			if passo % POR_QUADRO_DO_COMBO == POR_QUADRO_DO_COMBO - 1:
+				await cena.get_tree().process_frame
+				if not is_instance_valid(cena):
+					return
 
 
 ## Apresentacao, letreiros e o fim da partida.

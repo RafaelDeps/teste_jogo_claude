@@ -21,6 +21,11 @@ extends Resource
 ## Passo do dash a partir do qual ele aceita golpe.
 @export var dash_cancela := 0
 @export_group("Combate")
+## Depois do golpe: passos em que o proximo ainda conta como seguido, e passos da pausa que vem em seguida.
+@export var ritmo_folga := 4
+@export var ritmo_pausa := 18
+## Subida, em m/s, de quem acerta no ar no meio de um combo. Segura os dois la em cima.
+@export var ar_sustenta := 4.0
 @export var guarda_comando := 0
 ## Parte do dano que passa pela defesa: de habilidade, e de golpe comum.
 @export var defesa_passa_poder := 0.0

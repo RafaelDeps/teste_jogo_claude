@@ -217,3 +217,13 @@ func _fera(l: Luta, nome: StringName) -> Efeito:
 
 func _poder(l: Luta, i: int) -> DadosPoder:
 	return l.lutadores[0].dados.poderes[i]
+
+
+func test_fera_de_combo_nao_e_fera_solta() -> void:
+	var l := AjudaLuta.luta_com("invocadora", 1.5)
+	for c in l.lutadores[0].dados.combos:
+		Combate.golpear(l, l.lutadores[0], c.golpe)
+		for i in c.golpe.duracao():
+			AjudaLuta.passar(l, 1)
+			assert_object(KitInvocadora.dela(l, 0)).is_null()
+			assert_bool(Poder.pode(l, l.lutadores[0], A.PODER_2)).is_true()

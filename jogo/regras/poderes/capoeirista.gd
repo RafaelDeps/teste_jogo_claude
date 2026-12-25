@@ -47,7 +47,7 @@ static func gingar(luta: Luta, l: Lutador, golpe: DadosGolpe) -> float:
 	if l.dados.passiva != &"ginga" or golpe == l.dados.especial:
 		return 1.0
 	if l.acao != l.ginga_acao:
-		var nome := &"leve" if golpe in l.dados.leves else golpe.nome
+		var nome := _tipo(l.dados, golpe)
 		l.ginga_vale = 0 if nome == l.ginga_golpe else l.ginga
 		l.ginga = mini(TETO, l.ginga_vale + 1)
 		l.ginga_golpe = nome
@@ -55,6 +55,15 @@ static func gingar(luta: Luta, l: Lutador, golpe: DadosGolpe) -> float:
 		luta.avisar(Evento.Tipo.EFEITO_NASCEU, l.indice, l.posicao, l.ginga, &"ginga")
 	l.ginga_passos = DURA
 	return 1.0 + POR_GINGA * l.ginga_vale
+
+
+## Os golpes comuns do mesmo botao contam como um golpe so.
+static func _tipo(d: DadosLutador, golpe: DadosGolpe) -> StringName:
+	if golpe in d.leves or golpe == d.leve_ritmo:
+		return &"leve"
+	if golpe in [d.pesado, d.pesado_abre, d.pesado_meio]:
+		return &"pesado"
+	return &"aereo" if golpe in [d.aereo, d.aereo_2, d.aereo_3] else golpe.nome
 
 
 static func contar(l: Lutador) -> void:

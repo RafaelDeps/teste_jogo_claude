@@ -15,6 +15,16 @@
 [ext_resource type="Resource" path="res://dados/golpes/corte.tres" id="12"]
 [ext_resource type="Resource" path="res://dados/golpes/dado.tres" id="13"]
 [ext_resource type="Resource" path="res://dados/golpes/roubo.tres" id="14"]
+[ext_resource type="Script" path="res://jogo/regras/dados/dados_combo.gd" id="combo"]
+[ext_resource type="Resource" path="res://dados/golpes/combos/apostador/eco.tres" id="g_eco"]
+[ext_resource type="Resource" path="res://dados/golpes/combos/apostador/punho.tres" id="g_punho"]
+[ext_resource type="Resource" path="res://dados/golpes/combos/apostador/garra.tres" id="g_garra"]
+[ext_resource type="Resource" path="res://dados/golpes/combos/apostador/braco.tres" id="g_braco"]
+[ext_resource type="Resource" path="res://dados/golpes/combos/apostador/gancho.tres" id="g_gancho"]
+[ext_resource type="Resource" path="res://dados/golpes/combos/apostador/baralho.tres" id="g_baralho"]
+[ext_resource type="Resource" path="res://dados/golpes/combos/apostador/mergulho.tres" id="g_mergulho"]
+[ext_resource type="Resource" path="res://dados/golpes/leve_ritmo.tres" id="leve_ritmo"]
+[ext_resource type="Resource" path="res://dados/golpes/aereo_2.tres" id="aereo_2"]
 
 [sub_resource type="Resource" id="corrente"]
 script = ExtResource("9")
@@ -26,6 +36,50 @@ velocidade_lado = 26.0
 janela = 15
 troca = 6
 
+[sub_resource type="Resource" id="c_eco"]
+script = ExtResource("combo")
+titulo = "ECO DA SOMBRA"
+comando = "L L L L"
+golpe = ExtResource("g_eco")
+
+[sub_resource type="Resource" id="c_punho"]
+script = ExtResource("combo")
+titulo = "PUNHO SOMBRIO"
+comando = "L ... L L"
+golpe = ExtResource("g_punho")
+
+[sub_resource type="Resource" id="c_garra"]
+script = ExtResource("combo")
+titulo = "MÃO DO CHÃO"
+comando = "L L P"
+golpe = ExtResource("g_garra")
+
+[sub_resource type="Resource" id="c_braco"]
+script = ExtResource("combo")
+titulo = "BRAÇO GIGANTE"
+comando = "L L ... P"
+golpe = ExtResource("g_braco")
+
+[sub_resource type="Resource" id="c_gancho"]
+script = ExtResource("combo")
+titulo = "GANCHO DUPLO"
+comando = "L P"
+golpe = ExtResource("g_gancho")
+papel = 1
+
+[sub_resource type="Resource" id="c_baralho"]
+script = ExtResource("combo")
+titulo = "BARALHO"
+comando = "ar: L L L"
+golpe = ExtResource("g_baralho")
+
+[sub_resource type="Resource" id="c_mergulho"]
+script = ExtResource("combo")
+titulo = "MERGULHO NEGRO"
+comando = "ar: L ... P"
+golpe = ExtResource("g_mergulho")
+papel = 2
+
 [resource]
 script = ExtResource("1")
 nome = "Sombra"
@@ -33,9 +87,9 @@ em_teste = false
 cor = Color(0.5, 0.26, 0.95, 1)
 cor_alternativa = Color(0.86, 0.9, 0.98, 1)
 pulos = 2
-fator_vida = 0.78
+fator_vida = 0.84
 fator_velocidade = 1.15
-fator_dano = 1.22
+fator_dano = 1.18
 fator_dash = 0.75
 leves = Array[ExtResource("2")]([ExtResource("3"), ExtResource("4"), ExtResource("5"), ExtResource("6")])
 pesado = ExtResource("7")
@@ -44,3 +98,7 @@ poderes = Array[ExtResource("10")]([ExtResource("13"), ExtResource("11"), ExtRes
 passiva = &"corrente"
 corrente = SubResource("corrente")
 especial = ExtResource("14")
+jeito = "Engana: para onde ninguém espera."
+combos = Array[ExtResource("combo")]([SubResource("c_eco"), SubResource("c_punho"), SubResource("c_garra"), SubResource("c_braco"), SubResource("c_gancho"), SubResource("c_baralho"), SubResource("c_mergulho")])
+leve_ritmo = ExtResource("leve_ritmo")
+aereo_2 = ExtResource("aereo_2")

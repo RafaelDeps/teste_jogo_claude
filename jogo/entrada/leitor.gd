@@ -39,11 +39,7 @@ func receber(e: InputEvent) -> void:
 		_olhada += (e as InputEventMouseMotion).relative * RADIANOS_POR_PONTO * rapidez
 		return
 	var eixo := e as InputEventJoypadMotion
-	if e is InputEventJoypadButton or (eixo and absf(eixo.axis_value) > 0.3):
-		usando_controle = true
-		_aparelho = e.device
-	elif e is InputEventKey or e is InputEventMouseButton:
-		usando_controle = false
+	notar_aparelho(e)
 	for nome: StringName in ACOES:
 		if not e.is_action(nome):
 			continue
@@ -75,6 +71,16 @@ func comando(giro: float) -> Comando:
 	c.mover = para_arena(Input.get_vector(&"mover_esquerda", &"mover_direita", &"mover_frente", &"mover_tras"), giro)
 	c.defender = Input.is_action_pressed(&"defesa")
 	return c
+
+
+## So troca o desenho dos botoes na tela: nao vira comando.
+func notar_aparelho(e: InputEvent) -> void:
+	var eixo := e as InputEventJoypadMotion
+	if e is InputEventJoypadButton or (eixo and absf(eixo.axis_value) > 0.3):
+		usando_controle = true
+		_aparelho = e.device
+	elif e is InputEventKey or e is InputEventMouseButton:
+		usando_controle = false
 
 
 func controle_mudou(aparelho: int, ligado: bool) -> void:
