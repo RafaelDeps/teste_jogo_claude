@@ -52,3 +52,9 @@ Cada ferramenta explica o próprio uso nas primeiras linhas do arquivo.
 - Pedir ok antes de commit, push, apagar ou instalar.
 - Quem escreve ou pede spec é ele. Os documentos do speckit ficam em inglês.
 - Dizer o que foi conferido e o que não foi. Resultado que ainda está rodando não é resultado.
+
+## Baixar e abrir num computador limpo (28/12/2026)
+
+- Clone raso: cerca de 1 GB. Depois de preparado, a pasta fica com 2,3 GB.
+- O primeiro `godot --headless --path . --import` leva de 6 a 7 minutos. Abrir o jogo antes de ele acabar dá milhares de erros de arquivo faltando: não é defeito, é o preparo pela metade.
+- As fotos do README ficam em `docs/leiame/`.
